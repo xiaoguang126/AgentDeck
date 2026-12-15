@@ -1,4 +1,4 @@
-# Makefile - build, test, and quality targets for Sortie.
+# Makefile - build, test, and quality targets for AgentDeck.
 #
 # Run "make" or "make help" to see all targets and configurable variables.
 # Requires GNU make >= 3.81.
@@ -8,8 +8,8 @@ include default.mk
 ##@ Building
 
 .PHONY: build
-build: ## Compile the sortie binary into the repo root
-	$(GO) build $(BUILDFLAGS) -ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/sortie
+build: ## Compile the agentdeck binary into the repo root
+	$(GO) build $(BUILDFLAGS) -ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/agentdeck
 
 .PHONY: clean
 clean: ## Remove the binary and all coverage files
@@ -88,16 +88,16 @@ test-darwin: ## Run the darwin-only tests on a macOS host; fails on a skipped te
 
 .PHONY: ssh-lab
 ssh-lab: ## Start an SSH lab and keep it running until interrupted (INSTALL='npm install -g <package>@<version>')
-	SORTIE_SSHLAB_KEEP=1 SORTIE_SSHLAB_INSTALL='$(subst ','\'',$(INSTALL))' $(GO) test -count=1 -timeout 0 -v -run '^TestSSHLabKeep$$' ./internal/agent/agenttest/
+	AGENTDECK_SSHLAB_KEEP=1 AGENTDECK_SSHLAB_INSTALL='$(subst ','\'',$(INSTALL))' $(GO) test -count=1 -timeout 0 -v -run '^TestSSHLabKeep$$' ./internal/agent/agenttest/
 
 .PHONY: ssh-lab-clean
 ssh-lab-clean: ## Remove every SSH lab container and image from the local Docker cache
 	@set -eu; \
-	containers=$$(docker ps -a --filter name=sortie-sshlab- --format '{{.Names}}'); \
+	containers=$$(docker ps -a --filter name=agentdeck-sshlab- --format '{{.Names}}'); \
 	for name in $$containers; do \
-		case "$$name" in sortie-sshlab-*) docker rm -f "$$name" >/dev/null ;; esac; \
+		case "$$name" in agentdeck-sshlab-*) docker rm -f "$$name" >/dev/null ;; esac; \
 	done; \
-	images=$$(docker images --format '{{.Repository}}:{{.Tag}}' sortie-agenttest-sshlab); \
+	images=$$(docker images --format '{{.Repository}}:{{.Tag}}' agentdeck-agenttest-sshlab); \
 	for image in $$images; do \
 		docker rmi "$$image" >/dev/null; \
 	done
@@ -269,13 +269,13 @@ qualify-live: ## Drive a live capture (spends provider quota; opt-in gated)
 
 .PHONY: qualify-report
 qualify-report: ## Re-derive a report from a saved capture directory and render it (CAPTURE_DIR=path PROFILE=path)
-	cd tools/qualify && SORTIE_CLIENTPROTOCOL_QUALIFICATION_CAPTURE_DIR=$(CAPTURE_DIR) SORTIE_CLIENTPROTOCOL_QUALIFICATION_PROFILE=$(PROFILE) $(GO) test -count=1 -v -run TestQualifyReport ./eval/...
+	cd tools/qualify && AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_CAPTURE_DIR=$(CAPTURE_DIR) AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_PROFILE=$(PROFILE) $(GO) test -count=1 -v -run TestQualifyReport ./eval/...
 
 .PHONY: qualify-reemit
 qualify-reemit: ## Re-emit derived artifacts for a saved capture directory (CAPTURE_DIR=path PROFILE=path)
 	@if [ -z "$(CAPTURE_DIR)" ]; then printf '$(RED)CAPTURE_DIR must be set to a path resolvable from tools/qualify/eval, e.g. CAPTURE_DIR=../probe/testdata/gemini-cli$(RESET)\n'; exit 1; fi
 	@if [ -z "$(PROFILE)" ]; then printf '$(RED)PROFILE must be set to a path resolvable from tools/qualify/eval, e.g. PROFILE=../profiles/gemini-cli.json$(RESET)\n'; exit 1; fi
-	cd tools/qualify && SORTIE_CLIENTPROTOCOL_QUALIFICATION_CAPTURE_DIR=$(CAPTURE_DIR) SORTIE_CLIENTPROTOCOL_QUALIFICATION_PROFILE=$(PROFILE) $(GO) test -count=1 -run TestQualifyReemit ./eval/...
+	cd tools/qualify && AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_CAPTURE_DIR=$(CAPTURE_DIR) AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_PROFILE=$(PROFILE) $(GO) test -count=1 -run TestQualifyReemit ./eval/...
 
 ##@ Utilities
 
@@ -294,7 +294,7 @@ ifdef _COLORS_OK
 	@printf '$(CYAN)  ███████║╚██████╔╝██║  ██║   ██║   ██║███████╗$(RESET)\n'
 	@printf '$(CYAN)  ╚══════╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝╚══════╝$(RESET)\n'
 else
-	@printf '\n  Sortie\n'
+	@printf '\n  AgentDeck\n'
 endif
 	@printf '  $(DIM)Turns issue tickets into autonomous sessions$(RESET)\n\n'
 	@printf '$(BOLD)Usage$(RESET)\n'

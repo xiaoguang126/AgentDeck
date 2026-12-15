@@ -7,7 +7,7 @@
 // The package registers no notifier kind and imports no notifier package.
 package render
 
-import "github.com/sortie-ai/sortie/internal/domain"
+import "github.com/xiaoguang126/agentdeck/internal/domain"
 
 // Text is one notification rendered for every destination.
 type Text struct {

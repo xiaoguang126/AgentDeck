@@ -10,33 +10,33 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 const seededMCPConfig = `{"mcpServers":{
-"sortie-tools":{"command":"/usr/bin/sortie","args":["mcp-server"]},
+"agentdeck-tools":{"command":"/usr/bin/agentdeck","args":["mcp-server"]},
 "operator-http":{"type":"http","url":"https://ops.example/mcp","headers":{"Authorization":"Bearer seeded-header-value"}},
 "operator-stdio":{"command":"/usr/bin/ops","env":{"OPS_TOKEN":"seeded-env-value"}},
 "disabled-server":{"command":"/usr/bin/off","enabled":false}}}`
 
 // WriteSeededMCPConfig writes a generated MCP configuration with every server
-// kind [AssertMCPInjection] checks into workspace/.sortie/mcp.json and returns
+// kind [AssertMCPInjection] checks into workspace/.agentdeck/mcp.json and returns
 // its path.
 func WriteSeededMCPConfig(t *testing.T, workspace string) string {
 	t.Helper()
 
-	sortieDir, err := workspacekit.OpenSortieDir(workspace, true)
+	agentdeckDir, err := workspacekit.OpenAgentDeckDir(workspace, true)
 	if err != nil {
 		t.Fatalf("open %s: %v", workspace, err)
 	}
-	defer sortieDir.Close() //nolint:errcheck // a directory handle holds no buffered data, and ReplaceFile has already reported the write result
-	if err := workspacekit.ReplaceFile(sortieDir, "mcp.json", []byte(seededMCPConfig)); err != nil {
+	defer agentdeckDir.Close() //nolint:errcheck // a directory handle holds no buffered data, and ReplaceFile has already reported the write result
+	if err := workspacekit.ReplaceFile(agentdeckDir, "mcp.json", []byte(seededMCPConfig)); err != nil {
 		t.Fatalf("write MCP config in %s: %v", workspace, err)
 	}
-	return filepath.Join(workspace, workspacekit.SortieDir, "mcp.json")
+	return filepath.Join(workspace, workspacekit.AgentDeckDir, "mcp.json")
 }
 
 // MCPLaunchSurface is every channel by which an adapter can hand the
@@ -308,7 +308,7 @@ func assertServerRules(t mcpInjectionReporter, dialect registry.MCPDialect, serv
 	}
 }
 
-const remoteBearerEnv = "SORTIE_TOOL_SERVER_BEARER" //nolint:gosec // G101: an environment variable name, not a credential
+const remoteBearerEnv = "AGENTDECK_TOOL_SERVER_BEARER" //nolint:gosec // G101: an environment variable name, not a credential
 
 // RemoteLaunchSurface is what a test captured from one remote launch.
 type RemoteLaunchSurface struct {
@@ -459,7 +459,7 @@ func AssertMalformedMCPConfigRejected(t *testing.T, startSession func(mcpConfigP
 func assertMalformedMCPConfigRejected(t mcpInjectionReporter, workspace string, startSession func(mcpConfigPath string) error) {
 	t.Helper()
 
-	dir := filepath.Join(workspace, workspacekit.SortieDir)
+	dir := filepath.Join(workspace, workspacekit.AgentDeckDir)
 	path := filepath.Join(dir, "mcp.json")
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		t.Errorf("MkdirAll(%q): %v", dir, err)

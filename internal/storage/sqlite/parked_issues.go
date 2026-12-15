@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 var _ storage.ParkedIssueStore = (*Store)(nil)

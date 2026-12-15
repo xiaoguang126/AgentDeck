@@ -13,10 +13,10 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
-const serverName = "sortie"
+const serverName = "agentdeck"
 
 // Server serves a [domain.ToolRegistry] over MCP. Construct it with
 // [NewServer].

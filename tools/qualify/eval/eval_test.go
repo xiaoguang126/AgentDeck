@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/evidencetest"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidencetest"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // writeCapture stages a capture directory; provenance.json is empty
@@ -109,11 +109,11 @@ func geminiCliInventoryAgreementJournalLines(t *testing.T) []string {
 		RecordedAt: "2026-01-01T00:00:00Z",
 		Derivation: evidence.DerivationRecognizer,
 		Launch: &evidence.LaunchRecord{
-			Argv:    []string{"gemini", "--output-format", "json", "--prompt", "Reply with exactly SORTIE_BASELINE_OK and do not call any tool."},
+			Argv:    []string{"gemini", "--output-format", "json", "--prompt", "Reply with exactly AGENTDECK_BASELINE_OK and do not call any tool."},
 			Outcome: evidence.LaunchOutcomeCompleted,
 		},
 		Streams: &evidence.StreamCapture{
-			Stdout:      `{"response":{"text":"SORTIE_BASELINE_OK"},"session_id":"3753603d-5beb-435d-83cf-dd4080e4b12e","stats":{"models":{"gemini-3.8-flash":{"tokens":{"prompt":12,"cached":3}}}}}`,
+			Stdout:      `{"response":{"text":"AGENTDECK_BASELINE_OK"},"session_id":"3753603d-5beb-435d-83cf-dd4080e4b12e","stats":{"models":{"gemini-3.8-flash":{"tokens":{"prompt":12,"cached":3}}}}}`,
 			StdoutBytes: 168,
 			Retention:   evidence.StreamRetentionFull,
 		},
@@ -127,11 +127,11 @@ func geminiCliInventoryAgreementJournalLines(t *testing.T) []string {
 		RecordedAt: "2026-01-01T00:00:01Z",
 		Derivation: evidence.DerivationRecognizer,
 		Launch: &evidence.LaunchRecord{
-			Argv:    []string{"gemini", "--output-format", "json", "--prompt", "Reply with exactly SORTIE_BASELINE_OK and do not call any tool."},
+			Argv:    []string{"gemini", "--output-format", "json", "--prompt", "Reply with exactly AGENTDECK_BASELINE_OK and do not call any tool."},
 			Outcome: evidence.LaunchOutcomeCompleted,
 		},
 		Streams: &evidence.StreamCapture{
-			Stdout:      `{"response":{"text":"SORTIE_BASELINE_OK"},"session_id":"3753603d-5beb-435d-83cf-dd4080e4b12e","stats":{"models":{"gemini-3.8-flash":{"tokens":{"candidates":7}}}}}`,
+			Stdout:      `{"response":{"text":"AGENTDECK_BASELINE_OK"},"session_id":"3753603d-5beb-435d-83cf-dd4080e4b12e","stats":{"models":{"gemini-3.8-flash":{"tokens":{"candidates":7}}}}}`,
 			StdoutBytes: 148,
 			Retention:   evidence.StreamRetentionFull,
 		},
@@ -146,7 +146,7 @@ func geminiCliInventoryAgreementJournalLines(t *testing.T) []string {
 		Derivation: evidence.DerivationRecognizer,
 		Launch: &evidence.LaunchRecord{
 			Argv:    []string{"gemini", "--output-format", "json", "--prompt", "Remember the phrase {nonce} for the rest of this conversation and reply exactly STORED."},
-			Nonce:   "SORTIE-NONCE-1234",
+			Nonce:   "AGENTDECK-NONCE-1234",
 			Outcome: evidence.LaunchOutcomeCompleted,
 		},
 		Streams: &evidence.StreamCapture{
@@ -165,12 +165,12 @@ func geminiCliInventoryAgreementJournalLines(t *testing.T) []string {
 		Derivation: evidence.DerivationRecognizer,
 		Launch: &evidence.LaunchRecord{
 			Argv:           []string{"gemini", "--output-format", "json", "--prompt", "What phrase did I ask you to remember? Reply with that phrase only."},
-			Nonce:          "SORTIE-NONCE-1234",
+			Nonce:          "AGENTDECK-NONCE-1234",
 			PriorSessionID: "25857ffd-24ad-45f4-853e-7aca46b2acf3",
 			Outcome:        evidence.LaunchOutcomeCompleted,
 		},
 		Streams: &evidence.StreamCapture{
-			Stdout:      `{"response":{"text":"SORTIE-NONCE-1234"},"session_id":"25857ffd-24ad-45f4-853e-7aca46b2acf3","stats":{"models":{"gemini-3.8-flash":{"tokens":{"tool":1}}}}}`,
+			Stdout:      `{"response":{"text":"AGENTDECK-NONCE-1234"},"session_id":"25857ffd-24ad-45f4-853e-7aca46b2acf3","stats":{"models":{"gemini-3.8-flash":{"tokens":{"tool":1}}}}}`,
 			StdoutBytes: 154,
 			Retention:   evidence.StreamRetentionFull,
 		},
@@ -324,7 +324,7 @@ func geminiCliInventoryJournalLinesWithTruncatedStream(t *testing.T) []string {
 	if err := json.Unmarshal([]byte(lines[1]), &entry); err != nil {
 		t.Fatalf("json.Unmarshal(journal line 2) error = %v", err)
 	}
-	entry.Streams.Stdout = `{"response":{"text":"SORTIE_BASELINE_OK"},"session_id":"3753603d-5beb-435d-83cf-dd4080e4b12e"}`
+	entry.Streams.Stdout = `{"response":{"text":"AGENTDECK_BASELINE_OK"},"session_id":"3753603d-5beb-435d-83cf-dd4080e4b12e"}`
 	entry.Streams.Retention = evidence.StreamRetentionTruncated
 	lines[1] = marshalJournalEntry(t, entry)
 	return lines

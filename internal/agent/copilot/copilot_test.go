@@ -14,13 +14,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/dispositiontest"
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/dispositiontest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 var copilotUUIDPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$`)
@@ -41,7 +41,7 @@ func TestMain(m *testing.M) {
 	// A fake runtime's turn pulls quota with the host environment, so an
 	// inherited GitHub token would reach the real endpoint; the live suite
 	// keeps it.
-	if os.Getenv("SORTIE_COPILOT_TEST") != "1" {
+	if os.Getenv("AGENTDECK_COPILOT_TEST") != "1" {
 		for _, name := range []string{"COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"} {
 			_ = os.Unsetenv(name)
 		}
@@ -190,7 +190,7 @@ func TestStartSession(t *testing.T) {
 			name: "non-existent workspace path",
 			setup: func(_ *testing.T) domain.StartSessionParams {
 				return domain.StartSessionParams{
-					WorkspacePath: "/nonexistent/sortie-test-path-12345",
+					WorkspacePath: "/nonexistent/agentdeck-test-path-12345",
 					AgentConfig:   domain.AgentConfig{Command: "/bin/sh"},
 				}
 			},
@@ -217,7 +217,7 @@ func TestStartSession(t *testing.T) {
 				t.Helper()
 				return domain.StartSessionParams{
 					WorkspacePath: t.TempDir(),
-					AgentConfig:   domain.AgentConfig{Command: "sortie-nonexistent-copilot-12345"},
+					AgentConfig:   domain.AgentConfig{Command: "agentdeck-nonexistent-copilot-12345"},
 				}
 			},
 			wantErr: domain.ErrAgentNotFound,

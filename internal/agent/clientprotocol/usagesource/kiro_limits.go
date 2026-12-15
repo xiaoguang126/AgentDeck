@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
 )
 
 const (

@@ -15,14 +15,14 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/credentialtest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/dispositiontest"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/credentialtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/dispositiontest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 const sequentialOutputScenario = "claude.sequentialOutput"
@@ -224,7 +224,7 @@ func TestStartSession(t *testing.T) {
 				t.Helper()
 				return domain.StartSessionParams{
 					WorkspacePath: t.TempDir(),
-					AgentConfig:   domain.AgentConfig{Command: "sortie-nonexistent-binary-12345"},
+					AgentConfig:   domain.AgentConfig{Command: "agentdeck-nonexistent-binary-12345"},
 				}
 			},
 			wantErr: domain.ErrAgentNotFound,
@@ -2947,7 +2947,7 @@ func TestRunTurn_SecondTurnFailsAfterFirstTurnBothSignals(t *testing.T) {
 func TestCredentialVerification(t *testing.T) {
 	// Not parallel: t.Setenv carries the fake ssh stand-in on PATH.
 	verifiedBin := fakeClaude(t, t.TempDir(), agenttest.Output{Stdout: `{"type":"system","subtype":"init","session_id":"verify-ok","cwd":"/tmp"}
-{"type":"result","subtype":"success","result":"SORTIE_CREDENTIAL_OK","is_error":false,"session_id":"verify-ok"}
+{"type":"result","subtype":"success","result":"AGENTDECK_CREDENTIAL_OK","is_error":false,"session_id":"verify-ok"}
 `})
 	unverifiedBin := fakeClaude(t, t.TempDir(), agenttest.Output{Stdout: `{"type":"system","subtype":"init","session_id":"verify-fail","cwd":"/tmp"}
 {"type":"result","subtype":"error","result":"Failed to authenticate. API Error: 401 API key is invalid.","is_error":true,"session_id":"verify-fail"}

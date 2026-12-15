@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
 )
 
 // TestPrepare_LeftoverProcessLogsOneRecord pins that a before_run hook

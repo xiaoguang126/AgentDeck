@@ -3,7 +3,7 @@ package agentcore
 import (
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 const defaultReadTimeout = 30 * time.Second

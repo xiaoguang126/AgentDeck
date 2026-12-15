@@ -3,8 +3,8 @@
 //
 // Required environment variables:
 //
-//	SORTIE_CLIENTPROTOCOL_TEST=1     enable this suite
-//	SORTIE_CLIENTPROTOCOL_COMMAND    the binary's launch command, including the
+//	AGENTDECK_CLIENTPROTOCOL_TEST=1     enable this suite
+//	AGENTDECK_CLIENTPROTOCOL_COMMAND    the binary's launch command, including the
 //	                                 flag that puts it into Agent Client
 //	                                 Protocol mode
 //
@@ -21,30 +21,30 @@
 // continue it through session/load or session/resume; a runtime that cannot
 // gets no scripted case:
 //
-//	SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV
+//	AGENTDECK_CLIENTPROTOCOL_MODEL_BASE_URL_ENV
 //	                                  name of the environment variable through
 //	                                  which the runtime takes its model base
 //	                                  address
-//	SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV
+//	AGENTDECK_CLIENTPROTOCOL_CREDENTIAL_ENV
 //	                                  comma-separated names of the environment
 //	                                  variables the runtime reads its
 //	                                  credential from
-//	SORTIE_CLIENTPROTOCOL_ASKING_COMMAND
+//	AGENTDECK_CLIENTPROTOCOL_ASKING_COMMAND
 //	                                  the launch command in a posture that asks
 //	                                  before running a tool; unset skips the
 //	                                  refusal case
-//	SORTIE_CLIENTPROTOCOL_USER_INSTRUCTIONS
+//	AGENTDECK_CLIENTPROTOCOL_USER_INSTRUCTIONS
 //	                                  path of the user-level instruction file
 //	                                  relative to the scenario home, for a
 //	                                  runtime whose verification request keeps
 //	                                  no user instructions
-//	SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT
+//	AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT
 //	                                  provider document for a runtime that
 //	                                  takes its model endpoint from a file;
 //	                                  {url} stands for the endpoint, and the
 //	                                  path of the file written from it goes to
 //	                                  the model base address variable
-//	SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH
+//	AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH
 //	                                  path relative to the scenario home where
 //	                                  the model document is written, for a
 //	                                  runtime that reads its endpoint from a
@@ -53,19 +53,19 @@
 //	                                  also carries HOME set to the scenario
 //	                                  home, because the runtime reads the file
 //	                                  from there on the lab host
-//	SORTIE_CLIENTPROTOCOL_HTTP_TOOLS  1 when the runtime advertises
+//	AGENTDECK_CLIENTPROTOCOL_HTTP_TOOLS  1 when the runtime advertises
 //	                                  mcpCapabilities.http: the local tool-server
 //	                                  case must then reach the relay over
 //	                                  loopback HTTP, and the tool-server SSH
 //	                                  cases run
-//	SORTIE_CLIENTPROTOCOL_SSH_COMMAND the launch command on the SSH lab host,
+//	AGENTDECK_CLIENTPROTOCOL_SSH_COMMAND the launch command on the SSH lab host,
 //	                                  which has only what
-//	                                  SORTIE_CLIENTPROTOCOL_SSH_INSTALL
+//	                                  AGENTDECK_CLIENTPROTOCOL_SSH_INSTALL
 //	                                  installs; the SSH cases skip without it
-//	SORTIE_CLIENTPROTOCOL_SSH_INSTALL POSIX shell script that installs the
+//	AGENTDECK_CLIENTPROTOCOL_SSH_INSTALL POSIX shell script that installs the
 //	                                  runtime into the lab image as root, for
 //	                                  instance with npm install -g
-//	SORTIE_CLIENTPROTOCOL_SPEND_DECLARATION
+//	AGENTDECK_CLIENTPROTOCOL_SPEND_DECLARATION
 //	                                  the handshake name of the usage declaration
 //	                                  whose spend sources the scripted model
 //	                                  cases prove: exact figure, settling source
@@ -74,18 +74,18 @@
 //	                                  declaration a runtime with none of its own
 //	                                  is measured under, whose figure is a lower
 //	                                  bound
-//	SORTIE_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX
+//	AGENTDECK_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX
 //	                                  text the runtime puts before a served
 //	                                  model's name in the model name it
 //	                                  reports; unset when it reports the
 //	                                  served name
-//	SORTIE_CLIENTPROTOCOL_STATUS_CALL
+//	AGENTDECK_CLIENTPROTOCOL_STATUS_CALL
 //	                                  JSON {"name": ..., "arguments": {...}}
-//	                                  of the call that reaches sortie_status,
+//	                                  of the call that reaches agentdeck_status,
 //	                                  for a runtime that offers server tools
 //	                                  only through another tool; unset calls
-//	                                  the declared sortie_status tool
-//	SORTIE_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER
+//	                                  the declared agentdeck_status tool
+//	AGENTDECK_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER
 //	                                  path of a JSON document {"status", "header",
 //	                                  "body", "model_only", "requests"} holding
 //	                                  the refusal the scripted endpoint answers
@@ -93,12 +93,12 @@
 //	                                  report, and how many requests the runtime
 //	                                  makes before it gives up (default 1); unset
 //	                                  skips the usage-limit case
-//	SORTIE_CLIENTPROTOCOL_EFFORT      a reasoning level the runtime offers on
+//	AGENTDECK_CLIENTPROTOCOL_EFFORT      a reasoning level the runtime offers on
 //	                                  its thought_level option, such as high;
 //	                                  unset skips the effort case, which runs
 //	                                  one scripted turn under that level and
 //	                                  holds the runtime to applying it
-//	SORTIE_CLIENTPROTOCOL_CONFIG_OPTION
+//	AGENTDECK_CLIENTPROTOCOL_CONFIG_OPTION
 //	                                  path of a JSON document {"option", "value",
 //	                                  "files", "marker"}: a session option the
 //	                                  runtime offers once the files (work tree
@@ -110,7 +110,7 @@
 //
 // Run:
 //
-//	SORTIE_CLIENTPROTOCOL_TEST=1 SORTIE_CLIENTPROTOCOL_COMMAND="..." \
+//	AGENTDECK_CLIENTPROTOCOL_TEST=1 AGENTDECK_CLIENTPROTOCOL_COMMAND="..." \
 //	  go test ./internal/agent/clientprotocol/... -run Integration
 package clientprotocol
 
@@ -131,13 +131,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/credentialtest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/fakemodel"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol/usagesource"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/credentialtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/fakemodel"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/usagesource"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 const (
@@ -155,17 +155,17 @@ type liveProtocolCapture struct {
 
 func skipUnlessClientProtocolIntegration(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SORTIE_CLIENTPROTOCOL_TEST") != "1" {
-		t.Skip("skipping Agent Client Protocol integration test: set SORTIE_CLIENTPROTOCOL_TEST=1 to enable")
+	if os.Getenv("AGENTDECK_CLIENTPROTOCOL_TEST") != "1" {
+		t.Skip("skipping Agent Client Protocol integration test: set AGENTDECK_CLIENTPROTOCOL_TEST=1 to enable")
 	}
-	if os.Getenv("SORTIE_CLIENTPROTOCOL_COMMAND") == "" {
-		t.Skip("skipping Agent Client Protocol integration test: SORTIE_CLIENTPROTOCOL_COMMAND must name a protocol-speaking binary and its launch flags")
+	if os.Getenv("AGENTDECK_CLIENTPROTOCOL_COMMAND") == "" {
+		t.Skip("skipping Agent Client Protocol integration test: AGENTDECK_CLIENTPROTOCOL_COMMAND must name a protocol-speaking binary and its launch flags")
 	}
 }
 
 func integrationAgentConfig(t *testing.T, expect captureExpectation, events func() []domain.AgentEvent) domain.AgentConfig {
 	t.Helper()
-	config, _ := captureAgentConfig(t, os.Getenv("SORTIE_CLIENTPROTOCOL_COMMAND"), expect, events)
+	config, _ := captureAgentConfig(t, os.Getenv("AGENTDECK_CLIENTPROTOCOL_COMMAND"), expect, events)
 	return config
 }
 
@@ -468,7 +468,7 @@ func TestIntegration_ToolForcingTurn(t *testing.T) {
 
 	result, err := adapter.RunTurn(ctx, session, domain.RunTurnParams{
 		Prompt: fmt.Sprintf(
-			"Create a file at %s containing exactly the text: hello from sortie. "+
+			"Create a file at %s containing exactly the text: hello from agentdeck. "+
 				"After writing it, read the file back and report exactly what it contains.",
 			targetFile,
 		),
@@ -505,7 +505,7 @@ func TestIntegration_CredentialVerification(t *testing.T) {
 		return domain.StartSessionParams{
 			WorkspacePath: gitInitWorkspace(t),
 			AgentConfig: domain.AgentConfig{
-				Command:       os.Getenv("SORTIE_CLIENTPROTOCOL_COMMAND"),
+				Command:       os.Getenv("AGENTDECK_CLIENTPROTOCOL_COMMAND"),
 				TurnTimeoutMS: realModelTurnTimeoutMS,
 				ReadTimeoutMS: realModelReadTimeoutMS,
 			},
@@ -517,7 +517,7 @@ func TestIntegration_CredentialVerification(t *testing.T) {
 	})
 
 	t.Run("refused credential ends credential_unverified", func(t *testing.T) {
-		credentialtest.SetRefusedCredential(t, "SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV")
+		credentialtest.SetRefusedCredential(t, "AGENTDECK_CLIENTPROTOCOL_CREDENTIAL_ENV")
 
 		_, err := credentialtest.VerifyLive(adapter, params(t))
 		credentialtest.RequireRefused(t, err)
@@ -532,7 +532,7 @@ func TestIntegration_EarlyExit(t *testing.T) {
 		t.Fatalf("NewClientProtocolAdapter() error = %v", err)
 	}
 	unknownSwitchConfig := domain.AgentConfig{
-		Command:       os.Getenv("SORTIE_CLIENTPROTOCOL_COMMAND") + " --sortie-unknown-switch",
+		Command:       os.Getenv("AGENTDECK_CLIENTPROTOCOL_COMMAND") + " --agentdeck-unknown-switch",
 		TurnTimeoutMS: realModelTurnTimeoutMS,
 		ReadTimeoutMS: realModelReadTimeoutMS,
 	}
@@ -543,7 +543,7 @@ func TestIntegration_EarlyExit(t *testing.T) {
 			AgentConfig:   unknownSwitchConfig,
 		}
 		if _, err := credentialtest.VerifyLive(adapter, params); err == nil {
-			t.Skip("configured runtime accepted --sortie-unknown-switch, so it cannot exercise the early-exit report")
+			t.Skip("configured runtime accepted --agentdeck-unknown-switch, so it cannot exercise the early-exit report")
 		} else {
 			credentialtest.RequireEarlyExitReport(t, err)
 		}
@@ -557,7 +557,7 @@ func TestIntegration_EarlyExit(t *testing.T) {
 		session, err := adapter.StartSession(context.Background(), params)
 		if err == nil {
 			_ = adapter.StopSession(context.Background(), session)
-			t.Skip("configured runtime accepted --sortie-unknown-switch, so it cannot exercise the early-exit report")
+			t.Skip("configured runtime accepted --agentdeck-unknown-switch, so it cannot exercise the early-exit report")
 		} else {
 			credentialtest.RequireEarlyExitReport(t, err)
 		}
@@ -593,16 +593,16 @@ func writeModelDocument(t *testing.T, path, template, url string) string {
 
 func sshVariant() *fakemodel.SSHVariant {
 	variant := &fakemodel.SSHVariant{
-		Install: os.Getenv("SORTIE_CLIENTPROTOCOL_SSH_INSTALL"),
+		Install: os.Getenv("AGENTDECK_CLIENTPROTOCOL_SSH_INSTALL"),
 		RemoteCommand: func(fakemodel.Environment) string {
-			return os.Getenv("SORTIE_CLIENTPROTOCOL_SSH_COMMAND")
+			return os.Getenv("AGENTDECK_CLIENTPROTOCOL_SSH_COMMAND")
 		},
 	}
-	if os.Getenv("SORTIE_CLIENTPROTOCOL_SSH_COMMAND") == "" {
-		variant.Skip = "the runtime's launch command on the lab host is unset: set SORTIE_CLIENTPROTOCOL_SSH_COMMAND"
+	if os.Getenv("AGENTDECK_CLIENTPROTOCOL_SSH_COMMAND") == "" {
+		variant.Skip = "the runtime's launch command on the lab host is unset: set AGENTDECK_CLIENTPROTOCOL_SSH_COMMAND"
 	}
-	if os.Getenv("SORTIE_CLIENTPROTOCOL_HTTP_TOOLS") != "1" {
-		variant.ToolServerSkip = "set SORTIE_CLIENTPROTOCOL_HTTP_TOOLS=1 when the runtime advertises mcpCapabilities.http; without the advertisement Sortie declares a tool-server gap and delivers nothing"
+	if os.Getenv("AGENTDECK_CLIENTPROTOCOL_HTTP_TOOLS") != "1" {
+		variant.ToolServerSkip = "set AGENTDECK_CLIENTPROTOCOL_HTTP_TOOLS=1 when the runtime advertises mcpCapabilities.http; without the advertisement AgentDeck declares a tool-server gap and delivers nothing"
 	}
 	return variant
 }
@@ -632,13 +632,13 @@ func bindingKind() string {
 
 func statusCall(t *testing.T) fakemodel.ToolChoice {
 	t.Helper()
-	raw := os.Getenv("SORTIE_CLIENTPROTOCOL_STATUS_CALL")
+	raw := os.Getenv("AGENTDECK_CLIENTPROTOCOL_STATUS_CALL")
 	if raw == "" {
 		return nil
 	}
 	var call fakemodel.FunctionCall
 	if err := json.Unmarshal([]byte(raw), &call); err != nil {
-		t.Fatalf("SORTIE_CLIENTPROTOCOL_STATUS_CALL = %q, want a JSON object with name and arguments: %v", raw, err)
+		t.Fatalf("AGENTDECK_CLIENTPROTOCOL_STATUS_CALL = %q, want a JSON object with name and arguments: %v", raw, err)
 	}
 	return fakemodel.Named(call.Name, call.Arguments)
 }
@@ -654,7 +654,7 @@ type usageLimitAnswer struct {
 func usageLimitAnswerFromEnv(t *testing.T) usageLimitAnswer {
 	t.Helper()
 
-	const variable = "SORTIE_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER"
+	const variable = "AGENTDECK_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER"
 	path := os.Getenv(variable)
 	if path == "" {
 		t.Skipf("skipping usage-limit refusal: %s must name the JSON document of the refusal the endpoint answers with", variable)
@@ -828,7 +828,7 @@ type sessionOptionDocument struct {
 func sessionOptionDocumentFromEnv(t *testing.T) sessionOptionDocument {
 	t.Helper()
 
-	const variable = "SORTIE_CLIENTPROTOCOL_CONFIG_OPTION"
+	const variable = "AGENTDECK_CLIENTPROTOCOL_CONFIG_OPTION"
 	path := os.Getenv(variable)
 	if path == "" {
 		t.Skipf("skipping session option case: %s must name the JSON document of the option, its value, the files that make the value available and the marker the instructions produce", variable)
@@ -882,43 +882,43 @@ func assertSessionOptionApplied(t *testing.T, run fakemodel.Run, doc sessionOpti
 func TestIntegration_ScriptedModel(t *testing.T) {
 	skipUnlessClientProtocolIntegration(t)
 
-	baseURLEnv := os.Getenv("SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV")
-	documentPath := os.Getenv("SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH")
+	baseURLEnv := os.Getenv("AGENTDECK_CLIENTPROTOCOL_MODEL_BASE_URL_ENV")
+	documentPath := os.Getenv("AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH")
 	if baseURLEnv == "" && documentPath == "" {
-		t.Skip("skipping scripted model cases: SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV must name the variable through which the runtime takes its model base address, or SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH the file it reads it from")
+		t.Skip("skipping scripted model cases: AGENTDECK_CLIENTPROTOCOL_MODEL_BASE_URL_ENV must name the variable through which the runtime takes its model base address, or AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH the file it reads it from")
 	}
-	credentialNames := credentialtest.CredentialNames("SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV")
+	credentialNames := credentialtest.CredentialNames("AGENTDECK_CLIENTPROTOCOL_CREDENTIAL_ENV")
 	if len(credentialNames) == 0 {
-		t.Skip("skipping scripted model cases: SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV must name the credential variables, or a real key in the environment would reach the endpoint")
+		t.Skip("skipping scripted model cases: AGENTDECK_CLIENTPROTOCOL_CREDENTIAL_ENV must name the credential variables, or a real key in the environment would reach the endpoint")
 	}
 	if baseURLEnv != "" && !environmentNamePattern.MatchString(baseURLEnv) {
-		t.Fatalf("SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV = %q, want a name matching %s", baseURLEnv, environmentNamePattern)
+		t.Fatalf("AGENTDECK_CLIENTPROTOCOL_MODEL_BASE_URL_ENV = %q, want a name matching %s", baseURLEnv, environmentNamePattern)
 	}
 
-	askingCommand := os.Getenv("SORTIE_CLIENTPROTOCOL_ASKING_COMMAND")
+	askingCommand := os.Getenv("AGENTDECK_CLIENTPROTOCOL_ASKING_COMMAND")
 	var skipRefusal string
 	if askingCommand == "" {
-		skipRefusal = "skipping permission refusal: SORTIE_CLIENTPROTOCOL_ASKING_COMMAND must name the runtime's launch command in a posture that asks before running a tool"
+		skipRefusal = "skipping permission refusal: AGENTDECK_CLIENTPROTOCOL_ASKING_COMMAND must name the runtime's launch command in a posture that asks before running a tool"
 	}
 
-	modelDocument := os.Getenv("SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT")
+	modelDocument := os.Getenv("AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT")
 	if documentPath != "" && (modelDocument == "" || !filepath.IsLocal(documentPath)) {
-		t.Fatalf("SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH = %q, want a path inside the scenario home and a non-empty SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT", documentPath)
+		t.Fatalf("AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH = %q, want a path inside the scenario home and a non-empty AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT", documentPath)
 	}
 
 	turnExpect := expectScriptedToolTurn
 	binding := fakemodel.Binding{
-		SortieStatus:         statusCall(t),
+		AgentDeckStatus:         statusCall(t),
 		Kind:                 bindingKind(),
 		RuntimeFailureFolded: namedProfileFoldsRuntimeFailure(t),
-		LocalToolsOverHTTP:   os.Getenv("SORTIE_CLIENTPROTOCOL_HTTP_TOOLS") == "1",
+		LocalToolsOverHTTP:   os.Getenv("AGENTDECK_CLIENTPROTOCOL_HTTP_TOOLS") == "1",
 		SSH:                  sshVariant(),
 		Spend:                spendSources(t),
-		ReportedModelPrefix:  os.Getenv("SORTIE_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX"),
+		ReportedModelPrefix:  os.Getenv("AGENTDECK_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX"),
 		Passthrough:          map[string]any{},
 		CredentialEnv:        credentialNames,
-		UserInstructions:     os.Getenv("SORTIE_CLIENTPROTOCOL_USER_INSTRUCTIONS"),
-		VerificationContext:  claimedVerificationContext(os.Getenv("SORTIE_CLIENTPROTOCOL_COMMAND")),
+		UserInstructions:     os.Getenv("AGENTDECK_CLIENTPROTOCOL_USER_INSTRUCTIONS"),
+		VerificationContext:  claimedVerificationContext(os.Getenv("AGENTDECK_CLIENTPROTOCOL_COMMAND")),
 		Read:                 fakemodel.ReadFile,
 		PermissionRefusal: &fakemodel.PermissionRefusal{
 			Guarded: fakemodel.TeeFile,
@@ -926,7 +926,7 @@ func TestIntegration_ScriptedModel(t *testing.T) {
 			Skip:    skipRefusal,
 		},
 		Launch: func(t *testing.T, env fakemodel.Environment) fakemodel.Launch {
-			command := os.Getenv("SORTIE_CLIENTPROTOCOL_COMMAND")
+			command := os.Getenv("AGENTDECK_CLIENTPROTOCOL_COMMAND")
 			expect := turnExpect
 			switch env.Scenario {
 			case fakemodel.ScenarioExhaustion, fakemodel.ScenarioCancellation, fakemodel.ScenarioCancellationAfterOutput, fakemodel.ScenarioKill, fakemodel.ScenarioStop:
@@ -973,11 +973,11 @@ func TestIntegration_ScriptedModel(t *testing.T) {
 
 		run := fakemodel.RunCustomTurn(t, binding, fakemodel.CustomTurn{
 			Script: []fakemodel.Response{
-				{Call: fakemodel.WriteFile(target, "hello from sortie"), Usage: usage},
+				{Call: fakemodel.WriteFile(target, "hello from agentdeck"), Usage: usage},
 				{Call: fakemodel.ReadFile(target), Usage: usage},
-				{Text: "The file holds: hello from sortie", Usage: usage},
+				{Text: "The file holds: hello from agentdeck", Usage: usage},
 			},
-			Prompt:    "Create a file at " + target + " containing exactly the text: hello from sortie. After writing it, read the file back and report exactly what it contains.",
+			Prompt:    "Create a file at " + target + " containing exactly the text: hello from agentdeck. After writing it, read the file back and report exactly what it contains.",
 			Workspace: workspace,
 		})
 
@@ -1029,9 +1029,9 @@ func TestIntegration_ScriptedModel(t *testing.T) {
 	})
 
 	t.Run("effort_forwarding", func(t *testing.T) {
-		level := os.Getenv("SORTIE_CLIENTPROTOCOL_EFFORT")
+		level := os.Getenv("AGENTDECK_CLIENTPROTOCOL_EFFORT")
 		if level == "" {
-			t.Skip("skipping effort case: SORTIE_CLIENTPROTOCOL_EFFORT must name a reasoning level the runtime offers")
+			t.Skip("skipping effort case: AGENTDECK_CLIENTPROTOCOL_EFFORT must name a reasoning level the runtime offers")
 		}
 		turnExpect = expectCompletedTurn
 

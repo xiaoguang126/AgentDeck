@@ -7,7 +7,7 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
 )
 
 // RunHook executes a hook script via cmd.exe on Windows, enforcing a

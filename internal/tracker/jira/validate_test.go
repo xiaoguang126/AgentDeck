@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // hasCheck reports whether diags carries a diagnostic with the given check name.
@@ -257,7 +257,7 @@ func TestValidateConfig_EmptyAPIKeyAndProjectProduceNoDiagnostic(t *testing.T) {
 // TestValidateConfig_QueryFilterAnyShapeProducesNoDiagnostic proves the
 // hook never checks tracker.query_filter: Jira stores the value verbatim
 // and parses no grammar at construction, so an offline grammar check
-// would make sortie validate stricter than the run.
+// would make agentdeck validate stricter than the run.
 func TestValidateConfig_QueryFilterAnyShapeProducesNoDiagnostic(t *testing.T) {
 	t.Parallel()
 

@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // retrySlotCI is a controllable CIStatusProvider for the cross-pass
@@ -205,10 +205,10 @@ func retrySlotParams(store ReconcileStore, ci domain.CIStatusProvider, scm domai
 		MergeConflictReactionConfigured: true,
 		MergeConflictPendingTTL:         30 * time.Minute,
 
-		LabelReviewConfig:             LabelReviewReactionConfig{Provider: "github", ReviewLabel: "sortie:review", PollIntervalMS: 60_000},
+		LabelReviewConfig:             LabelReviewReactionConfig{Provider: "github", ReviewLabel: "agentdeck:review", PollIntervalMS: 60_000},
 		LabelReviewReactionConfigured: true,
 
-		LabelFixConfig:             LabelFixReactionConfig{Provider: "github", FixLabel: "sortie:fix", PollIntervalMS: 60_000},
+		LabelFixConfig:             LabelFixReactionConfig{Provider: "github", FixLabel: "agentdeck:fix", PollIntervalMS: 60_000},
 		LabelFixReactionConfigured: true,
 	}
 }
@@ -288,7 +288,7 @@ func TestRetrySlot_LabelReviewDefersToCI(t *testing.T) {
 	ci := &retrySlotCI{result: domain.CIResult{Status: domain.CIStatusFailing, FailingCount: 1}}
 	scm := &retrySlotSCM{
 		mergeStatus: domain.PRMergeStatus{HeadSHA: "ci-sha-1"},
-		labelEvents: []domain.LabelEvent{labelEvent("1", "sortie:review", "alice", true, now.Add(-1*time.Minute))},
+		labelEvents: []domain.LabelEvent{labelEvent("1", "agentdeck:review", "alice", true, now.Add(-1*time.Minute))},
 	}
 	params := retrySlotParams(store, ci, scm, nil, func() time.Time { return now })
 
@@ -403,7 +403,7 @@ func TestRetrySlot_CIAndLabelFixDeferrals(t *testing.T) {
 
 		store := newRetrySlotStore()
 		scm := &retrySlotSCM{
-			labelEvents: []domain.LabelEvent{labelEvent("1", "sortie:fix", "alice", true, now.Add(-1*time.Minute))},
+			labelEvents: []domain.LabelEvent{labelEvent("1", "agentdeck:fix", "alice", true, now.Add(-1*time.Minute))},
 		}
 		params := retrySlotParams(store, &retrySlotCI{}, scm, nil, func() time.Time { return now })
 
@@ -481,7 +481,7 @@ func TestRetrySlot_LivenessWithHandoffConfigured(t *testing.T) {
 	ci := &retrySlotCI{result: domain.CIResult{Status: domain.CIStatusFailing, FailingCount: 1}}
 	scm := &retrySlotSCM{
 		mergeStatus: domain.PRMergeStatus{HeadSHA: "ci-sha-liveness"},
-		labelEvents: []domain.LabelEvent{labelEvent("1", "sortie:review", "alice", true, now.Add(-1*time.Minute))},
+		labelEvents: []domain.LabelEvent{labelEvent("1", "agentdeck:review", "alice", true, now.Add(-1*time.Minute))},
 	}
 	tracker := &mockReconcileTracker{states: map[string]string{}}
 	params := retrySlotParams(store, ci, scm, tracker, func() time.Time { return now })
@@ -746,7 +746,7 @@ func TestRetrySlot_TTLRefreshOnArbitrationDeferral(t *testing.T) {
 
 		store := newRetrySlotStore()
 		scm := &retrySlotSCM{
-			labelEvents: []domain.LabelEvent{labelEvent("1", "sortie:review", "alice", true, tick1.Add(-40*time.Minute))},
+			labelEvents: []domain.LabelEvent{labelEvent("1", "agentdeck:review", "alice", true, tick1.Add(-40*time.Minute))},
 		}
 		now := tick1
 		params := retrySlotParams(store, &retrySlotCI{}, scm, nil, func() time.Time { return now })

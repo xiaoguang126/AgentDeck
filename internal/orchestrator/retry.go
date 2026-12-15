@@ -8,13 +8,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/logging"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // pausedRetryMaxDwell bounds how long a known-reaction retry may be

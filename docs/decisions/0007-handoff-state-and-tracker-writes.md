@@ -16,7 +16,7 @@ The orchestrator's continuation retry mechanism creates an unbounded dispatch lo
 4. The orchestrator dispatches again. The agent finds no remaining work, exits normally.
 5. Go to step 2.
 
-The architecture spec ([Section 11.5](../architecture/11-issue-tracker-integration-contract.md#115-tracker-writes-important-boundary)) explicitly states: "Sortie does not require first-class tracker write APIs in the orchestrator" and "Sortie remains a scheduler/runner and tracker reader." However, the spec also acknowledges (Section 1): "A successful run may end at a workflow-defined handoff state (for example `Human Review`), not necessarily `Done`," and (Section 11.5): "Workflow-specific success often means 'reached the next handoff state' (for example `Human Review`) rather than tracker terminal state `Done`."
+The architecture spec ([Section 11.5](../architecture/11-issue-tracker-integration-contract.md#115-tracker-writes-important-boundary)) explicitly states: "AgentDeck does not require first-class tracker write APIs in the orchestrator" and "AgentDeck remains a scheduler/runner and tracker reader." However, the spec also acknowledges (Section 1): "A successful run may end at a workflow-defined handoff state (for example `Human Review`), not necessarily `Done`," and (Section 11.5): "Workflow-specific success often means 'reached the next handoff state' (for example `Human Review`) rather than tracker terminal state `Done`."
 
 This creates a gap: the orchestrator recognizes the concept of handoff states but has no mechanism to signal completion back to the tracker, relying entirely on the agent or a human to transition the issue out of an active state. When neither does so promptly, the continuation retry produces wasted agent invocations, token spend, and API load.
 
@@ -35,7 +35,7 @@ The system needs a feedback channel from the orchestrator to the tracker — or 
 - **Option A: Orchestrator handoff state transition** — Add `tracker.handoff_state` config and `TrackerAdapter.TransitionIssue` operation. On normal worker exit with the issue still active, the orchestrator transitions it to the handoff state.
 - **Option B: Agent-initiated transitions** — Rely on the agent to transition issues using the `tracker_api` client-side tool ([architecture Section 10.4](../architecture/10-agent-adapter-contract.md#104-approval-tools-and-user-input-policy)). No orchestrator writes.
 - **Option C: Pure effort budget (circuit breaker)** — Add `agent.max_sessions` to cap the number of worker sessions per issue. No tracker writes by the orchestrator.
-- **Option D: `.sortie/status` file convention only** — The agent writes a status file ([architecture Section 21](../architecture/26-agent-authored-workspace-files.md)) to signal completion. The orchestrator reads it and suppresses continuation retries.
+- **Option D: `.agentdeck/status` file convention only** — The agent writes a status file ([architecture Section 21](../architecture/26-agent-authored-workspace-files.md)) to signal completion. The orchestrator reads it and suppresses continuation retries.
 
 ## Decision Outcome
 
@@ -83,11 +83,11 @@ Agent-initiated transitions and orchestrator handoff transitions are complementa
 
 ### Why Not Option D Alone (Status File)
 
-The `.sortie/status` file ([architecture Section 21](../architecture/26-agent-authored-workspace-files.md)) is an advisory signal: "blocked" or "needs-human-review." It suppresses continuation retries but does not communicate completion to the tracker. The issue remains in an active state in the tracker, invisible to non-orchestrator tools (dashboards, reports, team boards). The handoff transition moves the issue to a visible handoff state in the tracker, maintaining tracker-as-source-of-truth semantics.
+The `.agentdeck/status` file ([architecture Section 21](../architecture/26-agent-authored-workspace-files.md)) is an advisory signal: "blocked" or "needs-human-review." It suppresses continuation retries but does not communicate completion to the tracker. The issue remains in an active state in the tracker, invisible to non-orchestrator tools (dashboards, reports, team boards). The handoff transition moves the issue to a visible handoff state in the tracker, maintaining tracker-as-source-of-truth semantics.
 
-`.sortie/status` remains useful as an agent-to-orchestrator signal that refines handoff behavior:
+`.agentdeck/status` remains useful as an agent-to-orchestrator signal that refines handoff behavior:
 
-| `.sortie/status` value | Worker exit | Orchestrator action              |
+| `.agentdeck/status` value | Worker exit | Orchestrator action              |
 | ---------------------- | ----------- | -------------------------------- |
 | `needs-human-review`   | Normal      | Transition to `handoff_state`    |
 | `blocked`              | Normal      | No transition, no continuation   |
@@ -102,7 +102,7 @@ The `.sortie/status` file ([architecture Section 21](../architecture/26-agent-au
 
 **Option C: Pure effort budget.** Adds `agent.max_sessions` to cap the number of dispatch cycles per issue. After N sessions, the orchestrator releases the claim regardless of tracker state. Pros: simple, no tracker writes, bounded by definition. Cons: does not communicate completion to the tracker (issue stays active), the budget is a blunt instrument (correct N depends on issue complexity), and N sessions of wasted work still run before the circuit opens.
 
-**Option D: `.sortie/status` file convention.** The agent writes a status file to signal completion. The orchestrator reads it and suppresses retries. Pros: no tracker API changes, agent-driven, already specified in Section 21. Cons: depends on agent cooperation (same as Option B), not visible in the tracker, does not solve the case where the agent exits without writing the file (crash, timeout, max_turns exhausted).
+**Option D: `.agentdeck/status` file convention.** The agent writes a status file to signal completion. The orchestrator reads it and suppresses retries. Pros: no tracker API changes, agent-driven, already specified in Section 21. Cons: depends on agent cooperation (same as Option B), not visible in the tracker, does not solve the case where the agent exits without writing the file (crash, timeout, max_turns exhausted).
 
 ## `TransitionIssue` Contract
 
@@ -170,7 +170,7 @@ This degradation is bounded by `agent.max_sessions` when configured, preventing 
 
 **Reconciliation (Section 8.5).** No change. Reconciliation checks tracker state for running issues. If `handoff_state` is not in `active_states`, reconciliation will stop workers for issues that have been transitioned to `handoff_state` — this is correct behavior.
 
-**`.sortie/status` (Section 21).** The status file refines handoff behavior as described in the table above. "blocked" suppresses both transition and retry; "needs-human-review" triggers transition; absent/unknown defaults to transition.
+**`.agentdeck/status` (Section 21).** The status file refines handoff behavior as described in the table above. "blocked" suppresses both transition and retry; "needs-human-review" triggers transition; absent/unknown defaults to transition.
 
 **`tracker_api` tool (Section 10.4).** If the agent already transitioned the issue during its session, the orchestrator's post-exit state check sees a non-active state and skips both the handoff transition and the continuation retry — no conflict.
 
@@ -182,7 +182,7 @@ This degradation is bounded by `agent.max_sessions` when configured, preventing 
 4. **Section 7.1** — Document handoff transition after normal worker exit.
 5. **Section 7.3** — New trigger: `Worker Exit (normal)` + active state → handoff transition.
 6. **Section 11.1** — `TransitionIssue` as the seventh `TrackerAdapter` operation.
-7. **Section 11.5** — Update boundary: "Sortie performs handoff transitions when configured; full tracker writes remain agent responsibility via `tracker_api`."
+7. **Section 11.5** — Update boundary: "AgentDeck performs handoff transitions when configured; full tracker writes remain agent responsibility via `tracker_api`."
 8. **Section 14.2** — Transition failure recovery: degrade to continuation retry.
 9. **Section 16.6** — Update Worker Exit pseudocode.
 

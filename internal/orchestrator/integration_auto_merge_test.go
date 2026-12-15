@@ -16,12 +16,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage/sqlite"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage/sqlite"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 
-	_ "github.com/sortie-ai/sortie/internal/scm/github"
+	_ "github.com/xiaoguang126/agentdeck/internal/scm/github"
 )
 
 // skipUnlessGitHubE2EAutoMerge skips the test when the auto-merge E2E gate
@@ -31,14 +31,14 @@ func skipUnlessGitHubE2EAutoMerge(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping auto-merge E2E test in short mode")
 	}
-	if os.Getenv("SORTIE_GITHUB_E2E") != "1" {
-		t.Skip("skipping auto-merge E2E test: set SORTIE_GITHUB_E2E=1, SORTIE_GITHUB_TOKEN, SORTIE_GITHUB_PROJECT")
+	if os.Getenv("AGENTDECK_GITHUB_E2E") != "1" {
+		t.Skip("skipping auto-merge E2E test: set AGENTDECK_GITHUB_E2E=1, AGENTDECK_GITHUB_TOKEN, AGENTDECK_GITHUB_PROJECT")
 	}
-	if os.Getenv("SORTIE_GITHUB_TOKEN") == "" {
-		t.Skip("skipping auto-merge E2E test: SORTIE_GITHUB_TOKEN not set")
+	if os.Getenv("AGENTDECK_GITHUB_TOKEN") == "" {
+		t.Skip("skipping auto-merge E2E test: AGENTDECK_GITHUB_TOKEN not set")
 	}
-	if os.Getenv("SORTIE_GITHUB_PROJECT") == "" {
-		t.Skip("skipping auto-merge E2E test: SORTIE_GITHUB_PROJECT not set")
+	if os.Getenv("AGENTDECK_GITHUB_PROJECT") == "" {
+		t.Skip("skipping auto-merge E2E test: AGENTDECK_GITHUB_PROJECT not set")
 	}
 }
 
@@ -55,7 +55,7 @@ type autoMergeAPIClient struct {
 func newAutoMergeAPIClient(t *testing.T) *autoMergeAPIClient {
 	t.Helper()
 	return &autoMergeAPIClient{
-		token:      os.Getenv("SORTIE_GITHUB_TOKEN"),
+		token:      os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 		baseURL:    "https://api.github.com",
 		httpClient: &http.Client{Timeout: 30 * time.Second},
 	}
@@ -415,18 +415,18 @@ func openInMemoryStore(t *testing.T) *sqlite.Store {
 }
 
 // TestReconcileAutoMerge_LiveAPI_E2E exercises the full auto-merge reconcile
-// loop against the live GitHub API using the sortie-ai/sortie-test repository.
+// loop against the live GitHub API using the xiaoguang126/agentdeck-test repository.
 // The test creates a throwaway branch with a single commit, opens a PR, wires
 // up the real SCM and tracker adapters, and drives reconcileAutoMerge until
 // the PR is merged. It then verifies via the REST API that the PR is merged,
-// the branch is gone, the linked issue carries a Sortie auto-merge comment,
+// the branch is gone, the linked issue carries a AgentDeck auto-merge comment,
 // and the metrics stub recorded exactly one "merged" call.
 //
 // Required environment variables:
 //
-//	SORTIE_GITHUB_E2E=1
-//	SORTIE_GITHUB_TOKEN=ghp_...   PAT with issues:write, pull_requests:write, contents:write
-//	SORTIE_GITHUB_PROJECT=sortie-ai/sortie-test
+//	AGENTDECK_GITHUB_E2E=1
+//	AGENTDECK_GITHUB_TOKEN=ghp_...   PAT with issues:write, pull_requests:write, contents:write
+//	AGENTDECK_GITHUB_PROJECT=xiaoguang126/agentdeck-test
 //
 // No t.Parallel; the test mutates shared state in a live repository.
 func TestReconcileAutoMerge_LiveAPI_E2E(t *testing.T) {
@@ -434,18 +434,18 @@ func TestReconcileAutoMerge_LiveAPI_E2E(t *testing.T) {
 
 	ctx := context.Background()
 
-	project := os.Getenv("SORTIE_GITHUB_PROJECT")
+	project := os.Getenv("AGENTDECK_GITHUB_PROJECT")
 	parts := strings.SplitN(project, "/", 2)
 	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
-		t.Fatalf("SORTIE_GITHUB_PROJECT=%q must be owner/repo", project)
+		t.Fatalf("AGENTDECK_GITHUB_PROJECT=%q must be owner/repo", project)
 	}
 	owner, repo := parts[0], parts[1]
 
 	ghClient := newAutoMergeAPIClient(t)
 
 	branch := fmt.Sprintf("auto-merge-test-%d-%s", time.Now().UnixNano(), randomHex())
-	prTitle := fmt.Sprintf("sortie-e2e-auto-merge %s", branch)
-	issueTitle := fmt.Sprintf("sortie-e2e-auto-merge-issue %s", branch)
+	prTitle := fmt.Sprintf("agentdeck-e2e-auto-merge %s", branch)
+	issueTitle := fmt.Sprintf("agentdeck-e2e-auto-merge-issue %s", branch)
 
 	// Create a test issue to receive the post-merge comment.
 	issueNumber, issueID := ghClient.createAutoMergeTestIssue(t, owner, repo, issueTitle)
@@ -465,7 +465,7 @@ func TestReconcileAutoMerge_LiveAPI_E2E(t *testing.T) {
 		t.Fatalf("registry.SCMAdapters.Get(%q): %v", "github", err)
 	}
 	scmAdapter, err := scmFactory(map[string]any{
-		"api_key": os.Getenv("SORTIE_GITHUB_TOKEN"),
+		"api_key": os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 	})
 	if err != nil {
 		t.Fatalf("NewGitHubSCMAdapter: %v", err)
@@ -477,7 +477,7 @@ func TestReconcileAutoMerge_LiveAPI_E2E(t *testing.T) {
 		t.Fatalf("registry.Trackers.Get(%q): %v", "github", err)
 	}
 	trackerAdapter, err := trackerFactory(map[string]any{
-		"api_key": os.Getenv("SORTIE_GITHUB_TOKEN"),
+		"api_key": os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 		"project": project,
 	})
 	if err != nil {
@@ -566,7 +566,7 @@ func TestReconcileAutoMerge_LiveAPI_E2E(t *testing.T) {
 	// Verify: issue carries a comment whose body contains the static prefix
 	// that buildAutoMergeComment always produces.
 	comments := ghClient.fetchIssueComments(t, owner, repo, issueNumber)
-	const commentSubstring = "Sortie auto-merged PR #"
+	const commentSubstring = "AgentDeck auto-merged PR #"
 	found := false
 	for _, c := range comments {
 		if strings.Contains(c.Body, commentSubstring) {

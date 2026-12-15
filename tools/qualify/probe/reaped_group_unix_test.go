@@ -10,10 +10,10 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 )
 
 func startStrangerGroup(t *testing.T) int {

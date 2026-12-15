@@ -180,7 +180,7 @@ func (o SSHOptions) MarshalJSON() ([]byte, error) {
 // ddMissingMessage is the line the remote guard writes to standard
 // error, and the only line it writes, when the remote host has no dd
 // on PATH.
-const ddMissingMessage = "sortie: dd is required on the remote host to receive environment variables"
+const ddMissingMessage = "agentdeck: dd is required on the remote host to receive environment variables"
 
 // completionMarkerName is the shell variable the preamble assigns last
 // and the import step tests, so a preamble that arrives incomplete
@@ -188,7 +188,7 @@ const ddMissingMessage = "sortie: dd is required on the remote host to receive e
 // marker assignment would overwrite the carried value, and a preamble
 // truncated just after that carried assignment would satisfy the test
 // the marker exists to fail. [IsReservedEnvName] reports it.
-const completionMarkerName = "_sortie_complete"
+const completionMarkerName = "_agentdeck_complete"
 
 // SSHLaunch is the SSH invocation arguments and, when the launch
 // carries environment variables, the standard input preamble the
@@ -290,13 +290,13 @@ var supervisor string
 func supervisedAgent(agent string, grace time.Duration, barrier string) string {
 	hold := ""
 	if barrier != "" {
-		hold = "sortie_hold_barrier " + shellQuote(exitBarrierPath(barrier)) + "\n"
+		hold = "agentdeck_hold_barrier " + shellQuote(exitBarrierPath(barrier)) + "\n"
 	}
 	return "{\n" + supervisor +
-		"sortie_agent() {\n" + agent + "\n}\n" +
+		"agentdeck_agent() {\n" + agent + "\n}\n" +
 		hold +
-		`sortie_start_agent sortie_agent "$@"` + "\n" +
-		"sortie_supervise " + strconv.Itoa(wholeSeconds(grace)) + "\n}"
+		`agentdeck_start_agent agentdeck_agent "$@"` + "\n" +
+		"agentdeck_supervise " + strconv.Itoa(wholeSeconds(grace)) + "\n}"
 }
 
 // shellBlanks holds the trailing characters a POSIX shell either
@@ -425,7 +425,7 @@ func BuildSSHLaunch(host, workspacePath, remoteCommand string, agentArgs []strin
 
 	panicOnBadEnvName(opts.Env, "Env")
 
-	preamble := "unset _sortie_env && export " + strings.Join(envAssignments(opts.Env), " ") + " && " + completionMarkerName + "=1"
+	preamble := "unset _agentdeck_env && export " + strings.Join(envAssignments(opts.Env), " ") + " && " + completionMarkerName + "=1"
 
 	remoteCmd := strings.Join([]string{
 		"cd", "--", shellQuote(workspacePath), "&&", ddGuard, "&&", importStep(len(preamble)), "&&", agent,
@@ -456,7 +456,7 @@ func buildForwardedLaunch(sshOpts []string, workspacePath, agent string, opts SS
 // remote shell's own positional parameters.
 func forwardPreamble(static []EnvVar, late LatePreamble) string {
 	var b strings.Builder
-	b.WriteString("unset _sortie_env")
+	b.WriteString("unset _agentdeck_env")
 	if len(static)+len(late.Env) > 0 {
 		b.WriteString(" && export ")
 		b.WriteString(strings.Join(envAssignments(append(slices.Clone(static), late.Env...)), " "))
@@ -502,12 +502,12 @@ const ddGuard = "{ command -v dd >/dev/null 2>&1 || { echo '" + ddMissingMessage
 
 // readyMarker tells [SSHLaunch.WatchStderr] that ssh has said everything it
 // will about the forward.
-const readyMarker = "sortie: remote shell ready"
+const readyMarker = "agentdeck: remote shell ready"
 
 const readyStep = "printf '%s\\n' '" + readyMarker + "' >&2"
 
 func importStep(count int) string {
-	return fmt.Sprintf(`unset %[1]s && _sortie_env=$(dd bs=1 count=%[2]d 2>/dev/null) && eval "$_sortie_env" && [ "${%[1]s-}" = 1 ]`, completionMarkerName, count)
+	return fmt.Sprintf(`unset %[1]s && _agentdeck_env=$(dd bs=1 count=%[2]d 2>/dev/null) && eval "$_agentdeck_env" && [ "${%[1]s-}" = 1 ]`, completionMarkerName, count)
 }
 
 // Format implements [fmt.Formatter], redacting the unexported

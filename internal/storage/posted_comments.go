@@ -4,7 +4,7 @@ import (
 	"context"
 )
 
-// PostedCommentStore records the identity of each tracker comment Sortie
+// PostedCommentStore records the identity of each tracker comment AgentDeck
 // posts, per issue.
 //
 // AddPostedComment records the pair; a pair already recorded is ignored and

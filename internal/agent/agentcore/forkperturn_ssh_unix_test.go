@@ -16,14 +16,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
-const ddMissingMessage = "sortie: dd is required on the remote host to receive environment variables"
+const ddMissingMessage = "agentdeck: dd is required on the remote host to receive environment variables"
 
 func TestForkPerTurnSession_SSH_CarriesEnvironmentVariable(t *testing.T) {
 	tmpDir := t.TempDir()
@@ -31,7 +31,7 @@ func TestForkPerTurnSession_SSH_CarriesEnvironmentVariable(t *testing.T) {
 
 	sshPath := newStandIn(t, true, agenttest.SSHForwardSilent)
 
-	const carriedName = "SORTIE_FORKPERTURN_TEST_CARRY"
+	const carriedName = "AGENTDECK_FORKPERTURN_TEST_CARRY"
 	const carriedValue = "carried-value-forkperturn"
 	t.Setenv(carriedName, carriedValue)
 
@@ -108,7 +108,7 @@ func TestForkPerTurnSession_SSH_NoDDEndsAsPortExitNotAgentNotFound(t *testing.T)
 
 	sshPath := newStandIn(t, false, agenttest.SSHForwardSilent)
 
-	const carriedName = "SORTIE_FORKPERTURN_TEST_CARRY_NODD"
+	const carriedName = "AGENTDECK_FORKPERTURN_TEST_CARRY_NODD"
 	t.Setenv(carriedName, "some-value")
 
 	agentScript := agenttest.WriteScript(t, agentDir, "agent.sh", "echo should-not-run\n")

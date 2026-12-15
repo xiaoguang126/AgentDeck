@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestRunOutcomeOf(t *testing.T) {

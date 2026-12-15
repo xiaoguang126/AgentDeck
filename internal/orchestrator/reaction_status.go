@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // Reasons a pending reaction waits for its next check.

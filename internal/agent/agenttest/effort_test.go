@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func effortProbeFrom(carry func(level string, verification, resumed bool, turn int) string) EffortProbe {

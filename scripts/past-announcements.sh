@@ -1,5 +1,5 @@
 #!/bin/sh
-# Print the announcements of the latest published Sortie releases, newest first.
+# Print the announcements of the latest published AgentDeck releases, newest first.
 # A release body is the announcement followed by the footer GoReleaser appends;
 # releases whose body is still a commit list are skipped.
 #

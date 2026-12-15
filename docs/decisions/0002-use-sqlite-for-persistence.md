@@ -8,7 +8,7 @@ decision-makers: Serghei Iakovlev
 
 ## Context and Problem Statement
 
-The orchestrator must persist retry queues, session metadata, workspace registry, token accounting, and run history across process restarts. [The Symphony spec](https://github.com/openai/symphony/blob/main/SPEC.md) uses in-memory state with no persistent database, accepting that this data is lost on restart. Sortie corrects this.
+The orchestrator must persist retry queues, session metadata, workspace registry, token accounting, and run history across process restarts. [The Symphony spec](https://github.com/openai/symphony/blob/main/SPEC.md) uses in-memory state with no persistent database, accepting that this data is lost on restart. AgentDeck corrects this.
 
 The persistence layer must operate without external dependencies, match the orchestrator's single-authority write pattern, and remain inspectable with standard tooling.
 
@@ -29,7 +29,7 @@ The persistence layer must operate without external dependencies, match the orch
 
 Chosen option: **SQLite in WAL mode**, because it provides durable state with zero external dependencies while matching the orchestrator's single-writer pattern.
 
-SQLite in WAL mode provides concurrent reads with a single writer. The entire state lives in a single file scoped to the project directory (derived from the `WORKFLOW.md` location), not alongside the binary. The default path is `.sortie.db` in the same directory as the workflow file. This ensures per-project isolation (different projects never share state) and avoids permission errors when the binary is installed in a system directory like `/usr/local/bin/`. There is no external database to provision and no network dependency.
+SQLite in WAL mode provides concurrent reads with a single writer. The entire state lives in a single file scoped to the project directory (derived from the `WORKFLOW.md` location), not alongside the binary. The default path is `.agentdeck.db` in the same directory as the workflow file. This ensures per-project isolation (different projects never share state) and avoids permission errors when the binary is installed in a system directory like `/usr/local/bin/`. There is no external database to provision and no network dependency.
 
 Go has mature SQLite bindings: `modernc.org/sqlite` (pure Go, no CGo) provides full SQLite functionality without a C toolchain on the build host.
 

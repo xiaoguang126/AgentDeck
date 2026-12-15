@@ -4,8 +4,8 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/sortie-ai/sortie/internal/logging"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // identifiesPass reports whether a rule and chain together identify a pass.

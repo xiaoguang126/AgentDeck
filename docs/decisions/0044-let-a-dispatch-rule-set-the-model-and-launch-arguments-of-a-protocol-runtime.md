@@ -14,7 +14,7 @@ The gap also blocked the retirement of hand-written kinds. A removed kind's conf
 
 The protocol bounds the answer. It selects a model only through a session option of its `model` category, which a client may set at any point in a session, and a model change may change the reasoning levels the session offers. It offers no session option for tool allow and deny rules, and no runtime measured lists one, so tool rules reach a runtime only through its launch.
 
-What may a rule change in the launch, and how does its value combine with the top-level one? What does a continued session run, how does the value reach an SSH launch, what does `sortie validate` check offline, how does a model-scoped usage-limit hold apply, and how does a retired kind's rule convert?
+What may a rule change in the launch, and how does its value combine with the top-level one? What does a continued session run, how does the value reach an SSH launch, what does `agentdeck validate` check offline, how does a model-scoped usage-limit hold apply, and how does a retired kind's rule convert?
 
 ## Decision Drivers
 
@@ -39,17 +39,17 @@ Chosen option: **model through the protocol's session option, launch arguments a
 
 ### The model
 
-`agent-client-protocol.model` selects the model. Each time a session opens, created or continued, Sortie sets the first option the runtime lists under the protocol's `model` category to that exact value. It does so after `config_options`, because a named agent an entry selects can carry a model of its own, and the rule's model must be the one that runs. It does so before `effort`, because a model change can change the reasoning levels the session offers.
+`agent-client-protocol.model` selects the model. Each time a session opens, created or continued, AgentDeck sets the first option the runtime lists under the protocol's `model` category to that exact value. It does so after `config_options`, because a named agent an entry selects can carry a model of its own, and the rule's model must be the one that runs. It does so before `effort`, because a model change can change the reasoning levels the session offers.
 
-- When the runtime lists a model option that offers the value, Sortie sets it.
+- When the runtime lists a model option that offers the value, AgentDeck sets it.
 - When the runtime lists a model option that does not offer the value, refuses the request, leaves it unanswered or reports another value current, the session start fails with an error that names which of these happened and carries the runtime's reason when it gives one. A hold and a cost that name a model must name the one that runs.
-- When the runtime lists no model option, Sortie logs one warning and the session runs the model its launch selects. The operator then writes the model in `args`, and `model` still scopes the hold.
+- When the runtime lists no model option, AgentDeck logs one warning and the session runs the model its launch selects. The operator then writes the model in `args`, and `model` still scopes the hold.
 
 `config_options` keeps refusing the `model` category, so the model has one carrier (driver 5). An absent, null or empty `model` sets nothing.
 
 ### The launch arguments
 
-`agent-client-protocol.args` is a list of strings appended after the command the kind launches, on every launch of the kind, local or over SSH, credential verification included. It carries tool rules and any switch a runtime takes only at launch. Each element is one argument and is taken as written. Nothing splits it, `~` is not expanded, and no `$VAR` reference resolves, as in `agent.command`, because both hold the same thing, the runtime's own invocation. The program stays with the default kind's `agent.command`. Sortie never interprets an element, so the list names no switch (driver 4).
+`agent-client-protocol.args` is a list of strings appended after the command the kind launches, on every launch of the kind, local or over SSH, credential verification included. It carries tool rules and any switch a runtime takes only at launch. Each element is one argument and is taken as written. Nothing splits it, `~` is not expanded, and no `$VAR` reference resolves, as in `agent.command`, because both hold the same thing, the runtime's own invocation. The program stays with the default kind's `agent.command`. AgentDeck never interprets an element, so the list names no switch (driver 4).
 
 The name follows the block's existing pairing of a launch's parts. `env` already sits in the block for the launch environment, and `args` is the established name for the arguments that follow a program.
 
@@ -75,7 +75,7 @@ Over SSH the list is appended element by element after the command, each element
 
 ### Offline validation
 
-`sortie validate` checks the shape of `args` only. It is a list of strings with no empty element. `model` keeps its existing type rule. Whether a switch exists or a model id is valid is not knowable offline. The runtime decides at session start, and on a runtime that lists a model option a value it does not offer fails the start visibly there, which takes the place of an offline check.
+`agentdeck validate` checks the shape of `args` only. It is a list of strings with no empty element. `model` keeps its existing type rule. Whether a switch exists or a model id is valid is not knowable offline. The runtime decides at session start, and on a runtime that lists a model option a value it does not offer fails the start visibly there, which takes the place of an offline check.
 
 ### The usage-limit hold
 
@@ -89,7 +89,7 @@ The converted command is the runtime's protocol invocation alone, and the switch
 
 0031 (Let a Dispatch Rule Carry the Settings of the Agent Kind It Selects) is kept on its main points. `agent.command` belongs to the default kind alone, a rule's block still cannot hold a command, and the overlay rules are unchanged. This record brings `agent-client-protocol.model` into line with that record's single meaning of `model`, a string handed to the runtime as written. It extends to `model` the one exception that meaning makes for `effort`. On a kind that sets the value through the runtime's session configuration, a continued session with no value set runs the one its runtime holds for it, and the kind logs that value when the session opens. It revises one point. 0031 stated that a removed kind's rule block converts with its kind, yet a rule cannot hold a command, so a conversion that changed the command failed the load. Such a block now converts into the rule's `model` and `args`.
 
-0030 (Keep Both Kinds Registered and Retire a Hand-Written One Only at Parity) is revised on one point. It rejected a model applied through the protocol's session configuration, because no such value is verifiable offline, and it confirmed that no typed setting reaches the `model` category. A model chosen per rule and a continued session that runs it are drivers it did not weigh, and a model the runtime refuses now fails the start visibly, which answers the offline objection the way that record answered it for the reasoning level. It is kept on the rest. The invocation stays one opaque command, and the kind gains no field that names a runtime's switch, because `args` is a list of opaque strings Sortie never interprets.
+0030 (Keep Both Kinds Registered and Retire a Hand-Written One Only at Parity) is revised on one point. It rejected a model applied through the protocol's session configuration, because no such value is verifiable offline, and it confirmed that no typed setting reaches the `model` category. A model chosen per rule and a continued session that runs it are drivers it did not weigh, and a model the runtime refuses now fails the start visibly, which answers the offline objection the way that record answered it for the reasoning level. It is kept on the rest. The invocation stays one opaque command, and the kind gains no field that names a runtime's switch, because `args` is a list of opaque strings AgentDeck never interprets.
 
 ### Considered Options in Detail
 
@@ -115,7 +115,7 @@ The converted command is the runtime's protocol invocation alone, and the switch
 
 - The meaning of `model` widens. A workflow that set it for the hold alone now also selects that model at every session open. That is harmless when it equals the model the launch selects, as the documented setup prescribes. A value the runtime does not offer now fails the start. Such a value never named the model that ran, so the hold and the cost recorded under it were already wrong, and the failure names the value to correct.
 - A rule restates the whole argument list to change one switch.
-- Whether a switch is valid is the runtime's to judge, not Sortie's. A mistyped switch surfaces at launch, never offline.
+- Whether a switch is valid is the runtime's to judge, not AgentDeck's. A mistyped switch surfaces at launch, never offline.
 - A runtime that renames its model ids or shrinks its catalog between launches fails a start whose `model` names a dropped id.
 
 ## Confirmation
@@ -124,6 +124,6 @@ The converted command is the runtime's protocol invocation alone, and the switch
 2. A `model` that a listed model option does not offer, or a model request the runtime refuses, leaves unanswered or answers with another current value, fails the session start with an error that names which of these happened and carries the runtime's reason when it gives one. A runtime that lists no model option draws one warning and the session starts.
 3. `args` appears after the command in local, SSH and credential-verification launches, one argument per element locally and one quoted word per element over SSH, for both forms of `agent.command`, with no `$VAR` resolved.
 4. A rule's empty `args` clears the inherited arguments, and a rule's `args` replaces the inherited list whole.
-5. `sortie validate` reports an `args` that is not a list of strings or that holds an empty element.
+5. `agentdeck validate` reports an `args` that is not a list of strings or that holds an empty element.
 6. A workflow whose rule on a retired kind overrides the model and the tool keys loads after conversion. The top-level switches sit in the top-level `args`, the rule's settings in its `model` and `args`, and no switch appears twice in a launch.
 7. `config_options` still never reaches an option under the `model` category.

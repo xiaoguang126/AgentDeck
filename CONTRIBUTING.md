@@ -1,12 +1,12 @@
-# Contributing to Sortie
+# Contributing to AgentDeck
 
-Sortie turns issue tracker tickets into autonomous coding agent sessions - a single Go binary that orchestrates workspaces, retries, and state reconciliation for AI coding agents. The full picture is in the [README](README.md).
+AgentDeck turns issue tracker tickets into autonomous coding agent sessions - a single Go binary that orchestrates workspaces, retries, and state reconciliation for AI coding agents. The full picture is in the [README](README.md).
 
 The project follows a spec-first model: [docs/architecture.md](docs/architecture.md) defines every entity, state machine, and validation rule. The implementation conforms to it. This matters because if you are fixing a bug in the orchestrator, the architecture doc tells you what the correct behavior *is*. You do not need to reverse-engineer intent from the code.
 
 ## Finding something to work on
 
-Browse [open issues](https://github.com/sortie-ai/sortie/issues) and look for the labels `good first issue` and `help wanted`. These are curated for newcomers and do not require deep familiarity with the codebase.
+Browse [open issues](https://github.com/xiaoguang126/agentdeck/issues) and look for the labels `good first issue` and `help wanted`. These are curated for newcomers and do not require deep familiarity with the codebase.
 
 If nothing catches your eye, test coverage and documentation fixes are always useful and require no prior discussion:
 
@@ -22,10 +22,10 @@ For larger work - new features, new adapters, architectural changes - open an is
 **Requirements:** Go 1.26.2 (see [go.mod](go.mod)), golangci-lint, gopls, and [lychee](https://github.com/lycheeverse/lychee) for documentation changes.
 
 ```bash
-git clone https://github.com/sortie-ai/sortie.git
-cd sortie
+git clone https://github.com/xiaoguang126/agentdeck.git
+cd agentdeck
 make test    # runs all tests with -race
-make build   # compiles to ./sortie
+make build   # compiles to ./agentdeck
 make lint    # golangci-lint and comment style of changed files
 make fmt     # gofmt + goimports
 make lint-docs  # links and anchors in tracked Markdown files
@@ -70,17 +70,17 @@ A weekly workflow opens a pull request with the refresh and posts to the CI Disc
 Integration tests are gated by environment variables and skip cleanly without them:
 
 ```bash
-SORTIE_JIRA_TEST=1 SORTIE_JIRA_ENDPOINT="..." SORTIE_JIRA_API_KEY="..." \
+AGENTDECK_JIRA_TEST=1 AGENTDECK_JIRA_ENDPOINT="..." AGENTDECK_JIRA_API_KEY="..." \
   make test PKG=./internal/tracker/jira/...
 
-SORTIE_GITHUB_TEST=1 SORTIE_GITHUB_TOKEN="ghp_..." SORTIE_GITHUB_PROJECT="owner/repo" \
+AGENTDECK_GITHUB_TEST=1 AGENTDECK_GITHUB_TOKEN="ghp_..." AGENTDECK_GITHUB_PROJECT="owner/repo" \
   make test PKG=./internal/scm/github/...
 
-SORTIE_CLAUDE_TEST=1 ANTHROPIC_API_KEY="sk-..." \
+AGENTDECK_CLAUDE_TEST=1 ANTHROPIC_API_KEY="sk-..." \
   make test PKG=./internal/agent/claude/...
 ```
 
-GitHub integration tests also accept an optional `SORTIE_GITHUB_ISSUE_ID` variable (a valid issue number in the configured repo) to enable `FetchIssueByID` and `FetchIssueStatesByIDs` test cases.
+GitHub integration tests also accept an optional `AGENTDECK_GITHUB_ISSUE_ID` variable (a valid issue number in the configured repo) to enable `FetchIssueByID` and `FetchIssueStatesByIDs` test cases.
 
 The agent adapters' scripted-model suites also run an SSH variant against a throwaway sshd container. It needs `docker`, `ssh`, and `ssh-keygen` on `PATH` and skips with a reason naming the missing tool otherwise.
 
@@ -147,7 +147,7 @@ If you are unsure whether a change fits, open an issue. A five-minute conversati
 
 ## AI-assisted contributions
 
-Sortie is primarily developed with AI coding agents. Contributions using AI tools are welcome under the same quality bar: the code must be correct, spec-conformant, tested, and reviewed by you before submitting. `make test` and `make lint` must pass - not just "the agent said it works".
+AgentDeck is primarily developed with AI coding agents. Contributions using AI tools are welcome under the same quality bar: the code must be correct, spec-conformant, tested, and reviewed by you before submitting. `make test` and `make lint` must pass - not just "the agent said it works".
 
 Whoever opens the pull request owns it. You are accountable for every line you submit and for its conformance to the conventions, spec, and tests described here, regardless of how the change was produced: by hand, by a teammate, by a contractor, or by an AI agent. We have no preference among those. What we do not accept is "the agent decided" as the explanation for why a change is the way it is. If you cannot explain a change under review, it is not ready to merge. The verification gate is identical for everyone: `make lint` and `make test` pass because you ran them and read the output, not because a tool reported success.
 

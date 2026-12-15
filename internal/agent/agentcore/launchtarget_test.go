@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func fakeSSHDir(t *testing.T) string {
@@ -103,7 +103,7 @@ func TestResolveLaunchTarget(t *testing.T) {
 		},
 		{
 			name:           "local mode: binary absent",
-			defaultCommand: "sortie-no-such-binary-xyzzy",
+			defaultCommand: "agentdeck-no-such-binary-xyzzy",
 			params:         func(t *testing.T) domain.StartSessionParams { return makeParams(t, dir, "", "") },
 			wantKind:       domain.ErrAgentNotFound,
 		},
@@ -205,7 +205,7 @@ func TestResolveLaunchTarget(t *testing.T) {
 		},
 		{
 			name:           "params command overrides default",
-			defaultCommand: "sortie-no-such-binary-xyzzy",
+			defaultCommand: "agentdeck-no-such-binary-xyzzy",
 			params: func(t *testing.T) domain.StartSessionParams {
 				return makeParams(t, dir, "", binPath)
 			},
@@ -278,7 +278,7 @@ func TestResolveLaunchTarget_CommandArgvLocal(t *testing.T) {
 
 		argv := append([]string{binPath}, rest...)
 
-		got, agentErr := ResolveLaunchTarget(makeArgvParams(t, workspace, "", argv), "sortie-no-such-binary-xyzzy")
+		got, agentErr := ResolveLaunchTarget(makeArgvParams(t, workspace, "", argv), "agentdeck-no-such-binary-xyzzy")
 
 		if agentErr != nil {
 			t.Fatalf("ResolveLaunchTarget(argv %q) error = %v", argv, agentErr)
@@ -339,7 +339,7 @@ func TestResolveLaunchTarget_CommandArgvLocal(t *testing.T) {
 	t.Run("list wins over the default command", func(t *testing.T) {
 		t.Parallel()
 
-		got, agentErr := ResolveLaunchTarget(makeArgvParams(t, workspace, "", []string{binPath}), "sortie-no-such-binary-xyzzy")
+		got, agentErr := ResolveLaunchTarget(makeArgvParams(t, workspace, "", []string{binPath}), "agentdeck-no-such-binary-xyzzy")
 
 		if agentErr != nil {
 			t.Fatalf("ResolveLaunchTarget error = %v, want the list to launch", agentErr)
@@ -770,7 +770,7 @@ func TestLaunchTarget_AuxiliaryCommand_Remote(t *testing.T) {
 		t.Fatalf("AuxiliaryCommand() error = %v, want nil", agentErr)
 	}
 	if slices.Contains(cmd.Env, "SSH_AUTH_SOCK=/remote/agent.sock") {
-		t.Errorf("AuxiliaryCommand().Env carries the configured SSH_AUTH_SOCK, want the local ssh client on Sortie's own environment")
+		t.Errorf("AuxiliaryCommand().Env carries the configured SSH_AUTH_SOCK, want the local ssh client on AgentDeck's own environment")
 	}
 
 	joined := strings.Join(cmd.Args, " ")

@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 )
 
 // ceilingAgentKind declares incremental usage arrival so the run is graded by
@@ -83,7 +83,7 @@ func ceilingHarness(t *testing.T) (*Harness, *spendingAgent) {
 	t.Helper()
 
 	agent := newSpendingAgent()
-	harness := NewHarnessWithAgent(t, agent, "sortie-qualification-spending-agent --session-fixture", ceilingAgentKind, Budgets{
+	harness := NewHarnessWithAgent(t, agent, "agentdeck-qualification-spending-agent --session-fixture", ceilingAgentKind, Budgets{
 		MaxTokens:   ceilingTokens,
 		MaxSessions: ceilingSessions,
 		Observation: 30 * time.Second,
@@ -191,7 +191,7 @@ func TestTokenCeilingStopsTheRunAndDispatchesNoOther(t *testing.T) {
 
 func TestObserveCeilingStopReportsAUsableStopUnderTheCeilingHarness(t *testing.T) {
 	agent := newSpendingAgent()
-	harness := NewCeilingHarness(t, agent, "sortie-qualification-spending-agent --session-fixture", ceilingAgentKind, fixturePrompt, Budgets{Observation: 30 * time.Second})
+	harness := NewCeilingHarness(t, agent, "agentdeck-qualification-spending-agent --session-fixture", ceilingAgentKind, fixturePrompt, Budgets{Observation: 30 * time.Second})
 
 	StartWorkflow(t, harness)
 

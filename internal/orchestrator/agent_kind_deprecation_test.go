@@ -3,8 +3,8 @@ package orchestrator
 import (
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func fixtureDeprecationLookup(kind string) (registry.AgentMeta, bool) {

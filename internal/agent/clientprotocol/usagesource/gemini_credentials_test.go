@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 )
 
 const (

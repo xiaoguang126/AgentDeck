@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
 )
 
 // outboundDeliveryTimeout bounds one detached delivery. Shutdown waits

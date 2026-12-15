@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
 )
 
 // Cost states served on running rows. An estimate is exact only in the

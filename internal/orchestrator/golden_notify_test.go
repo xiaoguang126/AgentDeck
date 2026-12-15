@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 var recordGolden = flag.Bool("record-golden", false, "rewrite the golden notification fixtures instead of comparing against them")
@@ -463,9 +463,9 @@ func goldenScenarios() []goldenScenario {
 		scenarios = append(scenarios,
 			goldenScenario{name: name + "_yaml", comments: flags, steps: commentScript()},
 			goldenScenario{name: name + "_env", steps: commentScript(), env: map[string]string{
-				"SORTIE_TRACKER_COMMENTS_ON_DISPATCH":   strconv.FormatBool(flags["on_dispatch"]),
-				"SORTIE_TRACKER_COMMENTS_ON_COMPLETION": strconv.FormatBool(flags["on_completion"]),
-				"SORTIE_TRACKER_COMMENTS_ON_FAILURE":    strconv.FormatBool(flags["on_failure"]),
+				"AGENTDECK_TRACKER_COMMENTS_ON_DISPATCH":   strconv.FormatBool(flags["on_dispatch"]),
+				"AGENTDECK_TRACKER_COMMENTS_ON_COMPLETION": strconv.FormatBool(flags["on_completion"]),
+				"AGENTDECK_TRACKER_COMMENTS_ON_FAILURE":    strconv.FormatBool(flags["on_failure"]),
 			}},
 		)
 	}
@@ -517,10 +517,10 @@ func checkGolden(t *testing.T, name string, got []byte) {
 
 func TestGoldenNotify(t *testing.T) {
 	for _, name := range []string{
-		"SORTIE_TRACKER_COMMENTS_ON_DISPATCH",
-		"SORTIE_TRACKER_COMMENTS_ON_COMPLETION",
-		"SORTIE_TRACKER_COMMENTS_ON_FAILURE",
-		"SORTIE_ENV_FILE",
+		"AGENTDECK_TRACKER_COMMENTS_ON_DISPATCH",
+		"AGENTDECK_TRACKER_COMMENTS_ON_COMPLETION",
+		"AGENTDECK_TRACKER_COMMENTS_ON_FAILURE",
+		"AGENTDECK_ENV_FILE",
 	} {
 		t.Setenv(name, "")
 	}

@@ -1,4 +1,4 @@
-// Package github provides GitHub SCM adapter implementations for Sortie.
+// Package github provides GitHub SCM adapter implementations for AgentDeck.
 // The package includes [GitHubAdapter], which implements [domain.TrackerAdapter]
 // against the GitHub Issues and Labels REST API, and [GitHubCIProvider], which
 // implements [domain.CIStatusProvider] against the GitHub Checks API. Both
@@ -7,7 +7,7 @@
 // [NewGitHubCIProvider] for CI status queries.
 //
 // GitHub has no native workflow states, only open and closed, so the
-// adapter derives Sortie states from labels through
+// adapter derives AgentDeck states from labels through
 // [issuekit.LabelStateModel]. An open issue that carries no configured
 // state label reads no state and is never a candidate; a closed issue
 // reads a terminal state.
@@ -23,13 +23,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/httpkit"
-	"github.com/sortie-ai/sortie/internal/issuekit"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
-	"github.com/sortie-ai/sortie/internal/trackermetrics"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/issuekit"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/trackermetrics"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 func init() {
@@ -142,7 +142,7 @@ func NewGitHubAdapter(config map[string]any) (domain.TrackerAdapter, error) {
 		return nil, &domain.TrackerError{Kind: domain.ErrTrackerPayload, Message: fault.Error()}
 	}
 	if userAgent == "" {
-		userAgent = "sortie/dev"
+		userAgent = "agentdeck/dev"
 	}
 
 	etagCacheSize := 1000

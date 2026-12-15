@@ -4,7 +4,7 @@
 // priority (non-integers become nil), and nil-vs-empty comments
 // semantics. The adapter needs no tracker API, so it is also how a
 // caller hands work to a one-shot run: write the issue to the file,
-// then start Sortie with --once. Registered under kind "file" via an
+// then start AgentDeck with --once. Registered under kind "file" via an
 // init function.
 package file
 
@@ -22,11 +22,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/issuekit"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/trackermetrics"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/issuekit"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/trackermetrics"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 func init() {
@@ -43,7 +43,7 @@ var (
 
 // FileAdapter reads issues from a JSON file and implements
 // [domain.TrackerAdapter]. The file is re-read on each
-// call, so a caller can add or change issues while Sortie runs. State
+// call, so a caller can add or change issues while AgentDeck runs. State
 // mutations via [FileAdapter.TransitionIssue] are stored in an
 // in-memory override map layered on top of disk reads. Overrides are
 // not persisted to disk; they exist only for the lifetime of the

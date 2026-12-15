@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // manyStatusCount is the total number of commit statuses the
@@ -75,20 +75,20 @@ func integrationSCMAdapterConcrete(t *testing.T) *GitLabSCMAdapter {
 	return concrete
 }
 
-// integrationOwnerRepo splits SORTIE_GITLAB_PROJECT at its last "/" into
+// integrationOwnerRepo splits AGENTDECK_GITLAB_PROJECT at its last "/" into
 // the namespace path and the project path. The forge fixture project
 // lives at namespace depth three, so a first-"/" split would cut the
 // namespace segment short.
 func integrationOwnerRepo(t *testing.T) (owner, repo string) {
 	t.Helper()
-	project := requireEnv(t, "SORTIE_GITLAB_PROJECT")
+	project := requireEnv(t, "AGENTDECK_GITLAB_PROJECT")
 	idx := strings.LastIndex(project, "/")
 	if idx < 0 {
-		t.Fatalf("SORTIE_GITLAB_PROJECT=%q must be owner/repo", project)
+		t.Fatalf("AGENTDECK_GITLAB_PROJECT=%q must be owner/repo", project)
 	}
 	owner, repo = project[:idx], project[idx+1:]
 	if owner == "" || repo == "" {
-		t.Fatalf("SORTIE_GITLAB_PROJECT=%q must be owner/repo", project)
+		t.Fatalf("AGENTDECK_GITLAB_PROJECT=%q must be owner/repo", project)
 	}
 	return owner, repo
 }
@@ -108,8 +108,8 @@ func integrationMRIID(t *testing.T, key string) int {
 func TestIntegration_FetchPendingReviews(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	forgeIID := integrationMRIID(t, "SORTIE_GITLAB_MR_IID")
-	draftIID := integrationMRIID(t, "SORTIE_GITLAB_DRAFT_MR_IID")
+	forgeIID := integrationMRIID(t, "AGENTDECK_GITLAB_MR_IID")
+	draftIID := integrationMRIID(t, "AGENTDECK_GITLAB_DRAFT_MR_IID")
 	owner, repo := integrationOwnerRepo(t)
 	adapter := newIntegrationSCMAdapter(t)
 
@@ -140,9 +140,9 @@ const forgeSentinelPath = "forge-sentinel.txt"
 func TestIntegration_FetchBotReviewComments(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	forgeIID := integrationMRIID(t, "SORTIE_GITLAB_MR_IID")
-	botUsername := optionalEnv(t, "SORTIE_GITLAB_BOT_USERNAME")
-	humanUsername := optionalEnv(t, "SORTIE_GITLAB_HUMAN_USERNAME")
+	forgeIID := integrationMRIID(t, "AGENTDECK_GITLAB_MR_IID")
+	botUsername := optionalEnv(t, "AGENTDECK_GITLAB_BOT_USERNAME")
+	humanUsername := optionalEnv(t, "AGENTDECK_GITLAB_HUMAN_USERNAME")
 	owner, repo := integrationOwnerRepo(t)
 	adapter := newIntegrationSCMAdapter(t)
 
@@ -206,9 +206,9 @@ func TestIntegration_FetchBotReviewComments(t *testing.T) {
 func TestIntegration_GetReviewDecision(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	forgeIID := integrationMRIID(t, "SORTIE_GITLAB_MR_IID")
-	draftIID := integrationMRIID(t, "SORTIE_GITLAB_DRAFT_MR_IID")
-	conflictIID := integrationMRIID(t, "SORTIE_GITLAB_CONFLICT_MR_IID")
+	forgeIID := integrationMRIID(t, "AGENTDECK_GITLAB_MR_IID")
+	draftIID := integrationMRIID(t, "AGENTDECK_GITLAB_DRAFT_MR_IID")
+	conflictIID := integrationMRIID(t, "AGENTDECK_GITLAB_CONFLICT_MR_IID")
 	owner, repo := integrationOwnerRepo(t)
 	adapter := newIntegrationSCMAdapter(t)
 
@@ -240,9 +240,9 @@ func TestIntegration_GetReviewDecision(t *testing.T) {
 func TestIntegration_GetMergeability(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	forgeIID := integrationMRIID(t, "SORTIE_GITLAB_MR_IID")
-	draftIID := integrationMRIID(t, "SORTIE_GITLAB_DRAFT_MR_IID")
-	conflictIID := integrationMRIID(t, "SORTIE_GITLAB_CONFLICT_MR_IID")
+	forgeIID := integrationMRIID(t, "AGENTDECK_GITLAB_MR_IID")
+	draftIID := integrationMRIID(t, "AGENTDECK_GITLAB_DRAFT_MR_IID")
+	conflictIID := integrationMRIID(t, "AGENTDECK_GITLAB_CONFLICT_MR_IID")
 	owner, repo := integrationOwnerRepo(t)
 	adapter := newIntegrationSCMAdapter(t)
 
@@ -330,8 +330,8 @@ func TestIntegration_GetMergeability(t *testing.T) {
 func TestIntegration_GetCIStatus(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	forgeIID := integrationMRIID(t, "SORTIE_GITLAB_MR_IID")
-	draftIID := integrationMRIID(t, "SORTIE_GITLAB_DRAFT_MR_IID")
+	forgeIID := integrationMRIID(t, "AGENTDECK_GITLAB_MR_IID")
+	draftIID := integrationMRIID(t, "AGENTDECK_GITLAB_DRAFT_MR_IID")
 	owner, repo := integrationOwnerRepo(t)
 	adapter := newIntegrationSCMAdapter(t)
 
@@ -362,7 +362,7 @@ func TestIntegration_GetCIStatus(t *testing.T) {
 func TestIntegration_FetchCIStatus(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	forgeIID := integrationMRIID(t, "SORTIE_GITLAB_MR_IID")
+	forgeIID := integrationMRIID(t, "AGENTDECK_GITLAB_MR_IID")
 	owner, repo := integrationOwnerRepo(t)
 	adapter := newIntegrationSCMAdapter(t)
 	provider := newIntegrationCIProvider(t, 0)
@@ -414,7 +414,7 @@ func TestIntegration_FetchCIStatus(t *testing.T) {
 func TestIntegration_FetchCIStatus_ManyStatuses(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	sha := optionalEnv(t, "SORTIE_GITLAB_MANY_STATUS_SHA")
+	sha := optionalEnv(t, "AGENTDECK_GITLAB_MANY_STATUS_SHA")
 	provider := newIntegrationCIProvider(t, 50)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -459,7 +459,7 @@ func TestIntegration_FetchCIStatus_ManyStatuses(t *testing.T) {
 func TestIntegration_ListLabelEvents(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	forgeIID := integrationMRIID(t, "SORTIE_GITLAB_MR_IID")
+	forgeIID := integrationMRIID(t, "AGENTDECK_GITLAB_MR_IID")
 	owner, repo := integrationOwnerRepo(t)
 	adapter := newIntegrationSCMAdapter(t)
 
@@ -503,7 +503,7 @@ func TestIntegration_ListLabelEvents(t *testing.T) {
 func TestIntegration_RemoveLabel(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	labelIID := integrationMRIID(t, "SORTIE_GITLAB_LABEL_MR_IID")
+	labelIID := integrationMRIID(t, "AGENTDECK_GITLAB_LABEL_MR_IID")
 	owner, repo := integrationOwnerRepo(t)
 	adapter := integrationSCMAdapterConcrete(t)
 	fixture := newGitLabMergeFixture(t)
@@ -532,9 +532,9 @@ func TestIntegration_RemoveLabel(t *testing.T) {
 
 func TestIntegration_VerifyAutoMergeScopes(t *testing.T) {
 	skipUnlessIntegration(t)
-	// SORTIE_GITLAB_MR_IID is read only as the provisioned-instance
+	// AGENTDECK_GITLAB_MR_IID is read only as the provisioned-instance
 	// marker: this test consumes no seeded object of its own.
-	_ = integrationMRIID(t, "SORTIE_GITLAB_MR_IID")
+	_ = integrationMRIID(t, "AGENTDECK_GITLAB_MR_IID")
 
 	adapter := integrationSCMAdapterConcrete(t)
 
@@ -555,9 +555,9 @@ func TestIntegration_VerifyAutoMergeScopes(t *testing.T) {
 
 func TestIntegration_SCMErrorKinds(t *testing.T) {
 	skipUnlessIntegration(t)
-	// SORTIE_GITLAB_MR_IID is read only as the provisioned-instance
+	// AGENTDECK_GITLAB_MR_IID is read only as the provisioned-instance
 	// marker: this test consumes no seeded object of its own.
-	_ = integrationMRIID(t, "SORTIE_GITLAB_MR_IID")
+	_ = integrationMRIID(t, "AGENTDECK_GITLAB_MR_IID")
 
 	owner, repo := integrationOwnerRepo(t)
 	adapter := newIntegrationSCMAdapter(t)

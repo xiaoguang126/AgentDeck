@@ -9,9 +9,9 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
 )
 
 const sessionDeleteRequestID = 1

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"syscall"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
 )
 
 // livenessChecked reports that remainingRuntime probes the process table.
@@ -38,7 +38,7 @@ func heldLaunches(pids []int) []func() (released bool, cleanupErr error) {
 
 // killHeldGroups sends SIGKILL to the process group of each held launch record
 // whose direct child is among pids. The signal is raw: procutil.Group.Signal
-// and Kill record the exit as Sortie's own stop, which would make a crash
+// and Kill record the exit as AgentDeck's own stop, which would make a crash
 // indistinguishable from a requested shutdown.
 func killHeldGroups(pids []int) error {
 	var errs []error

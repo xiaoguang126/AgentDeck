@@ -64,7 +64,7 @@
 
 ### 3.2 Abstraction Levels
 
-Sortie is organized into these layers:
+AgentDeck is organized into these layers:
 
 1. `Policy Layer` (repo-defined)
    - `WORKFLOW.md` prompt body.

@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // negativeControlMethod names a request in a vendor namespace no
@@ -16,7 +16,7 @@ import (
 // call of a session so an unimplemented continuation method and a
 // broken one are distinguishable by their error codes rather than
 // assumed apart.
-const negativeControlMethod = "_sortie.dev/probe/unimplemented"
+const negativeControlMethod = "_agentdeck.dev/probe/unimplemented"
 
 // continuationMethod is the route continuationProbe takes to continue a session.
 type continuationMethod uint8

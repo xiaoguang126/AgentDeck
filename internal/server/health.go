@@ -3,8 +3,8 @@ package server
 import (
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/sentence"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/sentence"
 )
 
 type stateHealthResponse struct {

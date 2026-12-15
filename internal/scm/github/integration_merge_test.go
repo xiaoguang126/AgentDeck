@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // TestSCMAdapter_MergeFlow_Integration exercises all five auto-merge SCM
@@ -29,21 +29,21 @@ import (
 //
 // Required environment variables:
 //
-//	SORTIE_GITHUB_TEST=1
-//	SORTIE_GITHUB_TOKEN=ghp_... (pull_requests:write + contents:write)
-//	SORTIE_GITHUB_PROJECT=owner/repo
+//	AGENTDECK_GITHUB_TEST=1
+//	AGENTDECK_GITHUB_TOKEN=ghp_... (pull_requests:write + contents:write)
+//	AGENTDECK_GITHUB_PROJECT=owner/repo
 func TestSCMAdapter_MergeFlow_Integration(t *testing.T) {
 	skipUnlessGitHubIntegration(t)
 
-	project := os.Getenv("SORTIE_GITHUB_PROJECT")
+	project := os.Getenv("AGENTDECK_GITHUB_PROJECT")
 	parts := strings.SplitN(project, "/", 2)
 	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
-		t.Fatalf("SORTIE_GITHUB_PROJECT=%q must be owner/repo", project)
+		t.Fatalf("AGENTDECK_GITHUB_PROJECT=%q must be owner/repo", project)
 	}
 	owner, repo := parts[0], parts[1]
 
 	a, err := NewGitHubSCMAdapter(map[string]any{
-		"api_key": os.Getenv("SORTIE_GITHUB_TOKEN"),
+		"api_key": os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 	})
 	if err != nil {
 		t.Fatalf("NewGitHubSCMAdapter: %v", err)
@@ -57,7 +57,7 @@ func TestSCMAdapter_MergeFlow_Integration(t *testing.T) {
 		time.Now().UnixNano(), mfRandomHex(4))
 
 	prNumber := restClient.createMergeFlowBranchAndPR(t, owner, repo, branch,
-		fmt.Sprintf("sortie-scm-adapter-test %s", branch))
+		fmt.Sprintf("agentdeck-scm-adapter-test %s", branch))
 
 	// Register cleanup before any assertion that could call t.Fatal.
 	t.Cleanup(func() {
@@ -240,7 +240,7 @@ type mergeFlowAPIClient struct {
 func newMergeFlowAPIClient(t *testing.T) *mergeFlowAPIClient {
 	t.Helper()
 	return &mergeFlowAPIClient{
-		token:      os.Getenv("SORTIE_GITHUB_TOKEN"),
+		token:      os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 		baseURL:    "https://api.github.com",
 		httpClient: &http.Client{Timeout: 30 * time.Second},
 	}

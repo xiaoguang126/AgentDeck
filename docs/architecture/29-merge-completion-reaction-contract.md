@@ -85,7 +85,7 @@ Not every orchestrator-driven tracker write in the failure model (§14) gets a l
 Every escalation emits the `escalation.merge_completion` event (Section 10.4.7) under every posture. Escalation applies one of three operator-configured postures, matching the mechanism the sibling reaction kinds already use:
 
 - `label` (default): add `escalation_label` (default `needs-human`) to the tracker issue via `TrackerAdapter.AddLabel`. The event reaches only destinations that subscribe to `escalation.merge_completion`, so the issue receives no comment unless a `tracker_comment` entry lists it.
-- `comment` (deprecated): apply no label; the `tracker_comment` destination receives the event through a subscription Sortie synthesizes from this value. The comment keeps posting and a deprecation advisory names the replacement: `escalation: none` plus `escalation.merge_completion` in the events of a `tracker_comment` entry (Section 5.3.10).
+- `comment` (deprecated): apply no label; the `tracker_comment` destination receives the event through a subscription AgentDeck synthesizes from this value. The comment keeps posting and a deprecation advisory names the replacement: `escalation: none` plus `escalation.merge_completion` in the events of a `tracker_comment` entry (Section 5.3.10).
 - `none`: apply no label; the event reaches only destinations subscribed to it.
 
 The event body for a transition escalation is a plain-text message naming the pull request number, the repository, the configured target state, and the number of transition attempts made. For a missing-identifier expiry, the body names the repository, pull request number, elapsed wait, stop reason, configured target state, and manual follow-up, and the `label` posture also emits an operator-facing log carrying the same identifying and manual-action context.
@@ -113,7 +113,7 @@ The pending entry stays pending with the escalation recorded on it, re-enqueued 
 
 While the escalation stands, the entry makes no transition call, applies no action, and appends no run-history row. The escalation ends on any of these facts, and on no other:
 
-- The batched state read finds the issue in a terminal state. It also ends the escalation when it finds the issue missing or outside `tracker.handoff_state`, but only once a direct read of the issue confirms it (Section 8.5 Part B), because the batched read is a listing that can trail Sortie's own handoff write. The outside-handoff case is a person's answer: the pass drops the entry with its counter, so the next run starts the reaction with a fresh budget.
+- The batched state read finds the issue in a terminal state. It also ends the escalation when it finds the issue missing or outside `tracker.handoff_state`, but only once a direct read of the issue confirms it (Section 8.5 Part B), because the batched read is a listing that can trail AgentDeck's own handoff write. The outside-handoff case is a person's answer: the pass drops the entry with its counter, so the next run starts the reaction with a fresh budget.
 - The pull request is missing (`ErrSCMNotFound`). A merged read does not end the escalation, because the pull request has already merged.
 - For a `budget_exhausted` escalation, the ceiling no longer counts the stored tries as spent: this kind counts a counter above `max_retries` as spent. The pass then goes on to the transition as for an entry with no escalation.
 - For a `missing_merge_commit` escalation, the forge reports the merge commit, and the pass goes on to the transition.

@@ -4,7 +4,7 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestResumeBaseline_Observe_CounterReset(t *testing.T) {

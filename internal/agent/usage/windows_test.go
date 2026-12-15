@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 var observedAt = time.Date(2026, 10, 28, 14, 0, 0, 0, time.FixedZone("UTC+3", 3*60*60))

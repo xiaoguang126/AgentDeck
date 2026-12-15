@@ -55,12 +55,12 @@ func TestIsReservedEnvName(t *testing.T) {
 		input string
 		want  bool
 	}{
-		{"completion marker", "_sortie_complete", true},
-		{"preamble scratch name", "_sortie_env", false},
+		{"completion marker", "_agentdeck_complete", true},
+		{"preamble scratch name", "_agentdeck_env", false},
 		{"ordinary name", "EXAMPLE_TOKEN", false},
 		{"empty", "", false},
-		{"marker with a suffix", "_sortie_complete_x", false},
-		{"marker uppercased", "_SORTIE_COMPLETE", false},
+		{"marker with a suffix", "_agentdeck_complete_x", false},
+		{"marker uppercased", "_AGENTDECK_COMPLETE", false},
 	}
 
 	for _, tt := range tests {

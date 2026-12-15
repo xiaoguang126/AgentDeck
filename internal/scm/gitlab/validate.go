@@ -6,14 +6,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/httpkit"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 // validateConfig checks GitLab-specific configuration constraints and
-// returns diagnostics for the sortie validate pipeline. It does not
+// returns diagnostics for the agentdeck validate pipeline. It does not
 // construct an adapter instance or make network calls.
 func validateConfig(fields registry.TrackerConfigFields) []registry.ValidationDiag {
 	var diags []registry.ValidationDiag
@@ -160,7 +160,7 @@ func validateProject(project string) []registry.ValidationDiag {
 }
 
 // validateAPIKeyHint produces advisory diagnostics for the resolved
-// tracker.api_key. An empty key hints about the SORTIE_GITLAB_TOKEN
+// tracker.api_key. An empty key hints about the AGENTDECK_GITLAB_TOKEN
 // environment variable; a non-empty key surrounded by whitespace is
 // flagged because the key is sent verbatim in the PRIVATE-TOKEN header.
 // There is no token-prefix or token-length check, because the prefix is
@@ -170,18 +170,18 @@ func validateAPIKeyHint(apiKey string) []registry.ValidationDiag {
 	trimmed := strings.TrimSpace(apiKey)
 
 	if trimmed == "" {
-		if os.Getenv("SORTIE_GITLAB_TOKEN") != "" {
+		if os.Getenv("AGENTDECK_GITLAB_TOKEN") != "" {
 			return []registry.ValidationDiag{{
 				Severity: "warning",
-				Check:    "tracker.api_key.sortie_gitlab_token_hint",
-				Message:  "tracker.api_key is empty but SORTIE_GITLAB_TOKEN environment variable is set; consider using api_key: $SORTIE_GITLAB_TOKEN",
+				Check:    "tracker.api_key.agentdeck_gitlab_token_hint",
+				Message:  "tracker.api_key is empty but AGENTDECK_GITLAB_TOKEN environment variable is set; consider using api_key: $AGENTDECK_GITLAB_TOKEN",
 			}}
 		}
 
 		return []registry.ValidationDiag{{
 			Severity: "warning",
-			Check:    "tracker.api_key.sortie_gitlab_token_missing",
-			Message:  "tracker.api_key is empty and SORTIE_GITLAB_TOKEN environment variable is not set",
+			Check:    "tracker.api_key.agentdeck_gitlab_token_missing",
+			Message:  "tracker.api_key is empty and AGENTDECK_GITLAB_TOKEN environment variable is not set",
 		}}
 	}
 

@@ -1266,8 +1266,8 @@ func TestBuildDispatchConfig_StageAccepted(t *testing.T) {
 		},
 		{
 			name:       "stage value with an environment reference stays literal",
-			raw:        dispatchRaw("", stagedRule("r", "$SORTIE_STAGE_LABEL_NEVER_SET")),
-			wantStages: []string{"$SORTIE_STAGE_LABEL_NEVER_SET"},
+			raw:        dispatchRaw("", stagedRule("r", "$AGENTDECK_STAGE_LABEL_NEVER_SET")),
+			wantStages: []string{"$AGENTDECK_STAGE_LABEL_NEVER_SET"},
 			wantCatch:  []bool{false},
 		},
 		{
@@ -1354,7 +1354,7 @@ func TestRuleSettingsKeys_StageIsARuleKey(t *testing.T) {
 func TestResolveRuleBlockEnvRefs_LeavesStageLiteral(t *testing.T) {
 	t.Parallel()
 
-	const literal = "$SORTIE_STAGE_LABEL_NEVER_SET"
+	const literal = "$AGENTDECK_STAGE_LABEL_NEVER_SET"
 	raw := map[string]any{"dispatch": map[string]any{"rules": []any{
 		map[string]any{"name": "r", "stage": literal, "kind-a": map[string]any{"model": literal}},
 	}}}

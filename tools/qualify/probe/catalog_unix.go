@@ -19,20 +19,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/launchtest"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/launchtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 
-	"github.com/sortie-ai/sortie/tools/qualify/e2e"
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/e2e"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 )
 
 // probeStartedMarker is the file every probe executable creates. It
 // attests to a file, not execution: a runtime could create it without
 // running the script, so awaitProbeExecution is used where that matters.
-const probeStartedMarker = "sortie-probe-started"
+const probeStartedMarker = "agentdeck-probe-started"
 
 // The three probe executables' script bodies: failing exits non-zero
 // immediately, cancellation traps SIGINT for a graceful exit, and

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // TrackerConstructor creates a [domain.TrackerAdapter] from opaque
@@ -431,7 +431,7 @@ const (
 	// header references.
 	MCPDialectMCPServersJSON MCPDialect = "mcp_servers_json"
 
-	// MCPDialectMCPServersJSONAlwaysLoad is mcp_servers_json with Sortie's own
+	// MCPDialectMCPServersJSONAlwaysLoad is mcp_servers_json with AgentDeck's own
 	// member marked "alwaysLoad".
 	MCPDialectMCPServersJSONAlwaysLoad MCPDialect = "mcp_servers_json_always_load"
 
@@ -445,7 +445,7 @@ const (
 )
 
 // DeliversTools reports whether a kind declaring this dialect can reach
-// Sortie's tool server. It is true for every dialect but MCPDialectUndeclared
+// AgentDeck's tool server. It is true for every dialect but MCPDialectUndeclared
 // and MCPDialectNone, including a value outside the declared set.
 func (d MCPDialect) DeliversTools() bool {
 	return d != MCPDialectUndeclared && d != MCPDialectNone

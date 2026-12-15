@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 type mcpFakeReporter struct {
@@ -26,20 +26,20 @@ func (f *mcpFakeReporter) Errorf(format string, args ...any) {
 }
 
 const (
-	derivedConfig        = `{"mcpServers":{"sortie-tools":{"alwaysLoad":true,"command":"/usr/bin/sortie","args":["mcp-server"]},"operator-http":{"type":"http","url":"https://ops.example/mcp","headers":{"Authorization":"${SORTIE_MCP_HEADER_1}"}},"operator-stdio":{"command":"/usr/bin/ops","env":{"OPS_TOKEN":"seeded-env-value"}}}}`
-	derivedLiteralHeader = `{"mcpServers":{"sortie-tools":{"command":"/usr/bin/sortie","args":["mcp-server"]},"operator-http":{"type":"http","url":"https://ops.example/mcp","headers":{"Authorization":"Bearer seeded-header-value"}},"operator-stdio":{"command":"/usr/bin/ops","env":{"OPS_TOKEN":"seeded-env-value"}}}}`
-	derivedWithDisabled  = `{"mcpServers":{"sortie-tools":{"command":"/usr/bin/sortie","args":["mcp-server"]},"operator-http":{"type":"http","url":"https://ops.example/mcp","headers":{"Authorization":"${SORTIE_MCP_HEADER_1}"}},"operator-stdio":{"command":"/usr/bin/ops","env":{"OPS_TOKEN":"seeded-env-value"}},"disabled-server":{"command":"/usr/bin/off","enabled":false}}}`
+	derivedConfig        = `{"mcpServers":{"agentdeck-tools":{"alwaysLoad":true,"command":"/usr/bin/agentdeck","args":["mcp-server"]},"operator-http":{"type":"http","url":"https://ops.example/mcp","headers":{"Authorization":"${AGENTDECK_MCP_HEADER_1}"}},"operator-stdio":{"command":"/usr/bin/ops","env":{"OPS_TOKEN":"seeded-env-value"}}}}`
+	derivedLiteralHeader = `{"mcpServers":{"agentdeck-tools":{"command":"/usr/bin/agentdeck","args":["mcp-server"]},"operator-http":{"type":"http","url":"https://ops.example/mcp","headers":{"Authorization":"Bearer seeded-header-value"}},"operator-stdio":{"command":"/usr/bin/ops","env":{"OPS_TOKEN":"seeded-env-value"}}}}`
+	derivedWithDisabled  = `{"mcpServers":{"agentdeck-tools":{"command":"/usr/bin/agentdeck","args":["mcp-server"]},"operator-http":{"type":"http","url":"https://ops.example/mcp","headers":{"Authorization":"${AGENTDECK_MCP_HEADER_1}"}},"operator-stdio":{"command":"/usr/bin/ops","env":{"OPS_TOKEN":"seeded-env-value"}},"disabled-server":{"command":"/usr/bin/off","enabled":false}}}`
 
-	headerCarrier = "SORTIE_MCP_HEADER_1=Bearer seeded-header-value"
+	headerCarrier = "AGENTDECK_MCP_HEADER_1=Bearer seeded-header-value"
 	envCarrier    = "OPS_TOKEN=seeded-env-value"
-	acpBody       = `{"servers":[{"name":"sortie-tools","command":"/usr/bin/sortie"},{"name":"operator-http","url":"https://ops.example/mcp","headers":[{"name":"Authorization","value":"Bearer seeded-header-value"}]},{"name":"operator-stdio","command":"/usr/bin/ops","env":[{"name":"OPS_TOKEN","value":"seeded-env-value"}]}]}`
+	acpBody       = `{"servers":[{"name":"agentdeck-tools","command":"/usr/bin/agentdeck"},{"name":"operator-http","url":"https://ops.example/mcp","headers":[{"name":"Authorization","value":"Bearer seeded-header-value"}]},{"name":"operator-stdio","command":"/usr/bin/ops","env":[{"name":"OPS_TOKEN","value":"seeded-env-value"}]}]}`
 )
 
 func codexSurface() MCPLaunchSurface {
 	return MCPLaunchSurface{
 		Args: []string{
-			"-c", `mcp_servers.sortie-tools={command="/usr/bin/sortie", args=["mcp-server"]}`,
-			"-c", `mcp_servers.operator-http={url="https://ops.example/mcp", env_http_headers={"Authorization"="SORTIE_MCP_HEADER_1"}}`,
+			"-c", `mcp_servers.agentdeck-tools={command="/usr/bin/agentdeck", args=["mcp-server"]}`,
+			"-c", `mcp_servers.operator-http={url="https://ops.example/mcp", env_http_headers={"Authorization"="AGENTDECK_MCP_HEADER_1"}}`,
 			"-c", `mcp_servers.operator-stdio={command="/usr/bin/ops", env_vars=["OPS_TOKEN"]}`,
 		},
 		Env: []string{headerCarrier, envCarrier},
@@ -153,7 +153,7 @@ func TestAssertMCPInjection_ServerRules(t *testing.T) {
 		{
 			name:       "acp, header absent from the wire",
 			dialect:    registry.MCPDialectACPSession,
-			surface:    MCPLaunchSurface{Wire: []string{strings.ReplaceAll(acpBody, "Bearer seeded-header-value", "${SORTIE_MCP_HEADER_1}")}},
+			surface:    MCPLaunchSurface{Wire: []string{strings.ReplaceAll(acpBody, "Bearer seeded-header-value", "${AGENTDECK_MCP_HEADER_1}")}},
 			wantSubstr: "not delivered through",
 		},
 		{
@@ -228,9 +228,9 @@ func TestAssertRemoteMCPSurface(t *testing.T) {
 	}
 	headerEnv := refs[0].Env
 
-	declaration := `{"mcpServers":{"sortie-tools":{"type":"http","url":"http://127.0.0.1:41001/mcp","headers":{"Authorization":"Bearer ${SORTIE_TOOL_SERVER_BEARER}"}}}}`
-	cliStdin := fmt.Sprintf("unset _sortie_env && export SORTIE_TOOL_SERVER_BEARER='%s' %s='%s' && set -- '--mcp-config' '%s' && _sortie_complete=1", bearer, headerEnv, header, declaration)
-	sessionNew := fmt.Sprintf(`{"method":"session/new","params":{"mcpServers":[{"type":"http","name":"sortie-tools","headers":[{"name":"Authorization","value":"Bearer %s"}]},{"type":"http","name":"operator-http","headers":[{"name":"Authorization","value":"%s"}]}]}}`, bearer, header)
+	declaration := `{"mcpServers":{"agentdeck-tools":{"type":"http","url":"http://127.0.0.1:41001/mcp","headers":{"Authorization":"Bearer ${AGENTDECK_TOOL_SERVER_BEARER}"}}}}`
+	cliStdin := fmt.Sprintf("unset _agentdeck_env && export AGENTDECK_TOOL_SERVER_BEARER='%s' %s='%s' && set -- '--mcp-config' '%s' && _agentdeck_complete=1", bearer, headerEnv, header, declaration)
+	sessionNew := fmt.Sprintf(`{"method":"session/new","params":{"mcpServers":[{"type":"http","name":"agentdeck-tools","headers":[{"name":"Authorization","value":"Bearer %s"}]},{"type":"http","name":"operator-http","headers":[{"name":"Authorization","value":"%s"}]}]}}`, bearer, header)
 
 	cli := func() RemoteLaunchSurface {
 		return RemoteLaunchSurface{Argv: []string{"-o", "BatchMode=yes", "host", "cd -- '/ws' && claude"}, Stdin: cliStdin}
@@ -238,7 +238,7 @@ func TestAssertRemoteMCPSurface(t *testing.T) {
 	acp := func() RemoteLaunchSurface {
 		return RemoteLaunchSurface{
 			Argv:       []string{"-o", "BatchMode=yes", "host", "cd -- '/ws' && agent --acp"},
-			Stdin:      "unset _sortie_env && set -- && _sortie_complete=1" + sessionNew + "\n",
+			Stdin:      "unset _agentdeck_env && set -- && _agentdeck_complete=1" + sessionNew + "\n",
 			SessionNew: []string{sessionNew},
 		}
 	}
@@ -250,7 +250,7 @@ func TestAssertRemoteMCPSurface(t *testing.T) {
 		wantSubstr string
 	}{
 		{"cli kind", cli(), bearer, ""},
-		{"cli kind without a sortie entry", RemoteLaunchSurface{Argv: cli().Argv, Stdin: strings.Replace(cliStdin, "SORTIE_TOOL_SERVER_BEARER='"+bearer+"' ", "", 1)}, "", ""},
+		{"cli kind without a agentdeck entry", RemoteLaunchSurface{Argv: cli().Argv, Stdin: strings.Replace(cliStdin, "AGENTDECK_TOOL_SERVER_BEARER='"+bearer+"' ", "", 1)}, "", ""},
 		{"acp kind", acp(), bearer, ""},
 		{"configuration path in argv", RemoteLaunchSurface{Argv: append(cli().Argv, "@"+path), Stdin: cliStdin}, bearer, "configuration path on ssh argv"},
 		{"configuration path on stdin", RemoteLaunchSurface{Argv: cli().Argv, Stdin: cliStdin + " @" + path}, bearer, "configuration path on ssh stdin"},
@@ -259,13 +259,13 @@ func TestAssertRemoteMCPSurface(t *testing.T) {
 		{"disabled server on stdin", RemoteLaunchSurface{Argv: cli().Argv, Stdin: cliStdin + " disabled-server"}, bearer, "disabled server name on ssh stdin"},
 		{"stdio env value in argv", RemoteLaunchSurface{Argv: append(cli().Argv, "OPS_TOKEN=seeded-env-value"), Stdin: cliStdin}, bearer, "stdio env value on ssh argv"},
 		{"stdio env value on stdin", RemoteLaunchSurface{Argv: cli().Argv, Stdin: cliStdin + " export OPS_TOKEN='seeded-env-value'"}, bearer, "stdio env value on ssh stdin"},
-		{"bearer in argv", RemoteLaunchSurface{Argv: append(cli().Argv, "--bearer", bearer), Stdin: cliStdin}, bearer, "value for SORTIE_TOOL_SERVER_BEARER found in ssh argv"},
+		{"bearer in argv", RemoteLaunchSurface{Argv: append(cli().Argv, "--bearer", bearer), Stdin: cliStdin}, bearer, "value for AGENTDECK_TOOL_SERVER_BEARER found in ssh argv"},
 		{"header value in argv", RemoteLaunchSurface{Argv: append(cli().Argv, header), Stdin: cliStdin}, bearer, "value for " + headerEnv + " found in ssh argv"},
 		{"header value outside its carrier", RemoteLaunchSurface{Argv: cli().Argv, Stdin: cliStdin + " '" + header + "'"}, bearer, "value for " + headerEnv + " found on ssh stdin outside its late carrier"},
-		{"bearer in the declaration", RemoteLaunchSurface{Argv: cli().Argv, Stdin: strings.Replace(cliStdin, "${SORTIE_TOOL_SERVER_BEARER}", bearer, 1)}, bearer, "value for SORTIE_TOOL_SERVER_BEARER found on ssh stdin outside its late carrier"},
-		{"bearer never carried", RemoteLaunchSurface{Argv: cli().Argv, Stdin: strings.Replace(cliStdin, "SORTIE_TOOL_SERVER_BEARER='"+bearer+"' ", "", 1)}, bearer, "value for SORTIE_TOOL_SERVER_BEARER not delivered as a late carrier"},
+		{"bearer in the declaration", RemoteLaunchSurface{Argv: cli().Argv, Stdin: strings.Replace(cliStdin, "${AGENTDECK_TOOL_SERVER_BEARER}", bearer, 1)}, bearer, "value for AGENTDECK_TOOL_SERVER_BEARER found on ssh stdin outside its late carrier"},
+		{"bearer never carried", RemoteLaunchSurface{Argv: cli().Argv, Stdin: strings.Replace(cliStdin, "AGENTDECK_TOOL_SERVER_BEARER='"+bearer+"' ", "", 1)}, bearer, "value for AGENTDECK_TOOL_SERVER_BEARER not delivered as a late carrier"},
 		{"acp header value as a late carrier", RemoteLaunchSurface{Argv: acp().Argv, Stdin: "export " + headerEnv + "='" + header + "' && " + acp().Stdin, SessionNew: acp().SessionNew}, bearer, "value for " + headerEnv + " found on ssh stdin outside session/new"},
-		{"acp bearer missing from session/new", RemoteLaunchSurface{Argv: acp().Argv, Stdin: acp().Stdin, SessionNew: []string{strings.Replace(sessionNew, "Bearer "+bearer, "Bearer other", 1)}}, bearer, "value for SORTIE_TOOL_SERVER_BEARER not delivered inside session/new"},
+		{"acp bearer missing from session/new", RemoteLaunchSurface{Argv: acp().Argv, Stdin: acp().Stdin, SessionNew: []string{strings.Replace(sessionNew, "Bearer "+bearer, "Bearer other", 1)}}, bearer, "value for AGENTDECK_TOOL_SERVER_BEARER not delivered inside session/new"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

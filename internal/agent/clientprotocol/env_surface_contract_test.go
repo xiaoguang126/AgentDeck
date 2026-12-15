@@ -16,24 +16,24 @@ import (
 const envSurfaceAllowlistFile = "env_surface_contract_test.go"
 
 var envSurfaceOwnedNames = map[string]bool{
-	"SORTIE_CLIENTPROTOCOL_TEST":                  true,
-	"SORTIE_CLIENTPROTOCOL_COMMAND":               true,
-	"SORTIE_CLIENTPROTOCOL_PROFILE":               true,
-	"SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV":        true,
-	"SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV":    true,
-	"SORTIE_CLIENTPROTOCOL_ASKING_COMMAND":        true,
-	"SORTIE_CLIENTPROTOCOL_USER_INSTRUCTIONS":     true,
-	"SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT":        true,
-	"SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH":   true,
-	"SORTIE_CLIENTPROTOCOL_HTTP_TOOLS":            true,
-	"SORTIE_CLIENTPROTOCOL_SSH_COMMAND":           true,
-	"SORTIE_CLIENTPROTOCOL_SSH_INSTALL":           true,
-	"SORTIE_CLIENTPROTOCOL_SPEND_DECLARATION":     true,
-	"SORTIE_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX": true,
-	"SORTIE_CLIENTPROTOCOL_STATUS_CALL":           true,
-	"SORTIE_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER":    true,
-	"SORTIE_CLIENTPROTOCOL_EFFORT":                true,
-	"SORTIE_CLIENTPROTOCOL_CONFIG_OPTION":         true,
+	"AGENTDECK_CLIENTPROTOCOL_TEST":                  true,
+	"AGENTDECK_CLIENTPROTOCOL_COMMAND":               true,
+	"AGENTDECK_CLIENTPROTOCOL_PROFILE":               true,
+	"AGENTDECK_CLIENTPROTOCOL_CREDENTIAL_ENV":        true,
+	"AGENTDECK_CLIENTPROTOCOL_MODEL_BASE_URL_ENV":    true,
+	"AGENTDECK_CLIENTPROTOCOL_ASKING_COMMAND":        true,
+	"AGENTDECK_CLIENTPROTOCOL_USER_INSTRUCTIONS":     true,
+	"AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT":        true,
+	"AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH":   true,
+	"AGENTDECK_CLIENTPROTOCOL_HTTP_TOOLS":            true,
+	"AGENTDECK_CLIENTPROTOCOL_SSH_COMMAND":           true,
+	"AGENTDECK_CLIENTPROTOCOL_SSH_INSTALL":           true,
+	"AGENTDECK_CLIENTPROTOCOL_SPEND_DECLARATION":     true,
+	"AGENTDECK_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX": true,
+	"AGENTDECK_CLIENTPROTOCOL_STATUS_CALL":           true,
+	"AGENTDECK_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER":    true,
+	"AGENTDECK_CLIENTPROTOCOL_EFFORT":                true,
+	"AGENTDECK_CLIENTPROTOCOL_CONFIG_OPTION":         true,
 }
 
 // Matching the selector name alone covers t.Setenv as well as os.Setenv
@@ -60,7 +60,7 @@ func envSurfaceViolations(fset *token.FileSet, file *ast.File) []envSurfaceViola
 		if err != nil {
 			return
 		}
-		if !strings.HasPrefix(value, "SORTIE_") || envSurfaceOwnedNames[value] {
+		if !strings.HasPrefix(value, "AGENTDECK_") || envSurfaceOwnedNames[value] {
 			return
 		}
 		violations = append(violations, envSurfaceViolation{
@@ -119,7 +119,7 @@ func envSurfaceLiterals(file *ast.File) map[string]bool {
 		if err != nil {
 			return true
 		}
-		if strings.HasPrefix(value, "SORTIE_") {
+		if strings.HasPrefix(value, "AGENTDECK_") {
 			found[value] = true
 		}
 		return true
@@ -196,7 +196,7 @@ func TestEnvSurfaceIsTransportNamed(t *testing.T) {
 	// operator-facing message that also carries an owned name. Each needs a
 	// text search or a pinned-text assertion instead.
 
-	t.Run("package directory carries no non-owned SORTIE_ literal", func(t *testing.T) {
+	t.Run("package directory carries no non-owned AGENTDECK_ literal", func(t *testing.T) {
 		t.Parallel()
 
 		violations, _ := scanEnvSurface(t)
@@ -219,8 +219,8 @@ func TestEnvSurfaceIsTransportNamed(t *testing.T) {
 	t.Run("a synthetic owned-set entry with no matching literal fails the staleness direction", func(t *testing.T) {
 		t.Parallel()
 
-		synthetic := map[string]bool{"SORTIE_CLIENTPROTOCOL_NOT_A_REAL_COORDINATE": true}
-		fixtureLiterals := map[string]bool{"SORTIE_CLIENTPROTOCOL_TEST": true}
+		synthetic := map[string]bool{"AGENTDECK_CLIENTPROTOCOL_NOT_A_REAL_COORDINATE": true}
+		fixtureLiterals := map[string]bool{"AGENTDECK_CLIENTPROTOCOL_TEST": true}
 
 		reporter := &envSurfaceFakeReporter{}
 		checkEnvSurfaceOwnedNamesCurrent(reporter, synthetic, fixtureLiterals)
@@ -237,7 +237,7 @@ func TestEnvSurfaceIsTransportNamed(t *testing.T) {
 import "os"
 
 func f() string {
-	v, _ := os.LookupEnv("SORTIE_OTHERKIND_TEST")
+	v, _ := os.LookupEnv("AGENTDECK_OTHERKIND_TEST")
 	return v
 }
 `)
@@ -251,7 +251,7 @@ func f() string {
 
 		violations := envSurfaceScanInline(t, `package fixture
 
-const otherKindGateEnv = "SORTIE_OTHERKIND_TEST"
+const otherKindGateEnv = "AGENTDECK_OTHERKIND_TEST"
 `)
 		if len(violations) != 1 {
 			t.Fatalf("violations = %d, want 1: %v", len(violations), violations)
@@ -263,7 +263,7 @@ const otherKindGateEnv = "SORTIE_OTHERKIND_TEST"
 
 		violations := envSurfaceScanInline(t, `package fixture
 
-const extraGateEnv = "SORTIE_CLIENTPROTOCOL_EXTRA_TEST"
+const extraGateEnv = "AGENTDECK_CLIENTPROTOCOL_EXTRA_TEST"
 `)
 		if len(violations) != 1 {
 			t.Fatalf("violations = %d, want 1: %v", len(violations), violations)
@@ -277,10 +277,10 @@ const extraGateEnv = "SORTIE_CLIENTPROTOCOL_EXTRA_TEST"
 
 import "strings"
 
-const prompt = "Reply with the token SORTIE_AUTH_OK when finished."
+const prompt = "Reply with the token AGENTDECK_AUTH_OK when finished."
 
 func f(output string) bool {
-	return strings.Contains(output, "SORTIE_AUTH_OK")
+	return strings.Contains(output, "AGENTDECK_AUTH_OK")
 }
 `)
 		if len(violations) != 0 {
@@ -296,7 +296,7 @@ func f(output string) bool {
 import "os"
 
 func f() string {
-	name := "SORTIE_OTHERKIND_TEST"
+	name := "AGENTDECK_OTHERKIND_TEST"
 	return os.Getenv(name)
 }
 `)
@@ -313,7 +313,7 @@ func f() string {
 var name string
 
 func f() {
-	name = "SORTIE_OTHERKIND_TEST"
+	name = "AGENTDECK_OTHERKIND_TEST"
 }
 `)
 		if len(violations) != 1 {
@@ -329,7 +329,7 @@ func f() {
 func helper(src string) string { return src }
 
 func f() string {
-	v := helper("SORTIE_OTHERKIND_TEST")
+	v := helper("AGENTDECK_OTHERKIND_TEST")
 	return v
 }
 `)
@@ -343,7 +343,7 @@ func f() string {
 
 		violations := envSurfaceScanInline(t, `package fixture
 
-const otherKindGate = "SORTIE_OTHERKIND_TEST"
+const otherKindGate = "AGENTDECK_OTHERKIND_TEST"
 `)
 		if len(violations) != 1 {
 			t.Fatalf("violations = %d, want 1: %v", len(violations), violations)

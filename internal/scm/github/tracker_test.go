@@ -17,10 +17,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func validConfig(endpoint string) map[string]any {
@@ -1756,7 +1756,7 @@ func TestTransitionIssue_WriteOrder(t *testing.T) {
 func TestCommentIssue_Success(t *testing.T) {
 	t.Parallel()
 
-	const created = `{"id":1234567890123,"node_id":"IC_kwDOA1b2c4wAAAGF","user":{"login":"sortie-bot"},"body":"Hello from Sortie!","created_at":"2026-08-04T12:00:00Z"}`
+	const created = `{"id":1234567890123,"node_id":"IC_kwDOA1b2c4wAAAGF","user":{"login":"agentdeck-bot"},"body":"Hello from AgentDeck!","created_at":"2026-08-04T12:00:00Z"}`
 	const listed = `[{"id":4001,"node_id":"IC_kwDOA1b2c4wAAAAB","user":{"login":"alice"},"body":"Looks good.","created_at":"2026-01-15T10:00:00Z"},` + created + `]`
 
 	var gotBody map[string]string
@@ -1775,15 +1775,15 @@ func TestCommentIssue_Success(t *testing.T) {
 	defer srv.Close()
 
 	a := mustAdapter(t, validConfig(srv.URL))
-	id, err := a.CommentIssue(context.Background(), "42", "Hello from Sortie!")
+	id, err := a.CommentIssue(context.Background(), "42", "Hello from AgentDeck!")
 	if err != nil {
 		t.Fatalf("CommentIssue: %v", err)
 	}
 	if got := requests.Load(); got != 1 {
 		t.Errorf("request count during CommentIssue = %d, want 1", got)
 	}
-	if gotBody["body"] != "Hello from Sortie!" {
-		t.Errorf("request body.body = %q, want %q", gotBody["body"], "Hello from Sortie!")
+	if gotBody["body"] != "Hello from AgentDeck!" {
+		t.Errorf("request body.body = %q, want %q", gotBody["body"], "Hello from AgentDeck!")
 	}
 
 	comments, err := a.FetchIssueComments(context.Background(), "42")

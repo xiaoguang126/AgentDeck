@@ -22,9 +22,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/runstats"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/runstats"
 )
 
 const (
@@ -32,7 +32,7 @@ const (
 	defaultAPIPort = "7678"
 )
 
-const apiDescription = "Read and control a running Sortie orchestrator. The API serves its current state, run history, usage statistics and prices, " +
+const apiDescription = "Read and control a running AgentDeck orchestrator. The API serves its current state, run history, usage statistics and prices, " +
 	"accepts a few operator actions, and streams changes and agent events as they happen.\n\n" +
 	"## Errors\n\n" +
 	"A failed request returns an `error` object with a machine-readable `code` and a human-readable `message`, " +
@@ -600,14 +600,14 @@ func (c *contract) openAPI(routes []apiRoute) ([]byte, error) {
 	out, err := json.MarshalIndent(openAPIDocument{
 		OpenAPI: "3.2.1",
 		Info: openAPIInfo{
-			Title:       "Sortie JSON API",
+			Title:       "AgentDeck JSON API",
 			Description: apiDescription,
 			License:     map[string]any{"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"},
 			Version:     "v1",
 		},
 		Servers: []openAPIServer{{
 			URL:         "http://{host}:{port}",
-			Description: "Your Sortie instance",
+			Description: "Your AgentDeck instance",
 			Variables: map[string]any{
 				"host": map[string]any{"default": defaultAPIHost, "description": "Address the instance listens on"},
 				"port": map[string]any{"default": defaultAPIPort, "description": "Port the instance listens on"},
@@ -618,7 +618,7 @@ func (c *contract) openAPI(routes []apiRoute) ([]byte, error) {
 		Tags:       tags,
 		ExternalDocs: map[string]any{
 			"description": "HTTP API reference",
-			"url":         "https://docs.sortie-ai.com/reference/http-api/",
+			"url":         "https://github.com/xiaoguang126/agentdeck/tree/main/docs/reference/http-api/",
 		},
 	}, "", "  ")
 	return append(out, '\n'), err

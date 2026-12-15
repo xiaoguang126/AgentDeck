@@ -11,14 +11,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
 )
 
 func newTestJiraClient(t *testing.T, baseURL, email, token string) *httpkit.Client {
 	t.Helper()
 	authHeader := "Basic " + base64.StdEncoding.EncodeToString([]byte(email+":"+token))
-	return newJiraClient(baseURL, authHeader, "sortie/test")
+	return newJiraClient(baseURL, authHeader, "agentdeck/test")
 }
 
 func assertClientTrackerErrorKind(t *testing.T, err error, want domain.TrackerErrorKind) {
@@ -69,8 +69,8 @@ func TestClientGet_Success(t *testing.T) {
 	if got := gotHeaders.Get("Content-Type"); got != "" {
 		t.Errorf("Content-Type header = %q, want empty", got)
 	}
-	if got := gotHeaders.Get("User-Agent"); got != "sortie/test" {
-		t.Errorf("User-Agent header = %q, want %q", got, "sortie/test")
+	if got := gotHeaders.Get("User-Agent"); got != "agentdeck/test" {
+		t.Errorf("User-Agent header = %q, want %q", got, "agentdeck/test")
 	}
 }
 
@@ -228,8 +228,8 @@ func TestClientSend_Success(t *testing.T) {
 	if got := gotHeaders.Get("Accept"); got != "application/json" {
 		t.Errorf("Accept header = %q, want application/json", got)
 	}
-	if got := gotHeaders.Get("User-Agent"); got != "sortie/test" {
-		t.Errorf("User-Agent header = %q, want %q", got, "sortie/test")
+	if got := gotHeaders.Get("User-Agent"); got != "agentdeck/test" {
+		t.Errorf("User-Agent header = %q, want %q", got, "agentdeck/test")
 	}
 }
 

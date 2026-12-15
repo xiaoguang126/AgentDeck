@@ -117,8 +117,8 @@ function detailOf(detail: string | undefined): Pick<Station, "detail"> {
 
 const END_DETAIL_VARIES = "varies";
 
-// Sortie records a terminal ending without a merge when an issue closes under an open pull
-// request, so a terminal state's name is true of the end station only when every merge Sortie
+// AgentDeck records a terminal ending without a merge when an issue closes under an open pull
+// request, so a terminal state's name is true of the end station only when every merge AgentDeck
 // records moves the issue into it, which `merge_completion` does and `auto_merge` alone does not.
 // The station's second line is never left empty, so the other stations' details do not read as missing.
 function endDetailOf(config: ConfigResponse): string {

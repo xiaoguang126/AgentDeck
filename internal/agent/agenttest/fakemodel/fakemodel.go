@@ -23,7 +23,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // Usage is the token accounting one answer reports.

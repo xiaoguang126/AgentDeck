@@ -18,14 +18,14 @@ const checkoutRootOffset = "../.."
 
 // wantCheckoutModule is the module path CheckoutRoot requires the resolved
 // directory's go.mod to declare.
-const wantCheckoutModule = "github.com/sortie-ai/sortie"
+const wantCheckoutModule = "github.com/xiaoguang126/agentdeck"
 
 const goModFileName = "go.mod"
 
 // CheckoutRoot returns the checkout root: the tool module root, ascended
 // from the current working directory to the nearest go.mod, joined with
 // checkoutRootOffset. It returns an error unless the resolved directory
-// carries a go.mod declaring github.com/sortie-ai/sortie.
+// carries a go.mod declaring github.com/xiaoguang126/agentdeck.
 func CheckoutRoot() (string, error) {
 	dir, err := os.Getwd()
 	if err != nil {

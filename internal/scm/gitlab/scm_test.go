@@ -12,9 +12,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // scmOwner and scmRepo are the single-segment owner and repo used by every
@@ -231,7 +231,7 @@ func TestNewGitLabSCMAdapter_Defaults(t *testing.T) {
 		}
 	})
 
-	t.Run("user_agent defaults to sortie/dev", func(t *testing.T) {
+	t.Run("user_agent defaults to agentdeck/dev", func(t *testing.T) {
 		t.Parallel()
 
 		fixture := loadFixture(t, "mr_basic.json")
@@ -247,8 +247,8 @@ func TestNewGitLabSCMAdapter_Defaults(t *testing.T) {
 		if _, err := adapter.GetMergeability(context.Background(), testPRNumber, scmOwner, scmRepo); err != nil {
 			t.Fatalf("GetMergeability: unexpected error: %v", err)
 		}
-		if gotUserAgent != "sortie/dev" {
-			t.Errorf("User-Agent = %q, want %q", gotUserAgent, "sortie/dev")
+		if gotUserAgent != "agentdeck/dev" {
+			t.Errorf("User-Agent = %q, want %q", gotUserAgent, "agentdeck/dev")
 		}
 	})
 
@@ -267,7 +267,7 @@ func TestNewGitLabSCMAdapter_Defaults(t *testing.T) {
 		a, err := NewGitLabSCMAdapter(map[string]any{
 			"api_key":    "s3cr3t-token",
 			"endpoint":   srv.URL,
-			"user_agent": "sortie-test/1.0",
+			"user_agent": "agentdeck-test/1.0",
 		})
 		if err != nil {
 			t.Fatalf("NewGitLabSCMAdapter: %v", err)
@@ -279,8 +279,8 @@ func TestNewGitLabSCMAdapter_Defaults(t *testing.T) {
 		if got := gotHeaders.Get("PRIVATE-TOKEN"); got != "s3cr3t-token" {
 			t.Errorf("PRIVATE-TOKEN = %q, want %q", got, "s3cr3t-token")
 		}
-		if got := gotHeaders.Get("User-Agent"); got != "sortie-test/1.0" {
-			t.Errorf("User-Agent = %q, want %q", got, "sortie-test/1.0")
+		if got := gotHeaders.Get("User-Agent"); got != "agentdeck-test/1.0" {
+			t.Errorf("User-Agent = %q, want %q", got, "agentdeck-test/1.0")
 		}
 	})
 

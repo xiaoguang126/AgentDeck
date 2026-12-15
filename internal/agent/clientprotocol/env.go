@@ -4,8 +4,8 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 const envKey = "env"

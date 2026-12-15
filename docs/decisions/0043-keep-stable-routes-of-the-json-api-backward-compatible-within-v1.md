@@ -36,7 +36,7 @@ Chosen option: **Promise additive compatibility for stable routes, with explicit
 
 ### The contract
 
-The contract of a release is `docs/openapi.json` as committed at that release's tag. Every release attaches that file to its GitHub release as an asset named `openapi.json`, with no version in the name. The description of the newest release is therefore at `https://github.com/sortie-ai/sortie/releases/latest/download/openapi.json` and that of any release at `https://github.com/sortie-ai/sortie/releases/download/<tag>/openapi.json`, which is how a client pins a version and compares two.
+The contract of a release is `docs/openapi.json` as committed at that release's tag. Every release attaches that file to its GitHub release as an asset named `openapi.json`, with no version in the name. The description of the newest release is therefore at `https://github.com/xiaoguang126/agentdeck/releases/latest/download/openapi.json` and that of any release at `https://github.com/xiaoguang126/agentdeck/releases/download/<tag>/openapi.json`, which is how a client pins a version and compares two.
 
 The description covers every route under `/api/v1/` and the health routes `/livez` and `/readyz`: methods, path, query, and header parameters, status codes, response bodies, and the error envelope. Events of a `text/event-stream` response are described event by event, so event names and payload schemas are part of the contract exactly as ordinary response bodies are.
 

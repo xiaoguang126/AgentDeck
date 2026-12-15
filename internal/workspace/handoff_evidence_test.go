@@ -28,8 +28,8 @@ func newHandoffEvidenceGitWorkspace(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	handoffEvidenceGit(t, dir, "init")
-	handoffEvidenceGit(t, dir, "config", "user.name", "Sortie Test")
-	handoffEvidenceGit(t, dir, "config", "user.email", "sortie@example.test")
+	handoffEvidenceGit(t, dir, "config", "user.name", "AgentDeck Test")
+	handoffEvidenceGit(t, dir, "config", "user.email", "agentdeck@example.test")
 	if err := os.WriteFile(filepath.Join(dir, "tracked.txt"), []byte("initial\n"), 0o600); err != nil {
 		t.Fatalf("write tracked file: %v", err)
 	}
@@ -152,16 +152,16 @@ func TestHandoffEvidenceDetectsUntrackedContentChange(t *testing.T) {
 	}
 }
 
-func TestHandoffEvidenceExcludesSortieControlFiles(t *testing.T) {
+func TestHandoffEvidenceExcludesAgentDeckControlFiles(t *testing.T) {
 	dir := newHandoffEvidenceGitWorkspace(t)
 	baseline, err := CaptureHandoffEvidenceBaseline(context.Background(), dir)
 	if err != nil {
 		t.Fatalf("CaptureHandoffEvidenceBaseline: %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(dir, ".sortie"), 0o700); err != nil {
-		t.Fatalf("create .sortie: %v", err)
+	if err := os.MkdirAll(filepath.Join(dir, ".agentdeck"), 0o700); err != nil {
+		t.Fatalf("create .agentdeck: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, ".sortie", "state.json"), []byte(`{"turn":1}`), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".agentdeck", "state.json"), []byte(`{"turn":1}`), 0o600); err != nil {
 		t.Fatalf("write control file: %v", err)
 	}
 
@@ -170,7 +170,7 @@ func TestHandoffEvidenceExcludesSortieControlFiles(t *testing.T) {
 		t.Fatalf("CompareHandoffEvidenceBaseline: %v", err)
 	}
 	if change.CommitMoved || change.WorktreeChanged {
-		t.Errorf("change = %+v, want .sortie control files excluded", change)
+		t.Errorf("change = %+v, want .agentdeck control files excluded", change)
 	}
 }
 

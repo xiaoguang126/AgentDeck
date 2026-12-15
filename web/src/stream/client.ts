@@ -2,7 +2,7 @@ import { createStream } from "@/stream/core";
 
 import type { ShowMessage, StreamMessage } from "@/stream/core";
 
-const WORKER_NAME = "sortie-change-stream";
+const WORKER_NAME = "agentdeck-change-stream";
 
 interface Connection {
   disconnect(): void;

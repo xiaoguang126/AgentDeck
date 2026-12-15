@@ -1,13 +1,13 @@
-# PersistentVolumeClaim for the Sortie SQLite database.
+# PersistentVolumeClaim for the AgentDeck SQLite database.
 # SQLite requires exclusive access - ReadWriteOnce is mandatory.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: sortie-data
+  name: agentdeck-data
   labels:
-    app.kubernetes.io/name: sortie
+    app.kubernetes.io/name: agentdeck
     app.kubernetes.io/component: orchestrator
-    app.kubernetes.io/part-of: sortie
+    app.kubernetes.io/part-of: agentdeck
 spec:
   accessModes:
     - ReadWriteOnce

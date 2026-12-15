@@ -13,42 +13,42 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage/sqlite"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage/sqlite"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 
-	_ "github.com/sortie-ai/sortie/internal/agent/mock"
-	_ "github.com/sortie-ai/sortie/internal/scm/github"
+	_ "github.com/xiaoguang126/agentdeck/internal/agent/mock"
+	_ "github.com/xiaoguang126/agentdeck/internal/scm/github"
 )
 
-// skipUnlessGitHubE2E skips the test unless SORTIE_GITHUB_E2E=1 and the
+// skipUnlessGitHubE2E skips the test unless AGENTDECK_GITHUB_E2E=1 and the
 // required credentials are present. Required environment variables:
 //
-//	SORTIE_GITHUB_E2E=1              opt-in gate
-//	SORTIE_GITHUB_TOKEN=ghp_...      PAT with Issues read/write
-//	SORTIE_GITHUB_PROJECT=owner/repo target repository
+//	AGENTDECK_GITHUB_E2E=1              opt-in gate
+//	AGENTDECK_GITHUB_TOKEN=ghp_...      PAT with Issues read/write
+//	AGENTDECK_GITHUB_PROJECT=owner/repo target repository
 //
 // Example invocation:
 //
-//	SORTIE_GITHUB_E2E=1 \
-//	SORTIE_GITHUB_TOKEN=ghp_xxxx \
-//	SORTIE_GITHUB_PROJECT=sortie-ai/sortie-test \
+//	AGENTDECK_GITHUB_E2E=1 \
+//	AGENTDECK_GITHUB_TOKEN=ghp_xxxx \
+//	AGENTDECK_GITHUB_PROJECT=xiaoguang126/agentdeck-test \
 //	go test ./internal/orchestrator/... -run TestGitHubIntegration -v -count=1
 func skipUnlessGitHubE2E(t *testing.T) {
 	t.Helper()
 	if testing.Short() {
 		t.Skip("skipping GitHub E2E test in short mode")
 	}
-	if os.Getenv("SORTIE_GITHUB_E2E") != "1" {
-		t.Skip("skipping GitHub E2E test: set SORTIE_GITHUB_E2E=1")
+	if os.Getenv("AGENTDECK_GITHUB_E2E") != "1" {
+		t.Skip("skipping GitHub E2E test: set AGENTDECK_GITHUB_E2E=1")
 	}
-	if os.Getenv("SORTIE_GITHUB_TOKEN") == "" {
-		t.Skip("skipping GitHub E2E test: SORTIE_GITHUB_TOKEN not set")
+	if os.Getenv("AGENTDECK_GITHUB_TOKEN") == "" {
+		t.Skip("skipping GitHub E2E test: AGENTDECK_GITHUB_TOKEN not set")
 	}
-	if os.Getenv("SORTIE_GITHUB_PROJECT") == "" {
-		t.Skip("skipping GitHub E2E test: SORTIE_GITHUB_PROJECT not set")
+	if os.Getenv("AGENTDECK_GITHUB_PROJECT") == "" {
+		t.Skip("skipping GitHub E2E test: AGENTDECK_GITHUB_PROJECT not set")
 	}
 }
 
@@ -65,13 +65,13 @@ type githubAPIClient struct {
 
 func newGitHubAPIClient(t *testing.T) *githubAPIClient {
 	t.Helper()
-	project := os.Getenv("SORTIE_GITHUB_PROJECT")
+	project := os.Getenv("AGENTDECK_GITHUB_PROJECT")
 	parts := strings.SplitN(project, "/", 2)
 	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
-		t.Fatalf("SORTIE_GITHUB_PROJECT must be owner/repo, got %q", project)
+		t.Fatalf("AGENTDECK_GITHUB_PROJECT must be owner/repo, got %q", project)
 	}
 	return &githubAPIClient{
-		token:      os.Getenv("SORTIE_GITHUB_TOKEN"),
+		token:      os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 		owner:      parts[0],
 		repo:       parts[1],
 		baseURL:    "https://api.github.com",
@@ -205,7 +205,7 @@ func TestGitHubIntegration_FullDispatchCycle(t *testing.T) {
 
 	ghClient := newGitHubAPIClient(t)
 
-	issueTitle := fmt.Sprintf("sortie-e2e-%d", time.Now().UnixNano())
+	issueTitle := fmt.Sprintf("agentdeck-e2e-%d", time.Now().UnixNano())
 	issueNumber := ghClient.createTestIssue(t, issueTitle, []string{"backlog"})
 	t.Cleanup(func() { ghClient.restoreIssueState(t, issueNumber) })
 
@@ -215,8 +215,8 @@ func TestGitHubIntegration_FullDispatchCycle(t *testing.T) {
 	// a YAML decode produces, and the config loader accepts nothing else.
 	trackerCfg := map[string]any{
 		"kind":            "github",
-		"api_key":         os.Getenv("SORTIE_GITHUB_TOKEN"),
-		"project":         os.Getenv("SORTIE_GITHUB_PROJECT"),
+		"api_key":         os.Getenv("AGENTDECK_GITHUB_TOKEN"),
+		"project":         os.Getenv("AGENTDECK_GITHUB_PROJECT"),
 		"active_states":   []any{"backlog", "in-progress"},
 		"terminal_states": []any{"done", "wontfix"},
 		"handoff_state":   "review",

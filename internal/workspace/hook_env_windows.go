@@ -13,7 +13,7 @@ func normalizeEnvKey(key string) string { return strings.ToUpper(key) }
 // allowedEnvKeys lists the parent-process environment variables that
 // hook subprocesses are permitted to inherit on Windows. All other
 // variables are stripped so that secrets are not present in the hook
-// subprocess environment unless explicitly injected via SORTIE_*
+// subprocess environment unless explicitly injected via AGENTDECK_*
 // prefixed vars.
 var allowedEnvKeys = map[string]bool{
 	"PATH":         true,

@@ -3,7 +3,7 @@ package clientprotocol
 import (
 	"strconv"
 
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 const argsKey = "args"

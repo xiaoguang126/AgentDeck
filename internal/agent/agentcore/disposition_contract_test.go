@@ -14,12 +14,12 @@ import (
 // dispositionDomainImportPath is the import path the check resolves the
 // "domain" package qualifier from, per file, rather than assuming the
 // literal identifier "domain".
-const dispositionDomainImportPath = "github.com/sortie-ai/sortie/internal/domain"
+const dispositionDomainImportPath = "github.com/xiaoguang126/agentdeck/internal/domain"
 
 // dispositionAgentcoreImportPath is the import path the check resolves
 // the "agentcore" package qualifier from, so a call to one of the four
 // Emit* helpers is caught regardless of the local import alias.
-const dispositionAgentcoreImportPath = "github.com/sortie-ai/sortie/internal/agent/agentcore"
+const dispositionAgentcoreImportPath = "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 // dispositionForbiddenEventConstants are the five terminal-event
 // constants a package other than agentcore or mock must not assign to
@@ -243,8 +243,8 @@ func TestCheckDispositionContractFile_DetectsViolations(t *testing.T) {
 	const preamble = `package fixture
 
 import (
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 var _ = agentcore.FinalizeTurn
@@ -364,7 +364,7 @@ func TestResolveImportName(t *testing.T) {
 
 	const src = `package fixture
 
-import d "github.com/sortie-ai/sortie/internal/domain"
+import d "github.com/xiaoguang126/agentdeck/internal/domain"
 
 var _ = d.EventNotification
 `

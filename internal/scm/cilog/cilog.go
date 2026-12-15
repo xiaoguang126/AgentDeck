@@ -23,7 +23,7 @@ const (
 	// is no longer capped at the first mebibyte.
 	lineCap = 4096
 
-	lineCutSuffix = " [sortie: line cut]"
+	lineCutSuffix = " [agentdeck: line cut]"
 
 	readChunk = 32 << 10
 )
@@ -121,7 +121,7 @@ func (a *lineAssembler) flushPartial() {
 }
 
 // TailLines returns the last maxLines non-empty sanitized lines of text,
-// joined by line feeds, with no Sortie note; "" when maxLines is not
+// joined by line feeds, with no AgentDeck note; "" when maxLines is not
 // positive. Each line is cut at the same length [Scan] cuts at.
 func TailLines(text string, maxLines int) string {
 	if maxLines <= 0 {

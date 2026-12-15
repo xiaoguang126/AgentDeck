@@ -4,9 +4,9 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol/usagesource"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/usagesource"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
 )
 
 // readJournal reads the session's usage records from the runtime's host. Every

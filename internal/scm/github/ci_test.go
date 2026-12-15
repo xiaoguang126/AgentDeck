@@ -11,8 +11,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func newTestCIProvider(t *testing.T, baseURL string, maxLogLines int) *GitHubCIProvider {
@@ -372,8 +372,8 @@ func TestFetchCIStatus_LogTruncation(t *testing.T) {
 	if !slices.Equal(got[:3], want) {
 		t.Errorf("LogExcerpt head = %q, want %q", got[:3], want)
 	}
-	if last := got[len(got)-1]; last != sortieLastLine {
-		t.Errorf("LogExcerpt last line = %q, want %q", last, sortieLastLine)
+	if last := got[len(got)-1]; last != agentdeckLastLine {
+		t.Errorf("LogExcerpt last line = %q, want %q", last, agentdeckLastLine)
 	}
 }
 

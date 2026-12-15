@@ -1,6 +1,6 @@
 # Jira adapter notes
 
-Notes for a developer changing Sortie's Jira tracker adapter: the decisions it encodes, the places Jira's model does not line up with ours, and the failure modes worth recognizing before you spend a day rediscovering one.
+Notes for a developer changing AgentDeck's Jira tracker adapter: the decisions it encodes, the places Jira's model does not line up with ours, and the failure modes worth recognizing before you spend a day rediscovering one.
 
 Last updated: 2026-10-10
 
@@ -16,11 +16,11 @@ The version doubles as a claim about the deployment, so the constructor cross-ch
 
 The rule keys on the version, not the host. A self-hosted endpoint left at the default version rejects a personal access token exactly the way a Cloud endpoint does, and the remedy is either an `email:token` key or an explicit version. That combination surprises operators often enough that the error message has to name both halves of the remedy.
 
-OAuth is not implemented and should not be. Sortie is a headless background service with no interactive authorization flow and no user-facing callback.
+OAuth is not implemented and should not be. AgentDeck is a headless background service with no interactive authorization flow and no user-facing callback.
 
 ## The offline validator re-decides, it does not re-implement
 
-`sortie validate` must reach the same verdict as construction without a network call or an adapter instance. It does that by calling the constructor's own helpers and reusing its message text, so a fix on one side cannot drift from the other. Two rules are easy to break by accident: an invalid version suppresses the host/version conflict diagnostic, because the constructor never reaches that guard for a version it has already rejected, and the api_key value never appears in a diagnostic message.
+`agentdeck validate` must reach the same verdict as construction without a network call or an adapter instance. It does that by calling the constructor's own helpers and reusing its message text, so a fix on one side cannot drift from the other. Two rules are easy to break by accident: an invalid version suppresses the host/version conflict diagnostic, because the constructor never reaches that guard for a version it has already rejected, and the api_key value never appears in a diagnostic message.
 
 ## Identifiers
 
@@ -34,7 +34,7 @@ Every interpolated project key, state name, and issue key passes through a quote
 
 `tracker.query_filter` is a raw JQL fragment the adapter neither parses nor validates. It is ANDed into the candidate and by-states queries and deliberately left out of the batch state lookups: those issues already passed filtering at dispatch time, and re-applying the filter would make a running session invisible the moment an operator narrowed the fragment.
 
-The fragment is wrapped in parentheses when it is appended, and that is load-bearing rather than tidy. Without them a fragment containing a top-level `OR` binds loosely enough to widen the query past the project and state constraints the adapter just built, and an operator would be selecting issues Sortie was never configured to touch. Parenthesization is the only containment there is, since nothing parses the fragment.
+The fragment is wrapped in parentheses when it is appended, and that is load-bearing rather than tidy. Without them a fragment containing a top-level `OR` binds loosely enough to widen the query past the project and state constraints the adapter just built, and an operator would be selecting issues AgentDeck was never configured to touch. Parenthesization is the only containment there is, since nothing parses the fragment.
 
 ## Field mapping traps
 
@@ -52,7 +52,7 @@ Comments never arrive with a search result. The candidate fetch leaves `Comments
 
 The adapter keeps issue links whose type name equals "Blocks" and whose inward side is present, and builds blocker refs from that inward side. A link carrying only the outward side is skipped, so a dependent issue is never mistaken for a blocker.
 
-The comparison is exact and against a compile-time constant. Rename that link type in Jira and every blocker silently vanishes from the adapter's view, after which blocked issues dispatch as though nothing were blocking them. There is no error and no warning. When an operator reports that Sortie started work on a blocked issue, check the configured name of their link type first, and check which side of the link their instance puts the blocking issue on before changing the extraction.
+The comparison is exact and against a compile-time constant. Rename that link type in Jira and every blocker silently vanishes from the adapter's view, after which blocked issues dispatch as though nothing were blocking them. There is no error and no warning. When an operator reports that AgentDeck started work on a blocked issue, check the configured name of their link type first, and check which side of the link their instance puts the blocking issue on before changing the extraction.
 
 ## Bodies differ by version, and one of them can lose text
 
@@ -78,7 +78,7 @@ Cloud search is cursor based, Server search is offset based, and comments are of
 
 One known weakness: the cursor walk treats an absent cursor as the end of the walk, and the decoder never reports a missing one, so a result set truncated by a dropped cursor is indistinguishable from a complete one. The Linear adapter raises a missing-cursor error in the same situation; this one does not.
 
-The comment change read walks newest first and stops after the first page holding a comment the previous read returned on its newest page. A new comment or an edit on the pages it reads is seen; an edit to a comment older than those pages is not. The issue's `updated` field is no change probe, because Sortie's own writes move it.
+The comment change read walks newest first and stops after the first page holding a comment the previous read returned on its newest page. A new comment or an edit on the pages it reads is seen; an edit to a comment older than those pages is not. The issue's `updated` field is no change probe, because AgentDeck's own writes move it.
 
 ## Rate limits, retries, and errors
 
@@ -94,7 +94,7 @@ Both 401 and 403 classify as auth. A 404 is re-wrapped at the issue and comment 
 
 ## What to verify when you change this adapter
 
-The integration suite is gated on `SORTIE_JIRA_TEST=1` and skips cleanly without it. It needs `SORTIE_JIRA_ENDPOINT`, `SORTIE_JIRA_API_KEY`, and `SORTIE_JIRA_PROJECT`, and optionally an active-states list and a query filter; the credential must be able to transition, comment on, and label an issue in that project.
+The integration suite is gated on `AGENTDECK_JIRA_TEST=1` and skips cleanly without it. It needs `AGENTDECK_JIRA_ENDPOINT`, `AGENTDECK_JIRA_API_KEY`, and `AGENTDECK_JIRA_PROJECT`, and optionally an active-states list and a query filter; the credential must be able to transition, comment on, and label an issue in that project.
 
 Nothing in CI sets an API version, so every live run exercises the Cloud arm at the default version and the Server / Data Center arm has no live coverage anywhere. If you touch that arm, point the suite at a Data Center instance yourself or you are shipping untested code.
 

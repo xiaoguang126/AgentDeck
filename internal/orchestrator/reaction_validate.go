@@ -1,8 +1,8 @@
 package orchestrator
 
 import (
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // ValidateReactionConfigs checks the reaction configuration that the

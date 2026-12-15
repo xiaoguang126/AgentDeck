@@ -9,18 +9,18 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/sortie-ai/sortie/internal/waittest"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 func TestReadDispatchSessionID_FIFOAtRecordPath(t *testing.T) {
 	t.Parallel()
 
 	ws := t.TempDir()
-	if err := os.Mkdir(filepath.Join(ws, workspacekit.SortieDir), 0o750); err != nil {
-		t.Fatalf("Mkdir(.sortie): %v", err)
+	if err := os.Mkdir(filepath.Join(ws, workspacekit.AgentDeckDir), 0o750); err != nil {
+		t.Fatalf("Mkdir(.agentdeck): %v", err)
 	}
-	fifoPath := filepath.Join(ws, workspacekit.SortieDir, dispatchIdentityFile)
+	fifoPath := filepath.Join(ws, workspacekit.AgentDeckDir, dispatchIdentityFile)
 	if err := unix.Mkfifo(fifoPath, 0o600); err != nil {
 		t.Skipf("Mkfifo unavailable in this test environment: %v", err)
 	}

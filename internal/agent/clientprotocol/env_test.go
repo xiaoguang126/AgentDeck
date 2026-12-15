@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 const secretLookingValue = "s3cr3t-token-value"
@@ -29,7 +29,7 @@ func TestEnvSetting(t *testing.T) {
 		{"not a mapping", secretLookingValue, nil, "agent-client-protocol.env.wrong_type"},
 		{"a non-string value", map[string]any{"TOKEN": []any{secretLookingValue}}, nil, "agent-client-protocol.env.wrong_type"},
 		{"an invalid name", map[string]any{"1BAD": secretLookingValue}, nil, "agent-client-protocol.env.invalid_name"},
-		{"a reserved name", map[string]any{"_sortie_complete": secretLookingValue}, nil, "agent-client-protocol.env.invalid_name"},
+		{"a reserved name", map[string]any{"_agentdeck_complete": secretLookingValue}, nil, "agent-client-protocol.env.invalid_name"},
 	}
 
 	for _, tt := range tests {
@@ -101,7 +101,7 @@ func TestSettingFaultsReachValidateAndSessionStart(t *testing.T) {
 			adapter, _ := NewClientProtocolAdapter()
 			_, err := adapter.StartSession(context.Background(), domain.StartSessionParams{
 				WorkspacePath: t.TempDir(),
-				AgentConfig:   domain.AgentConfig{Command: "sortie-never-launched"},
+				AgentConfig:   domain.AgentConfig{Command: "agentdeck-never-launched"},
 				Settings:      tt.settings,
 			})
 			diags := validateConfig(registry.AgentConfigFields{Kind: "agent-client-protocol", Passthrough: tt.settings})

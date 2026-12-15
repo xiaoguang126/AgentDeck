@@ -1,4 +1,4 @@
-module github.com/sortie-ai/sortie
+module github.com/xiaoguang126/agentdeck
 
 go 1.26.2
 

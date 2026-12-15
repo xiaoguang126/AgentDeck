@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
 )
 
 // journalBaseTime anchors the synthetic created_at timestamps used across
@@ -55,7 +55,7 @@ func newTruncatedJournalServer(t *testing.T) *httptest.Server {
 		}
 
 		createdAt := journalBaseTime.Add(time.Duration(page) * time.Second).Format(time.RFC3339)
-		body := fmt.Sprintf(`[{"id":%d,"event":"labeled","actor":{"login":"alice"},"label":{"name":"sortie:review"},"created_at":%q}]`,
+		body := fmt.Sprintf(`[{"id":%d,"event":"labeled","actor":{"login":"alice"},"label":{"name":"agentdeck:review"},"created_at":%q}]`,
 			page, createdAt)
 
 		if page > 1 {
@@ -71,8 +71,8 @@ func TestListLabelEvents_Normalization(t *testing.T) {
 	t.Parallel()
 
 	fixture := `[
-		{"id":1,"event":"labeled","actor":{"login":"alice"},"label":{"name":"Sortie:Review"},"created_at":"2026-01-01T10:00:00Z"},
-		{"id":2,"event":"unlabeled","actor":null,"label":{"name":"sortie:review"},"created_at":"2026-01-01T11:00:00Z"},
+		{"id":1,"event":"labeled","actor":{"login":"alice"},"label":{"name":"AgentDeck:Review"},"created_at":"2026-01-01T10:00:00Z"},
+		{"id":2,"event":"unlabeled","actor":null,"label":{"name":"agentdeck:review"},"created_at":"2026-01-01T11:00:00Z"},
 		{"id":3,"event":"commented","actor":{"login":"bob"},"label":null,"created_at":"2026-01-01T12:00:00Z"},
 		{"id":4,"event":"labeled","actor":{"login":"carol"},"label":{"name":"bug"},"created_at":"2026-01-01T13:00:00Z"}
 	]`
@@ -97,8 +97,8 @@ func TestListLabelEvents_Normalization(t *testing.T) {
 			events[0].ID, events[1].ID, events[2].ID)
 	}
 
-	if events[0].Label != "sortie:review" {
-		t.Errorf("events[0].Label = %q, want %q (lowercased)", events[0].Label, "sortie:review")
+	if events[0].Label != "agentdeck:review" {
+		t.Errorf("events[0].Label = %q, want %q (lowercased)", events[0].Label, "agentdeck:review")
 	}
 	if events[0].Actor != "alice" {
 		t.Errorf("events[0].Actor = %q, want %q", events[0].Actor, "alice")
@@ -193,7 +193,7 @@ func TestListLabelEvents_SinglePageNoLinkHeader(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requestCount.Add(1)
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`[{"id":1,"event":"labeled","actor":{"login":"alice"},"label":{"name":"sortie:review"},"created_at":"2026-01-01T00:00:00Z"}]`))
+		_, _ = w.Write([]byte(`[{"id":1,"event":"labeled","actor":{"login":"alice"},"label":{"name":"agentdeck:review"},"created_at":"2026-01-01T00:00:00Z"}]`))
 	}))
 	defer srv.Close()
 
@@ -278,16 +278,16 @@ func TestRemoveLabel_SendsNoDeleteForAbsentInput(t *testing.T) {
 		wantRequests int
 	}{
 		{"label the pull request lacks", "urgent", 0, 1},
-		{"label with surrounding white space is passed as given", " sortie:review", 0, 1},
+		{"label with surrounding white space is passed as given", " agentdeck:review", 0, 1},
 		{"blank label", "  ", 0, 0},
-		{"missing pull request", "sortie:review", http.StatusNotFound, 1},
+		{"missing pull request", "agentdeck:review", http.StatusNotFound, 1},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			fake := newIssueLabelFake(t, "sortie:review")
+			fake := newIssueLabelFake(t, "agentdeck:review")
 			fake.labelsStatus = tt.labelsStatus
 			adapter := newTestSCMAdapter(t, fake.srv.URL)
 
@@ -309,7 +309,7 @@ func TestListLabelEvents_MalformedTimestampIsPayloadError(t *testing.T) {
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`[{"id":1,"event":"labeled","actor":{"login":"alice"},"label":{"name":"sortie:review"},"created_at":"not-a-timestamp"}]`))
+		_, _ = w.Write([]byte(`[{"id":1,"event":"labeled","actor":{"login":"alice"},"label":{"name":"agentdeck:review"},"created_at":"not-a-timestamp"}]`))
 	}))
 	defer srv.Close()
 
@@ -334,7 +334,7 @@ func TestListLabelEvents_MalformedTimestampOnSkippedEventDoesNotFail(t *testing.
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`[
 			{"id":2,"event":"commented","actor":{"login":"bob"},"label":null,"created_at":"not-a-timestamp"},
-			{"id":1,"event":"labeled","actor":{"login":"alice"},"label":{"name":"sortie:review"},"created_at":"2026-01-01T00:00:00Z"}
+			{"id":1,"event":"labeled","actor":{"login":"alice"},"label":{"name":"agentdeck:review"},"created_at":"2026-01-01T00:00:00Z"}
 		]`))
 	}))
 	defer srv.Close()
@@ -347,7 +347,7 @@ func TestListLabelEvents_MalformedTimestampOnSkippedEventDoesNotFail(t *testing.
 	if len(events) != 1 {
 		t.Fatalf("ListLabelEvents() len = %d, want 1 (the malformed commented event is skipped before its timestamp is parsed)", len(events))
 	}
-	if events[0].Label != "sortie:review" {
-		t.Errorf("events[0].Label = %q, want %q", events[0].Label, "sortie:review")
+	if events[0].Label != "agentdeck:review" {
+		t.Errorf("events[0].Label = %q, want %q", events[0].Label, "agentdeck:review")
 	}
 }

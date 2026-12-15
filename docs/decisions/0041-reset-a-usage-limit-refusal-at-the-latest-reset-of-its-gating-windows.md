@@ -8,7 +8,7 @@ decision-makers: Serghei Iakovlev
 
 ## Context and Problem Statement
 
-When a provider refuses a turn because a usage allowance is exhausted and the refusal carries no reset of its own, Sortie reads the reset from the usage windows the turn-end pull reports. Several windows can be exhausted at once, and the refusal needs one instant at which its hold on new sessions ends.
+When a provider refuses a turn because a usage allowance is exhausted and the refusal carries no reset of its own, AgentDeck reads the reset from the usage windows the turn-end pull reports. Several windows can be exhausted at once, and the refusal needs one instant at which its hold on new sessions ends.
 
 The rule was the earliest future reset among the exhausted windows, so that a later reset belonging to another allowance would not hold a model too long. But provider windows are nested allowances on one account: a request passes only when every window that applies to it has room. With a five-hour and a weekly window both exhausted, the hold ended at the five-hour reset and the next session was refused by the weekly window. A hold covers a whole agent kind or model and held retries re-arm at its release, so one early wake could cost one refused session per held retry. The OpenCode console reports rolling, weekly, and monthly windows that name no model; the earliest rule woke about a month too early there.
 

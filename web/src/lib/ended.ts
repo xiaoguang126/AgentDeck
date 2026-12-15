@@ -37,7 +37,7 @@ export function closingClock(
   return fmtClock(ending ? ending.observed_at : new Date(now));
 }
 
-/** An issue whose newest run today ended with an outcome and which Sortie no longer holds. */
+/** An issue whose newest run today ended with an outcome and which AgentDeck no longer holds. */
 export interface EndedIssue {
   issueId: string;
   identifier: string;

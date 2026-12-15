@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func giteaReviewsAndCommentsHandler(t *testing.T, reviewsFixture, commentsFixture []byte) http.HandlerFunc {
@@ -309,7 +309,7 @@ func TestGiteaSCMFetchBotReviewComments(t *testing.T) {
 		defer srv.Close()
 
 		adapter := mustSCMAdapter(t, srv.URL)
-		got, err := adapter.FetchBotReviewComments(context.Background(), 6, testOwner, testRepo, []string{"sortie-ci-bot"})
+		got, err := adapter.FetchBotReviewComments(context.Background(), 6, testOwner, testRepo, []string{"agentdeck-ci-bot"})
 		if err != nil {
 			t.Fatalf("FetchBotReviewComments: unexpected error: %v", err)
 		}
@@ -320,8 +320,8 @@ func TestGiteaSCMFetchBotReviewComments(t *testing.T) {
 		ids := make(map[string]bool, len(got))
 		for _, c := range got {
 			ids[c.ID] = true
-			if c.Reviewer != "sortie-ci-bot" {
-				t.Errorf("FetchBotReviewComments() comment %q Reviewer = %q, want %q", c.ID, c.Reviewer, "sortie-ci-bot")
+			if c.Reviewer != "agentdeck-ci-bot" {
+				t.Errorf("FetchBotReviewComments() comment %q Reviewer = %q, want %q", c.ID, c.Reviewer, "agentdeck-ci-bot")
 			}
 		}
 		if !ids["review-201"] || !ids["review-202"] {
@@ -354,7 +354,7 @@ func TestGiteaSCMFetchBotReviewComments(t *testing.T) {
 		defer srv.Close()
 
 		adapter := mustSCMAdapter(t, srv.URL)
-		got, err := adapter.FetchBotReviewComments(context.Background(), 6, testOwner, testRepo, []string{"SORTIE-CI-BOT"})
+		got, err := adapter.FetchBotReviewComments(context.Background(), 6, testOwner, testRepo, []string{"AGENTDECK-CI-BOT"})
 		if err != nil {
 			t.Fatalf("FetchBotReviewComments: unexpected error: %v", err)
 		}
@@ -372,7 +372,7 @@ func TestGiteaSCMFetchBotReviewComments(t *testing.T) {
 		defer srv.Close()
 
 		adapter := mustSCMAdapter(t, srv.URL)
-		got, err := adapter.FetchBotReviewComments(context.Background(), 6, testOwner, testRepo, []string{"sortie-ci-bot"})
+		got, err := adapter.FetchBotReviewComments(context.Background(), 6, testOwner, testRepo, []string{"agentdeck-ci-bot"})
 		if err != nil {
 			t.Fatalf("FetchBotReviewComments: unexpected error: %v", err)
 		}
@@ -402,8 +402,8 @@ func TestGiteaSCMFetchBotReviewComments(t *testing.T) {
 		if !ok {
 			t.Fatalf("FetchBotReviewComments() missing bot inline comment %q", "3001")
 		}
-		if botComment.Reviewer != "sortie-ci-bot" {
-			t.Errorf(`comment "3001" Reviewer = %q, want %q`, botComment.Reviewer, "sortie-ci-bot")
+		if botComment.Reviewer != "agentdeck-ci-bot" {
+			t.Errorf(`comment "3001" Reviewer = %q, want %q`, botComment.Reviewer, "agentdeck-ci-bot")
 		}
 		if botComment.StartLine != 12 {
 			t.Errorf(`comment "3001" StartLine = %d, want 12 (falls back to original_position)`, botComment.StartLine)

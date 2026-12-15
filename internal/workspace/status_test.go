@@ -29,24 +29,24 @@ func assertLogMessageAndSymlinkError(t *testing.T, log, wantMsg string) {
 	}
 }
 
-// writeStatusFile creates <wsPath>/.sortie/status with the given content.
+// writeStatusFile creates <wsPath>/.agentdeck/status with the given content.
 func writeStatusFile(t *testing.T, wsPath string, content []byte) {
 	t.Helper()
-	dir := filepath.Join(wsPath, ".sortie")
+	dir := filepath.Join(wsPath, ".agentdeck")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatalf("MkdirAll(.sortie): %v", err)
+		t.Fatalf("MkdirAll(.agentdeck): %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "status"), content, 0o644); err != nil {
 		t.Fatalf("WriteFile(status): %v", err)
 	}
 }
 
-// makeDotSortieDir creates an empty .sortie directory without a status file.
-func makeDotSortieDir(t *testing.T, wsPath string) {
+// makeDotAgentDeckDir creates an empty .agentdeck directory without a status file.
+func makeDotAgentDeckDir(t *testing.T, wsPath string) {
 	t.Helper()
-	dir := filepath.Join(wsPath, ".sortie")
+	dir := filepath.Join(wsPath, ".agentdeck")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatalf("MkdirAll(.sortie): %v", err)
+		t.Fatalf("MkdirAll(.agentdeck): %v", err)
 	}
 }
 
@@ -60,13 +60,13 @@ func TestReadStatusFile(t *testing.T) {
 		wantLog string // substring expected in log output (empty = no log required)
 	}{
 		{
-			name:  "file absent no dot-sortie dir",
+			name:  "file absent no dot-agentdeck dir",
 			setup: func(_ *testing.T, _ string) {},
 			want:  StatusNone,
 		},
 		{
-			name:  "file absent dot-sortie dir exists",
-			setup: makeDotSortieDir,
+			name:  "file absent dot-agentdeck dir exists",
+			setup: makeDotAgentDeckDir,
 			want:  StatusNone,
 		},
 		{
@@ -215,11 +215,11 @@ func TestReadStatusFile(t *testing.T) {
 					t.Skip("skipping: test requires non-root to enforce file permissions")
 				}
 				writeStatusFile(t, wsPath, []byte("blocked\n"))
-				if err := os.Chmod(filepath.Join(wsPath, ".sortie", "status"), 0o000); err != nil {
+				if err := os.Chmod(filepath.Join(wsPath, ".agentdeck", "status"), 0o000); err != nil {
 					t.Fatalf("chmod: %v", err)
 				}
 				t.Cleanup(func() {
-					_ = os.Chmod(filepath.Join(wsPath, ".sortie", "status"), 0o644)
+					_ = os.Chmod(filepath.Join(wsPath, ".agentdeck", "status"), 0o644)
 				})
 			},
 			want:    StatusNone,
@@ -342,7 +342,7 @@ func TestReadStatusFile_NilLogger(t *testing.T) {
 	}
 }
 
-func TestReadStatusFile_SymlinkAtDotSortie(t *testing.T) {
+func TestReadStatusFile_SymlinkAtDotAgentDeck(t *testing.T) {
 	t.Parallel()
 
 	// Create a real workspace and a directory with a status file.
@@ -354,8 +354,8 @@ func TestReadStatusFile_SymlinkAtDotSortie(t *testing.T) {
 		t.Fatalf("WriteFile: %v", err)
 	}
 
-	// .sortie is a symlink pointing to a directory outside the workspace.
-	if err := os.Symlink(target, filepath.Join(wsPath, ".sortie")); err != nil {
+	// .agentdeck is a symlink pointing to a directory outside the workspace.
+	if err := os.Symlink(target, filepath.Join(wsPath, ".agentdeck")); err != nil {
 		t.Fatalf("Symlink: %v", err)
 	}
 
@@ -365,14 +365,14 @@ func TestReadStatusFile_SymlinkAtDotSortie(t *testing.T) {
 	if got != StatusNone {
 		t.Errorf("ReadStatusFile() = %q, want %q (symlink escape)", got, StatusNone)
 	}
-	assertLogMessageAndSymlinkError(t, logBuf.String(), "failed to open .sortie/status")
+	assertLogMessageAndSymlinkError(t, logBuf.String(), "failed to open .agentdeck/status")
 }
 
 func TestReadStatusFile_SymlinkAtStatusFile(t *testing.T) {
 	t.Parallel()
 
 	wsPath := t.TempDir()
-	makeDotSortieDir(t, wsPath)
+	makeDotAgentDeckDir(t, wsPath)
 
 	// Create a file outside the workspace.
 	outsideFile := filepath.Join(t.TempDir(), "outside_status")
@@ -381,7 +381,7 @@ func TestReadStatusFile_SymlinkAtStatusFile(t *testing.T) {
 	}
 
 	// status is a symlink pointing to a file outside the workspace.
-	statusPath := filepath.Join(wsPath, ".sortie", "status")
+	statusPath := filepath.Join(wsPath, ".agentdeck", "status")
 	if err := os.Symlink(outsideFile, statusPath); err != nil {
 		t.Fatalf("Symlink: %v", err)
 	}
@@ -392,7 +392,7 @@ func TestReadStatusFile_SymlinkAtStatusFile(t *testing.T) {
 	if got != StatusNone {
 		t.Errorf("ReadStatusFile() = %q, want %q (status symlink escape)", got, StatusNone)
 	}
-	assertLogMessageAndSymlinkError(t, logBuf.String(), "failed to open .sortie/status")
+	assertLogMessageAndSymlinkError(t, logBuf.String(), "failed to open .agentdeck/status")
 }
 
 func TestReadStatusFile_SymlinkToFileInsideWorkspace(t *testing.T) {
@@ -401,7 +401,7 @@ func TestReadStatusFile_SymlinkToFileInsideWorkspace(t *testing.T) {
 	// Regression: a status symlink pointing inside the workspace was previously
 	// accepted; Lstat rejection must catch it regardless of target location.
 	wsPath := t.TempDir()
-	makeDotSortieDir(t, wsPath)
+	makeDotAgentDeckDir(t, wsPath)
 
 	// Place the real file inside the workspace.
 	realFile := filepath.Join(wsPath, "real_status")
@@ -410,7 +410,7 @@ func TestReadStatusFile_SymlinkToFileInsideWorkspace(t *testing.T) {
 	}
 
 	// status is a symlink pointing to a file inside the workspace.
-	statusPath := filepath.Join(wsPath, ".sortie", "status")
+	statusPath := filepath.Join(wsPath, ".agentdeck", "status")
 	if err := os.Symlink(realFile, statusPath); err != nil {
 		t.Fatalf("Symlink: %v", err)
 	}
@@ -420,10 +420,10 @@ func TestReadStatusFile_SymlinkToFileInsideWorkspace(t *testing.T) {
 	if got != StatusNone {
 		t.Errorf("ReadStatusFile() = %q, want %q (intra-workspace symlink must be rejected)", got, StatusNone)
 	}
-	assertLogMessageAndSymlinkError(t, logBuf.String(), "failed to open .sortie/status")
+	assertLogMessageAndSymlinkError(t, logBuf.String(), "failed to open .agentdeck/status")
 }
 
-func TestReadStatusFile_DotSortieLstatErrorLogsWarn(t *testing.T) {
+func TestReadStatusFile_DotAgentDeckLstatErrorLogsWarn(t *testing.T) {
 	t.Parallel()
 
 	if os.Getuid() == 0 {
@@ -432,14 +432,14 @@ func TestReadStatusFile_DotSortieLstatErrorLogsWarn(t *testing.T) {
 
 	wsPath := t.TempDir()
 	writeStatusFile(t, wsPath, []byte("blocked\n"))
-	dotSortiePath := filepath.Join(wsPath, ".sortie")
-	// Removing all permissions from .sortie prevents opening status inside
+	dotAgentDeckPath := filepath.Join(wsPath, ".agentdeck")
+	// Removing all permissions from .agentdeck prevents opening status inside
 	// it, so the underlying open fails with EACCES.
-	if err := os.Chmod(dotSortiePath, 0o000); err != nil {
+	if err := os.Chmod(dotAgentDeckPath, 0o000); err != nil {
 		t.Fatalf("chmod: %v", err)
 	}
 	t.Cleanup(func() {
-		_ = os.Chmod(dotSortiePath, 0o755)
+		_ = os.Chmod(dotAgentDeckPath, 0o755)
 	})
 
 	var logBuf bytes.Buffer
@@ -449,8 +449,8 @@ func TestReadStatusFile_DotSortieLstatErrorLogsWarn(t *testing.T) {
 		t.Errorf("ReadStatusFile() = %q, want %q", got, StatusNone)
 	}
 	log := logBuf.String()
-	if !strings.Contains(log, "failed to open .sortie/status") {
-		t.Errorf("log = %q, want to contain %q", log, "failed to open .sortie/status")
+	if !strings.Contains(log, "failed to open .agentdeck/status") {
+		t.Errorf("log = %q, want to contain %q", log, "failed to open .agentdeck/status")
 	}
 	if !strings.Contains(log, "level=WARN") {
 		t.Errorf("log = %q, want level=WARN", log)
@@ -485,7 +485,7 @@ func TestStatusSignal_IsRecognized(t *testing.T) {
 func TestCleanupStatusFile(t *testing.T) {
 	t.Parallel()
 
-	t.Run("no dot-sortie dir no panic", func(t *testing.T) {
+	t.Run("no dot-agentdeck dir no panic", func(t *testing.T) {
 		t.Parallel()
 		wsPath := t.TempDir()
 		// Must not panic.
@@ -497,7 +497,7 @@ func TestCleanupStatusFile(t *testing.T) {
 		wsPath := t.TempDir()
 		writeStatusFile(t, wsPath, []byte("blocked\n"))
 
-		statusPath := filepath.Join(wsPath, ".sortie", "status")
+		statusPath := filepath.Join(wsPath, ".agentdeck", "status")
 		if _, err := os.Stat(statusPath); err != nil {
 			t.Fatalf("pre-condition: status file should exist: %v", err)
 		}
@@ -512,12 +512,12 @@ func TestCleanupStatusFile(t *testing.T) {
 	t.Run("file already absent no panic", func(t *testing.T) {
 		t.Parallel()
 		wsPath := t.TempDir()
-		makeDotSortieDir(t, wsPath)
+		makeDotAgentDeckDir(t, wsPath)
 		// status file was never created.
 		CleanupStatusFile(wsPath, slog.Default())
 	})
 
-	t.Run("dot-sortie is symlink skips cleanup", func(t *testing.T) {
+	t.Run("dot-agentdeck is symlink skips cleanup", func(t *testing.T) {
 		t.Parallel()
 
 		wsPath := t.TempDir()
@@ -528,8 +528,8 @@ func TestCleanupStatusFile(t *testing.T) {
 			t.Fatalf("WriteFile: %v", err)
 		}
 
-		// .sortie is a symlink to an outside directory.
-		if err := os.Symlink(target, filepath.Join(wsPath, ".sortie")); err != nil {
+		// .agentdeck is a symlink to an outside directory.
+		if err := os.Symlink(target, filepath.Join(wsPath, ".agentdeck")); err != nil {
 			t.Fatalf("Symlink: %v", err)
 		}
 
@@ -548,7 +548,7 @@ func TestCleanupStatusFile(t *testing.T) {
 		t.Parallel()
 
 		wsPath := t.TempDir()
-		makeDotSortieDir(t, wsPath)
+		makeDotAgentDeckDir(t, wsPath)
 
 		outsideFile := filepath.Join(t.TempDir(), "status")
 		if err := os.WriteFile(outsideFile, []byte("blocked\n"), 0o644); err != nil {
@@ -556,7 +556,7 @@ func TestCleanupStatusFile(t *testing.T) {
 		}
 
 		// status points to a file outside the workspace.
-		statusLink := filepath.Join(wsPath, ".sortie", "status")
+		statusLink := filepath.Join(wsPath, ".agentdeck", "status")
 		if err := os.Symlink(outsideFile, statusLink); err != nil {
 			t.Fatalf("Symlink: %v", err)
 		}
@@ -583,7 +583,7 @@ func TestCleanupStatusFile(t *testing.T) {
 		// Regression: a symlink at status that resolves inside the workspace
 		// must not be followed during cleanup; the symlink target must be preserved.
 		wsPath := t.TempDir()
-		makeDotSortieDir(t, wsPath)
+		makeDotAgentDeckDir(t, wsPath)
 
 		// Real file inside the workspace.
 		realFile := filepath.Join(wsPath, "real_status")
@@ -592,7 +592,7 @@ func TestCleanupStatusFile(t *testing.T) {
 		}
 
 		// status is a symlink pointing inside the workspace.
-		statusLink := filepath.Join(wsPath, ".sortie", "status")
+		statusLink := filepath.Join(wsPath, ".agentdeck", "status")
 		if err := os.Symlink(realFile, statusLink); err != nil {
 			t.Fatalf("Symlink: %v", err)
 		}
@@ -607,15 +607,15 @@ func TestCleanupStatusFile(t *testing.T) {
 		assertLogMessageAndSymlinkError(t, logBuf.String(), "status file cleanup failed")
 	})
 
-	t.Run("dot-sortie is symlink inside workspace skips cleanup", func(t *testing.T) {
+	t.Run("dot-agentdeck is symlink inside workspace skips cleanup", func(t *testing.T) {
 		t.Parallel()
 
-		// Regression: a .sortie symlink pointing inside the workspace must also
+		// Regression: a .agentdeck symlink pointing inside the workspace must also
 		// be rejected; nothing in the target directory may be removed.
 		wsPath := t.TempDir()
 
 		// Real directory with a status file, both inside the workspace.
-		realDir := filepath.Join(wsPath, "real_sortie")
+		realDir := filepath.Join(wsPath, "real_agentdeck")
 		if err := os.MkdirAll(realDir, 0o755); err != nil {
 			t.Fatalf("MkdirAll: %v", err)
 		}
@@ -624,8 +624,8 @@ func TestCleanupStatusFile(t *testing.T) {
 			t.Fatalf("WriteFile: %v", err)
 		}
 
-		// .sortie is a symlink pointing to the real directory inside the workspace.
-		if err := os.Symlink(realDir, filepath.Join(wsPath, ".sortie")); err != nil {
+		// .agentdeck is a symlink pointing to the real directory inside the workspace.
+		if err := os.Symlink(realDir, filepath.Join(wsPath, ".agentdeck")); err != nil {
 			t.Fatalf("Symlink: %v", err)
 		}
 
@@ -648,14 +648,14 @@ func TestCleanupStatusFile(t *testing.T) {
 
 		wsPath := t.TempDir()
 		writeStatusFile(t, wsPath, []byte("blocked\n"))
-		dotSortiePath := filepath.Join(wsPath, ".sortie")
-		// Remove write permission from .sortie so os.Remove on the status
+		dotAgentDeckPath := filepath.Join(wsPath, ".agentdeck")
+		// Remove write permission from .agentdeck so os.Remove on the status
 		// file fails with EACCES; execute is retained so Lstat can traverse.
-		if err := os.Chmod(dotSortiePath, 0o555); err != nil {
+		if err := os.Chmod(dotAgentDeckPath, 0o555); err != nil {
 			t.Fatalf("chmod: %v", err)
 		}
 		t.Cleanup(func() {
-			_ = os.Chmod(dotSortiePath, 0o755)
+			_ = os.Chmod(dotAgentDeckPath, 0o755)
 		})
 
 		var logBuf bytes.Buffer

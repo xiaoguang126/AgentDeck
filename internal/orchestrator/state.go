@@ -12,14 +12,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // Metric label values passed to domain.Metrics methods.
@@ -414,7 +414,7 @@ type RetryEntry struct {
 	// dispatch. Runtime-only.
 	ReactionKind string
 
-	// Trigger is the sortie_retries_total trigger label the schedule that
+	// Trigger is the agentdeck_retries_total trigger label the schedule that
 	// created the entry recorded; empty when that schedule records none.
 	Trigger string
 

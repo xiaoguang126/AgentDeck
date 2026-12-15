@@ -58,7 +58,7 @@ func TestBuildTrackerConfig_APIVersion(t *testing.T) {
 
 	t.Run("VAR indirection skipped when env-override guard set", func(t *testing.T) {
 		t.Setenv("TEST_API_VERSION", "2")
-		// When the SORTIE_* override path already populated the value, the
+		// When the AGENTDECK_* override path already populated the value, the
 		// $VAR guard must leave the literal untouched, exactly as the other
 		// tracker string fields behave.
 		tc, err := buildTrackerConfig(

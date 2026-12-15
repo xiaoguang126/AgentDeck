@@ -8,7 +8,7 @@ decision-makers: Serghei Iakovlev
 
 ## Context and Problem Statement
 
-Sortie integrates with two kinds of external product. A **tracker-only** product supplies issues and nothing else. A **forge** supplies issues, code review, and continuous integration in one system, so a single integration ends up implementing three separate adapter contracts: the tracker contract, the source-control contract, and the CI status contract.
+AgentDeck integrates with two kinds of external product. A **tracker-only** product supplies issues and nothing else. A **forge** supplies issues, code review, and continuous integration in one system, so a single integration ends up implementing three separate adapter contracts: the tracker contract, the source-control contract, and the CI status contract.
 
 The adapter tree grew to reflect the first kind before the second existed. Tracker-only integrations live one package per tracker under `internal/tracker/`. Forge integrations live one package per forge under `internal/scm/`, each holding its tracker, source-control, and CI implementations together. Both families register their implementations by kind through `internal/registry`.
 
@@ -59,4 +59,4 @@ The naming mismatch in the first stage is real and is accepted as the lesser cos
 
 - A package under the source-control family may implement only a tracker for some time, which is not obvious from its path and must be discoverable from the package documentation instead.
 - The source-control family becomes the larger and busier of the two adapter families, and its packages are correspondingly larger, since each holds three adapter roles.
-- The rule requires judgement for a product that is not clearly one kind or the other. A product supplying issues plus code review but no CI, or one whose code-review surface Sortie has no intention of ever using, must be classified deliberately rather than mechanically.
+- The rule requires judgement for a product that is not clearly one kind or the other. A product supplying issues plus code review but no CI, or one whose code-review surface AgentDeck has no intention of ever using, must be classified deliberately rather than mechanically.

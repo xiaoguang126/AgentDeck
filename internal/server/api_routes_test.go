@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/sortie-ai/sortie/internal/runstats"
+	"github.com/xiaoguang126/agentdeck/internal/runstats"
 )
 
 // apiRoute describes one pattern New registers, for the generated OpenAPI
@@ -135,7 +135,7 @@ var apiRoutes = []apiRoute{
 		pattern:     "GET /readyz",
 		tag:         tagHealth,
 		summary:     "Readiness probe",
-		description: "Reports whether Sortie is ready to work by checking database connectivity, preflight configuration and workflow loading. Use it for readiness probes and load balancer health checks.",
+		description: "Reports whether AgentDeck is ready to work by checking database connectivity, preflight configuration and workflow loading. Use it for readiness probes and load balancer health checks.",
 		method:      http.MethodGet,
 		responses:   jsonResponses(reflect.TypeFor[readyResponse](), http.StatusOK, http.StatusServiceUnavailable),
 	},
@@ -143,7 +143,7 @@ var apiRoutes = []apiRoute{
 		pattern:     "/api/v1/state",
 		tag:         tagState,
 		summary:     "System state",
-		description: "Returns a snapshot of the orchestrator. It lists running sessions, the retry queue, issues that are parked, out of budget, waiting on a pull request reaction or between stages, and what needs a person, along with totals, rate limits, the workflow configuration in effect and the health of Sortie's own checks.",
+		description: "Returns a snapshot of the orchestrator. It lists running sessions, the retry queue, issues that are parked, out of budget, waiting on a pull request reaction or between stages, and what needs a person, along with totals, rate limits, the workflow configuration in effect and the health of AgentDeck's own checks.",
 		method:      http.MethodGet,
 		responses:   jsonResponses(reflect.TypeFor[stateResponse](), http.StatusOK),
 	},
@@ -177,7 +177,7 @@ var apiRoutes = []apiRoute{
 		pattern:     "/api/v1/runs/{dispatch_id}/events",
 		tag:         tagRuns,
 		summary:     "Run events",
-		description: "Returns the agent events Sortie kept for one run, oldest first, each with a plain English sentence. To receive the same events as they arrive, name the run in the `run` parameter of `GET /api/v1/events`.",
+		description: "Returns the agent events AgentDeck kept for one run, oldest first, each with a plain English sentence. To receive the same events as they arrive, name the run in the `run` parameter of `GET /api/v1/events`.",
 		method:      http.MethodGet,
 		responses: slices.Concat(
 			jsonResponses(reflect.TypeFor[runEventsResponse](), http.StatusOK),
@@ -188,7 +188,7 @@ var apiRoutes = []apiRoute{
 		pattern:     "/api/v1/stats",
 		tag:         tagUsage,
 		summary:     "Run statistics",
-		description: "Returns the report that `sortie stats --format json` prints. It covers run and issue counts, success rate, duration percentiles, token sums and estimated cost over the runs completed in a range, with tokens and cost per UTC period and breakdowns such as outcome, coding agent and model.",
+		description: "Returns the report that `agentdeck stats --format json` prints. It covers run and issue counts, success rate, duration percentiles, token sums and estimated cost over the runs completed in a range, with tokens and cost per UTC period and breakdowns such as outcome, coding agent and model.",
 		method:      http.MethodGet,
 		query:       statsParams,
 		params:      statsQuery,
@@ -225,7 +225,7 @@ var apiRoutes = []apiRoute{
 		pattern:     "/api/v1/refresh",
 		tag:         tagActions,
 		summary:     "Trigger a poll cycle",
-		description: "Queues an immediate poll and reconciliation cycle, so Sortie picks up new issues without waiting for the next poll interval.",
+		description: "Queues an immediate poll and reconciliation cycle, so AgentDeck picks up new issues without waiting for the next poll interval.",
 		method:      http.MethodPost,
 		responses: slices.Concat(
 			jsonResponses(reflect.TypeFor[refreshResponse](), http.StatusAccepted, http.StatusConflict),

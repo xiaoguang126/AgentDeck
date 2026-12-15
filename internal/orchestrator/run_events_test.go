@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/storage/sqlite"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage/sqlite"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func retainingState() (*State, *RunningEntry) {

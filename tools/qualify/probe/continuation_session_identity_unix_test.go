@@ -5,9 +5,9 @@ package probe
 import (
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/evidencetest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidencetest"
 )
 
 func publishedContinuationRows(t *testing.T, surface evidence.Surface, seed, recall gradedObservation) (seedRow, recallRow evidence.Record) {

@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/issuekit"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/issuekit"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func normalizeUnder(gi gitlabIssue, project string, active, terminal []string) domain.Issue {
@@ -178,7 +178,7 @@ func TestNormalizeComments_SystemDroppedInternalRetained(t *testing.T) {
 
 	raw := []gitlabNote{
 		{ID: 501, Author: gitlabUser{Username: "alice"}, Body: "Started investigating.", CreatedAt: "2026-01-10T09:00:00Z", System: false},
-		{ID: 502, Author: gitlabUser{Username: "sortie-bot"}, Body: "changed the description", CreatedAt: "2026-01-10T09:05:00Z", System: true},
+		{ID: 502, Author: gitlabUser{Username: "agentdeck-bot"}, Body: "changed the description", CreatedAt: "2026-01-10T09:05:00Z", System: true},
 		{ID: 503, Author: gitlabUser{Username: "bob"}, Body: "Confidential rollback details.", CreatedAt: "2026-01-10T10:00:00Z", System: false},
 	}
 

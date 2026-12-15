@@ -1,8 +1,8 @@
 {
   "openapi": "3.2.1",
   "info": {
-    "title": "Sortie JSON API",
-    "description": "Read and control a running Sortie orchestrator. The API serves its current state, run history, usage statistics and prices, accepts a few operator actions, and streams changes and agent events as they happen.\n\n## Errors\n\nA failed request returns an `error` object with a machine-readable `code` and a human-readable `message`, unless the route documents its own response body. Treat a code you do not know by its HTTP status.\n\n## Compatibility\n\nWithin `v1`, a release only adds to the API.\n\n- Ignore response members, enumerated values and event names you do not know.\n- Anything to be removed is first marked `deprecated` and stays, unchanged, for at least 60 days.\n- A fix for a security or correctness defect in the contract is the only change made without that notice, and the changelog announces it.\n- A route marked `x-stability-level` is not yet stable and may change in any release.\n- Message and display text may be reworded in any release, so branch on codes and enumerated values.",
+    "title": "AgentDeck JSON API",
+    "description": "Read and control a running AgentDeck orchestrator. The API serves its current state, run history, usage statistics and prices, accepts a few operator actions, and streams changes and agent events as they happen.\n\n## Errors\n\nA failed request returns an `error` object with a machine-readable `code` and a human-readable `message`, unless the route documents its own response body. Treat a code you do not know by its HTTP status.\n\n## Compatibility\n\nWithin `v1`, a release only adds to the API.\n\n- Ignore response members, enumerated values and event names you do not know.\n- Anything to be removed is first marked `deprecated` and stays, unchanged, for at least 60 days.\n- A fix for a security or correctness defect in the contract is the only change made without that notice, and the changelog announces it.\n- A route marked `x-stability-level` is not yet stable and may change in any release.\n- Message and display text may be reworded in any release, so branch on codes and enumerated values.",
     "license": {
       "name": "Apache-2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0"
@@ -12,7 +12,7 @@
   "servers": [
     {
       "url": "http://{host}:{port}",
-      "description": "Your Sortie instance",
+      "description": "Your AgentDeck instance",
       "variables": {
         "host": {
           "default": "127.0.0.1",
@@ -358,7 +358,7 @@
           "Operator actions"
         ],
         "summary": "Trigger a poll cycle",
-        "description": "Queues an immediate poll and reconciliation cycle, so Sortie picks up new issues without waiting for the next poll interval.",
+        "description": "Queues an immediate poll and reconciliation cycle, so AgentDeck picks up new issues without waiting for the next poll interval.",
         "responses": {
           "202": {
             "content": {
@@ -690,7 +690,7 @@
           "Run history"
         ],
         "summary": "Run events",
-        "description": "Returns the agent events Sortie kept for one run, oldest first, each with a plain English sentence. To receive the same events as they arrive, name the run in the `run` parameter of `GET /api/v1/events`.",
+        "description": "Returns the agent events AgentDeck kept for one run, oldest first, each with a plain English sentence. To receive the same events as they arrive, name the run in the `run` parameter of `GET /api/v1/events`.",
         "parameters": [
           {
             "in": "path",
@@ -741,7 +741,7 @@
           "State"
         ],
         "summary": "System state",
-        "description": "Returns a snapshot of the orchestrator. It lists running sessions, the retry queue, issues that are parked, out of budget, waiting on a pull request reaction or between stages, and what needs a person, along with totals, rate limits, the workflow configuration in effect and the health of Sortie's own checks.",
+        "description": "Returns a snapshot of the orchestrator. It lists running sessions, the retry queue, issues that are parked, out of budget, waiting on a pull request reaction or between stages, and what needs a person, along with totals, rate limits, the workflow configuration in effect and the health of AgentDeck's own checks.",
         "responses": {
           "200": {
             "content": {
@@ -762,7 +762,7 @@
           "Statistics and prices"
         ],
         "summary": "Run statistics",
-        "description": "Returns the report that `sortie stats --format json` prints. It covers run and issue counts, success rate, duration percentiles, token sums and estimated cost over the runs completed in a range, with tokens and cost per UTC period and breakdowns such as outcome, coding agent and model.",
+        "description": "Returns the report that `agentdeck stats --format json` prints. It covers run and issue counts, success rate, duration percentiles, token sums and estimated cost over the runs completed in a range, with tokens and cost per UTC period and breakdowns such as outcome, coding agent and model.",
         "parameters": [
           {
             "description": "An RFC 3339 timestamp, a YYYY-MM-DD date read as midnight UTC, or a positive duration such as 24h read as that long before now.",
@@ -977,7 +977,7 @@
           "Health probes"
         ],
         "summary": "Readiness probe",
-        "description": "Reports whether Sortie is ready to work by checking database connectivity, preflight configuration and workflow loading. Use it for readiness probes and load balancer health checks.",
+        "description": "Reports whether AgentDeck is ready to work by checking database connectivity, preflight configuration and workflow loading. Use it for readiness probes and load balancer health checks.",
         "responses": {
           "200": {
             "content": {
@@ -7398,6 +7398,6 @@
   ],
   "externalDocs": {
     "description": "HTTP API reference",
-    "url": "https://docs.sortie-ai.com/reference/http-api/"
+    "url": "https://github.com/xiaoguang126/agentdeck/tree/main/docs/reference/http-api/"
   }
 }

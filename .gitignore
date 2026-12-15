@@ -23,15 +23,15 @@ go.work.sum
 /.env.*
 
 # Build artifacts
-/sortie
-/sortie.exe
+/agentdeck
+/agentdeck.exe
 /schemagen
 /dist
-/cmd/sortie/*.syso
+/cmd/agentdeck/*.syso
 
-.sortie.db
-.sortie.db-shm
-.sortie.db-wal
+.agentdeck.db
+.agentdeck.db-shm
+.agentdeck.db-wal
 
 # Python cache files.
 __pycache__

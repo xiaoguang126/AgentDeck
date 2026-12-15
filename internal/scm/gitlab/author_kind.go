@@ -4,8 +4,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/trackermetrics"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/trackermetrics"
 )
 
 // authorKinds remembers the kind of each author by username. It is safe for

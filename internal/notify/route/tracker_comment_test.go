@@ -7,10 +7,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/storage/sqlite"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/storage/sqlite"
 )
 
 type failingRecorder struct{}
@@ -23,7 +23,7 @@ func TestTrackerComment_SendRecordsIdentityAcrossRestart(t *testing.T) {
 	t.Parallel()
 
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "sortie.db")
+	path := filepath.Join(t.TempDir(), "agentdeck.db")
 	store, err := sqlite.Open(ctx, path)
 	if err != nil {
 		t.Fatalf("sqlite.Open(%q): %v", path, err)

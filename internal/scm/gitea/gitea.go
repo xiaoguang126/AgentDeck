@@ -26,13 +26,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/httpkit"
-	"github.com/sortie-ai/sortie/internal/issuekit"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
-	"github.com/sortie-ai/sortie/internal/trackermetrics"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/issuekit"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/trackermetrics"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 func init() {
@@ -145,7 +145,7 @@ func NewGiteaAdapter(config map[string]any) (domain.TrackerAdapter, error) {
 		return nil, &domain.TrackerError{Kind: domain.ErrTrackerPayload, Message: fault.Error()}
 	}
 	if userAgent == "" {
-		userAgent = "sortie/dev"
+		userAgent = "agentdeck/dev"
 	}
 
 	// query_filter is read here, ahead of the preflight below, so a

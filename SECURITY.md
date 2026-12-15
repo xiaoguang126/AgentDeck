@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Sortie follows [Semantic Versioning](https://semver.org/). Security fixes are applied to the **current minor release** of the latest major version. The immediately preceding minor enters a **3-month security-maintenance window** during which it continues to receive critical and high severity security patches only.
+AgentDeck follows [Semantic Versioning](https://semver.org/). Security fixes are applied to the **current minor release** of the latest major version. The immediately preceding minor enters a **3-month security-maintenance window** during which it continues to receive critical and high severity security patches only.
 
 <!--
   Per-minor-release maintenance (policy is in the prose below):
@@ -26,15 +26,15 @@ When a new minor version ships (e.g., 1.32.0), the immediately preceding minor (
 
 Report vulnerabilities privately through:
 
-- [GitHub Security Advisories](https://github.com/sortie-ai/sortie/security/advisories/new): "Report a vulnerability" button (preferred)
-- If you are unable to use GitHub Security Advisories, email **security@sortie-ai.com** with the subject line `[VULNERABILITY] <short description>`.
+- [GitHub Security Advisories](https://github.com/xiaoguang126/agentdeck/security/advisories/new): "Report a vulnerability" button (preferred)
+- If you are unable to use GitHub Security Advisories, email **security@xiaoguang126.com** with the subject line `[VULNERABILITY] <short description>`.
 
 ### What to Include
 
 A good report helps us triage quickly. Please include:
 
 - **Affected component:** e.g., workspace manager, config loader, agent adapter, persistence layer.
-- **Sortie version:** output of `sortie version` or the Git commit SHA.
+- **AgentDeck version:** output of `agentdeck version` or the Git commit SHA.
 - **Environment:** OS, architecture, Go version (if building from source).
 - **Steps to reproduce:** minimal WORKFLOW.md, commands, and configuration that trigger the issue.
 - **Impact assessment:** what an attacker can achieve (path traversal, secret leak, arbitrary execution, etc.).
@@ -69,7 +69,7 @@ We use a four-level severity model to prioritize response:
 We follow **coordinated disclosure**:
 
 1. The reporter and maintainers agree on a disclosure date, defaulting to **90 days** from the initial report or sooner once a fix is available.
-2. We publish a [GitHub Security Advisory](https://github.com/sortie-ai/sortie/security/advisories) with full details, affected versions, and remediation steps.
+2. We publish a [GitHub Security Advisory](https://github.com/xiaoguang126/agentdeck/security/advisories) with full details, affected versions, and remediation steps.
 3. A new release containing the fix is published simultaneously with the advisory.
 4. The reporter is credited in the advisory unless they request anonymity.
 
@@ -97,9 +97,9 @@ We may request an extension beyond 90 days for issues requiring coordinated fixe
 
 ### Out of Scope
 
-The following are **not** security vulnerabilities in Sortie. Please report them as regular GitHub issues instead:
+The following are **not** security vulnerabilities in AgentDeck. Please report them as regular GitHub issues instead:
 
-- Bugs in third-party coding agents (Claude Code, etc.) launched by Sortie.
+- Bugs in third-party coding agents (Claude Code, etc.) launched by AgentDeck.
 - Vulnerabilities in the underlying OS, container runtime, or hosting environment.
 - Issues that require the attacker to already have write access to `WORKFLOW.md` (workflow configuration is a trusted input - see [architecture Section 15.4](docs/architecture/20-security-and-operational-safety.md#154-hook-script-safety)).
 - Misconfiguration of deployment-specific hardening (sandbox settings, network policies, credential scoping).
@@ -111,18 +111,18 @@ triage a borderline report than miss a real vulnerability.
 
 ## Security Architecture
 
-Sortie's security model is documented in the [architecture specification](docs/architecture/20-security-and-operational-safety.md) (Section 15). Key invariants:
+AgentDeck's security model is documented in the [architecture specification](docs/architecture/20-security-and-operational-safety.md) (Section 15). Key invariants:
 
 - **Path containment**: all workspace paths are validated to remain under the configured workspace root using symlink resolution and relative-path checks.
 - **Input sanitization**: workspace directory names are restricted to `[A-Za-z0-9._-]`; all other characters are replaced. Filesystem special names (`.`, `..`) are explicitly rejected.
 - **Cross-origin requests**: the HTTP server refuses a state-changing request that a page served from another origin sends. DNS rebinding is outside this protection.
 - **Agent execution boundary**: the coding agent subprocess `cwd` is validated to equal the workspace path before every launch.
 - **Secret handling**: API tokens and secret values support `$VAR` indirection and are never logged or expanded beyond a single level.
-- **Minimal dependency surface**: the binary is statically linked with zero runtime dependencies. No CGo. The Go code uses a small set of direct dependencies, with Prometheus metrics support remaining optional. Tooling used only to develop or build Sortie never ships in the binary.
+- **Minimal dependency surface**: the binary is statically linked with zero runtime dependencies. No CGo. The Go code uses a small set of direct dependencies, with Prometheus metrics support remaining optional. Tooling used only to develop or build AgentDeck never ships in the binary.
 
 ## Security Announcements
 
-Security advisories are published through [GitHub Security Advisories](https://github.com/sortie-ai/sortie/security/advisories) and noted in the [CHANGELOG](CHANGELOG.md).
+Security advisories are published through [GitHub Security Advisories](https://github.com/xiaoguang126/agentdeck/security/advisories) and noted in the [CHANGELOG](CHANGELOG.md).
 
 Watch this repository's **Security** tab or subscribe to release notifications to receive security updates.
 

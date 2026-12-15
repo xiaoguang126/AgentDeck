@@ -442,7 +442,7 @@ export function IssueDetail({ identifier, row, peek = false }: IssueDetailProps)
           <DrawerClose title={keyTip("Close", "Esc")}>Close</DrawerClose>
         </div>
         {isGone ? (
-          <p className="text-body-md text-ink-body">Sortie no longer knows {key}.</p>
+          <p className="text-body-md text-ink-body">AgentDeck no longer knows {key}.</p>
         ) : (
           <>
             {title ? (
@@ -500,7 +500,7 @@ export function IssueDetail({ identifier, row, peek = false }: IssueDetailProps)
   return (
     <div className="flex flex-col">
       {isGone ? (
-        <ScreenHeader title={key} standfirst={`Sortie no longer knows ${key}.`} />
+        <ScreenHeader title={key} standfirst={`AgentDeck no longer knows ${key}.`} />
       ) : (
         <>
           <ScreenHeader

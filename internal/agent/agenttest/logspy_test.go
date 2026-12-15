@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
 )
 
 func TestLogSpy_Handle_CapturesEntry(t *testing.T) {

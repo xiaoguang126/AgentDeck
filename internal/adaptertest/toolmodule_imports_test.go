@@ -17,7 +17,7 @@ import (
 // module via a replace directive, never the reverse), and this guard
 // verifies the source rather than relying on the absence of a go.work file on
 // the machine running it.
-const toolModuleImportPrefix = "github.com/sortie-ai/sortie/tools/qualify"
+const toolModuleImportPrefix = "github.com/xiaoguang126/agentdeck/tools/qualify"
 
 // toolModuleWalkExcludedDir names a directory this walk never descends into.
 // "tools/qualify" is a separate Go module; reading its source through
@@ -102,7 +102,7 @@ func TestNoRootModuleImportOfToolModule_CatchesRealBreaks(t *testing.T) {
 	dir := t.TempDir()
 	src := `package fixture
 
-import "github.com/sortie-ai/sortie/tools/qualify/evidence"
+import "github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 
 var _ = evidence.Verdict("")
 `

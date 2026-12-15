@@ -16,9 +16,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func validConfig(endpoint string) map[string]any {
@@ -2264,8 +2264,8 @@ func TestNewJiraAdapter_UserAgentFromConfig(t *testing.T) {
 		version string // empty means key is omitted
 		wantUA  string
 	}{
-		{"explicit version", "v1.2.3", "sortie/v1.2.3"},
-		{"missing version defaults to dev", "", "sortie/dev"},
+		{"explicit version", "v1.2.3", "agentdeck/v1.2.3"},
+		{"missing version defaults to dev", "", "agentdeck/dev"},
 	}
 
 	for _, tt := range tests {
@@ -2282,7 +2282,7 @@ func TestNewJiraAdapter_UserAgentFromConfig(t *testing.T) {
 
 			cfg := validConfig(srv.URL)
 			if tt.version != "" {
-				cfg["user_agent"] = "sortie/" + tt.version
+				cfg["user_agent"] = "agentdeck/" + tt.version
 			}
 
 			a := mustAdapter(t, cfg)

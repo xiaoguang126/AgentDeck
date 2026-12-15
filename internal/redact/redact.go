@@ -1,4 +1,4 @@
-// Package redact masks secret values Sortie has learned about in text it
+// Package redact masks secret values AgentDeck has learned about in text it
 // logs, stores, or shows an operator. Every credential a launch, a log
 // record, or a stored row can carry is registered here once known and
 // kept for the life of the process, except a per-session credential its
@@ -15,7 +15,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/sortie-ai/sortie/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
 )
 
 const (

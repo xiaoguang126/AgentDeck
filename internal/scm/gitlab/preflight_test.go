@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // fastPreflightBackoff replaces the package-level preflightBackoff with
@@ -98,7 +98,7 @@ func newRawPreflightServer(t *testing.T) *preflightServer {
 func TestRunPreflight(t *testing.T) {
 	t.Run("succeeds when both routes return 200", func(t *testing.T) {
 		ps := newRawPreflightServer(t)
-		client := newGitLabClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGitLabClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		if _, err := runPreflight(context.Background(), client, testEscapedProject, nil, slog.Default()); err != nil {
 			t.Fatalf("runPreflight: %v", err)
@@ -114,7 +114,7 @@ func TestRunPreflight(t *testing.T) {
 	t.Run("introspection failure alone does not block construction", func(t *testing.T) {
 		ps := newRawPreflightServer(t)
 		ps.tokenStatus.Store(http.StatusInternalServerError)
-		client := newGitLabClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGitLabClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		if _, err := runPreflight(context.Background(), client, testEscapedProject, nil, slog.Default()); err != nil {
 			t.Fatalf("runPreflight: %v (introspection failure must not block a healthy project check)", err)
@@ -127,7 +127,7 @@ func TestRunPreflight(t *testing.T) {
 	t.Run("401 on project check is a non-retryable auth error", func(t *testing.T) {
 		ps := newRawPreflightServer(t)
 		ps.projectStatus.Store(http.StatusUnauthorized)
-		client := newGitLabClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGitLabClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		_, err := runPreflight(context.Background(), client, testEscapedProject, nil, slog.Default())
 		assertTrackerErrorKind(t, err, domain.ErrTrackerAuth)
@@ -140,7 +140,7 @@ func TestRunPreflight(t *testing.T) {
 	t.Run("404 on project check is a non-retryable not-found error naming the introspection outcome", func(t *testing.T) {
 		ps := newRawPreflightServer(t)
 		ps.projectStatus.Store(http.StatusNotFound)
-		client := newGitLabClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGitLabClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		_, err := runPreflight(context.Background(), client, testEscapedProject, nil, slog.Default())
 		assertTrackerErrorKind(t, err, domain.ErrTrackerNotFound)
@@ -155,7 +155,7 @@ func TestRunPreflight(t *testing.T) {
 
 		ps := newRawPreflightServer(t)
 		ps.projectStatus.Store(http.StatusInternalServerError)
-		client := newGitLabClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGitLabClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		_, err := runPreflight(context.Background(), client, testEscapedProject, nil, slog.Default())
 		assertTrackerErrorKind(t, err, domain.ErrTrackerTransport)
@@ -169,7 +169,7 @@ func TestRunPreflight(t *testing.T) {
 	t.Run("pre-cancelled context fails immediately with no request issued", func(t *testing.T) {
 		ps := newRawPreflightServer(t)
 		ps.projectStatus.Store(http.StatusInternalServerError)
-		client := newGitLabClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGitLabClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
@@ -186,7 +186,7 @@ func TestRunPreflight(t *testing.T) {
 	t.Run("does not log the token", func(t *testing.T) {
 		ps := newRawPreflightServer(t)
 		ps.tokenStatus.Store(http.StatusInternalServerError)
-		client := newGitLabClient(ps.srv.URL, "super-secret-token", "sortie/test")
+		client := newGitLabClient(ps.srv.URL, "super-secret-token", "agentdeck/test")
 
 		var buf bytes.Buffer
 		log := slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug}))
@@ -204,7 +204,7 @@ func TestRunPreflight(t *testing.T) {
 
 		ps := newRawPreflightServer(t)
 		ps.labelsStatus.Store(http.StatusInternalServerError)
-		client := newGitLabClient(ps.srv.URL, "super-secret-token", "sortie/test")
+		client := newGitLabClient(ps.srv.URL, "super-secret-token", "agentdeck/test")
 
 		var buf bytes.Buffer
 		log := slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug}))
@@ -226,7 +226,7 @@ func TestRunPreflight(t *testing.T) {
 
 		ps := newRawPreflightServer(t)
 		ps.labelsFlaky.Store(true)
-		client := newGitLabClient(ps.srv.URL, "super-secret-token", "sortie/test")
+		client := newGitLabClient(ps.srv.URL, "super-secret-token", "agentdeck/test")
 
 		var buf bytes.Buffer
 		log := slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug}))
@@ -244,7 +244,7 @@ func TestRunPreflight(t *testing.T) {
 
 	t.Run("a configured state label absent from the catalog does not fail construction and emits no WARN", func(t *testing.T) {
 		ps := newRawPreflightServer(t)
-		client := newGitLabClient(ps.srv.URL, "super-secret-token", "sortie/test")
+		client := newGitLabClient(ps.srv.URL, "super-secret-token", "agentdeck/test")
 
 		var buf bytes.Buffer
 		log := slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug}))

@@ -7,7 +7,7 @@ import (
 	"io/fs"
 	"log/slog"
 
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 const dispatchIdentityFile = "dispatch.json"
@@ -26,7 +26,7 @@ func WriteDispatchIdentity(workspacePath string, identity DispatchIdentity) erro
 	if err != nil {
 		return fmt.Errorf("marshal dispatch identity: %w", err)
 	}
-	return workspacekit.WriteSortieFile(workspacePath, dispatchIdentityFile, data)
+	return workspacekit.WriteAgentDeckFile(workspacePath, dispatchIdentityFile, data)
 }
 
 // ReadDispatchSessionID returns the session ID for dispatchID, or an empty
@@ -51,7 +51,7 @@ func ReadDispatchSessionID(workspacePath, dispatchID string, logger *slog.Logger
 		logger.Warn("dispatch identity record unusable", attrs...)
 	}
 
-	content, err := workspacekit.ReadSortieFile(workspacePath, dispatchIdentityFile, maxDispatchIdentityBytes)
+	content, err := workspacekit.ReadAgentDeckFile(workspacePath, dispatchIdentityFile, maxDispatchIdentityBytes)
 	if err != nil {
 		switch {
 		case errors.Is(err, fs.ErrNotExist):

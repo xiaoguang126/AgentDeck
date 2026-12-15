@@ -16,11 +16,11 @@ import (
 const envSurfaceAllowlistFile = "env_surface_test.go"
 
 var envSurfaceOwnedNames = map[string]bool{
-	"SORTIE_CLIENTPROTOCOL_QUALIFICATION_TEST":           true,
-	"SORTIE_CLIENTPROTOCOL_QUALIFICATION_COMMAND":        true,
-	"SORTIE_CLIENTPROTOCOL_QUALIFICATION_MODEL":          true,
-	"SORTIE_CLIENTPROTOCOL_QUALIFICATION_AUTH_ENV_NAMES": true,
-	"SORTIE_CLIENTPROTOCOL_QUALIFICATION_PROFILE":        true,
+	"AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_TEST":           true,
+	"AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_COMMAND":        true,
+	"AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_MODEL":          true,
+	"AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_AUTH_ENV_NAMES": true,
+	"AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_PROFILE":        true,
 }
 
 // Matching the selector name alone, with no type resolution, covers
@@ -47,7 +47,7 @@ func envSurfaceViolations(fset *token.FileSet, file *ast.File) []envSurfaceViola
 		if err != nil {
 			return
 		}
-		if !strings.HasPrefix(value, "SORTIE_") || envSurfaceOwnedNames[value] {
+		if !strings.HasPrefix(value, "AGENTDECK_") || envSurfaceOwnedNames[value] {
 			return
 		}
 		violations = append(violations, envSurfaceViolation{
@@ -104,7 +104,7 @@ func envSurfaceLiterals(file *ast.File) map[string]bool {
 		if err != nil {
 			return true
 		}
-		if strings.HasPrefix(value, "SORTIE_") {
+		if strings.HasPrefix(value, "AGENTDECK_") {
 			found[value] = true
 		}
 		return true
@@ -175,7 +175,7 @@ func envSurfaceScanInline(t *testing.T, src string) []envSurfaceViolation {
 func TestEnvSurfaceIsTransportNamed(t *testing.T) {
 	t.Parallel()
 
-	t.Run("package directory carries no non-owned SORTIE_ literal", func(t *testing.T) {
+	t.Run("package directory carries no non-owned AGENTDECK_ literal", func(t *testing.T) {
 		t.Parallel()
 
 		violations, _ := scanEnvSurface(t)
@@ -198,8 +198,8 @@ func TestEnvSurfaceIsTransportNamed(t *testing.T) {
 	t.Run("a synthetic owned-set entry with no matching literal fails the staleness direction", func(t *testing.T) {
 		t.Parallel()
 
-		synthetic := map[string]bool{"SORTIE_CLIENTPROTOCOL_QUALIFICATION_NOT_A_REAL_COORDINATE": true}
-		fixtureLiterals := map[string]bool{"SORTIE_CLIENTPROTOCOL_QUALIFICATION_TEST": true}
+		synthetic := map[string]bool{"AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_NOT_A_REAL_COORDINATE": true}
+		fixtureLiterals := map[string]bool{"AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_TEST": true}
 
 		reporter := &envSurfaceFakeReporter{}
 		checkEnvSurfaceOwnedNamesCurrent(reporter, synthetic, fixtureLiterals)
@@ -216,7 +216,7 @@ func TestEnvSurfaceIsTransportNamed(t *testing.T) {
 import "os"
 
 func f() string {
-	v, _ := os.LookupEnv("SORTIE_QWEN_TEST")
+	v, _ := os.LookupEnv("AGENTDECK_QWEN_TEST")
 	return v
 }
 `)
@@ -230,7 +230,7 @@ func f() string {
 
 		violations := envSurfaceScanInline(t, `package fixture
 
-const geminiGateEnv = "SORTIE_CLIENTPROTOCOL_QUALIFICATION_GEMINI_TEST"
+const geminiGateEnv = "AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_GEMINI_TEST"
 `)
 		if len(violations) != 1 {
 			t.Fatalf("violations = %d, want 1: %v", len(violations), violations)
@@ -244,10 +244,10 @@ const geminiGateEnv = "SORTIE_CLIENTPROTOCOL_QUALIFICATION_GEMINI_TEST"
 
 import "strings"
 
-const prompt = "Reply with the token SORTIE_AUTH_OK when finished."
+const prompt = "Reply with the token AGENTDECK_AUTH_OK when finished."
 
 func f(output string) bool {
-	return strings.Contains(output, "SORTIE_AUTH_OK")
+	return strings.Contains(output, "AGENTDECK_AUTH_OK")
 }
 `)
 		if len(violations) != 0 {

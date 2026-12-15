@@ -18,9 +18,9 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func requireHookError(t *testing.T, err error) *HookError {
@@ -56,9 +56,9 @@ func TestRunHook_EnvVars(t *testing.T) {
 	t.Parallel()
 
 	result, err := RunHook(context.Background(), HookParams{
-		Script:    "echo %SORTIE_FOO%",
+		Script:    "echo %AGENTDECK_FOO%",
 		Dir:       t.TempDir(),
-		Env:       map[string]string{"SORTIE_FOO": "bar"},
+		Env:       map[string]string{"AGENTDECK_FOO": "bar"},
 		TimeoutMS: 5000,
 	})
 	if err != nil {

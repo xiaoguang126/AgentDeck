@@ -14,15 +14,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 const (
-	runtimeHomeVar = "SORTIE_TEST_RUNTIME_HOME"
-	quotedHomeVar  = "SORTIE_TEST_QUOTED_HOME"
+	runtimeHomeVar = "AGENTDECK_TEST_RUNTIME_HOME"
+	quotedHomeVar  = "AGENTDECK_TEST_QUOTED_HOME"
 	remoteContent  = "remote-token"
 	localContent   = "local-token"
 	journalName    = "journal-64mib.jsonl"
@@ -30,19 +30,19 @@ const (
 )
 
 // The lab shell sources ~/.bashrc, which is how the remote host sets a
-// variable that Sortie never forwards.
-var remoteHomeInstall = `home=/home/sortie/rt
-quoted="/home/sortie/my dir/it's \"own\""
-mkdir -p "$home" "$quoted" /home/sortie/carried /home/sortie/.rtdefault /home/sortie/.gemini
+// variable that AgentDeck never forwards.
+var remoteHomeInstall = `home=/home/agentdeck/rt
+quoted="/home/agentdeck/my dir/it's \"own\""
+mkdir -p "$home" "$quoted" /home/agentdeck/carried /home/agentdeck/.rtdefault /home/agentdeck/.gemini
 printf '%s' ` + remoteContent + ` | tee "$home/credentials.json" "$quoted/it's \"own\".json" > /dev/null
-printf '%s' carried-token > /home/sortie/carried/credentials.json
-printf '%s' default-token > /home/sortie/.rtdefault/credentials.json
-printf '%s' gemini-token > /home/sortie/.gemini/oauth_creds.json
+printf '%s' carried-token > /home/agentdeck/carried/credentials.json
+printf '%s' default-token > /home/agentdeck/.rtdefault/credentials.json
+printf '%s' gemini-token > /home/agentdeck/.gemini/oauth_creds.json
 yes '{"k":"` + strings.Repeat("x", 1015) + `"}' | head -n 65536 > "$home/` + journalName + `"
 head -n 1024 "$home/` + journalName + `" > "$home/journal-1mib.jsonl"
-printf 'export ` + runtimeHomeVar + `=%s\nexport ` + quotedHomeVar + `="%s"\n' "$home" "$(printf '%s' "$quoted" | sed 's/"/\\"/g')" > /home/sortie/.bashrc
+printf 'export ` + runtimeHomeVar + `=%s\nexport ` + quotedHomeVar + `="%s"\n' "$home" "$(printf '%s' "$quoted" | sed 's/"/\\"/g')" > /home/agentdeck/.bashrc
 ` + matchTreeInstall() + `
-chown -R sortie:sortie /home/sortie`
+chown -R agentdeck:agentdeck /home/agentdeck`
 
 func matchTreeInstall() string {
 	quote := func(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
@@ -119,9 +119,9 @@ func TestLaunchTarget_ReadRuntimeFile_SSHLab(t *testing.T) {
 		{name: "host login home, not the local file at the same path", path: credentials, limit: 1024, want: remoteContent},
 		{name: "home value and segment with a space and quotes", path: RuntimePath{HomeVar: quotedHomeVar, Segments: []string{`it's "own".json`}}, limit: 1024, want: remoteContent},
 		{name: "blank carried home takes the host login value", sshEnvNames: []string{runtimeHomeVar}, processValue: "  ", path: credentials, limit: 1024, want: remoteContent},
-		{name: "carried home takes the carried value", sshEnvNames: []string{runtimeHomeVar}, processValue: "/home/sortie/carried", path: credentials, limit: 1024, want: "carried-token"},
-		{name: "unset home variable takes HOME joined with the home default", path: RuntimePath{HomeVar: "SORTIE_TEST_UNSET_HOME", HomeDefault: []string{".rtdefault"}, Segments: []string{"credentials.json"}}, limit: 1024, want: "default-token"},
-		{name: "unset home variable and no home default takes HOME", path: RuntimePath{HomeVar: "SORTIE_TEST_UNSET_HOME", Segments: []string{".gemini", "oauth_creds.json"}}, limit: 1024, want: "gemini-token"},
+		{name: "carried home takes the carried value", sshEnvNames: []string{runtimeHomeVar}, processValue: "/home/agentdeck/carried", path: credentials, limit: 1024, want: "carried-token"},
+		{name: "unset home variable takes HOME joined with the home default", path: RuntimePath{HomeVar: "AGENTDECK_TEST_UNSET_HOME", HomeDefault: []string{".rtdefault"}, Segments: []string{"credentials.json"}}, limit: 1024, want: "default-token"},
+		{name: "unset home variable and no home default takes HOME", path: RuntimePath{HomeVar: "AGENTDECK_TEST_UNSET_HOME", Segments: []string{".gemini", "oauth_creds.json"}}, limit: 1024, want: "gemini-token"},
 		{name: "file exactly at the limit", path: credentials, limit: tokenLen, want: remoteContent},
 		{name: "file above the limit", path: credentials, limit: tokenLen - 1, wantErr: true},
 		{name: "line above the line limit", path: credentials, limit: 1024, lineLimit: tokenLen - 1, wantErr: true, scanOnly: true},

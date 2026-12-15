@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 )
 
 // writeEvidenceRecords writes records as newline-delimited JSON to path.

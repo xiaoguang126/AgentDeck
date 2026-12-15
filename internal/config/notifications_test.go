@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestNotificationsConfig_AbsentSection(t *testing.T) {
@@ -224,13 +224,13 @@ func TestNotificationsConfig_ZeroMaxPerSession_Valid(t *testing.T) {
 
 func TestNotificationsConfig_VarResolution_Set(t *testing.T) {
 	// t.Setenv is not compatible with t.Parallel.
-	t.Setenv("SORTIE_TEST_WEBHOOK_URL", "https://resolved.example.com/hook")
+	t.Setenv("AGENTDECK_TEST_WEBHOOK_URL", "https://resolved.example.com/hook")
 
 	raw := map[string]any{
 		"notifications": []any{
 			map[string]any{
 				"kind": "webhook",
-				"url":  "$SORTIE_TEST_WEBHOOK_URL",
+				"url":  "$AGENTDECK_TEST_WEBHOOK_URL",
 			},
 		},
 	}
@@ -260,7 +260,7 @@ func TestNotificationsConfig_VarResolution_Unset(t *testing.T) {
 		"notifications": []any{
 			map[string]any{
 				"kind":        "slack",
-				"webhook_url": "$SORTIE_NOTIFICATIONS_TEST_UNSET_VARIABLE_XYZ",
+				"webhook_url": "$AGENTDECK_NOTIFICATIONS_TEST_UNSET_VARIABLE_XYZ",
 			},
 		},
 	}
@@ -281,13 +281,13 @@ func TestNotificationsConfig_VarResolution_Unset(t *testing.T) {
 
 func TestNotificationsConfig_BraceVarResolution(t *testing.T) {
 	// t.Setenv is not compatible with t.Parallel.
-	t.Setenv("SORTIE_TEST_WEBHOOK_BRACE", "https://brace.example.com/hook")
+	t.Setenv("AGENTDECK_TEST_WEBHOOK_BRACE", "https://brace.example.com/hook")
 
 	raw := map[string]any{
 		"notifications": []any{
 			map[string]any{
 				"kind": "webhook",
-				"url":  "${SORTIE_TEST_WEBHOOK_BRACE}",
+				"url":  "${AGENTDECK_TEST_WEBHOOK_BRACE}",
 			},
 		},
 	}

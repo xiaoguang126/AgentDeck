@@ -12,7 +12,7 @@ import (
 
 	_ "modernc.org/sqlite" // Register the "sqlite" database/sql driver.
 
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 var _ storage.Pinger = (*Store)(nil)

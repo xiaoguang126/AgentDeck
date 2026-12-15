@@ -4,8 +4,8 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
 )
 
 // awaitRemoteExit returns once the agent tree of the remote launch that holds

@@ -33,7 +33,7 @@
 2026-09-06T22:02:50.2900201Z with:
 2026-09-06T22:02:50.2900512Z   fetch-depth: 0
 2026-09-06T22:02:50.2900847Z   persist-credentials: false
-2026-09-06T22:02:50.2901232Z   repository: sortie-ai/sortie
+2026-09-06T22:02:50.2901232Z   repository: xiaoguang126/agentdeck
 2026-09-06T22:02:50.2904181Z   token: ***
 2026-09-06T22:02:50.2904495Z   ssh-strict: true
 2026-09-06T22:02:50.2904815Z   ssh-user: git
@@ -46,22 +46,22 @@
 2026-09-06T22:02:50.2907121Z   set-safe-directory: true
 2026-09-06T22:02:50.2907493Z   allow-unsafe-pr-checkout: false
 2026-09-06T22:02:50.2908036Z ##[endgroup]
-2026-09-06T22:02:50.4158581Z Syncing repository: sortie-ai/sortie
+2026-09-06T22:02:50.4158581Z Syncing repository: xiaoguang126/agentdeck
 2026-09-06T22:02:50.4160129Z ##[group]Getting Git version info
-2026-09-06T22:02:50.4160585Z Working directory is 'D:\a\sortie\sortie'
+2026-09-06T22:02:50.4160585Z Working directory is 'D:\a\agentdeck\agentdeck'
 2026-09-06T22:02:50.5173359Z [command]"C:\Program Files\Git\bin\git.exe" version
 2026-09-06T22:02:51.0016678Z git version 2.55.0.windows.5
 2026-09-06T22:02:51.0055742Z ##[endgroup]
 2026-09-06T22:02:51.0071665Z Temporarily overriding HOME='D:\a\_temp\2be9e92d-b95e-43b0-ab96-bc83f6e3691f' before making global git config changes
 2026-09-06T22:02:51.0073596Z Adding repository directory to the temporary git global config as a safe directory
-2026-09-06T22:02:51.0080793Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\sortie\sortie
-2026-09-06T22:02:51.0813367Z Deleting the contents of 'D:\a\sortie\sortie'
+2026-09-06T22:02:51.0080793Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\agentdeck\agentdeck
+2026-09-06T22:02:51.0813367Z Deleting the contents of 'D:\a\agentdeck\agentdeck'
 2026-09-06T22:02:51.0817711Z ##[group]Determining repository object format
 2026-09-06T22:02:51.0819147Z ##[endgroup]
 2026-09-06T22:02:51.0820300Z ##[group]Initializing the repository
-2026-09-06T22:02:51.0826862Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\sortie\sortie
-2026-09-06T22:02:51.1769866Z Initialized empty Git repository in D:/a/sortie/sortie/.git/
-2026-09-06T22:02:51.1807052Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/sortie-ai/sortie
+2026-09-06T22:02:51.0826862Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\agentdeck\agentdeck
+2026-09-06T22:02:51.1769866Z Initialized empty Git repository in D:/a/agentdeck/agentdeck/.git/
+2026-09-06T22:02:51.1807052Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/xiaoguang126/agentdeck
 2026-09-06T22:02:51.3093301Z ##[endgroup]
 2026-09-06T22:02:51.3094480Z ##[group]Disabling automatic garbage collection
 2026-09-06T22:02:51.3100015Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
@@ -77,14 +77,14 @@
 2026-09-06T22:02:53.2853320Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
 2026-09-06T22:02:53.3118727Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
 2026-09-06T22:02:53.7939457Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-9c07560b-4bb5-4a44-a15d-dc43119c772c.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
-2026-09-06T22:02:53.8233782Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/sortie/sortie/.git.path D:\a\_temp\git-credentials-9c07560b-4bb5-4a44-a15d-dc43119c772c.config
-2026-09-06T22:02:53.8530866Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/sortie/sortie/.git/worktrees/*.path D:\a\_temp\git-credentials-9c07560b-4bb5-4a44-a15d-dc43119c772c.config
+2026-09-06T22:02:53.8233782Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/agentdeck/agentdeck/.git.path D:\a\_temp\git-credentials-9c07560b-4bb5-4a44-a15d-dc43119c772c.config
+2026-09-06T22:02:53.8530866Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/agentdeck/agentdeck/.git/worktrees/*.path D:\a\_temp\git-credentials-9c07560b-4bb5-4a44-a15d-dc43119c772c.config
 2026-09-06T22:02:53.9436603Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9c07560b-4bb5-4a44-a15d-dc43119c772c.config
 2026-09-06T22:02:53.9719138Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9c07560b-4bb5-4a44-a15d-dc43119c772c.config
 2026-09-06T22:02:54.0032123Z ##[endgroup]
 2026-09-06T22:02:54.0032882Z ##[group]Fetching the repository
 2026-09-06T22:02:54.0047900Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +7e348df20d4713bb5e7a3ae8661b27c086f87fe5:refs/remotes/pull/1027/merge
-2026-09-06T22:02:56.4985277Z From https://github.com/sortie-ai/sortie
+2026-09-06T22:02:56.4985277Z From https://github.com/xiaoguang126/agentdeck
 2026-09-06T22:02:56.4987175Z  * [new branch]      fix/1004-establish-tool-server-delivery -> origin/fix/1004-establish-tool-server-delivery
 2026-09-06T22:02:56.4987910Z  * [new branch]      main       -> origin/main
 2026-09-06T22:02:56.4988900Z  * [new tag]         0.0.0      -> 0.0.0
@@ -204,16 +204,16 @@
 2026-09-06T22:02:57.5776438Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
 2026-09-06T22:02:58.0134109Z Removing includeIf entries pointing to credentials config files
 2026-09-06T22:02:58.0142354Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
-2026-09-06T22:02:58.0460001Z includeif.gitdir:D:/a/sortie/sortie/.git.path
-2026-09-06T22:02:58.0460639Z includeif.gitdir:D:/a/sortie/sortie/.git/worktrees/*.path
+2026-09-06T22:02:58.0460001Z includeif.gitdir:D:/a/agentdeck/agentdeck/.git.path
+2026-09-06T22:02:58.0460639Z includeif.gitdir:D:/a/agentdeck/agentdeck/.git/worktrees/*.path
 2026-09-06T22:02:58.0461061Z includeif.gitdir:/github/workspace/.git.path
 2026-09-06T22:02:58.0461438Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
-2026-09-06T22:02:58.0497348Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/sortie/sortie/.git.path
+2026-09-06T22:02:58.0497348Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/agentdeck/agentdeck/.git.path
 2026-09-06T22:02:58.0710897Z D:\a\_temp\git-credentials-9c07560b-4bb5-4a44-a15d-dc43119c772c.config
-2026-09-06T22:02:58.0743087Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/sortie/sortie/.git.path D\:\\a\\_temp\\git\-credentials\-9c07560b\-4bb5\-4a44\-a15d\-dc43119c772c\.config
-2026-09-06T22:02:58.0987621Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/sortie/sortie/.git/worktrees/*.path
+2026-09-06T22:02:58.0743087Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/agentdeck/agentdeck/.git.path D\:\\a\\_temp\\git\-credentials\-9c07560b\-4bb5\-4a44\-a15d\-dc43119c772c\.config
+2026-09-06T22:02:58.0987621Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/agentdeck/agentdeck/.git/worktrees/*.path
 2026-09-06T22:02:58.1193598Z D:\a\_temp\git-credentials-9c07560b-4bb5-4a44-a15d-dc43119c772c.config
-2026-09-06T22:02:58.1225036Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/sortie/sortie/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-9c07560b\-4bb5\-4a44\-a15d\-dc43119c772c\.config
+2026-09-06T22:02:58.1225036Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/agentdeck/agentdeck/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-9c07560b\-4bb5\-4a44\-a15d\-dc43119c772c\.config
 2026-09-06T22:02:58.1475939Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
 2026-09-06T22:02:58.1687626Z /github/runner_temp/git-credentials-9c07560b-4bb5-4a44-a15d-dc43119c772c.config
 2026-09-06T22:02:58.1721943Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9c07560b\-4bb5\-4a44\-a15d\-dc43119c772c\.config
@@ -251,7 +251,7 @@
 2026-09-06T22:03:13.6985178Z Received 134217728 of 148073600 (90.6%), 108.0 MBs/sec
 2026-09-06T22:03:13.8158198Z Received 148073600 of 148073600 (100.0%), 108.2 MBs/sec
 2026-09-06T22:03:13.8161805Z Cache Size: ~141 MB (148073600 B)
-2026-09-06T22:03:13.8191437Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/cdf73ebd-2e2b-46ed-964c-446fb2d71c13/cache.tzst -P -C D:/a/sortie/sortie --force-local --use-compress-program "zstd -d"
+2026-09-06T22:03:13.8191437Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/cdf73ebd-2e2b-46ed-964c-446fb2d71c13/cache.tzst -P -C D:/a/agentdeck/agentdeck --force-local --use-compress-program "zstd -d"
 2026-09-06T22:03:49.0427718Z Cache restored successfully
 2026-09-06T22:03:49.0518551Z Cache restored from key: setup-go-Windows-x64-go-1.26.1-107e1760be715143c39d5dcf08ae9c182ea7c25abfa02cd8d59f25a130ca177a
 2026-09-06T22:03:49.0536534Z go version go1.26.1 windows/amd64
@@ -284,7 +284,7 @@
 2026-09-06T22:03:51.0368884Z set GOHOSTARCH=amd64
 2026-09-06T22:03:51.0369058Z set GOHOSTOS=windows
 2026-09-06T22:03:51.0369218Z set GOINSECURE=
-2026-09-06T22:03:51.0369393Z set GOMOD=D:\a\sortie\sortie\go.mod
+2026-09-06T22:03:51.0369393Z set GOMOD=D:\a\agentdeck\agentdeck\go.mod
 2026-09-06T22:03:51.0369646Z set GOMODCACHE=C:\Users\runneradmin\go\pkg\mod
 2026-09-06T22:03:51.0369883Z set GONOPROXY=
 2026-09-06T22:03:51.0370263Z set GONOSUMDB=
@@ -311,32 +311,32 @@
 2026-09-06T22:03:51.7488982Z env:
 2026-09-06T22:03:51.7489171Z   GOTOOLCHAIN: local
 2026-09-06T22:03:51.7489350Z ##[endgroup]
-2026-09-06T22:08:16.7942966Z ok  	github.com/sortie-ai/sortie/cmd/sortie	257.111s
-2026-09-06T22:08:16.7943723Z ok  	github.com/sortie-ai/sortie/internal/adaptertest	0.221s
-2026-09-06T22:08:16.7944362Z ok  	github.com/sortie-ai/sortie/internal/agent/agentcore	0.181s
-2026-09-06T22:08:16.7944969Z ok  	github.com/sortie-ai/sortie/internal/agent/agenttest	0.039s
-2026-09-06T22:08:16.7945504Z ?   	github.com/sortie-ai/sortie/internal/agent/agenttest/dispositiontest	[no test files]
-2026-09-06T22:08:16.7945989Z ok  	github.com/sortie-ai/sortie/internal/agent/claude	0.032s
-2026-09-06T22:08:16.7946535Z ok  	github.com/sortie-ai/sortie/internal/agent/clientprotocol	0.576s
-2026-09-06T22:08:16.7947063Z ok  	github.com/sortie-ai/sortie/internal/agent/clientprotocol/schemagen	0.072s
-2026-09-06T22:08:16.7947621Z ok  	github.com/sortie-ai/sortie/internal/agent/codex	0.040s
-2026-09-06T22:08:16.7948057Z ok  	github.com/sortie-ai/sortie/internal/agent/copilot	4.035s
-2026-09-06T22:08:16.7948676Z ok  	github.com/sortie-ai/sortie/internal/agent/jsonrpc	0.040s
-2026-09-06T22:08:16.7949048Z ok  	github.com/sortie-ai/sortie/internal/agent/kiro	0.027s
-2026-09-06T22:08:16.7949420Z ok  	github.com/sortie-ai/sortie/internal/agent/mcpconfig	0.168s
-2026-09-06T22:08:16.7949813Z ok  	github.com/sortie-ai/sortie/internal/agent/mock	0.052s
-2026-09-06T22:08:16.7950173Z ok  	github.com/sortie-ai/sortie/internal/agent/opencode	0.042s
-2026-09-06T22:08:16.7950538Z ok  	github.com/sortie-ai/sortie/internal/agent/procutil	3.329s
-2026-09-06T22:08:16.7950928Z ok  	github.com/sortie-ai/sortie/internal/agent/sshutil	0.048s
-2026-09-06T22:08:16.7951282Z ok  	github.com/sortie-ai/sortie/internal/blockers	0.028s
-2026-09-06T22:08:16.7951630Z ok  	github.com/sortie-ai/sortie/internal/config	0.190s
-2026-09-06T22:08:16.7951958Z ok  	github.com/sortie-ai/sortie/internal/domain	0.022s
-2026-09-06T22:08:16.7952435Z ok  	github.com/sortie-ai/sortie/internal/httpkit	0.032s
-2026-09-06T22:08:16.7952774Z ok  	github.com/sortie-ai/sortie/internal/issuekit	0.051s
-2026-09-06T22:08:16.7953246Z ok  	github.com/sortie-ai/sortie/internal/logging	0.040s
-2026-09-06T22:08:16.7953575Z ok  	github.com/sortie-ai/sortie/internal/maputil	0.190s
-2026-09-06T22:08:16.7953944Z ok  	github.com/sortie-ai/sortie/internal/notify/slack	0.165s
-2026-09-06T22:08:16.7954313Z ok  	github.com/sortie-ai/sortie/internal/notify/webhook	0.071s
+2026-09-06T22:08:16.7942966Z ok  	github.com/xiaoguang126/agentdeck/cmd/agentdeck	257.111s
+2026-09-06T22:08:16.7943723Z ok  	github.com/xiaoguang126/agentdeck/internal/adaptertest	0.221s
+2026-09-06T22:08:16.7944362Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/agentcore	0.181s
+2026-09-06T22:08:16.7944969Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/agenttest	0.039s
+2026-09-06T22:08:16.7945504Z ?   	github.com/xiaoguang126/agentdeck/internal/agent/agenttest/dispositiontest	[no test files]
+2026-09-06T22:08:16.7945989Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/claude	0.032s
+2026-09-06T22:08:16.7946535Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol	0.576s
+2026-09-06T22:08:16.7947063Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/schemagen	0.072s
+2026-09-06T22:08:16.7947621Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/codex	0.040s
+2026-09-06T22:08:16.7948057Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/copilot	4.035s
+2026-09-06T22:08:16.7948676Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc	0.040s
+2026-09-06T22:08:16.7949048Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/kiro	0.027s
+2026-09-06T22:08:16.7949420Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig	0.168s
+2026-09-06T22:08:16.7949813Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/mock	0.052s
+2026-09-06T22:08:16.7950173Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/opencode	0.042s
+2026-09-06T22:08:16.7950538Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/procutil	3.329s
+2026-09-06T22:08:16.7950928Z ok  	github.com/xiaoguang126/agentdeck/internal/agent/sshutil	0.048s
+2026-09-06T22:08:16.7951282Z ok  	github.com/xiaoguang126/agentdeck/internal/blockers	0.028s
+2026-09-06T22:08:16.7951630Z ok  	github.com/xiaoguang126/agentdeck/internal/config	0.190s
+2026-09-06T22:08:16.7951958Z ok  	github.com/xiaoguang126/agentdeck/internal/domain	0.022s
+2026-09-06T22:08:16.7952435Z ok  	github.com/xiaoguang126/agentdeck/internal/httpkit	0.032s
+2026-09-06T22:08:16.7952774Z ok  	github.com/xiaoguang126/agentdeck/internal/issuekit	0.051s
+2026-09-06T22:08:16.7953246Z ok  	github.com/xiaoguang126/agentdeck/internal/logging	0.040s
+2026-09-06T22:08:16.7953575Z ok  	github.com/xiaoguang126/agentdeck/internal/maputil	0.190s
+2026-09-06T22:08:16.7953944Z ok  	github.com/xiaoguang126/agentdeck/internal/notify/slack	0.165s
+2026-09-06T22:08:16.7954313Z ok  	github.com/xiaoguang126/agentdeck/internal/notify/webhook	0.071s
 2026-09-06T22:08:16.7954726Z --- FAIL: TestRunWorkerAttempt_HandoffEvidencePolicyIsFrozen (5.18s)
 2026-09-06T22:08:16.7955650Z     worker_test.go:3115: HandoffEvidencePolicy = "", want frozen "observed"
 2026-09-06T22:08:16.7956207Z     worker_test.go:3118: HandoffEvidenceBaseline is nil; capture error: <nil>
@@ -354,31 +354,31 @@
 2026-09-06T22:08:16.7968812Z 2026/09/06 22:04:57 INFO tool call completed issue_id=TOOLM-1 issue_identifier="" tool=Bash duration_ms=100 outcome=success
 2026-09-06T22:08:16.7970068Z 2026/09/06 22:04:57 INFO tool call completed issue_id=TOOLM-1 issue_identifier="" tool=Bash duration_ms=100 outcome=error tool_error="tool returned error"
 2026-09-06T22:08:16.7970922Z FAIL
-2026-09-06T22:08:16.7971356Z FAIL	github.com/sortie-ai/sortie/internal/orchestrator	39.297s
-2026-09-06T22:08:16.7971978Z ok  	github.com/sortie-ai/sortie/internal/persistence	1.557s
-2026-09-06T22:08:16.7972579Z ok  	github.com/sortie-ai/sortie/internal/prompt	0.020s
-2026-09-06T22:08:16.7973146Z ok  	github.com/sortie-ai/sortie/internal/qualification	0.834s
-2026-09-06T22:08:16.7973760Z ok  	github.com/sortie-ai/sortie/internal/qualification/e2e	0.022s
-2026-09-06T22:08:16.7974353Z ok  	github.com/sortie-ai/sortie/internal/registry	0.026s
-2026-09-06T22:08:16.7974940Z ok  	github.com/sortie-ai/sortie/internal/scm/gitea	0.184s
-2026-09-06T22:08:16.7975495Z ok  	github.com/sortie-ai/sortie/internal/scm/github	0.240s
-2026-09-06T22:08:16.7976091Z ok  	github.com/sortie-ai/sortie/internal/scm/gitlab	0.296s
-2026-09-06T22:08:16.7976649Z ok  	github.com/sortie-ai/sortie/internal/scm/scmcore	0.051s
-2026-09-06T22:08:16.7977230Z ok  	github.com/sortie-ai/sortie/internal/server	0.122s
-2026-09-06T22:08:16.7977774Z ok  	github.com/sortie-ai/sortie/internal/tool/budget	0.024s
-2026-09-06T22:08:16.7978351Z ok  	github.com/sortie-ai/sortie/internal/tool/history	0.025s
-2026-09-06T22:08:16.7979067Z ok  	github.com/sortie-ai/sortie/internal/tool/mcpserver	0.032s
-2026-09-06T22:08:16.8030968Z ok  	github.com/sortie-ai/sortie/internal/tool/notify	0.081s
-2026-09-06T22:08:16.8031686Z ok  	github.com/sortie-ai/sortie/internal/tool/status	0.058s
-2026-09-06T22:08:16.8032287Z ok  	github.com/sortie-ai/sortie/internal/tool/toolresult	0.027s
-2026-09-06T22:08:16.8032956Z ok  	github.com/sortie-ai/sortie/internal/tool/trackerapi	0.022s
-2026-09-06T22:08:16.8033554Z ok  	github.com/sortie-ai/sortie/internal/tracker/file	0.044s
-2026-09-06T22:08:16.8034136Z ok  	github.com/sortie-ai/sortie/internal/tracker/jira	0.105s
-2026-09-06T22:08:16.8034722Z ok  	github.com/sortie-ai/sortie/internal/tracker/linear	0.069s
-2026-09-06T22:08:16.8035437Z ok  	github.com/sortie-ai/sortie/internal/trackermetrics	0.024s
-2026-09-06T22:08:16.8036262Z ok  	github.com/sortie-ai/sortie/internal/typeutil	0.027s
-2026-09-06T22:08:16.8036822Z ok  	github.com/sortie-ai/sortie/internal/workflow	1.075s
-2026-09-06T22:08:16.8037413Z ok  	github.com/sortie-ai/sortie/internal/workspace	15.137s
+2026-09-06T22:08:16.7971356Z FAIL	github.com/xiaoguang126/agentdeck/internal/orchestrator	39.297s
+2026-09-06T22:08:16.7971978Z ok  	github.com/xiaoguang126/agentdeck/internal/persistence	1.557s
+2026-09-06T22:08:16.7972579Z ok  	github.com/xiaoguang126/agentdeck/internal/prompt	0.020s
+2026-09-06T22:08:16.7973146Z ok  	github.com/xiaoguang126/agentdeck/internal/qualification	0.834s
+2026-09-06T22:08:16.7973760Z ok  	github.com/xiaoguang126/agentdeck/internal/qualification/e2e	0.022s
+2026-09-06T22:08:16.7974353Z ok  	github.com/xiaoguang126/agentdeck/internal/registry	0.026s
+2026-09-06T22:08:16.7974940Z ok  	github.com/xiaoguang126/agentdeck/internal/scm/gitea	0.184s
+2026-09-06T22:08:16.7975495Z ok  	github.com/xiaoguang126/agentdeck/internal/scm/github	0.240s
+2026-09-06T22:08:16.7976091Z ok  	github.com/xiaoguang126/agentdeck/internal/scm/gitlab	0.296s
+2026-09-06T22:08:16.7976649Z ok  	github.com/xiaoguang126/agentdeck/internal/scm/scmcore	0.051s
+2026-09-06T22:08:16.7977230Z ok  	github.com/xiaoguang126/agentdeck/internal/server	0.122s
+2026-09-06T22:08:16.7977774Z ok  	github.com/xiaoguang126/agentdeck/internal/tool/budget	0.024s
+2026-09-06T22:08:16.7978351Z ok  	github.com/xiaoguang126/agentdeck/internal/tool/history	0.025s
+2026-09-06T22:08:16.7979067Z ok  	github.com/xiaoguang126/agentdeck/internal/tool/mcpserver	0.032s
+2026-09-06T22:08:16.8030968Z ok  	github.com/xiaoguang126/agentdeck/internal/tool/notify	0.081s
+2026-09-06T22:08:16.8031686Z ok  	github.com/xiaoguang126/agentdeck/internal/tool/status	0.058s
+2026-09-06T22:08:16.8032287Z ok  	github.com/xiaoguang126/agentdeck/internal/tool/toolresult	0.027s
+2026-09-06T22:08:16.8032956Z ok  	github.com/xiaoguang126/agentdeck/internal/tool/trackerapi	0.022s
+2026-09-06T22:08:16.8033554Z ok  	github.com/xiaoguang126/agentdeck/internal/tracker/file	0.044s
+2026-09-06T22:08:16.8034136Z ok  	github.com/xiaoguang126/agentdeck/internal/tracker/jira	0.105s
+2026-09-06T22:08:16.8034722Z ok  	github.com/xiaoguang126/agentdeck/internal/tracker/linear	0.069s
+2026-09-06T22:08:16.8035437Z ok  	github.com/xiaoguang126/agentdeck/internal/trackermetrics	0.024s
+2026-09-06T22:08:16.8036262Z ok  	github.com/xiaoguang126/agentdeck/internal/typeutil	0.027s
+2026-09-06T22:08:16.8036822Z ok  	github.com/xiaoguang126/agentdeck/internal/workflow	1.075s
+2026-09-06T22:08:16.8037413Z ok  	github.com/xiaoguang126/agentdeck/internal/workspace	15.137s
 2026-09-06T22:08:16.8037877Z FAIL
 2026-09-06T22:08:17.6023430Z ##[error]Process completed with exit code 1.
 2026-09-06T22:08:17.6302607Z Post job cleanup.
@@ -386,7 +386,7 @@
 2026-09-06T22:08:17.8217560Z git version 2.55.0.windows.5
 2026-09-06T22:08:17.8271526Z Temporarily overriding HOME='D:\a\_temp\47974c23-76d1-41a3-ae8a-2c48d092a4b4' before making global git config changes
 2026-09-06T22:08:17.8272217Z Adding repository directory to the temporary git global config as a safe directory
-2026-09-06T22:08:17.8280215Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\sortie\sortie
+2026-09-06T22:08:17.8280215Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\agentdeck\agentdeck
 2026-09-06T22:08:17.8519818Z Removing SSH command configuration
 2026-09-06T22:08:17.8529010Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
 2026-09-06T22:08:17.8763406Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""

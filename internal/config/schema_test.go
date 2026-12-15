@@ -842,12 +842,12 @@ func buildCfgWithExtension(t *testing.T, extKey string, extVal map[string]any) S
 func TestValidateFrontMatter_UnresolvedExtensionVar(t *testing.T) {
 	t.Run("EmitsWarningOnUnset", func(t *testing.T) {
 		// An empty value is treated as unset by extractUnsetExtensionVars.
-		t.Setenv("SORTIE_TEST_512_MISSING_BARE", "")
+		t.Setenv("AGENTDECK_TEST_512_MISSING_BARE", "")
 
 		raw := map[string]any{
-			"myext": map[string]any{"api_key": "$SORTIE_TEST_512_MISSING_BARE"},
+			"myext": map[string]any{"api_key": "$AGENTDECK_TEST_512_MISSING_BARE"},
 		}
-		cfg := buildCfgWithExtension(t, "myext", map[string]any{"api_key": "$SORTIE_TEST_512_MISSING_BARE"})
+		cfg := buildCfgWithExtension(t, "myext", map[string]any{"api_key": "$AGENTDECK_TEST_512_MISSING_BARE"})
 
 		got := ValidateFrontMatter(raw, cfg)
 
@@ -858,18 +858,18 @@ func TestValidateFrontMatter_UnresolvedExtensionVar(t *testing.T) {
 		if found.Field != "myext.api_key" {
 			t.Errorf("warning.Field = %q, want %q", found.Field, "myext.api_key")
 		}
-		if !strings.Contains(found.Message, "SORTIE_TEST_512_MISSING_BARE") {
+		if !strings.Contains(found.Message, "AGENTDECK_TEST_512_MISSING_BARE") {
 			t.Errorf("warning.Message = %q, want to contain variable name", found.Message)
 		}
 	})
 
 	t.Run("NoWarningWhenVariableSet", func(t *testing.T) {
-		t.Setenv("SORTIE_TEST_512_SET_VAR", "resolved-token")
+		t.Setenv("AGENTDECK_TEST_512_SET_VAR", "resolved-token")
 
 		raw := map[string]any{
-			"myext": map[string]any{"api_key": "$SORTIE_TEST_512_SET_VAR"},
+			"myext": map[string]any{"api_key": "$AGENTDECK_TEST_512_SET_VAR"},
 		}
-		cfg := buildCfgWithExtension(t, "myext", map[string]any{"api_key": "$SORTIE_TEST_512_SET_VAR"})
+		cfg := buildCfgWithExtension(t, "myext", map[string]any{"api_key": "$AGENTDECK_TEST_512_SET_VAR"})
 
 		got := ValidateFrontMatter(raw, cfg)
 
@@ -882,12 +882,12 @@ func TestValidateFrontMatter_UnresolvedExtensionVar(t *testing.T) {
 
 	t.Run("BracedForm", func(t *testing.T) {
 		// An empty value is treated as unset by extractUnsetExtensionVars.
-		t.Setenv("SORTIE_TEST_512_BRACED_UNSET", "")
+		t.Setenv("AGENTDECK_TEST_512_BRACED_UNSET", "")
 
 		raw := map[string]any{
-			"myext": map[string]any{"token": "${SORTIE_TEST_512_BRACED_UNSET}"},
+			"myext": map[string]any{"token": "${AGENTDECK_TEST_512_BRACED_UNSET}"},
 		}
-		cfg := buildCfgWithExtension(t, "myext", map[string]any{"token": "${SORTIE_TEST_512_BRACED_UNSET}"})
+		cfg := buildCfgWithExtension(t, "myext", map[string]any{"token": "${AGENTDECK_TEST_512_BRACED_UNSET}"})
 
 		got := ValidateFrontMatter(raw, cfg)
 
@@ -899,22 +899,22 @@ func TestValidateFrontMatter_UnresolvedExtensionVar(t *testing.T) {
 			t.Errorf("warning.Field = %q, want %q", found.Field, "myext.token")
 		}
 		// Variable name without braces must appear in the message.
-		if !strings.Contains(found.Message, "SORTIE_TEST_512_BRACED_UNSET") {
+		if !strings.Contains(found.Message, "AGENTDECK_TEST_512_BRACED_UNSET") {
 			t.Errorf("warning.Message = %q, want variable name without braces", found.Message)
 		}
 	})
 
 	t.Run("SliceIndexPath", func(t *testing.T) {
 		// An empty value is treated as unset by extractUnsetExtensionVars.
-		t.Setenv("SORTIE_TEST_512_SLICE_HOST", "")
+		t.Setenv("AGENTDECK_TEST_512_SLICE_HOST", "")
 
 		raw := map[string]any{
 			"worker": map[string]any{
-				"ssh_hosts": []any{"literal-host", "literal2", "$SORTIE_TEST_512_SLICE_HOST"},
+				"ssh_hosts": []any{"literal-host", "literal2", "$AGENTDECK_TEST_512_SLICE_HOST"},
 			},
 		}
 		cfg := buildCfgWithExtension(t, "worker", map[string]any{
-			"ssh_hosts": []any{"literal-host", "literal2", "$SORTIE_TEST_512_SLICE_HOST"},
+			"ssh_hosts": []any{"literal-host", "literal2", "$AGENTDECK_TEST_512_SLICE_HOST"},
 		})
 
 		got := ValidateFrontMatter(raw, cfg)
@@ -929,17 +929,17 @@ func TestValidateFrontMatter_UnresolvedExtensionVar(t *testing.T) {
 	})
 
 	t.Run("MultipleRefsOneUnset", func(t *testing.T) {
-		t.Setenv("SORTIE_TEST_512_MULTI_HOST", "example.com")
+		t.Setenv("AGENTDECK_TEST_512_MULTI_HOST", "example.com")
 		// An empty value is treated as unset by extractUnsetExtensionVars.
-		t.Setenv("SORTIE_TEST_512_MULTI_PORT", "")
+		t.Setenv("AGENTDECK_TEST_512_MULTI_PORT", "")
 
 		raw := map[string]any{
 			"myext": map[string]any{
-				"url": "https://$SORTIE_TEST_512_MULTI_HOST:$SORTIE_TEST_512_MULTI_PORT/path",
+				"url": "https://$AGENTDECK_TEST_512_MULTI_HOST:$AGENTDECK_TEST_512_MULTI_PORT/path",
 			},
 		}
 		cfg := buildCfgWithExtension(t, "myext", map[string]any{
-			"url": "https://$SORTIE_TEST_512_MULTI_HOST:$SORTIE_TEST_512_MULTI_PORT/path",
+			"url": "https://$AGENTDECK_TEST_512_MULTI_HOST:$AGENTDECK_TEST_512_MULTI_PORT/path",
 		})
 
 		got := ValidateFrontMatter(raw, cfg)
@@ -954,10 +954,10 @@ func TestValidateFrontMatter_UnresolvedExtensionVar(t *testing.T) {
 			t.Fatalf("ValidateFrontMatter() returned %d unresolved_extension_var warnings, want exactly 1; got %+v", len(found), got)
 		}
 		// Message must name only the unset variable.
-		if !strings.Contains(found[0].Message, "SORTIE_TEST_512_MULTI_PORT") {
+		if !strings.Contains(found[0].Message, "AGENTDECK_TEST_512_MULTI_PORT") {
 			t.Errorf("warning.Message = %q, want to contain PORT variable name", found[0].Message)
 		}
-		if strings.Contains(found[0].Message, "SORTIE_TEST_512_MULTI_HOST") {
+		if strings.Contains(found[0].Message, "AGENTDECK_TEST_512_MULTI_HOST") {
 			t.Errorf("warning.Message = %q, must not contain the set HOST variable name", found[0].Message)
 		}
 		// The resolved value must not appear.
@@ -968,15 +968,15 @@ func TestValidateFrontMatter_UnresolvedExtensionVar(t *testing.T) {
 
 	t.Run("DedupRepeatedVar", func(t *testing.T) {
 		// An empty value is treated as unset by extractUnsetExtensionVars.
-		t.Setenv("SORTIE_TEST_512_DEDUP_HOST", "")
+		t.Setenv("AGENTDECK_TEST_512_DEDUP_HOST", "")
 
 		raw := map[string]any{
 			"myext": map[string]any{
-				"url": "https://$SORTIE_TEST_512_DEDUP_HOST:80/$SORTIE_TEST_512_DEDUP_HOST/path",
+				"url": "https://$AGENTDECK_TEST_512_DEDUP_HOST:80/$AGENTDECK_TEST_512_DEDUP_HOST/path",
 			},
 		}
 		cfg := buildCfgWithExtension(t, "myext", map[string]any{
-			"url": "https://$SORTIE_TEST_512_DEDUP_HOST:80/$SORTIE_TEST_512_DEDUP_HOST/path",
+			"url": "https://$AGENTDECK_TEST_512_DEDUP_HOST:80/$AGENTDECK_TEST_512_DEDUP_HOST/path",
 		})
 
 		got := ValidateFrontMatter(raw, cfg)
@@ -986,7 +986,7 @@ func TestValidateFrontMatter_UnresolvedExtensionVar(t *testing.T) {
 			t.Fatalf("no unresolved_extension_var warning for dedup case; warnings: %+v", got)
 		}
 		// The variable name must appear exactly once in the message.
-		count := strings.Count(found.Message, "SORTIE_TEST_512_DEDUP_HOST")
+		count := strings.Count(found.Message, "AGENTDECK_TEST_512_DEDUP_HOST")
 		if count != 1 {
 			t.Errorf("warning.Message = %q, variable name appears %d times, want exactly 1 (dedup contract)", found.Message, count)
 		}

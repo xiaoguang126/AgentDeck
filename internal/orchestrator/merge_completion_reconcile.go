@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/logging"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // mergeCompletionPendingBackoffBase is the floor for the merge-completion
@@ -569,7 +569,7 @@ func applyMergeCompletionEscalation(
 // confirmMergeCompletionExit ends the standing escalation of an entry whose
 // batched state read shows the issue missing or outside the handoff state,
 // but only through the direct read the shared rule makes: the batched read
-// is a search and can trail Sortie's own handoff write. The entry returns
+// is a search and can trail AgentDeck's own handoff write. The entry returns
 // to the queue first because that rule finds escalations there; it leaves
 // it again when the rule ends them.
 func confirmMergeCompletionExit(

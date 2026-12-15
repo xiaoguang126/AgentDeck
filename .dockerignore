@@ -31,9 +31,9 @@ kb/
 codecov.yml
 
 # SQLite state files
-.sortie.db
-.sortie.db-shm
-.sortie.db-wal
+.agentdeck.db
+.agentdeck.db-shm
+.agentdeck.db-wal
 
 # Build tools and configs
 .tool-versions
@@ -49,8 +49,8 @@ default.mk
 
 # Build artifacts
 dist/
-sortie
-sortie.exe
+agentdeck
+agentdeck.exe
 
 # Test fixtures and examples
 examples/

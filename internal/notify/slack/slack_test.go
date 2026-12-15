@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func captureServer(t *testing.T) (server *httptest.Server, body func() []byte) {

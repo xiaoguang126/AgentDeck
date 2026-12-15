@@ -343,7 +343,7 @@ type Session struct {
 	// adapters.
 	AgentPID string
 
-	// NoToolChannel reports that the runtime cannot reach Sortie's tool
+	// NoToolChannel reports that the runtime cannot reach AgentDeck's tool
 	// server, so the worker withholds the tool advertisement.
 	NoToolChannel bool
 
@@ -389,7 +389,7 @@ type StartSessionParams struct {
 	SSHEnvNames []string
 
 	// MCPConfigPath, when non-empty, names a file directly inside the
-	// workspace's .sortie directory: the absolute merged MCP config path
+	// workspace's .agentdeck directory: the absolute merged MCP config path
 	// adapters inject via their MCP config CLI flag. When empty, adapters
 	// use the operator-configured mcp_config passthrough.
 	MCPConfigPath string

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
 )
 
 // logHookLeftovers logs the INFO record naming a hook that exited on
@@ -23,22 +23,22 @@ func logHookLeftovers(ctx context.Context, logger *slog.Logger, hook, workspaceP
 		slog.String("hook", hook), slog.String("workspace", workspacePath))
 }
 
-// HookEnv returns the standard SORTIE_* environment variables for
+// HookEnv returns the standard AGENTDECK_* environment variables for
 // hook execution. The attempt value is formatted as a decimal string;
 // a zero or negative attempt is rendered as "0". When sshHost is
-// non-empty, SORTIE_SSH_HOST is included in the returned map.
+// non-empty, AGENTDECK_SSH_HOST is included in the returned map.
 func HookEnv(issueID, identifier, workspacePath string, attempt int, sshHost ...string) map[string]string {
 	if attempt < 0 {
 		attempt = 0
 	}
 	env := map[string]string{
-		"SORTIE_ISSUE_ID":         issueID,
-		"SORTIE_ISSUE_IDENTIFIER": identifier,
-		"SORTIE_WORKSPACE":        workspacePath,
-		"SORTIE_ATTEMPT":          strconv.Itoa(attempt),
+		"AGENTDECK_ISSUE_ID":         issueID,
+		"AGENTDECK_ISSUE_IDENTIFIER": identifier,
+		"AGENTDECK_WORKSPACE":        workspacePath,
+		"AGENTDECK_ATTEMPT":          strconv.Itoa(attempt),
 	}
 	if len(sshHost) > 0 && sshHost[0] != "" {
-		env["SORTIE_SSH_HOST"] = sshHost[0]
+		env["AGENTDECK_SSH_HOST"] = sshHost[0]
 	}
 	return env
 }
@@ -72,7 +72,7 @@ type PrepareParams struct {
 	Logger *slog.Logger
 
 	// SSHHost is the SSH destination host for the worker. When non-empty,
-	// hooks receive SORTIE_SSH_HOST in their environment.
+	// hooks receive AGENTDECK_SSH_HOST in their environment.
 	SSHHost string
 
 	// PreRunFunc is an optional callback invoked after directory creation
@@ -216,19 +216,19 @@ type FinishParams struct {
 	Logger *slog.Logger
 
 	// SSHHost is the SSH destination host. When non-empty, hooks receive
-	// SORTIE_SSH_HOST in their environment.
+	// AGENTDECK_SSH_HOST in their environment.
 	SSHHost string
 
 	// SelfReviewStatus is the self-review outcome for hook env.
 	// "disabled", "passed", "cap_reached", or "error". Empty treated as "disabled".
 	SelfReviewStatus string
 
-	// SelfReviewSummaryPath is the absolute path to .sortie/review_summary.md.
+	// SelfReviewSummaryPath is the absolute path to .agentdeck/review_summary.md.
 	// Empty when self-review did not run or the summary was not written.
 	SelfReviewSummaryPath string
 
 	// RunOutcome is how the attempt ended, exported to the hook as
-	// SORTIE_RUN_OUTCOME: "succeeded", "stopped", "failed", or "cancelled".
+	// AGENTDECK_RUN_OUTCOME: "succeeded", "stopped", "failed", or "cancelled".
 	RunOutcome string
 }
 
@@ -256,10 +256,10 @@ func Finish(ctx context.Context, params FinishParams) {
 	if reviewStatus == "" {
 		reviewStatus = "disabled"
 	}
-	env["SORTIE_SELF_REVIEW_STATUS"] = reviewStatus
-	env["SORTIE_RUN_OUTCOME"] = params.RunOutcome
+	env["AGENTDECK_SELF_REVIEW_STATUS"] = reviewStatus
+	env["AGENTDECK_RUN_OUTCOME"] = params.RunOutcome
 	if params.SelfReviewSummaryPath != "" {
-		env["SORTIE_SELF_REVIEW_SUMMARY_PATH"] = params.SelfReviewSummaryPath
+		env["AGENTDECK_SELF_REVIEW_SUMMARY_PATH"] = params.SelfReviewSummaryPath
 	}
 
 	logger.InfoContext(ctx, "running hook", slog.String("hook", "after_run"), slog.String("workspace", params.Path))
@@ -312,7 +312,7 @@ type CleanupParams struct {
 	Logger *slog.Logger
 
 	// SSHHost is the SSH destination host. When non-empty, hooks receive
-	// SORTIE_SSH_HOST in their environment.
+	// AGENTDECK_SSH_HOST in their environment.
 	SSHHost string
 }
 
@@ -401,7 +401,7 @@ type CleanupByPathParams struct {
 	Logger *slog.Logger
 
 	// SSHHost is the SSH destination host. When non-empty, hooks receive
-	// SORTIE_SSH_HOST in their environment.
+	// AGENTDECK_SSH_HOST in their environment.
 	SSHHost string
 }
 

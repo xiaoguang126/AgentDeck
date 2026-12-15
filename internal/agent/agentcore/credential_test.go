@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 type scriptedCredentialAdapter struct {
@@ -395,7 +395,7 @@ func TestVerifyCredential_ForcesVerificationSessionFields(t *testing.T) {
 	_, err := VerifyCredential(context.Background(), adapter, CredentialVerification{
 		Session: domain.StartSessionParams{
 			ResumeSessionID: "resume-123",
-			MCPConfigPath:   "/ws/.sortie/mcp.json",
+			MCPConfigPath:   "/ws/.agentdeck/mcp.json",
 		},
 	})
 	if err != nil {

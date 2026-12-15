@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestNormalizeLabels_nil(t *testing.T) {

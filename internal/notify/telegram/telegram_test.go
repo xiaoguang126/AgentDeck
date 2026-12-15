@@ -13,12 +13,12 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 const (
 	testToken      = "123456:SECRET-TOKEN"
-	operatorHeader = "[INFO] PROJ-1: session.started\nSortie session started."
+	operatorHeader = "[INFO] PROJ-1: session.started\nAgentDeck session started."
 	statementStart = operatorHeader + "\n\n"
 	channel        = "@ops_channel"
 )

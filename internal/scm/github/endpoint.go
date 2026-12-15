@@ -3,7 +3,7 @@ package github
 import (
 	"net/url"
 
-	"github.com/sortie-ai/sortie/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
 )
 
 // defaultEndpoint is the public GitHub REST API base URL, applied when

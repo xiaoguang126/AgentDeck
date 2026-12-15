@@ -3,9 +3,9 @@ package copilot
 import (
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/credentialtest"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/credentialtest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 const versionAwareScenario = "copilot.version-aware"
@@ -31,7 +31,7 @@ func TestCredentialVerification(t *testing.T) {
 	// on PATH.
 	t.Setenv("GH_TOKEN", "test-token-for-unit-test")
 
-	const successJSONL = `{"type":"session.task_complete","data":{"summary":"SORTIE_CREDENTIAL_OK","success":true}}
+	const successJSONL = `{"type":"session.task_complete","data":{"summary":"AGENTDECK_CREDENTIAL_OK","success":true}}
 {"type":"result","timestamp":"2026-03-30T22:19:28.097Z","sessionId":"verify-ok","exitCode":0,"usage":{"premiumRequests":0,"totalApiDurationMs":0,"sessionDurationMs":0}}`
 
 	const resultExitOneJSONL = `{"type":"result","timestamp":"2026-03-30T22:19:28.097Z","sessionId":"verify-fail","exitCode":1,"usage":{"premiumRequests":0,"totalApiDurationMs":0,"sessionDurationMs":0}}`

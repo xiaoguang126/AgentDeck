@@ -199,7 +199,7 @@ export function WorkflowScreen(): ReactNode {
   }
   const { config } = data;
   if (config === undefined) {
-    return <ScreenHeader title="Workflow" standfirst="Sortie serves no configuration." />;
+    return <ScreenHeader title="Workflow" standfirst="AgentDeck serves no configuration." />;
   }
 
   return (

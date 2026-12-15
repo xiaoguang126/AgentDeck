@@ -12,17 +12,17 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/agent/toolrelay"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/toolrelay"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // OpeningNotice declares a session's opening capability gaps through emit,
 // which bypasses the [ToolSession.Emit] wrapper. toolServersGap reports
-// whether the session lacks Sortie's tool servers or withheld a configured one.
+// whether the session lacks AgentDeck's tool servers or withheld a configured one.
 type OpeningNotice func(emit func(domain.AgentEvent), toolServersGap bool)
 
 // PlaceFunc puts a dialect's finished rendering on a remote launch: the agent
@@ -226,7 +226,7 @@ func (s *ToolSession) renderLogger() *slog.Logger {
 	return s.logger
 }
 
-// usableEndpoint returns the endpoint a runtime reaches Sortie's tool server
+// usableEndpoint returns the endpoint a runtime reaches AgentDeck's tool server
 // at for outcome o, or nil when none is usable.
 func (s *ToolSession) usableEndpoint(o sshutil.ForwardOutcome) *mcpconfig.Endpoint {
 	s.mu.Lock()
@@ -372,7 +372,7 @@ func (s *ToolSession) Configured() bool {
 }
 
 // NoToolChannel reports whether the relay decided the runtime cannot reach
-// Sortie's tool server.
+// AgentDeck's tool server.
 func (s *ToolSession) NoToolChannel() bool {
 	relay := s.currentRelay()
 	return relay != nil && relay.Decision().Gap != ""

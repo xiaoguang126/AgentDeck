@@ -1,11 +1,11 @@
-// Package workspacekit verifies that a workspace directory and its .sortie
+// Package workspacekit verifies that a workspace directory and its .agentdeck
 // subtree are real, unswapped directories at the moment a read, write, or
 // removal touches them, and performs those operations through the handle it
 // verified.
 //
-// VerifyDir checks a single directory. OpenSortieDir and OpenSubdir open a
-// verified handle on .sortie and any directory beneath it. OpenSortieFile,
-// ReadSortieFile, WriteSortieFile, and RemoveSortieFile compose those
+// VerifyDir checks a single directory. OpenAgentDeckDir and OpenSubdir open a
+// verified handle on .agentdeck and any directory beneath it. OpenAgentDeckFile,
+// ReadAgentDeckFile, WriteAgentDeckFile, and RemoveAgentDeckFile compose those
 // handles with a bounded read, an exclusive-create-then-rename write, and a
 // refusal-safe removal, so a symbolic link swapped in after preparation
 // fails the operation instead of redirecting it.
@@ -20,9 +20,9 @@ import (
 	"strings"
 )
 
-// SortieDir is the reserved directory name inside a workspace that holds
+// AgentDeckDir is the reserved directory name inside a workspace that holds
 // files exchanged between the agent and the orchestrator.
-const SortieDir = ".sortie"
+const AgentDeckDir = ".agentdeck"
 
 var (
 	// ErrLink reports that a path names a symbolic link where a real
@@ -151,17 +151,17 @@ func OpenSubdir(parent *os.Root, name string, create bool) (*os.Root, error) {
 	return sub, nil
 }
 
-// OpenSortieDir opens a verified handle on <workspacePath>/[SortieDir].
-// When create is true, OpenSortieDir creates the directory if it is absent.
+// OpenAgentDeckDir opens a verified handle on <workspacePath>/[AgentDeckDir].
+// When create is true, OpenAgentDeckDir creates the directory if it is absent.
 // The caller closes the returned root.
-func OpenSortieDir(workspacePath string, create bool) (*os.Root, error) {
+func OpenAgentDeckDir(workspacePath string, create bool) (*os.Root, error) {
 	root, err := OpenDir(workspacePath)
 	if err != nil {
 		return nil, err
 	}
-	defer root.Close() //nolint:errcheck // the workspace handle is not needed once .sortie is open
+	defer root.Close() //nolint:errcheck // the workspace handle is not needed once .agentdeck is open
 
-	return OpenSubdir(root, SortieDir, create)
+	return OpenSubdir(root, AgentDeckDir, create)
 }
 
 // validateName reports an error unless name is a single, non-empty path

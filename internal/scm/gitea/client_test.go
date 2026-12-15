@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestNewGiteaClient(t *testing.T) {
@@ -27,11 +27,11 @@ func TestNewGiteaClient(t *testing.T) {
 			gotPath = r.URL.Path
 			gotRawQuery = r.URL.RawQuery
 			w.WriteHeader(http.StatusOK)
-			w.Write([]byte(`{"login":"sortie-bot"}`)) //nolint:errcheck // test helper
+			w.Write([]byte(`{"login":"agentdeck-bot"}`)) //nolint:errcheck // test helper
 		}))
 		defer srv.Close()
 
-		client := newGiteaClient(srv.URL+"/api/v1", "abc123", "sortie/test")
+		client := newGiteaClient(srv.URL+"/api/v1", "abc123", "agentdeck/test")
 		_, _, err := client.Get(context.Background(), "/user", nil)
 		if err != nil {
 			t.Fatalf("Get: %v", err)
@@ -43,8 +43,8 @@ func TestNewGiteaClient(t *testing.T) {
 		if got := gotHeaders.Get("Accept"); got != "application/json" {
 			t.Errorf("Accept = %q, want %q", got, "application/json")
 		}
-		if got := gotHeaders.Get("User-Agent"); got != "sortie/test" {
-			t.Errorf("User-Agent = %q, want %q", got, "sortie/test")
+		if got := gotHeaders.Get("User-Agent"); got != "agentdeck/test" {
+			t.Errorf("User-Agent = %q, want %q", got, "agentdeck/test")
 		}
 		if gotPath != "/api/v1/user" {
 			t.Errorf("path = %q, want %q", gotPath, "/api/v1/user")
@@ -65,7 +65,7 @@ func TestNewGiteaClient(t *testing.T) {
 		}))
 		defer srv.Close()
 
-		client := newGiteaClient(srv.URL+"/api/v1/", "abc123", "sortie/test")
+		client := newGiteaClient(srv.URL+"/api/v1/", "abc123", "agentdeck/test")
 		_, _, err := client.Get(context.Background(), "/user", nil)
 		if err != nil {
 			t.Fatalf("Get: %v", err)

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 func scannedTurns(t *testing.T, s *Store) []storage.RunTurnRow {
@@ -28,7 +28,7 @@ func TestRunTurns_SurviveReopenAndEventPruning(t *testing.T) {
 	t.Parallel()
 
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "sortie.db")
+	path := filepath.Join(t.TempDir(), "agentdeck.db")
 	cost := 0.5
 	run := runWithDispatch("d1", "2026-03-19T10:00:30Z")
 	run.EstimatedCostUSD, run.CostStatus = new(1.0), "estimated"

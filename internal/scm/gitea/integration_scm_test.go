@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // seededFailingTargetURL is the target_url the provisioning script attaches to
@@ -62,50 +62,50 @@ func newIntegrationCIProvider(t *testing.T, maxLogLines int) domain.CIStatusProv
 	return provider
 }
 
-// integrationOwnerRepo splits SORTIE_GITEA_PROJECT into its owner and repo.
+// integrationOwnerRepo splits AGENTDECK_GITEA_PROJECT into its owner and repo.
 func integrationOwnerRepo(t *testing.T) (string, string) {
 	t.Helper()
-	project := requireEnv(t, "SORTIE_GITEA_PROJECT")
+	project := requireEnv(t, "AGENTDECK_GITEA_PROJECT")
 	owner, repo, ok := strings.Cut(project, "/")
 	if !ok || owner == "" || repo == "" {
-		t.Fatalf("SORTIE_GITEA_PROJECT=%q must be owner/repo", project)
+		t.Fatalf("AGENTDECK_GITEA_PROJECT=%q must be owner/repo", project)
 	}
 	return owner, repo
 }
 
-// integrationPRNumber parses SORTIE_GITEA_PR_NUMBER and skips the test cleanly
+// integrationPRNumber parses AGENTDECK_GITEA_PR_NUMBER and skips the test cleanly
 // when it is unset, so the suite stays portable to a lab with no seeded PR.
 func integrationPRNumber(t *testing.T) int {
 	t.Helper()
-	raw := os.Getenv("SORTIE_GITEA_PR_NUMBER")
+	raw := os.Getenv("AGENTDECK_GITEA_PR_NUMBER")
 	if raw == "" {
-		t.Skip("skipping: SORTIE_GITEA_PR_NUMBER not set; seed a review PR to enable")
+		t.Skip("skipping: AGENTDECK_GITEA_PR_NUMBER not set; seed a review PR to enable")
 	}
 	n, err := strconv.Atoi(raw)
 	if err != nil {
-		t.Fatalf("SORTIE_GITEA_PR_NUMBER=%q is not a valid integer: %v", raw, err)
+		t.Fatalf("AGENTDECK_GITEA_PR_NUMBER=%q is not a valid integer: %v", raw, err)
 	}
 	return n
 }
 
-// integrationBotUsername reads SORTIE_GITEA_BOT_USERNAME and skips the test
+// integrationBotUsername reads AGENTDECK_GITEA_BOT_USERNAME and skips the test
 // cleanly when it is unset.
 func integrationBotUsername(t *testing.T) string {
 	t.Helper()
-	v := os.Getenv("SORTIE_GITEA_BOT_USERNAME")
+	v := os.Getenv("AGENTDECK_GITEA_BOT_USERNAME")
 	if v == "" {
-		t.Skip("skipping: SORTIE_GITEA_BOT_USERNAME not set; seed a bot reviewer to enable")
+		t.Skip("skipping: AGENTDECK_GITEA_BOT_USERNAME not set; seed a bot reviewer to enable")
 	}
 	return v
 }
 
-// integrationManyStatusSHA reads SORTIE_GITEA_MANY_STATUS_SHA and skips the test
+// integrationManyStatusSHA reads AGENTDECK_GITEA_MANY_STATUS_SHA and skips the test
 // cleanly when it is unset.
 func integrationManyStatusSHA(t *testing.T) string {
 	t.Helper()
-	v := os.Getenv("SORTIE_GITEA_MANY_STATUS_SHA")
+	v := os.Getenv("AGENTDECK_GITEA_MANY_STATUS_SHA")
 	if v == "" {
-		t.Skip("skipping: SORTIE_GITEA_MANY_STATUS_SHA not set; seed a many-status commit to enable")
+		t.Skip("skipping: AGENTDECK_GITEA_MANY_STATUS_SHA not set; seed a many-status commit to enable")
 	}
 	return v
 }
@@ -127,7 +127,7 @@ func TestIntegration_FetchPendingReviews(t *testing.T) {
 		t.Fatal("FetchPendingReviews returned nil, want non-nil slice")
 	}
 
-	bot := os.Getenv("SORTIE_GITEA_BOT_USERNAME")
+	bot := os.Getenv("AGENTDECK_GITEA_BOT_USERNAME")
 	var hasReviewBody, hasInline, hasOldSide bool
 	for _, c := range comments {
 		if strings.HasPrefix(c.ID, "review-") {

@@ -16,7 +16,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 )
 
 // The closed set of capability-gap labels capability_gap_labels may name,

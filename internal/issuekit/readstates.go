@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // maxConcurrentReads bounds the per-issue requests a forge without a batch

@@ -7,10 +7,10 @@ import (
 	"log/slog"
 	"sync/atomic"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
-// PostingWaiter blocks until the comments Sortie is posting to an issue have
+// PostingWaiter blocks until the comments AgentDeck is posting to an issue have
 // been recorded.
 type PostingWaiter interface {
 	// AwaitTrackerComments returns nil once no tracker comment post for the
@@ -64,7 +64,7 @@ type trackerSource struct {
 func (s *trackerSource) Name() string { return SourceTracker }
 
 // Read lists the posted-comment record only after the comment read and the
-// wait for posts in flight: a Sortie comment the read lists comes from a post
+// wait for posts in flight: a AgentDeck comment the read lists comes from a post
 // that began before the read returned, and its record exists once that post
 // returns.
 func (s *trackerSource) Read(ctx context.Context, issueID string, since domain.CommentReadPoint) (SourceRead, error) {

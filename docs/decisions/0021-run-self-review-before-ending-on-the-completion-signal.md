@@ -8,11 +8,11 @@ decision-makers: Serghei Iakovlev
 
 ## Context and Problem Statement
 
-Sortie appends a fixed instruction to the agent prompt on the first turn of every worker run. It names two values the agent may write to `.sortie/status`: `blocked` when it cannot proceed, and `needs-human-review` when its work is complete and awaiting review. The worker reads that file after every turn. On either value it stopped the agent session, ran the workspace teardown hook, and returned from the worker with a soft stop.
+AgentDeck appends a fixed instruction to the agent prompt on the first turn of every worker run. It names two values the agent may write to `.agentdeck/status`: `blocked` when it cannot proceed, and `needs-human-review` when its work is complete and awaiting review. The worker reads that file after every turn. On either value it stopped the agent session, ran the workspace teardown hook, and returned from the worker with a soft stop.
 
 The self-review phase sits after the coding turn loop. It runs the operator's verification commands, gives the agent a review turn, and where the resulting verdict calls for one gives it a fix turn, repeating up to `self_review.max_iterations`. It is gated on `self_review.enabled`, on the issue still being in an active tracker state, on a live context, and on a dispatch posture that drives issue state.
 
-The two arrangements were built independently and the ordering between them was never settled. The status read returned from the worker rather than leaving the turn loop, so it exited past the phase that follows the loop. Of the two ways the loop was otherwise left, the per-turn tracker refresh that finds the issue no longer active fails the phase's own active-state gate, which left turn-budget exhaustion as the only exit that reached the phase. An agent that followed the instruction Sortie itself injects therefore ended the run before the verification its operator had enabled could run, and the feature took effect only when the agent failed to finish.
+The two arrangements were built independently and the ordering between them was never settled. The status read returned from the worker rather than leaving the turn loop, so it exited past the phase that follows the loop. Of the two ways the loop was otherwise left, the per-turn tracker refresh that finds the issue no longer active fails the phase's own active-state gate, which left turn-budget exhaustion as the only exit that reached the phase. An agent that followed the instruction AgentDeck itself injects therefore ended the run before the verification its operator had enabled could run, and the feature took effect only when the agent failed to finish.
 
 Neither the internal protocol material nor the specification was wrong about its own half. The protocol material described the status exit, including the teardown hook on that path, and never mentioned the self-review phase; the specification's worker algorithm described the phase and never mentioned the status read. There was nothing to bring back into line, only a position to take.
 
@@ -37,7 +37,7 @@ The question reaches past the exit itself. The phase runs agent turns of its own
 
 ## Decision Outcome
 
-Chosen option: **run the self-review phase before the run ends on the completion signal**, because it is the only option that keeps both the agent's report of completion and the operator's verification gate, and because it reads the signal as the statement about the work that Sortie's own instruction text makes it.
+Chosen option: **run the self-review phase before the run ends on the completion signal**, because it is the only option that keeps both the agent's report of completion and the operator's verification gate, and because it reads the signal as the statement about the work that AgentDeck's own instruction text makes it.
 
 ### What the completion signal means
 
@@ -73,7 +73,7 @@ The phase runs while the agent session is live and before the workspace teardown
 
 **Suppress the injected instruction when self-review is enabled.** The exit path is untouched and the conflict disappears at its source, since an agent never told to write the file does not write it. It is rejected on three grounds. It removes the agent's only means of reporting completion on that deployment, so a finished run becomes indistinguishable from one that ran out of turns and every completed run ends by exhausting its turn budget. It lets a configuration field the agent cannot see rewrite the agent-to-orchestrator contract, so the same agent, prompt template, and task speak different protocols on two deployments. And it does not reach `blocked`, which the same instruction carries: either that signal is lost with it, or the instruction is split and the agent is told it may report being stuck but not being finished.
 
-**Keep the exit unchanged and document it.** This is the cheapest option and it has an argument: the phase stays reachable on turn-budget exhaustion, so the feature is not inert in principle, and a documented property is one an operator can design around. It is rejected because what would be documented is that enabling the verification gate has no effect on the runs it exists for. The operator's only remedy would be to write a prompt instructing the agent to ignore the instruction Sortie itself appends, on every deployment that wants the feature. A gate whose trigger is the agent failing to finish cannot verify finished work.
+**Keep the exit unchanged and document it.** This is the cheapest option and it has an argument: the phase stays reachable on turn-budget exhaustion, so the feature is not inert in principle, and a documented property is one an operator can design around. It is rejected because what would be documented is that enabling the verification gate has no effect on the runs it exists for. The operator's only remedy would be to write a prompt instructing the agent to ignore the instruction AgentDeck itself appends, on every deployment that wants the feature. A gate whose trigger is the agent failing to finish cannot verify finished work.
 
 ## Consequences
 

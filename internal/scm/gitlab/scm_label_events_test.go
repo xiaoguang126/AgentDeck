@@ -9,9 +9,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
 )
 
 func TestListLabelEvents_SkipsNullLabel(t *testing.T) {
@@ -191,7 +191,7 @@ func TestRemoveLabel_AbsentLabelNoOp(t *testing.T) {
 	defer srv.Close()
 
 	adapter := mustSCMAdapter(t, srv.URL)
-	err := adapter.RemoveLabel(context.Background(), testPRNumber, scmOwner, scmRepo, "sortie:review")
+	err := adapter.RemoveLabel(context.Background(), testPRNumber, scmOwner, scmRepo, "agentdeck:review")
 	adaptertest.AssertLabelAbsentDisposition(t, err)
 
 	if n := putCalls.Load(); n != 0 {
@@ -202,7 +202,7 @@ func TestRemoveLabel_AbsentLabelNoOp(t *testing.T) {
 func TestRemoveLabel_CaseVariantResolution(t *testing.T) {
 	t.Parallel()
 
-	const storedLabel = "Sortie:Review"
+	const storedLabel = "AgentDeck:Review"
 	mrFixture := mergeRequestFixture(t, map[string]any{"labels": []string{storedLabel, "unrelated-label"}})
 	afterRemoval := mergeRequestFixture(t, map[string]any{"labels": []string{"unrelated-label"}})
 
@@ -226,7 +226,7 @@ func TestRemoveLabel_CaseVariantResolution(t *testing.T) {
 	defer srv.Close()
 
 	adapter := mustSCMAdapter(t, srv.URL)
-	if err := adapter.RemoveLabel(context.Background(), testPRNumber, scmOwner, scmRepo, "sortie:review"); err != nil {
+	if err := adapter.RemoveLabel(context.Background(), testPRNumber, scmOwner, scmRepo, "agentdeck:review"); err != nil {
 		t.Fatalf("RemoveLabel: unexpected error: %v", err)
 	}
 
@@ -259,7 +259,7 @@ func TestRemoveLabel_NotFoundMapsToNil(t *testing.T) {
 		log, buf := newCapturingLogger()
 		adapter.log = log
 
-		err := adapter.RemoveLabel(context.Background(), testPRNumber, scmOwner, scmRepo, "sortie:review")
+		err := adapter.RemoveLabel(context.Background(), testPRNumber, scmOwner, scmRepo, "agentdeck:review")
 		if err != nil {
 			t.Errorf("RemoveLabel = %v, want nil", err)
 		}
@@ -277,7 +277,7 @@ func TestRemoveLabel_NotFoundMapsToNil(t *testing.T) {
 	t.Run("404 on the merge-request update maps to nil with one WARN", func(t *testing.T) {
 		t.Parallel()
 
-		mrFixture := mergeRequestFixture(t, map[string]any{"labels": []string{"Sortie:Review"}})
+		mrFixture := mergeRequestFixture(t, map[string]any{"labels": []string{"AgentDeck:Review"}})
 		errorBody := loadFixture(t, "error_404_project.json")
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			switch r.Method {
@@ -298,7 +298,7 @@ func TestRemoveLabel_NotFoundMapsToNil(t *testing.T) {
 		log, buf := newCapturingLogger()
 		adapter.log = log
 
-		err := adapter.RemoveLabel(context.Background(), testPRNumber, scmOwner, scmRepo, "sortie:review")
+		err := adapter.RemoveLabel(context.Background(), testPRNumber, scmOwner, scmRepo, "agentdeck:review")
 		if err != nil {
 			t.Errorf("RemoveLabel = %v, want nil", err)
 		}

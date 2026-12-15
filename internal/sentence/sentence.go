@@ -1,9 +1,9 @@
 // Package sentence words what each issue is doing or waiting on as plain
 // English. One template table turns a runtime snapshot row, a finished
 // issue, or a refresh outcome into text, so every API client shows the same
-// wording instead of reading Sortie state itself.
+// wording instead of reading AgentDeck state itself.
 //
-// Start with [For] for an issue, [NextOutcomes] for what Sortie does next for
+// Start with [For] for an issue, [NextOutcomes] for what AgentDeck does next for
 // an issue, [Attention] for what needs a person, [PollHealth] for the tracker
 // poll check, and [RefreshOutcome], [RetryNowOutcome], [CheckNowOutcome], and
 // [AcknowledgeOutcome] for a refresh, a retry-now, a check-now, and an
@@ -23,9 +23,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
 )
 
 // Status is one status sentence: Short for a row or lane, Long for the issue page.
@@ -60,7 +60,7 @@ type Entry struct {
 type Finished struct {
 	Identifier        string
 	DisplayIdentifier string
-	// Outcome is nil when Sortie recorded no ending.
+	// Outcome is nil when AgentDeck recorded no ending.
 	Outcome *Outcome
 	// StageTarget is the newest run's hop target; empty when its exit reached
 	// no hop decision.
@@ -138,7 +138,7 @@ func RefreshOutcome(queued, coalesced bool) string {
 
 // RetryNowOutcome returns the outcome sentence of a request to run a
 // scheduled retry now. queued is false for a request refused because
-// Sortie is shutting down, which ignores the other arguments.
+// AgentDeck is shutting down, which ignores the other arguments.
 func RetryNowOutcome(queued bool, displayID, identifier string, attempt int) string {
 	if !queued {
 		return render("ctl_refused", "text", nil)
@@ -151,7 +151,7 @@ func RetryNowOutcome(queued bool, displayID, identifier string, attempt int) str
 
 // CheckNowOutcome returns the outcome sentence of a request to check a
 // pending pull request reaction now. queued is false for a request refused
-// because Sortie is shutting down, which ignores check.
+// because AgentDeck is shutting down, which ignores check.
 func CheckNowOutcome(queued bool, check orchestrator.CheckNowResult) string {
 	if !queued {
 		return render("ctl_refused", "text", nil)
@@ -169,7 +169,7 @@ func CheckNowOutcome(queued bool, check orchestrator.CheckNowResult) string {
 
 // AcknowledgeOutcome returns the outcome sentence of a request to acknowledge
 // an attention item. acknowledged is false for a request refused because
-// Sortie is shutting down, which ignores the other arguments; already is true
+// AgentDeck is shutting down, which ignores the other arguments; already is true
 // when the item was acknowledged before the request.
 func AcknowledgeOutcome(acknowledged, already bool, cause orchestrator.AttentionCause) string {
 	if !acknowledged {
@@ -449,7 +449,7 @@ func selectBudgetHold(e *orchestrator.SnapshotBudgetEntry) (string, map[string]a
 }
 
 // heldTokenSpend returns the token figure a budget hold states: nil when
-// Sortie holds no figure, and whether the figure is a lower bound. A nil
+// AgentDeck holds no figure, and whether the figure is a lower bound. A nil
 // result reaches the template as a typed nil, which the tokens function
 // words as not measured.
 func heldTokenSpend(e *orchestrator.SnapshotBudgetEntry) (used *int64, atLeast bool) {

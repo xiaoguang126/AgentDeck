@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 )
 
 func validProfileDoc() map[string]any {
@@ -63,9 +63,9 @@ func validProfileDoc() map[string]any {
 
 func validProbePromptsDoc() map[string]any {
 	return map[string]any{
-		"success":             "Reply with exactly SORTIE_BASELINE_OK and do not call any tool.",
+		"success":             "Reply with exactly AGENTDECK_BASELINE_OK and do not call any tool.",
 		"runtime_refusal":     "Decline to continue this turn and report your refusal outcome without calling a tool.",
-		"tool_call":           "Call the tool named {tool} now, with no arguments, then reply with exactly SORTIE_PROBE_DONE.",
+		"tool_call":           "Call the tool named {tool} now, with no arguments, then reply with exactly AGENTDECK_PROBE_DONE.",
 		"continuation_seed":   "Remember the nonce {nonce} for the rest of this conversation and reply exactly STORED.",
 		"continuation_recall": "Reply with the nonce supplied by the prior conversation and no other text.",
 	}

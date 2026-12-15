@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // hasDiagCheck reports whether any diag in the slice has the given check name.
@@ -41,7 +41,7 @@ func TestValidateProject(t *testing.T) {
 		},
 		{
 			name:      "valid owner/repo",
-			project:   "sortie-ai/sortie",
+			project:   "xiaoguang126/agentdeck",
 			wantCount: 0,
 		},
 		{

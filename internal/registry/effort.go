@@ -1,6 +1,6 @@
 package registry
 
-import "github.com/sortie-ai/sortie/internal/typeutil"
+import "github.com/xiaoguang126/agentdeck/internal/typeutil"
 
 // EffortKey is the settings-block key that carries a reasoning level to an
 // agent runtime.

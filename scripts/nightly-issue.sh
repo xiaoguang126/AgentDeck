@@ -90,7 +90,7 @@ fetch_run_history() {
 
 	_frh_runs_json=$(GH_TOKEN="$RUN_HISTORY_TOKEN" gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${_frh_workflow_id}/runs?status=completed&branch=${DEFAULT_BRANCH}&per_page=${MONITOR_LOOKBACK}&exclude_pull_requests=true") || return 1
 
-	_frh_runs_file=$(mktemp "${TMPDIR:-/tmp}/sortie-nightly-runs.XXXXXX")
+	_frh_runs_file=$(mktemp "${TMPDIR:-/tmp}/agentdeck-nightly-runs.XXXXXX")
 	printf '%s' "$_frh_runs_json" | jq -r --argjson cur "$GITHUB_RUN_ID" \
 		'.workflow_runs[] | select(.id != $cur) | "\(.id)\t\(.html_url)"' >"$_frh_runs_file"
 
@@ -187,7 +187,7 @@ decide() {
 	fi
 
 	HISTORY_READ=1
-	HISTORY_FILE=$(mktemp "${TMPDIR:-/tmp}/sortie-nightly-history.XXXXXX")
+	HISTORY_FILE=$(mktemp "${TMPDIR:-/tmp}/agentdeck-nightly-history.XXXXXX")
 	: >"$HISTORY_FILE"
 	if _workflow_id=$(GH_TOKEN="$RUN_HISTORY_TOKEN" gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --jq .workflow_id); then
 		if ! fetch_run_history "$_workflow_id" "$HISTORY_FILE"; then
@@ -200,7 +200,7 @@ decide() {
 	INCIDENT_READ=1
 	INCIDENT_STATE=absent
 	INCIDENT_NUMBER=0
-	INCIDENTS_FILE=$(mktemp "${TMPDIR:-/tmp}/sortie-nightly-incidents.XXXXXX")
+	INCIDENTS_FILE=$(mktemp "${TMPDIR:-/tmp}/agentdeck-nightly-incidents.XXXXXX")
 	if ! list_labeled_issues "$CI_LABEL_NAME" "$INCIDENTS_FILE"; then
 		INCIDENT_READ=0
 	fi
@@ -272,7 +272,7 @@ decide() {
 	open)
 		resolve_area_label
 		provision_labels
-		BODY_FILE=$(mktemp "${TMPDIR:-/tmp}/sortie-nightly-issue.XXXXXX")
+		BODY_FILE=$(mktemp "${TMPDIR:-/tmp}/agentdeck-nightly-issue.XXXXXX")
 		printf '%s' "$_body" >"$BODY_FILE"
 		if [ -n "$AREA_LABEL_NAME" ]; then
 			_number=$(create_issue "$TITLE" "$BODY_FILE" "$TEST_ISSUE_TYPE_ID" "$CI_LABEL_NAME" "$AREA_LABEL_NAME")

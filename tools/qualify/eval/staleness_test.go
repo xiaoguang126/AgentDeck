@@ -15,13 +15,13 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // captureDirEnvVar, when set to an unreadable capture directory, MUST fail
 // TestStaleness rather than skip it, so a typo cannot pass green.
-const captureDirEnvVar = "SORTIE_CLIENTPROTOCOL_QUALIFICATION_CAPTURE_DIR"
+const captureDirEnvVar = "AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_CAPTURE_DIR"
 
 // Enumerated through a filesystem read rather than git grep, which would pass
 // vacuously on an untracked new artifact.

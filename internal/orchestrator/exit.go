@@ -11,15 +11,15 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/logging"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/workspace"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
 )
 
 // defaultMaxRetryBackoffMS is the fallback exponential-backoff cap when the
@@ -189,7 +189,7 @@ func resolveExitTarget(params HandleWorkerExitParams, workerResult WorkerResult)
 
 // retainStartupFailure retains a startup_failed event carrying the start
 // error when the session failed to start and its adapter emitted none. A
-// start that ended in cancellation retains none, because Sortie stopped it.
+// start that ended in cancellation retains none, because AgentDeck stopped it.
 func retainStartupFailure(entry *RunningEntry, result WorkerResult, at time.Time) {
 	if result.StartupError == nil || result.ExitKind != WorkerExitError ||
 		entry.events == nil || entry.events.hasStartupFailed() {

@@ -11,7 +11,7 @@ fail() {
 	exit 1
 }
 
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/sortie-protocol-pin-test.XXXXXX")
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/agentdeck-protocol-pin-test.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 mkdir "$tmp/bin"
@@ -27,7 +27,7 @@ build_fixture_repo() {
 	cat >"${_dir}/internal/agent/clientprotocol/generate.go" <<EOF
 package clientprotocol
 
-//go:generate go run github.com/sortie-ai/sortie/internal/agent/clientprotocol/schemagen testdata/${_tag} wire_gen.go
+//go:generate go run github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/schemagen testdata/${_tag} wire_gen.go
 EOF
 	cat >"${_dir}/internal/agent/clientprotocol/testdata/${_tag}/PROVENANCE.txt" <<EOF
 Upstream repository: https://github.com/agentclientprotocol/agent-client-protocol
@@ -131,11 +131,11 @@ run_report() {
 	_status=0
 	PATH="$tmp/bin:$PATH" \
 		GH_TOKEN=test \
-		GH_REPO=sortie-ai/sortie \
+		GH_REPO=xiaoguang126/agentdeck \
 		REPO_ROOT="$_repo_root" \
 		PROTOCOLPIN_BIN="$_protocolpin_bin" \
 		TASK_ISSUE_TYPE_ID=IT_test \
-		GITHUB_REPOSITORY=sortie-ai/sortie \
+		GITHUB_REPOSITORY=xiaoguang126/agentdeck \
 		GITHUB_RUN_ID=42 \
 		GITHUB_SERVER_URL=https://github.com \
 		GITHUB_STEP_SUMMARY="$summary" \
@@ -164,7 +164,7 @@ embed=$(grep '^{' "$tmp/curl-bodies.log")
 echo "$embed" | jq -e '.embeds | length == 1' >/dev/null || fail "open: Discord body carries no embed: $embed"
 echo "$embed" | jq -e --argjson want 3447003 '.embeds[0].color == $want' >/dev/null || fail "open: Discord embed color = $(echo "$embed" | jq '.embeds[0].color'), want 3447003"
 echo "$embed" | jq -e --arg title "$REPORT_TITLE" '(.embeds[0].title | length) > 0' >/dev/null || fail "open: Discord embed title is empty: $embed"
-echo "$embed" | jq -e --arg number "$FIXTURE_CREATED_NUMBER" '.embeds[0].url == ("https://github.com/sortie-ai/sortie/issues/" + $number)' >/dev/null ||
+echo "$embed" | jq -e --arg number "$FIXTURE_CREATED_NUMBER" '.embeds[0].url == ("https://github.com/xiaoguang126/agentdeck/issues/" + $number)' >/dev/null ||
 	fail "open: Discord embed url = $(echo "$embed" | jq '.embeds[0].url'), want the created issue's URL"
 echo "$embed" | jq -e '.embeds[0].timestamp | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")' >/dev/null ||
 	fail "open: Discord embed timestamp = $(echo "$embed" | jq '.embeds[0].timestamp'), want an RFC 3339 UTC timestamp"
@@ -189,7 +189,7 @@ echo "$fault_embed" | jq -e --argjson want 15548997 '.embeds[0].color == $want' 
 	fail "fault: Discord embed color = $(echo "$fault_embed" | jq '.embeds[0].color'), want 15548997"
 echo "$fault_embed" | jq -e '.embeds[0].title | startswith("protocol-pin:")' >/dev/null ||
 	fail "fault: Discord embed title = $(echo "$fault_embed" | jq '.embeds[0].title'), want it to start with \"protocol-pin:\""
-echo "$fault_embed" | jq -e '.embeds[0].url == "https://github.com/sortie-ai/sortie/actions/runs/42"' >/dev/null ||
+echo "$fault_embed" | jq -e '.embeds[0].url == "https://github.com/xiaoguang126/agentdeck/actions/runs/42"' >/dev/null ||
 	fail "fault: Discord embed url = $(echo "$fault_embed" | jq '.embeds[0].url'), want the run URL"
 grep -q '^protocol-pin: protocolpin locate failed$' "$tmp/summary" || fail "fault: summary does not record the fault reason: $(cat "$tmp/summary")"
 grep -q '^::error::protocol-pin: protocolpin locate failed$' "$tmp/stderr" || fail "fault: stderr carries no error annotation: $(cat "$tmp/stderr")"

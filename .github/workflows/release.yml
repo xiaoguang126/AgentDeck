@@ -118,17 +118,17 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_JIRA_TEST: "1"
-      SORTIE_JIRA_ENDPOINT: ${{ secrets.SORTIE_JIRA_ENDPOINT }}
-      SORTIE_JIRA_API_KEY: ${{ secrets.SORTIE_JIRA_API_KEY }}
-      SORTIE_JIRA_PROJECT: ${{ secrets.SORTIE_JIRA_PROJECT }}
+      AGENTDECK_JIRA_TEST: "1"
+      AGENTDECK_JIRA_ENDPOINT: ${{ secrets.AGENTDECK_JIRA_ENDPOINT }}
+      AGENTDECK_JIRA_API_KEY: ${{ secrets.AGENTDECK_JIRA_API_KEY }}
+      AGENTDECK_JIRA_PROJECT: ${{ secrets.AGENTDECK_JIRA_PROJECT }}
     steps:
       - name: Verify Jira secrets
         run: |
           missing=()
-          [ -z "$SORTIE_JIRA_ENDPOINT" ] && missing+=("SORTIE_JIRA_ENDPOINT")
-          [ -z "$SORTIE_JIRA_API_KEY" ]  && missing+=("SORTIE_JIRA_API_KEY")
-          [ -z "$SORTIE_JIRA_PROJECT" ]  && missing+=("SORTIE_JIRA_PROJECT")
+          [ -z "$AGENTDECK_JIRA_ENDPOINT" ] && missing+=("AGENTDECK_JIRA_ENDPOINT")
+          [ -z "$AGENTDECK_JIRA_API_KEY" ]  && missing+=("AGENTDECK_JIRA_API_KEY")
+          [ -z "$AGENTDECK_JIRA_PROJECT" ]  && missing+=("AGENTDECK_JIRA_PROJECT")
           if [ ${#missing[@]} -ne 0 ]; then
             echo "::error::Missing required secrets: ${missing[*]}"
             echo "Configure these in Settings → Secrets and variables → Actions"
@@ -154,14 +154,14 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_GITHUB_TEST: "1"
-      SORTIE_GITHUB_TOKEN: ${{ secrets.SORTIE_GITHUB_TOKEN }}
-      SORTIE_GITHUB_PROJECT: sortie-ai/sortie-test
+      AGENTDECK_GITHUB_TEST: "1"
+      AGENTDECK_GITHUB_TOKEN: ${{ secrets.AGENTDECK_GITHUB_TOKEN }}
+      AGENTDECK_GITHUB_PROJECT: xiaoguang126/agentdeck-test
     steps:
       - name: Verify GitHub secrets
         run: |
           missing=()
-          [ -z "$SORTIE_GITHUB_TOKEN" ]   && missing+=("SORTIE_GITHUB_TOKEN")
+          [ -z "$AGENTDECK_GITHUB_TOKEN" ]   && missing+=("AGENTDECK_GITHUB_TOKEN")
           if [ ${#missing[@]} -ne 0 ]; then
             echo "::error::Missing required secrets: ${missing[*]}"
             echo "Configure these in Settings → Secrets and variables → Actions"
@@ -187,15 +187,15 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_LINEAR_TEST: "1"
-      SORTIE_LINEAR_API_KEY: ${{ secrets.SORTIE_LINEAR_API_KEY }}
-      SORTIE_LINEAR_TEAM_KEY: ${{ vars.SORTIE_LINEAR_TEAM_KEY }}
+      AGENTDECK_LINEAR_TEST: "1"
+      AGENTDECK_LINEAR_API_KEY: ${{ secrets.AGENTDECK_LINEAR_API_KEY }}
+      AGENTDECK_LINEAR_TEAM_KEY: ${{ vars.AGENTDECK_LINEAR_TEAM_KEY }}
     steps:
       - name: Verify Linear credentials
         run: |
           missing=()
-          [ -z "$SORTIE_LINEAR_API_KEY" ]  && missing+=("SORTIE_LINEAR_API_KEY (secret)")
-          [ -z "$SORTIE_LINEAR_TEAM_KEY" ] && missing+=("SORTIE_LINEAR_TEAM_KEY (variable)")
+          [ -z "$AGENTDECK_LINEAR_API_KEY" ]  && missing+=("AGENTDECK_LINEAR_API_KEY (secret)")
+          [ -z "$AGENTDECK_LINEAR_TEAM_KEY" ] && missing+=("AGENTDECK_LINEAR_TEAM_KEY (variable)")
           if [ ${#missing[@]} -ne 0 ]; then
             echo "::error::Missing required Linear credentials: ${missing[*]}"
             echo "Configure these in Settings → Secrets and variables → Actions"
@@ -221,7 +221,7 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_GITEA_TEST: "1"
+      AGENTDECK_GITEA_TEST: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -244,7 +244,7 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_GITLAB_TEST: "1"
+      AGENTDECK_GITLAB_TEST: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -267,14 +267,14 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_GITHUB_E2E: "1"
-      SORTIE_GITHUB_TOKEN: ${{ secrets.SORTIE_GITHUB_TOKEN }}
-      SORTIE_GITHUB_PROJECT: sortie-ai/sortie-test
+      AGENTDECK_GITHUB_E2E: "1"
+      AGENTDECK_GITHUB_TOKEN: ${{ secrets.AGENTDECK_GITHUB_TOKEN }}
+      AGENTDECK_GITHUB_PROJECT: xiaoguang126/agentdeck-test
     steps:
       - name: Verify GitHub token
         run: |
           missing=()
-          [ -z "$SORTIE_GITHUB_TOKEN" ] && missing+=("SORTIE_GITHUB_TOKEN")
+          [ -z "$AGENTDECK_GITHUB_TOKEN" ] && missing+=("AGENTDECK_GITHUB_TOKEN")
           if [ ${#missing[@]} -ne 0 ]; then
             echo "::error::Missing required secrets: ${missing[*]}"
             echo "Configure these in Settings → Secrets and variables → Actions"
@@ -300,8 +300,8 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_CLAUDE_TEST: "1"
-      SORTIE_CLAUDE_CREDENTIAL_ENV: ANTHROPIC_API_KEY
+      AGENTDECK_CLAUDE_TEST: "1"
+      AGENTDECK_CLAUDE_CREDENTIAL_ENV: ANTHROPIC_API_KEY
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - name: Verify Claude secrets
@@ -341,14 +341,14 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_COPILOT_TEST: "1"
-      SORTIE_COPILOT_CREDENTIAL_ENV: GH_TOKEN
-      GH_TOKEN: ${{ secrets.SORTIE_COPILOT_TOKEN }}
+      AGENTDECK_COPILOT_TEST: "1"
+      AGENTDECK_COPILOT_CREDENTIAL_ENV: GH_TOKEN
+      GH_TOKEN: ${{ secrets.AGENTDECK_COPILOT_TOKEN }}
     steps:
       - name: Verify Copilot secrets
         run: |
           missing=()
-          [ -z "$GH_TOKEN" ] && missing+=("SORTIE_COPILOT_TOKEN")
+          [ -z "$GH_TOKEN" ] && missing+=("AGENTDECK_COPILOT_TOKEN")
           if [ ${#missing[@]} -ne 0 ]; then
             echo "::error::Missing required secrets: ${missing[*]}"
             echo "Configure these in Settings → Secrets and variables → Actions"
@@ -382,8 +382,8 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_CODEX_TEST: "1"
-      SORTIE_CODEX_CREDENTIAL_ENV: CODEX_API_KEY
+      AGENTDECK_CODEX_TEST: "1"
+      AGENTDECK_CODEX_CREDENTIAL_ENV: CODEX_API_KEY
       CODEX_API_KEY: ${{ secrets.CODEX_API_KEY }}
     steps:
       - name: Verify Codex secrets
@@ -429,11 +429,11 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_CLIENTPROTOCOL_TEST: "1"
-      SORTIE_CLIENTPROTOCOL_COMMAND: gemini --acp --skip-trust --approval-mode yolo
-      SORTIE_CLIENTPROTOCOL_ASKING_COMMAND: gemini --acp
-      SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV: GEMINI_API_KEY
-      SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: GOOGLE_GEMINI_BASE_URL
+      AGENTDECK_CLIENTPROTOCOL_TEST: "1"
+      AGENTDECK_CLIENTPROTOCOL_COMMAND: gemini --acp --skip-trust --approval-mode yolo
+      AGENTDECK_CLIENTPROTOCOL_ASKING_COMMAND: gemini --acp
+      AGENTDECK_CLIENTPROTOCOL_CREDENTIAL_ENV: GEMINI_API_KEY
+      AGENTDECK_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: GOOGLE_GEMINI_BASE_URL
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Verify Gemini secrets
@@ -470,8 +470,8 @@ jobs:
 
       - name: Run scripted-model tests
         env:
-          SORTIE_CLIENTPROTOCOL_COMMAND: gemini --acp --skip-trust --approval-mode yolo -m gemini-2.5-flash
-          SORTIE_CLIENTPROTOCOL_ASKING_COMMAND: gemini --acp -m gemini-2.5-flash
+          AGENTDECK_CLIENTPROTOCOL_COMMAND: gemini --acp --skip-trust --approval-mode yolo -m gemini-2.5-flash
+          AGENTDECK_CLIENTPROTOCOL_ASKING_COMMAND: gemini --acp -m gemini-2.5-flash
         run: go test -race -count=1 -v -timeout 900s -run '^TestIntegration_ScriptedModel$' ./internal/agent/clientprotocol/...
 
   test-integration-acp-kiro:
@@ -479,9 +479,9 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_CLIENTPROTOCOL_TEST: "1"
-      SORTIE_CLIENTPROTOCOL_COMMAND: kiro-cli acp -a
-      SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV: KIRO_API_KEY
+      AGENTDECK_CLIENTPROTOCOL_TEST: "1"
+      AGENTDECK_CLIENTPROTOCOL_COMMAND: kiro-cli acp -a
+      AGENTDECK_CLIENTPROTOCOL_CREDENTIAL_ENV: KIRO_API_KEY
       KIRO_API_KEY: ${{ secrets.KIRO_API_KEY }}
     steps:
       - name: Verify Kiro secrets
@@ -519,19 +519,19 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_CLIENTPROTOCOL_TEST: "1"
-      SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV: COPILOT_PROVIDER_API_KEY
-      SORTIE_CLIENTPROTOCOL_COMMAND: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp --allow-all-tools"
-      SORTIE_CLIENTPROTOCOL_ASKING_COMMAND: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp"
-      SORTIE_CLIENTPROTOCOL_SSH_COMMAND: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp --allow-all-tools"
-      SORTIE_CLIENTPROTOCOL_SSH_INSTALL: npm install -g @github/copilot
-      SORTIE_CLIENTPROTOCOL_HTTP_TOOLS: "1"
-      SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: COPILOT_PROVIDER_BASE_URL
-      SORTIE_CLIENTPROTOCOL_USER_INSTRUCTIONS: .copilot/copilot-instructions.md
-      SORTIE_CLIENTPROTOCOL_PROFILE: tools/qualify/profiles/copilot-cli.json
-      SORTIE_CLIENTPROTOCOL_SPEND_DECLARATION: Copilot
-      SORTIE_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER: testdata/usage_limit/copilot_rate_limit_answer.json
-      SORTIE_CLIENTPROTOCOL_CONFIG_OPTION: testdata/config_option/copilot_agent.json
+      AGENTDECK_CLIENTPROTOCOL_TEST: "1"
+      AGENTDECK_CLIENTPROTOCOL_CREDENTIAL_ENV: COPILOT_PROVIDER_API_KEY
+      AGENTDECK_CLIENTPROTOCOL_COMMAND: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp --allow-all-tools"
+      AGENTDECK_CLIENTPROTOCOL_ASKING_COMMAND: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp"
+      AGENTDECK_CLIENTPROTOCOL_SSH_COMMAND: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp --allow-all-tools"
+      AGENTDECK_CLIENTPROTOCOL_SSH_INSTALL: npm install -g @github/copilot
+      AGENTDECK_CLIENTPROTOCOL_HTTP_TOOLS: "1"
+      AGENTDECK_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: COPILOT_PROVIDER_BASE_URL
+      AGENTDECK_CLIENTPROTOCOL_USER_INSTRUCTIONS: .copilot/copilot-instructions.md
+      AGENTDECK_CLIENTPROTOCOL_PROFILE: tools/qualify/profiles/copilot-cli.json
+      AGENTDECK_CLIENTPROTOCOL_SPEND_DECLARATION: Copilot
+      AGENTDECK_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER: testdata/usage_limit/copilot_rate_limit_answer.json
+      AGENTDECK_CLIENTPROTOCOL_CONFIG_OPTION: testdata/config_option/copilot_agent.json
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -559,20 +559,20 @@ jobs:
     needs: [lint, test-unit]
     runs-on: ubuntu-latest
     env:
-      SORTIE_CLIENTPROTOCOL_TEST: "1"
-      SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV: GOOGLE_GENERATIVE_AI_API_KEY
-      SORTIE_CLIENTPROTOCOL_COMMAND: "opencode acp"
-      SORTIE_CLIENTPROTOCOL_SSH_COMMAND: "opencode acp"
-      SORTIE_CLIENTPROTOCOL_SSH_INSTALL: npm install -g --ignore-scripts=false @opencode/cli@2
-      SORTIE_CLIENTPROTOCOL_HTTP_TOOLS: "1"
-      SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: OPENCODE_CONFIG
-      SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT: '{"$schema":"https://opencode.ai/config.json","model":"scripted/scripted-model","provider":{"scripted":{"npm":"@ai-sdk/google","name":"scripted","options":{"baseURL":"{url}/v1beta","apiKey":"{env:GOOGLE_GENERATIVE_AI_API_KEY}"},"models":{"scripted-model":{"name":"scripted-model"}}}}}'
-      SORTIE_CLIENTPROTOCOL_PROFILE: tools/qualify/profiles/opencode.json
-      SORTIE_CLIENTPROTOCOL_SPEND_DECLARATION: OpenCode
-      SORTIE_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX: scripted/
-      SORTIE_CLIENTPROTOCOL_STATUS_CALL: '{"name":"execute","arguments":{"code":"return await tools[\"sortie-tools\"].sortie_status()"}}'
-      SORTIE_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER: testdata/usage_limit/opencode_free_limit_answer.json
-      SORTIE_CLIENTPROTOCOL_EFFORT: high
+      AGENTDECK_CLIENTPROTOCOL_TEST: "1"
+      AGENTDECK_CLIENTPROTOCOL_CREDENTIAL_ENV: GOOGLE_GENERATIVE_AI_API_KEY
+      AGENTDECK_CLIENTPROTOCOL_COMMAND: "opencode acp"
+      AGENTDECK_CLIENTPROTOCOL_SSH_COMMAND: "opencode acp"
+      AGENTDECK_CLIENTPROTOCOL_SSH_INSTALL: npm install -g --ignore-scripts=false @opencode/cli@2
+      AGENTDECK_CLIENTPROTOCOL_HTTP_TOOLS: "1"
+      AGENTDECK_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: OPENCODE_CONFIG
+      AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT: '{"$schema":"https://opencode.ai/config.json","model":"scripted/scripted-model","provider":{"scripted":{"npm":"@ai-sdk/google","name":"scripted","options":{"baseURL":"{url}/v1beta","apiKey":"{env:GOOGLE_GENERATIVE_AI_API_KEY}"},"models":{"scripted-model":{"name":"scripted-model"}}}}}'
+      AGENTDECK_CLIENTPROTOCOL_PROFILE: tools/qualify/profiles/opencode.json
+      AGENTDECK_CLIENTPROTOCOL_SPEND_DECLARATION: OpenCode
+      AGENTDECK_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX: scripted/
+      AGENTDECK_CLIENTPROTOCOL_STATUS_CALL: '{"name":"execute","arguments":{"code":"return await tools[\"agentdeck-tools\"].agentdeck_status()"}}'
+      AGENTDECK_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER: testdata/usage_limit/opencode_free_limit_answer.json
+      AGENTDECK_CLIENTPROTOCOL_EFFORT: high
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -733,10 +733,10 @@ jobs:
           jq -r '.[] | select(.type == "Binary" and .goos == "windows") | "\(.goarch) \(.path)"' dist/artifacts.json |
             while read -r arch path; do
               mkdir -p "${staging}/windows_${arch}"
-              cp "$path" "${staging}/windows_${arch}/sortie.exe"
+              cp "$path" "${staging}/windows_${arch}/agentdeck.exe"
             done
-          test -f "${staging}/windows_amd64/sortie.exe"
-          test -f "${staging}/windows_arm64/sortie.exe"
+          test -f "${staging}/windows_amd64/agentdeck.exe"
+          test -f "${staging}/windows_arm64/agentdeck.exe"
 
       - name: Upload unsigned Windows binaries
         id: upload-unsigned
@@ -767,8 +767,8 @@ jobs:
       - name: Verify signed binaries
         if: ${{ !inputs.dry_run }}
         run: |
-          test -f "${RUNNER_TEMP}/signed/windows_amd64/sortie.exe"
-          test -f "${RUNNER_TEMP}/signed/windows_arm64/sortie.exe"
+          test -f "${RUNNER_TEMP}/signed/windows_amd64/agentdeck.exe"
+          test -f "${RUNNER_TEMP}/signed/windows_arm64/agentdeck.exe"
 
       - name: Push tag
         if: ${{ !inputs.dry_run }}
@@ -794,12 +794,12 @@ jobs:
           echo "### Release ${{ needs.validate.outputs.tag }} published" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "**Artifacts:**" >> "$GITHUB_STEP_SUMMARY"
-          echo "- \`sortie_${{ needs.validate.outputs.version }}_linux_amd64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- \`sortie_${{ needs.validate.outputs.version }}_linux_arm64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- \`sortie_${{ needs.validate.outputs.version }}_darwin_amd64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- \`sortie_${{ needs.validate.outputs.version }}_darwin_arm64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- \`sortie_${{ needs.validate.outputs.version }}_windows_amd64.zip\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- \`sortie_${{ needs.validate.outputs.version }}_windows_arm64.zip\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`agentdeck_${{ needs.validate.outputs.version }}_linux_amd64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`agentdeck_${{ needs.validate.outputs.version }}_linux_arm64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`agentdeck_${{ needs.validate.outputs.version }}_darwin_amd64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`agentdeck_${{ needs.validate.outputs.version }}_darwin_arm64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`agentdeck_${{ needs.validate.outputs.version }}_windows_amd64.zip\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`agentdeck_${{ needs.validate.outputs.version }}_windows_arm64.zip\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- \`checksums.txt\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- \`openapi.json\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- SBOM manifests (\`*.sbom.json\`)" >> "$GITHUB_STEP_SUMMARY"

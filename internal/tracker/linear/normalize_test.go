@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func TestNormalizeIssue(t *testing.T) {
@@ -251,12 +251,12 @@ func TestNormalizeComments(t *testing.T) {
 			wantKind   domain.CommentAuthorKind
 		}{
 			{"user with app flag is a bot", linearComment{User: &linearUser{ID: "u1", DisplayName: "Release Bot", App: true}}, "Release Bot", "u1", domain.CommentAuthorBot},
-			{"user with bot actor is an app", linearComment{User: &linearUser{ID: "u2", DisplayName: "Ada", Name: "ada"}, BotActor: &linearBotActor{ID: "b2", Name: "Sortie Bot"}}, "Ada", "u2", domain.CommentAuthorApp},
+			{"user with bot actor is an app", linearComment{User: &linearUser{ID: "u2", DisplayName: "Ada", Name: "ada"}, BotActor: &linearBotActor{ID: "b2", Name: "AgentDeck Bot"}}, "Ada", "u2", domain.CommentAuthorApp},
 			{"user is a person", linearComment{User: &linearUser{ID: "u3", DisplayName: "Ada", Name: "ada"}}, "Ada", "u3", domain.CommentAuthorPerson},
 			{"user without display name falls back to name", linearComment{User: &linearUser{ID: "u4", Name: "grace"}}, "grace", "u4", domain.CommentAuthorPerson},
 			{"external user keeps the bot actor name", linearComment{ExternalUser: &linearExternalUser{ID: "e5"}, BotActor: &linearBotActor{ID: "b5", Name: "Zendesk"}}, "Zendesk", "e5", domain.CommentAuthorExternal},
-			{"bot actor", linearComment{BotActor: &linearBotActor{ID: "b6", Name: "Sortie Bot"}}, "Sortie Bot", "b6", domain.CommentAuthorBot},
-			{"bot actor without id", linearComment{BotActor: &linearBotActor{Name: "Sortie Bot"}}, "Sortie Bot", "", domain.CommentAuthorBot},
+			{"bot actor", linearComment{BotActor: &linearBotActor{ID: "b6", Name: "AgentDeck Bot"}}, "AgentDeck Bot", "b6", domain.CommentAuthorBot},
+			{"bot actor without id", linearComment{BotActor: &linearBotActor{Name: "AgentDeck Bot"}}, "AgentDeck Bot", "", domain.CommentAuthorBot},
 			{"empty user falls back to bot actor name", linearComment{User: &linearUser{}, BotActor: &linearBotActor{Name: "Fallback Bot"}}, "Fallback Bot", "", domain.CommentAuthorApp},
 			{"no author", linearComment{}, "", "", domain.CommentAuthorUnknown},
 		}

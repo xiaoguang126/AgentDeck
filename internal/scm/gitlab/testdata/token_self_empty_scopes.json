@@ -1,6 +1,6 @@
 {
   "id": 10,
-  "name": "sortie-ci-no-scopes",
+  "name": "agentdeck-ci-no-scopes",
   "revoked": false,
   "created_at": "2026-01-01T00:00:00.000Z",
   "scopes": [],

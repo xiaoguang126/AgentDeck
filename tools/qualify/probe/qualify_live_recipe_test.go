@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 func readQualifyLiveRecipe(t *testing.T) string {

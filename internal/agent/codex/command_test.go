@@ -8,10 +8,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func TestParsePassthroughConfig_TypeFault(t *testing.T) {
@@ -137,7 +137,7 @@ func TestPlaceToolServers_CarriesArgsOnly(t *testing.T) {
 	t.Parallel()
 
 	delivery := mcpconfig.Delivery{
-		Args: []string{"-c", "mcp_servers.sortie-tools={url=\"http://127.0.0.1:1/mcp\"}"},
+		Args: []string{"-c", "mcp_servers.agentdeck-tools={url=\"http://127.0.0.1:1/mcp\"}"},
 		Env:  []string{"STDIO_SECRET=seeded"},
 	}
 

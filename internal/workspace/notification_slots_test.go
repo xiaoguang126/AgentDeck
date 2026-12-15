@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 type recordingHandler struct {
@@ -51,7 +51,7 @@ func newRecordingLogger() (*slog.Logger, *recordingHandler) {
 }
 
 func notificationSlotsPath(ws string) string {
-	return filepath.Join(ws, workspacekit.SortieDir, notificationSlotsDir)
+	return filepath.Join(ws, workspacekit.AgentDeckDir, notificationSlotsDir)
 }
 
 func readNotificationSlotNames(t *testing.T, workspacePath, dispatchID string) []string {
@@ -133,7 +133,7 @@ func assertLimitOneExhausted(t *testing.T, ws, dispatchID string) {
 func newSlotWorkspace(t *testing.T) string {
 	t.Helper()
 	ws := t.TempDir()
-	createSortieDir(t, ws)
+	createAgentDeckDir(t, ws)
 	return ws
 }
 
@@ -249,17 +249,17 @@ func TestReserveNotificationSlot_Refusal(t *testing.T) {
 			},
 		},
 		{
-			name: "dot sortie absent",
+			name: "dot agentdeck absent",
 			setup: func(t *testing.T) (string, string) {
 				return t.TempDir(), "dispatch-1"
 			},
 		},
 		{
-			name: "dot sortie is a regular file",
+			name: "dot agentdeck is a regular file",
 			setup: func(t *testing.T) (string, string) {
 				ws := t.TempDir()
-				if err := os.WriteFile(filepath.Join(ws, workspacekit.SortieDir), []byte("x"), 0o600); err != nil {
-					t.Fatalf("WriteFile(.sortie): %v", err)
+				if err := os.WriteFile(filepath.Join(ws, workspacekit.AgentDeckDir), []byte("x"), 0o600); err != nil {
+					t.Fatalf("WriteFile(.agentdeck): %v", err)
 				}
 				return ws, "dispatch-1"
 			},

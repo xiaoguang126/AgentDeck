@@ -293,12 +293,12 @@ func TestApplyEnvOverrides(t *testing.T) {
 	SetDotEnvPath("")
 	t.Cleanup(func() { SetDotEnvPath(orig) })
 
-	t.Run("no SORTIE_ vars set leaves raw unchanged", func(t *testing.T) {
+	t.Run("no AGENTDECK_ vars set leaves raw unchanged", func(t *testing.T) {
 		// Explicitly clear the vars we check to ensure isolation.
-		t.Setenv("SORTIE_TRACKER_KIND", "")
-		t.Setenv("SORTIE_DB_PATH", "")
-		t.Setenv("SORTIE_POLLING_INTERVAL_MS", "")
-		t.Setenv("SORTIE_ENV_FILE", "")
+		t.Setenv("AGENTDECK_TRACKER_KIND", "")
+		t.Setenv("AGENTDECK_DB_PATH", "")
+		t.Setenv("AGENTDECK_POLLING_INTERVAL_MS", "")
+		t.Setenv("AGENTDECK_ENV_FILE", "")
 
 		raw := map[string]any{}
 		envKeys, _, err := applyEnvOverrides(raw)
@@ -316,8 +316,8 @@ func TestApplyEnvOverrides(t *testing.T) {
 		}
 	})
 
-	t.Run("string override SORTIE_TRACKER_KIND", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_KIND", "file")
+	t.Run("string override AGENTDECK_TRACKER_KIND", func(t *testing.T) {
+		t.Setenv("AGENTDECK_TRACKER_KIND", "file")
 
 		raw := map[string]any{}
 		envKeys, _, err := applyEnvOverrides(raw)
@@ -337,8 +337,8 @@ func TestApplyEnvOverrides(t *testing.T) {
 		}
 	})
 
-	t.Run("string override SORTIE_TRACKER_NO_CHANGE_STATE", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_NO_CHANGE_STATE", "Human Review")
+	t.Run("string override AGENTDECK_TRACKER_NO_CHANGE_STATE", func(t *testing.T) {
+		t.Setenv("AGENTDECK_TRACKER_NO_CHANGE_STATE", "Human Review")
 
 		raw := map[string]any{
 			"tracker": map[string]any{"no_change_state": "Done"},
@@ -360,8 +360,8 @@ func TestApplyEnvOverrides(t *testing.T) {
 		}
 	})
 
-	t.Run("CSV override SORTIE_TRACKER_ACTIVE_STATES", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_ACTIVE_STATES", "Open,Working")
+	t.Run("CSV override AGENTDECK_TRACKER_ACTIVE_STATES", func(t *testing.T) {
+		t.Setenv("AGENTDECK_TRACKER_ACTIVE_STATES", "Open,Working")
 
 		raw := map[string]any{}
 		envKeys, _, err := applyEnvOverrides(raw)
@@ -392,7 +392,7 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("CSV with whitespace trimmed", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_ACTIVE_STATES", "  Open , Working  ")
+		t.Setenv("AGENTDECK_TRACKER_ACTIVE_STATES", "  Open , Working  ")
 
 		raw := map[string]any{}
 		_, _, err := applyEnvOverrides(raw)
@@ -418,8 +418,8 @@ func TestApplyEnvOverrides(t *testing.T) {
 		// Setting the var to "" means the env var is present but empty,
 		// and applyEnvOverrides skips it (val == "").
 		// To override to empty list requires a non-empty env mechanism; skip here.
-		t.Setenv("SORTIE_TRACKER_ACTIVE_STATES", "")
-		t.Setenv("SORTIE_ENV_FILE", "") // no dotenv fallback
+		t.Setenv("AGENTDECK_TRACKER_ACTIVE_STATES", "")
+		t.Setenv("AGENTDECK_ENV_FILE", "") // no dotenv fallback
 
 		raw := map[string]any{}
 		envKeys, _, err := applyEnvOverrides(raw)
@@ -432,7 +432,7 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("bool override true", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_COMMENTS_ON_DISPATCH", "true")
+		t.Setenv("AGENTDECK_TRACKER_COMMENTS_ON_DISPATCH", "true")
 
 		raw := map[string]any{}
 		envKeys, _, err := applyEnvOverrides(raw)
@@ -451,7 +451,7 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("bool override 1", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_COMMENTS_ON_COMPLETION", "1")
+		t.Setenv("AGENTDECK_TRACKER_COMMENTS_ON_COMPLETION", "1")
 
 		raw := map[string]any{}
 		_, _, err := applyEnvOverrides(raw)
@@ -467,15 +467,15 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("bool override invalid returns ConfigError with env var name", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_COMMENTS_ON_DISPATCH", "maybe")
+		t.Setenv("AGENTDECK_TRACKER_COMMENTS_ON_DISPATCH", "maybe")
 
 		raw := map[string]any{}
 		_, _, err := applyEnvOverrides(raw)
-		assertEnvOverrideError(t, err, "tracker.comments.on_dispatch", "SORTIE_TRACKER_COMMENTS_ON_DISPATCH")
+		assertEnvOverrideError(t, err, "tracker.comments.on_dispatch", "AGENTDECK_TRACKER_COMMENTS_ON_DISPATCH")
 	})
 
 	t.Run("int override valid", func(t *testing.T) {
-		t.Setenv("SORTIE_POLLING_INTERVAL_MS", "5000")
+		t.Setenv("AGENTDECK_POLLING_INTERVAL_MS", "5000")
 
 		raw := map[string]any{}
 		envKeys, _, err := applyEnvOverrides(raw)
@@ -493,24 +493,24 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("int override invalid returns ConfigError with env var name", func(t *testing.T) {
-		t.Setenv("SORTIE_POLLING_INTERVAL_MS", "abc")
+		t.Setenv("AGENTDECK_POLLING_INTERVAL_MS", "abc")
 
 		raw := map[string]any{}
 		_, _, err := applyEnvOverrides(raw)
-		assertEnvOverrideError(t, err, "polling.interval_ms", "SORTIE_POLLING_INTERVAL_MS")
+		assertEnvOverrideError(t, err, "polling.interval_ms", "AGENTDECK_POLLING_INTERVAL_MS")
 		assertEnvOverrideError(t, err, "polling.interval_ms", "invalid integer value")
 	})
 
 	t.Run("int override out of range names the setting, the range, and the env var", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_MAX_TURNS", "99999999999999999999")
+		t.Setenv("AGENTDECK_AGENT_MAX_TURNS", "99999999999999999999")
 
 		raw := map[string]any{}
 		_, _, err := applyEnvOverrides(raw)
-		wantMsg := ErrIntegerOutOfRange.Error() + " (from SORTIE_AGENT_MAX_TURNS)"
+		wantMsg := ErrIntegerOutOfRange.Error() + " (from AGENTDECK_AGENT_MAX_TURNS)"
 		assertEnvOverrideError(t, err, "agent.max_turns", wantMsg)
 	})
 
-	t.Run("SORTIE_AGENT_MAX_COST_USD", func(t *testing.T) {
+	t.Run("AGENTDECK_AGENT_MAX_COST_USD", func(t *testing.T) {
 		tests := []struct {
 			name    string
 			env     string
@@ -524,7 +524,7 @@ func TestApplyEnvOverrides(t *testing.T) {
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
-				t.Setenv("SORTIE_AGENT_MAX_COST_USD", tt.env)
+				t.Setenv("AGENTDECK_AGENT_MAX_COST_USD", tt.env)
 
 				cfg, err := NewServiceConfig(map[string]any{
 					"agent": map[string]any{"max_cost_usd": 9},
@@ -535,17 +535,17 @@ func TestApplyEnvOverrides(t *testing.T) {
 					return
 				}
 				if err != nil {
-					t.Fatalf("NewServiceConfig with SORTIE_AGENT_MAX_COST_USD=%q unexpected error: %v", tt.env, err)
+					t.Fatalf("NewServiceConfig with AGENTDECK_AGENT_MAX_COST_USD=%q unexpected error: %v", tt.env, err)
 				}
 				if cfg.Agent.MaxCostUSD != tt.want {
-					t.Errorf("NewServiceConfig with SORTIE_AGENT_MAX_COST_USD=%q Agent.MaxCostUSD = %v, want %v", tt.env, cfg.Agent.MaxCostUSD, tt.want)
+					t.Errorf("NewServiceConfig with AGENTDECK_AGENT_MAX_COST_USD=%q Agent.MaxCostUSD = %v, want %v", tt.env, cfg.Agent.MaxCostUSD, tt.want)
 				}
 			})
 		}
 	})
 
 	t.Run("workspace retention days override reaches RetentionDays with no YAML key", func(t *testing.T) {
-		t.Setenv("SORTIE_WORKSPACE_RETENTION_DAYS", "45")
+		t.Setenv("AGENTDECK_WORKSPACE_RETENTION_DAYS", "45")
 
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
@@ -557,21 +557,21 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("workspace retention days override invalid value fails config construction", func(t *testing.T) {
-		t.Setenv("SORTIE_WORKSPACE_RETENTION_DAYS", "abc")
+		t.Setenv("AGENTDECK_WORKSPACE_RETENTION_DAYS", "abc")
 
 		_, err := NewServiceConfig(map[string]any{})
-		assertEnvOverrideError(t, err, "workspace.retention_days", "SORTIE_WORKSPACE_RETENTION_DAYS")
+		assertEnvOverrideError(t, err, "workspace.retention_days", "AGENTDECK_WORKSPACE_RETENTION_DAYS")
 	})
 
 	t.Run("agent turn timeout override zero fails config construction", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_TURN_TIMEOUT_MS", "0")
+		t.Setenv("AGENTDECK_AGENT_TURN_TIMEOUT_MS", "0")
 
 		_, err := NewServiceConfig(map[string]any{})
 		assertEnvOverrideError(t, err, "agent.turn_timeout_ms", "must be greater than 0")
 	})
 
 	t.Run("agent max consecutive absences override reaches config with no YAML key", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_MAX_CONSECUTIVE_ABSENCES", "7")
+		t.Setenv("AGENTDECK_AGENT_MAX_CONSECUTIVE_ABSENCES", "7")
 
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
@@ -583,7 +583,7 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("agent max consecutive absences override replaces a file-supplied value", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_MAX_CONSECUTIVE_ABSENCES", "7")
+		t.Setenv("AGENTDECK_AGENT_MAX_CONSECUTIVE_ABSENCES", "7")
 
 		cfg, err := NewServiceConfig(map[string]any{
 			"agent": map[string]any{"max_consecutive_absences": 3},
@@ -597,7 +597,7 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("agent max consecutive absences override unset leaves file value", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_MAX_CONSECUTIVE_ABSENCES", "")
+		t.Setenv("AGENTDECK_AGENT_MAX_CONSECUTIVE_ABSENCES", "")
 
 		cfg, err := NewServiceConfig(map[string]any{
 			"agent": map[string]any{"max_consecutive_absences": 9},
@@ -611,14 +611,14 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("agent max consecutive absences override zero fails config construction", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_MAX_CONSECUTIVE_ABSENCES", "0")
+		t.Setenv("AGENTDECK_AGENT_MAX_CONSECUTIVE_ABSENCES", "0")
 
 		_, err := NewServiceConfig(map[string]any{})
 		assertEnvOverrideError(t, err, "agent.max_consecutive_absences", "must be greater than 0")
 	})
 
 	t.Run("agent stop grace override reaches config with no YAML key", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_STOP_GRACE_MS", "1500")
+		t.Setenv("AGENTDECK_AGENT_STOP_GRACE_MS", "1500")
 
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
@@ -630,7 +630,7 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("agent stop grace override replaces a file-supplied value", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_STOP_GRACE_MS", "1500")
+		t.Setenv("AGENTDECK_AGENT_STOP_GRACE_MS", "1500")
 
 		cfg, err := NewServiceConfig(map[string]any{
 			"agent": map[string]any{"stop_grace_ms": 3000},
@@ -644,7 +644,7 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("agent stop grace override unset leaves file value", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_STOP_GRACE_MS", "")
+		t.Setenv("AGENTDECK_AGENT_STOP_GRACE_MS", "")
 
 		cfg, err := NewServiceConfig(map[string]any{
 			"agent": map[string]any{"stop_grace_ms": 9000},
@@ -658,21 +658,21 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("agent stop grace override zero fails config construction", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_STOP_GRACE_MS", "0")
+		t.Setenv("AGENTDECK_AGENT_STOP_GRACE_MS", "0")
 
 		_, err := NewServiceConfig(map[string]any{})
 		assertEnvOverrideError(t, err, "agent.stop_grace_ms", "must be greater than 0")
 	})
 
 	t.Run("agent stop grace override non-coercible value names the field and the variable", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_STOP_GRACE_MS", "abc")
+		t.Setenv("AGENTDECK_AGENT_STOP_GRACE_MS", "abc")
 
 		_, err := NewServiceConfig(map[string]any{})
-		assertEnvOverrideError(t, err, "agent.stop_grace_ms", "SORTIE_AGENT_STOP_GRACE_MS")
+		assertEnvOverrideError(t, err, "agent.stop_grace_ms", "AGENTDECK_AGENT_STOP_GRACE_MS")
 	})
 
-	t.Run("top-level SORTIE_DB_PATH", func(t *testing.T) {
-		t.Setenv("SORTIE_DB_PATH", "/data/sortie.db")
+	t.Run("top-level AGENTDECK_DB_PATH", func(t *testing.T) {
+		t.Setenv("AGENTDECK_DB_PATH", "/data/agentdeck.db")
 
 		raw := map[string]any{}
 		envKeys, _, err := applyEnvOverrides(raw)
@@ -683,13 +683,13 @@ func TestApplyEnvOverrides(t *testing.T) {
 		if !envKeys["db_path"] {
 			t.Error("envKeys[\"db_path\"] = false, want true")
 		}
-		if got, _ := raw["db_path"].(string); got != "/data/sortie.db" {
-			t.Errorf("raw[\"db_path\"] = %q, want %q", got, "/data/sortie.db")
+		if got, _ := raw["db_path"].(string); got != "/data/agentdeck.db" {
+			t.Errorf("raw[\"db_path\"] = %q, want %q", got, "/data/agentdeck.db")
 		}
 	})
 
 	t.Run("non-map YAML section replaced records an advisory", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_KIND", "file")
+		t.Setenv("AGENTDECK_TRACKER_KIND", "file")
 
 		// raw["tracker"] is a string; ensureSubMap must replace it.
 		raw := map[string]any{"tracker": "a-string"}
@@ -709,10 +709,10 @@ func TestApplyEnvOverrides(t *testing.T) {
 		}
 	})
 
-	t.Run("dotenv fallback via SORTIE_ENV_FILE", func(t *testing.T) {
-		dotenvFile := writeDotEnvFile(t, "SORTIE_TRACKER_PROJECT=my-proj\n")
-		t.Setenv("SORTIE_ENV_FILE", dotenvFile)
-		t.Setenv("SORTIE_TRACKER_PROJECT", "") // ensure real env is empty
+	t.Run("dotenv fallback via AGENTDECK_ENV_FILE", func(t *testing.T) {
+		dotenvFile := writeDotEnvFile(t, "AGENTDECK_TRACKER_PROJECT=my-proj\n")
+		t.Setenv("AGENTDECK_ENV_FILE", dotenvFile)
+		t.Setenv("AGENTDECK_TRACKER_PROJECT", "") // ensure real env is empty
 
 		raw := map[string]any{}
 		envKeys, _, err := applyEnvOverrides(raw)
@@ -730,9 +730,9 @@ func TestApplyEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("real env wins over dotenv", func(t *testing.T) {
-		dotenvFile := writeDotEnvFile(t, "SORTIE_TRACKER_KIND=file\n")
-		t.Setenv("SORTIE_ENV_FILE", dotenvFile)
-		t.Setenv("SORTIE_TRACKER_KIND", "jira") // real env overrides .env
+		dotenvFile := writeDotEnvFile(t, "AGENTDECK_TRACKER_KIND=file\n")
+		t.Setenv("AGENTDECK_ENV_FILE", dotenvFile)
+		t.Setenv("AGENTDECK_TRACKER_KIND", "jira") // real env overrides .env
 
 		raw := map[string]any{}
 		_, _, err := applyEnvOverrides(raw)
@@ -748,7 +748,7 @@ func TestApplyEnvOverrides(t *testing.T) {
 
 	t.Run("missing dotenv file records an advisory and returns no error", func(t *testing.T) {
 		nonexistent := t.TempDir() + "/does_not_exist.env"
-		t.Setenv("SORTIE_ENV_FILE", nonexistent)
+		t.Setenv("AGENTDECK_ENV_FILE", nonexistent)
 
 		raw := map[string]any{}
 		envKeys, advisories, err := applyEnvOverrides(raw)
@@ -769,12 +769,12 @@ func TestApplyEnvOverrides(t *testing.T) {
 		}
 	})
 
-	t.Run("SetDotEnvPath takes priority over SORTIE_ENV_FILE", func(t *testing.T) {
+	t.Run("SetDotEnvPath takes priority over AGENTDECK_ENV_FILE", func(t *testing.T) {
 		// Not parallel; modifies package-level dotenvPathOverride.
-		file1 := writeDotEnvFile(t, "SORTIE_TRACKER_KIND=jira\n")
-		file2 := writeDotEnvFile(t, "SORTIE_TRACKER_KIND=file\n")
+		file1 := writeDotEnvFile(t, "AGENTDECK_TRACKER_KIND=jira\n")
+		file2 := writeDotEnvFile(t, "AGENTDECK_TRACKER_KIND=file\n")
 
-		t.Setenv("SORTIE_ENV_FILE", file2) // would give "file" if dotenvPathOverride not set
+		t.Setenv("AGENTDECK_ENV_FILE", file2) // would give "file" if dotenvPathOverride not set
 
 		orig := getDotEnvPath()
 		t.Cleanup(func() { SetDotEnvPath(orig) })
@@ -788,13 +788,13 @@ func TestApplyEnvOverrides(t *testing.T) {
 
 		trackerMap, _ := raw["tracker"].(map[string]any)
 		if got, _ := trackerMap["kind"].(string); got != "jira" {
-			t.Errorf("raw[\"tracker\"][\"kind\"] = %q, want %q (SetDotEnvPath should win over SORTIE_ENV_FILE)", got, "jira")
+			t.Errorf("raw[\"tracker\"][\"kind\"] = %q, want %q (SetDotEnvPath should win over AGENTDECK_ENV_FILE)", got, "jira")
 		}
 	})
 
 	t.Run("dotenv parse error fails startup", func(t *testing.T) {
-		malformed := writeDotEnvFile(t, "SORTIE_KEY_NO_EQUALS\n")
-		t.Setenv("SORTIE_ENV_FILE", malformed)
+		malformed := writeDotEnvFile(t, "AGENTDECK_KEY_NO_EQUALS\n")
+		t.Setenv("AGENTDECK_ENV_FILE", malformed)
 
 		raw := map[string]any{}
 		_, _, err := applyEnvOverrides(raw)
@@ -808,13 +808,13 @@ func TestApplyEnvOverrides(t *testing.T) {
 }
 
 // TestNewServiceConfig_NoChangeStateEnvOverrideValidated verifies that a
-// SORTIE_TRACKER_NO_CHANGE_STATE value naming neither tracker.handoff_state
+// AGENTDECK_TRACKER_NO_CHANGE_STATE value naming neither tracker.handoff_state
 // nor a member of tracker.terminal_states is rejected with the same
 // *ConfigError a front-matter value would produce: the override replaces
 // the raw map value before NewServiceConfig validates it, so no separate
 // validation path exists for the environment source.
 func TestNewServiceConfig_NoChangeStateEnvOverrideValidated(t *testing.T) {
-	t.Setenv("SORTIE_TRACKER_NO_CHANGE_STATE", "Some Unrelated State")
+	t.Setenv("AGENTDECK_TRACKER_NO_CHANGE_STATE", "Some Unrelated State")
 
 	_, err := NewServiceConfig(map[string]any{
 		"tracker": map[string]any{
@@ -839,7 +839,7 @@ func TestDotEnvEntries(t *testing.T) {
 
 	t.Run("no path set returns nil", func(t *testing.T) {
 		SetDotEnvPath("")
-		t.Setenv("SORTIE_ENV_FILE", "")
+		t.Setenv("AGENTDECK_ENV_FILE", "")
 
 		if got := DotEnvEntries(); got != nil {
 			t.Errorf("DotEnvEntries() = %v, want nil when no path is set", got)
@@ -854,17 +854,17 @@ func TestDotEnvEntries(t *testing.T) {
 		}
 	})
 
-	t.Run("returns the file's current SORTIE_ NAME=value entries", func(t *testing.T) {
-		path := writeDotEnvFile(t, "SORTIE_TRACKER_API_KEY=first-value\nSORTIE_AGENT_KIND=codex\nSOME_OTHER_VAR=other\n")
+	t.Run("returns the file's current AGENTDECK_ NAME=value entries", func(t *testing.T) {
+		path := writeDotEnvFile(t, "AGENTDECK_TRACKER_API_KEY=first-value\nAGENTDECK_AGENT_KIND=codex\nSOME_OTHER_VAR=other\n")
 		SetDotEnvPath(path)
 
 		got := DotEnvEntries()
 		want := map[string]bool{
-			"SORTIE_TRACKER_API_KEY=first-value": false,
-			"SORTIE_AGENT_KIND=codex":            false,
+			"AGENTDECK_TRACKER_API_KEY=first-value": false,
+			"AGENTDECK_AGENT_KIND=codex":            false,
 		}
 		if len(got) != len(want) {
-			t.Fatalf("DotEnvEntries() = %v, want %d entries (a non-SORTIE_ entry is not a config override and stays out)", got, len(want))
+			t.Fatalf("DotEnvEntries() = %v, want %d entries (a non-AGENTDECK_ entry is not a config override and stays out)", got, len(want))
 		}
 		for _, entry := range got {
 			if _, ok := want[entry]; !ok {
@@ -880,21 +880,21 @@ func TestDotEnvEntries(t *testing.T) {
 	})
 
 	t.Run("reads the file fresh on every call", func(t *testing.T) {
-		path := writeDotEnvFile(t, "SORTIE_TRACKER_API_KEY=before\n")
+		path := writeDotEnvFile(t, "AGENTDECK_TRACKER_API_KEY=before\n")
 		SetDotEnvPath(path)
 
 		before := DotEnvEntries()
-		if len(before) != 1 || before[0] != "SORTIE_TRACKER_API_KEY=before" {
-			t.Fatalf("DotEnvEntries() before rewrite = %v, want [\"SORTIE_TRACKER_API_KEY=before\"]", before)
+		if len(before) != 1 || before[0] != "AGENTDECK_TRACKER_API_KEY=before" {
+			t.Fatalf("DotEnvEntries() before rewrite = %v, want [\"AGENTDECK_TRACKER_API_KEY=before\"]", before)
 		}
 
-		if err := os.WriteFile(path, []byte("SORTIE_TRACKER_API_KEY=after\n"), 0o600); err != nil {
+		if err := os.WriteFile(path, []byte("AGENTDECK_TRACKER_API_KEY=after\n"), 0o600); err != nil {
 			t.Fatalf("os.WriteFile: %v", err)
 		}
 
 		after := DotEnvEntries()
-		if len(after) != 1 || after[0] != "SORTIE_TRACKER_API_KEY=after" {
-			t.Errorf("DotEnvEntries() after rewrite = %v, want [\"SORTIE_TRACKER_API_KEY=after\"]", after)
+		if len(after) != 1 || after[0] != "AGENTDECK_TRACKER_API_KEY=after" {
+			t.Errorf("DotEnvEntries() after rewrite = %v, want [\"AGENTDECK_TRACKER_API_KEY=after\"]", after)
 		}
 	})
 }

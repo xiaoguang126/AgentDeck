@@ -3,10 +3,10 @@ package claude
 import (
 	"path/filepath"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 const mcpConfigName = "claude-mcp.json"
@@ -14,10 +14,10 @@ const mcpConfigName = "claude-mcp.json"
 // writeDerivedConfig returns the path a local launch hands to --mcp-config.
 func writeDerivedConfig(workspacePath string, tools *agentcore.ToolSession) (string, error) {
 	doc := tools.Delivery(sshutil.ForwardOutcome{}).Document
-	if err := workspacekit.WriteSortieFile(workspacePath, mcpConfigName, doc); err != nil {
+	if err := workspacekit.WriteAgentDeckFile(workspacePath, mcpConfigName, doc); err != nil {
 		return "", err
 	}
-	return filepath.Join(workspacePath, workspacekit.SortieDir, mcpConfigName), nil
+	return filepath.Join(workspacePath, workspacekit.AgentDeckDir, mcpConfigName), nil
 }
 
 // placeMCPConfig passes the delivery inline: a host path names nothing on the

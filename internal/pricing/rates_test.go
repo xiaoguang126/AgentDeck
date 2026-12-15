@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 const listedTable = `{
@@ -182,7 +182,7 @@ func TestLoadRates(t *testing.T) {
 		},
 		{
 			name:      "replace_file variable that resolves to an empty string",
-			ext:       map[string]any{"price_table": map[string]any{"replace_file": "$SORTIE_TEST_PRICING_UNSET_REPLACE_FILE"}},
+			ext:       map[string]any{"price_table": map[string]any{"replace_file": "$AGENTDECK_TEST_PRICING_UNSET_REPLACE_FILE"}},
 			wantCheck: "price_table.replace_file",
 		},
 	}
@@ -296,7 +296,7 @@ func TestRatesDownloads(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv("SORTIE_PRICE_TABLE_FETCH", tt.env)
+			t.Setenv("AGENTDECK_PRICE_TABLE_FETCH", tt.env)
 
 			rates, _, err := loadRates(t, tt.ext, LoadInput{IsKind: kindsOf()})
 			if err != nil {
@@ -304,7 +304,7 @@ func TestRatesDownloads(t *testing.T) {
 			}
 
 			if got := rates.Downloads(); !slices.Equal(got, tt.wants) {
-				t.Errorf("LoadRates(%v).Downloads() with SORTIE_PRICE_TABLE_FETCH=%q = %v, want %v", tt.ext, tt.env, got, tt.wants)
+				t.Errorf("LoadRates(%v).Downloads() with AGENTDECK_PRICE_TABLE_FETCH=%q = %v, want %v", tt.ext, tt.env, got, tt.wants)
 			}
 		})
 	}

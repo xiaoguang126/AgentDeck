@@ -39,7 +39,7 @@ const (
 	QuestionTransportParity Question = "transport_parity"
 
 	// QuestionProductConformance asks whether the effective adapter meets
-	// Sortie's obligation, reading no native surface as an excuse.
+	// AgentDeck's obligation, reading no native surface as an excuse.
 	QuestionProductConformance Question = "product_conformance"
 )
 
@@ -101,7 +101,7 @@ const (
 	SourceProtocolExtension  Source = "protocol_extension"
 	SourceNativeStructured   Source = "native_structured"
 	SourceNativeText         Source = "native_text"
-	SourceSortieShared       Source = "sortie_shared"
+	SourceAgentDeckShared       Source = "agentdeck_shared"
 	SourceProcessObservation Source = "process_observation"
 	SourceNone               Source = "none"
 	SourceComparison         Source = "comparison"
@@ -130,10 +130,10 @@ var ExtensionSources = []ExtensionSource{
 	ExtensionSourcePresent, ExtensionSourceAbsent, ExtensionSourceNotObserved,
 }
 
-// SuppliedOutsideProtocol reports whether source reached Sortie through its
+// SuppliedOutsideProtocol reports whether source reached AgentDeck through its
 // own code rather than the protocol wire, excluding it from every surface's baseline.
 func SuppliedOutsideProtocol(source Source) bool {
-	return source == SourceSortieShared
+	return source == SourceAgentDeckShared
 }
 
 // Grade is the comparison grade or outcome class a record carries.
@@ -252,7 +252,7 @@ var (
 	Sources = []Source{
 		SourceProtocolStable, SourceProtocolExtension,
 		SourceNativeStructured, SourceNativeText,
-		SourceSortieShared, SourceProcessObservation,
+		SourceAgentDeckShared, SourceProcessObservation,
 		SourceNone, SourceComparison,
 	}
 	Grades = []Grade{
@@ -1221,7 +1221,7 @@ func DeriveBaselineGrade(classifications []Grade) Grade {
 }
 
 // SurfaceBorne returns the records a surface itself carried, dropping every
-// reading Sortie's own code supplied outside the protocol.
+// reading AgentDeck's own code supplied outside the protocol.
 func SurfaceBorne(records []*Record) []*Record {
 	borne := make([]*Record, 0, len(records))
 	for _, rec := range records {

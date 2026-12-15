@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 )
 
 func readJournal(t *testing.T, path string) []evidence.JournalEntry {

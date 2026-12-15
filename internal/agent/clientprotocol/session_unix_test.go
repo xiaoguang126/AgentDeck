@@ -20,15 +20,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/launchtest"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol/usagesource"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/launchtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/usagesource"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func startTestSession(ctx context.Context, a *ClientProtocolAdapter, params domain.StartSessionParams) (domain.Session, error) {
@@ -76,7 +76,7 @@ func TestStartSessionMCPInjectionWire(t *testing.T) {
 	dir := t.TempDir()
 	workspace := t.TempDir()
 	mcpConfigPath := agenttest.WriteSeededMCPConfig(t, workspace)
-	replaceInMCPConfig(t, mcpConfigPath, `"sortie-tools":{"command":"/usr/bin/sortie","args":["mcp-server"]},`, "")
+	replaceInMCPConfig(t, mcpConfigPath, `"agentdeck-tools":{"command":"/usr/bin/agentdeck","args":["mcp-server"]},`, "")
 	capturePath := filepath.Join(dir, "session_new.jsonl")
 	scriptPath := agenttest.WriteScript(t, dir, "agent.sh", mcpHandshakeScript(capturePath))
 
@@ -151,7 +151,7 @@ func seedRunnableToolServer(t *testing.T, workspace, childScenario string) strin
 
 	mcpConfigPath := agenttest.WriteSeededMCPConfig(t, workspace)
 	child := agenttest.FakeRuntime(t, t.TempDir(), "toolserver", childScenario, nil)
-	replaceInMCPConfig(t, mcpConfigPath, "/usr/bin/sortie", child)
+	replaceInMCPConfig(t, mcpConfigPath, "/usr/bin/agentdeck", child)
 	return mcpConfigPath
 }
 
@@ -171,15 +171,15 @@ func sessionNewServers(t *testing.T, capturePath string) []mcpServer {
 	return request.Params.MCPServers
 }
 
-func sortieToolsEntries(t *testing.T, capturePath string) []mcpServer {
+func agentdeckToolsEntries(t *testing.T, capturePath string) []mcpServer {
 	t.Helper()
 
 	var entries []mcpServer
 	for _, server := range sessionNewServers(t, capturePath) {
 		switch {
-		case server.HTTP != nil && server.HTTP.Name == "sortie-tools":
+		case server.HTTP != nil && server.HTTP.Name == "agentdeck-tools":
 			entries = append(entries, server)
-		case server.Stdio != nil && server.Stdio.Name == "sortie-tools":
+		case server.Stdio != nil && server.Stdio.Name == "agentdeck-tools":
 			entries = append(entries, server)
 		}
 	}
@@ -225,23 +225,23 @@ func TestStartSessionLocalRelayDelivery(t *testing.T) {
 				}
 			})
 
-			entries := sortieToolsEntries(t, capturePath)
+			entries := agentdeckToolsEntries(t, capturePath)
 
 			if len(entries) != 1 {
-				t.Fatalf("session/new carries %d sortie-tools entries, want 1", len(entries))
+				t.Fatalf("session/new carries %d agentdeck-tools entries, want 1", len(entries))
 			}
 			entry := entries[0]
 			if !tt.wantHTTP {
 				if entry.Stdio == nil {
-					t.Errorf("sortie-tools entry = %+v, want the stdio entry", entry)
+					t.Errorf("agentdeck-tools entry = %+v, want the stdio entry", entry)
 				}
 				return
 			}
 			if entry.Stdio != nil {
-				t.Fatalf("session/new carries the stdio sortie-tools entry %+v, want only the http entry", entry.Stdio)
+				t.Fatalf("session/new carries the stdio agentdeck-tools entry %+v, want only the http entry", entry.Stdio)
 			}
 			if !strings.HasPrefix(entry.HTTP.URL, "http://127.0.0.1:") || !strings.HasSuffix(entry.HTTP.URL, "/mcp") {
-				t.Errorf("sortie-tools url = %q, want http://127.0.0.1:<port>/mcp", entry.HTTP.URL)
+				t.Errorf("agentdeck-tools url = %q, want http://127.0.0.1:<port>/mcp", entry.HTTP.URL)
 			}
 			var authorization string
 			for _, header := range entry.HTTP.Headers {
@@ -250,7 +250,7 @@ func TestStartSessionLocalRelayDelivery(t *testing.T) {
 				}
 			}
 			if !strings.HasPrefix(authorization, "Bearer ") || len(authorization) == len("Bearer ") {
-				t.Errorf("sortie-tools Authorization header is not a non-empty bearer value")
+				t.Errorf("agentdeck-tools Authorization header is not a non-empty bearer value")
 			}
 		})
 	}
@@ -337,7 +337,7 @@ func TestStartSessionRemoteHTTPRuntimeKeepsOrchestratorSecretsOffArgvAndStdin(t 
 	t.Setenv("PATH", sshDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 
 	mcpConfigPath := seedRunnableToolServer(t, workspace, connectedToolServerChildScenario)
-	replaceInMCPConfig(t, mcpConfigPath, `"args":["mcp-server"]`, `"args":["mcp-server"],"env":{"SORTIE_TEST_CREDENTIAL":"`+envBlockSecret+`"}`)
+	replaceInMCPConfig(t, mcpConfigPath, `"args":["mcp-server"]`, `"args":["mcp-server"],"env":{"AGENTDECK_TEST_CREDENTIAL":"`+envBlockSecret+`"}`)
 	capturePath := filepath.Join(dir, "session_new.jsonl")
 	agentPath := agenttest.FakeRuntime(t, dir, "agent", scenarioProtocolAgent, protocolAgentParams{
 		Handshake:              true,
@@ -360,9 +360,9 @@ func TestStartSessionRemoteHTTPRuntimeKeepsOrchestratorSecretsOffArgvAndStdin(t 
 		}
 	})
 
-	entries := sortieToolsEntries(t, capturePath)
+	entries := agentdeckToolsEntries(t, capturePath)
 	if len(entries) != 1 || entries[0].HTTP == nil {
-		t.Fatalf("session/new sortie-tools entries = %+v, want the one http entry", entries)
+		t.Fatalf("session/new agentdeck-tools entries = %+v, want the one http entry", entries)
 	}
 	var bearer string
 	for _, header := range entries[0].HTTP.Headers {
@@ -462,7 +462,7 @@ func TestStartSessionLocalWorkspaceIsSymlink(t *testing.T) {
 
 	_, err := startTestSession(context.Background(), &ClientProtocolAdapter{}, domain.StartSessionParams{
 		WorkspacePath: link,
-		AgentConfig:   domain.AgentConfig{Command: "/nonexistent/sortie-clientprotocol-fixture"},
+		AgentConfig:   domain.AgentConfig{Command: "/nonexistent/agentdeck-clientprotocol-fixture"},
 	})
 	if err == nil {
 		t.Fatal("startSession(linked workspace) error = nil, want non-nil")
@@ -953,7 +953,7 @@ func TestStartSessionSSH_CarriesEnvironmentVariable(t *testing.T) {
 
 func TestStartSessionSSH_NoDDEndsAsPortExitNotAgentNotFound(t *testing.T) {
 	// No t.Parallel(): installs a process-wide slog default.
-	const ddMissingMessage = "sortie: dd is required on the remote host to receive environment variables"
+	const ddMissingMessage = "agentdeck: dd is required on the remote host to receive environment variables"
 
 	dir := t.TempDir()
 	sshDir := t.TempDir()
@@ -1135,7 +1135,7 @@ func (v *probeVerification) Claim(target agentcore.LaunchTarget) (usagesource.Ve
 	if target.RemoteCommand != "" || filepath.Base(target.Command) != probeExecutable || slices.Contains(target.CommandWords(), probeFlag) {
 		return usagesource.VerificationSwitches{}, false
 	}
-	dir, err := os.MkdirTemp("", "sortie-probe-")
+	dir, err := os.MkdirTemp("", "agentdeck-probe-")
 	if err != nil {
 		return usagesource.VerificationSwitches{}, false
 	}

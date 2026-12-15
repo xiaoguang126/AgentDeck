@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/evidencetest"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidencetest"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 func publishedBaseline(T *testing.T, records []evidence.Record, surface evidence.Surface, capability evidence.Capability) evidence.Grade {
@@ -165,17 +165,17 @@ func TestCompensationLiftsBothVerdictsWhileTheWireGradeStaysGap(T *testing.T) {
 	}
 	beforeRow := rowFor(before, evidence.CapabilityTokenCeiling)
 	if beforeRow.Standing != StandingBelow || beforeRow.Conformance != StandingBelow {
-		T.Fatalf("token_ceiling row before compensation = parity %s / conformance %s, want both below: with no figure reaching Sortie, both questions follow the wire", beforeRow.Standing, beforeRow.Conformance)
+		T.Fatalf("token_ceiling row before compensation = parity %s / conformance %s, want both below: with no figure reaching AgentDeck, both questions follow the wire", beforeRow.Standing, beforeRow.Conformance)
 	}
 
-	fixture.SetTokenCompensated("sortie/session/turn/usage")
+	fixture.SetTokenCompensated("agentdeck/session/turn/usage")
 
 	after := publishedReport(T, fixture.Records, fixture.Declarations())
 	if after.Verdict != evidence.VerdictQualified {
 		T.Errorf("transport parity = %s, want qualified: a usable compensating record lifts the comparison", after.Verdict)
 	}
 	if after.Conformance != evidence.VerdictQualified {
-		T.Errorf("product conformance = %s, want qualified: the figure reaches Sortie and the default ceiling-stop record grades usable", after.Conformance)
+		T.Errorf("product conformance = %s, want qualified: the figure reaches AgentDeck and the default ceiling-stop record grades usable", after.Conformance)
 	}
 	row := rowFor(after, evidence.CapabilityTokenCeiling)
 	if row.Standing != StandingSatisfied {
@@ -195,7 +195,7 @@ func TestCorroboratingCompensationDoesNotMeetConformanceOrParity(T *testing.T) {
 	fixture := evidencetest.NewFixture(evidencetest.FixtureQualified)
 	fixture.SetTokenSentinel(evidence.SurfaceProtocol, false)
 	fixture.Finalize()
-	fixture.SetTokenCompensated("sortie/session/turn/usage")
+	fixture.SetTokenCompensated("agentdeck/session/turn/usage")
 	compensating := fixture.FindFirst(func(rec *evidence.Record) bool {
 		return rec.Scenario == evidence.ScenarioTokenSource && evidence.SuppliedOutsideProtocol(rec.Source)
 	})
@@ -248,7 +248,7 @@ func TestCatalogUninducibleCaseCarriesNoConformanceObligation(T *testing.T) {
 	}
 }
 
-func TestTokenCeilingConformanceFollowsTheCeilingStopRecordOnlyWhenAFigureReachesSortie(T *testing.T) {
+func TestTokenCeilingConformanceFollowsTheCeilingStopRecordOnlyWhenAFigureReachesAgentDeck(T *testing.T) {
 	T.Parallel()
 
 	tests := []struct {
@@ -260,19 +260,19 @@ func TestTokenCeilingConformanceFollowsTheCeilingStopRecordOnlyWhenAFigureReache
 		wantCauseContains []string
 	}{
 		{
-			name:              "no figure reaches Sortie, the ceiling stop record is ignored",
+			name:              "no figure reaches AgentDeck, the ceiling stop record is ignored",
 			wireGap:           true,
 			wantStanding:      StandingBelow,
 			wantCauseContains: []string{"protocol gap"},
 		},
 		{
-			name:              "a figure reaches Sortie, the ceiling stop record is missing",
+			name:              "a figure reaches AgentDeck, the ceiling stop record is missing",
 			removeCeilingStop: true,
 			wantStanding:      StandingUnmeasured,
 			wantCauseContains: []string{"ceiling stop record missing"},
 		},
 		{
-			name: "a figure reaches Sortie, the ceiling stop record is usable",
+			name: "a figure reaches AgentDeck, the ceiling stop record is usable",
 			stop: &evidence.Observation{
 				Grade: evidence.GradeUsable, Outcome: evidence.OutcomePass,
 				SessionID: evidencetest.FixtureSession(evidence.SurfaceProtocol, "ceiling"),
@@ -281,7 +281,7 @@ func TestTokenCeilingConformanceFollowsTheCeilingStopRecordOnlyWhenAFigureReache
 			wantStanding: StandingSatisfied,
 		},
 		{
-			name: "a figure reaches Sortie, the ceiling stop record is gap",
+			name: "a figure reaches AgentDeck, the ceiling stop record is gap",
 			stop: &evidence.Observation{
 				Grade: evidence.GradeGap, Outcome: evidence.OutcomePass,
 				SessionID: evidencetest.FixtureSession(evidence.SurfaceProtocol, "ceiling"),
@@ -291,7 +291,7 @@ func TestTokenCeilingConformanceFollowsTheCeilingStopRecordOnlyWhenAFigureReache
 			wantCauseContains: []string{"ceiling stop gap: the run crossed the ceiling without a stop"},
 		},
 		{
-			name: "a figure reaches Sortie, the ceiling stop record is not_observed",
+			name: "a figure reaches AgentDeck, the ceiling stop record is not_observed",
 			stop: &evidence.Observation{
 				Grade: evidence.GradeNotObserved, Outcome: evidence.OutcomeRuntimeFailed,
 				Detail: "no run under the one-token ceiling ended within the observation bound",
@@ -368,7 +368,7 @@ func TestCompensationIsNotAnInventory(T *testing.T) {
 	fixture := evidencetest.NewFixture(evidencetest.FixtureQualified)
 	fixture.SetTokenSentinel(evidence.SurfaceProtocol, false)
 	fixture.Finalize()
-	fixture.SetTokenCompensated("sortie/session/turn/usage")
+	fixture.SetTokenCompensated("agentdeck/session/turn/usage")
 	fixture.RemoveAll(func(rec *evidence.Record) bool {
 		return rec.Scenario == evidence.ScenarioTokenSource && rec.Surface == evidence.SurfaceProtocol &&
 			!evidence.SuppliedOutsideProtocol(rec.Source)

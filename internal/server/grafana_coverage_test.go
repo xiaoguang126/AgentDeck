@@ -8,52 +8,52 @@ import (
 	"testing"
 )
 
-// promqlMetricRE matches sortie_ metric name tokens in PromQL expressions.
-var promqlMetricRE = regexp.MustCompile(`\bsortie_[a-z_]+`)
+// promqlMetricRE matches agentdeck_ metric name tokens in PromQL expressions.
+var promqlMetricRE = regexp.MustCompile(`\bagentdeck_[a-z_]+`)
 
-// knownSortieMetrics is the canonical list of sortie_ metric family names
+// knownAgentDeckMetrics is the canonical list of agentdeck_ metric family names
 // registered by NewPromMetrics. Add new entries here when adding metrics
 // to metrics.go, and ensure the Grafana dashboard also covers them.
-var knownSortieMetrics = []string{
-	"sortie_build_info",
-	"sortie_sessions_running",
-	"sortie_sessions_retrying",
-	"sortie_slots_available",
-	"sortie_active_sessions_elapsed_seconds",
-	"sortie_tokens_total",
-	"sortie_agent_runtime_seconds_total",
-	"sortie_dispatches_total",
-	"sortie_worker_exits_total",
-	"sortie_retries_total",
-	"sortie_reconciliation_actions_total",
-	"sortie_poll_cycles_total",
-	"sortie_poll_duration_seconds",
-	"sortie_tracker_requests_total",
-	"sortie_handoff_transitions_total",
-	"sortie_dispatch_transitions_total",
-	"sortie_tracker_comments_total",
-	"sortie_tool_calls_total",
-	"sortie_worker_duration_seconds",
-	"sortie_ssh_host_usage",
-	"sortie_ci_status_checks_total",
-	"sortie_ci_escalations_total",
-	"sortie_review_checks_total",
-	"sortie_review_escalations_total",
-	"sortie_reactions_auto_merge_total",
-	"sortie_dispatch_rule_match_total",
-	"sortie_candidate_holds_total",
-	"sortie_budget_exhaustions_total",
-	"sortie_runs_stopped_by_budget_total",
-	"sortie_budget_exhausted_issues",
-	"sortie_self_review_iterations_total",
-	"sortie_self_review_sessions_total",
-	"sortie_self_review_verification_duration_seconds",
-	"sortie_self_review_cap_reached_total",
+var knownAgentDeckMetrics = []string{
+	"agentdeck_build_info",
+	"agentdeck_sessions_running",
+	"agentdeck_sessions_retrying",
+	"agentdeck_slots_available",
+	"agentdeck_active_sessions_elapsed_seconds",
+	"agentdeck_tokens_total",
+	"agentdeck_agent_runtime_seconds_total",
+	"agentdeck_dispatches_total",
+	"agentdeck_worker_exits_total",
+	"agentdeck_retries_total",
+	"agentdeck_reconciliation_actions_total",
+	"agentdeck_poll_cycles_total",
+	"agentdeck_poll_duration_seconds",
+	"agentdeck_tracker_requests_total",
+	"agentdeck_handoff_transitions_total",
+	"agentdeck_dispatch_transitions_total",
+	"agentdeck_tracker_comments_total",
+	"agentdeck_tool_calls_total",
+	"agentdeck_worker_duration_seconds",
+	"agentdeck_ssh_host_usage",
+	"agentdeck_ci_status_checks_total",
+	"agentdeck_ci_escalations_total",
+	"agentdeck_review_checks_total",
+	"agentdeck_review_escalations_total",
+	"agentdeck_reactions_auto_merge_total",
+	"agentdeck_dispatch_rule_match_total",
+	"agentdeck_candidate_holds_total",
+	"agentdeck_budget_exhaustions_total",
+	"agentdeck_runs_stopped_by_budget_total",
+	"agentdeck_budget_exhausted_issues",
+	"agentdeck_self_review_iterations_total",
+	"agentdeck_self_review_sessions_total",
+	"agentdeck_self_review_verification_duration_seconds",
+	"agentdeck_self_review_cap_reached_total",
 }
 
 // stripHistogramSuffix removes PromQL-specific histogram suffixes so that
-// references like sortie_worker_duration_seconds_bucket map back to the
-// registered family name sortie_worker_duration_seconds.
+// references like agentdeck_worker_duration_seconds_bucket map back to the
+// registered family name agentdeck_worker_duration_seconds.
 func stripHistogramSuffix(name string) string {
 	for _, sfx := range []string{"_bucket", "_sum", "_count"} {
 		if before, ok := strings.CutSuffix(name, sfx); ok {
@@ -64,7 +64,7 @@ func stripHistogramSuffix(name string) string {
 }
 
 // TestGrafanaDashboardCoversAllMetrics parses examples/grafana-dashboard.json
-// and verifies that every registered sortie_ metric name appears in at least
+// and verifies that every registered agentdeck_ metric name appears in at least
 // one panel's PromQL expression. This guards against metric-to-panel drift
 // when new metrics are added to metrics.go.
 func TestGrafanaDashboardCoversAllMetrics(t *testing.T) {
@@ -88,9 +88,9 @@ func TestGrafanaDashboardCoversAllMetrics(t *testing.T) {
 		t.Fatalf("parsing grafana dashboard JSON: %v", err)
 	}
 
-	// Collect all sortie_ base metric names referenced across all panels,
+	// Collect all agentdeck_ base metric names referenced across all panels,
 	// including panels nested inside collapsed rows.
-	referenced := make(map[string]bool, len(knownSortieMetrics))
+	referenced := make(map[string]bool, len(knownAgentDeckMetrics))
 	var walkPanels func([]panelJSON)
 	walkPanels = func(panels []panelJSON) {
 		for _, panel := range panels {
@@ -104,7 +104,7 @@ func TestGrafanaDashboardCoversAllMetrics(t *testing.T) {
 	}
 	walkPanels(dash.Panels)
 
-	for _, name := range knownSortieMetrics {
+	for _, name := range knownAgentDeckMetrics {
 		if !referenced[name] {
 			t.Errorf("metric %q is not referenced in any Grafana panel", name)
 		}

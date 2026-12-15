@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func newTestSCMAdapter(t *testing.T, baseURL string) *GitHubSCMAdapter {
@@ -732,13 +732,13 @@ func TestFetchBotReviewComments_LiveResponseLocations(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
-		case "/repos/sortie-ai/sortie/pulls/649/reviews":
+		case "/repos/xiaoguang126/agentdeck/pulls/649/reviews":
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write(reviewsFixture)
-		case "/repos/sortie-ai/sortie/pulls/649/comments":
+		case "/repos/xiaoguang126/agentdeck/pulls/649/comments":
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write(commentsFixture)
-		case "/repos/sortie-ai/sortie/pulls/649/reviews/4702010051/comments":
+		case "/repos/xiaoguang126/agentdeck/pulls/649/reviews/4702010051/comments":
 			legacyCalls.Add(1)
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write(legacyFixture)
@@ -750,7 +750,7 @@ func TestFetchBotReviewComments_LiveResponseLocations(t *testing.T) {
 	defer srv.Close()
 
 	adapter := newTestSCMAdapter(t, srv.URL)
-	got, err := adapter.FetchBotReviewComments(context.Background(), 649, "sortie-ai", "sortie", nil)
+	got, err := adapter.FetchBotReviewComments(context.Background(), 649, "xiaoguang126", "agentdeck", nil)
 	if err != nil {
 		t.Fatalf("FetchBotReviewComments: %v", err)
 	}

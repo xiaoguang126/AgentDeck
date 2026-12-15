@@ -6,11 +6,11 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/credentialtest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/credentialtest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 var _ domain.AgentAdapter = (*MockAdapter)(nil)
@@ -164,7 +164,7 @@ func TestMCPInjectionConformance(t *testing.T) {
 		t.Error("MCPDialectNoneReason is empty, want the reason mock delivers no tool server")
 	}
 
-	agenttest.AssertMCPInjection(t, declared.MCPDialect, "/ws/.sortie/mcp.json", agenttest.MCPLaunchSurface{})
+	agenttest.AssertMCPInjection(t, declared.MCPDialect, "/ws/.agentdeck/mcp.json", agenttest.MCPLaunchSurface{})
 }
 
 func TestStartSession(t *testing.T) {

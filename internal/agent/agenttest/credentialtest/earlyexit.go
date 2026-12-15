@@ -7,22 +7,22 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // earlyExitConformanceLine is the fixed line every early-exit
 // conformance fixture writes to standard error before it exits 2.
-const earlyExitConformanceLine = "error: unexpected argument '--sortie-unknown-switch' found (sortie early-exit conformance)"
+const earlyExitConformanceLine = "error: unexpected argument '--agentdeck-unknown-switch' found (agentdeck early-exit conformance)"
 
 // earlyExitConformanceSwitch is the switch the conformance runtime
 // rejects, appended to config.Command so every launch that carries the
 // configured command's fixed argument prefix fails, while a launch
 // that bypasses it (a version canary execing target.Command directly)
 // succeeds.
-const earlyExitConformanceSwitch = "--sortie-unknown-switch"
+const earlyExitConformanceSwitch = "--agentdeck-unknown-switch"
 
 // conformanceRuntimeVersion is what the conformance runtime reports to a
 // version query, so a kind that reads its runtime's version before a
@@ -44,7 +44,7 @@ const emptyCommandMessage = "agent command is empty or whitespace-only"
 // unreadableConformanceLine is the fixed line the fourth conformance
 // case's runtime writes to standard output: text no structured-output
 // decoder accepts, so a kind never counts it as a response.
-const unreadableConformanceLine = "Usage: sortie-early-exit-conformance [options]"
+const unreadableConformanceLine = "Usage: agentdeck-early-exit-conformance [options]"
 
 // AssertEarlyExitReport fails t unless kind is registered with
 // [registry.AgentMeta.RequiresCommand] true, and four launches driven
@@ -134,7 +134,7 @@ func AssertEarlyExitReport(t *testing.T, kind string, adapter domain.AgentAdapte
 		remoteParams := domain.StartSessionParams{
 			WorkspacePath: t.TempDir(),
 			AgentConfig:   baseConfig,
-			SSHHost:       "user@sortie-conformance-host",
+			SSHHost:       "user@agentdeck-conformance-host",
 		}
 		assertEarlyExitWorkingSession(t, formKind+": working session through ssh", adapter, remoteParams)
 

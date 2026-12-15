@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/workspace"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
 )
 
 // ReactionTriageDisposition is a triage command's answer.
@@ -167,7 +167,7 @@ type triageInputIssue struct {
 }
 
 // triageInputDocument is the JSON document written to the path named by
-// SORTIE_REACTION_INPUT. Externally authored text reaches the command
+// AGENTDECK_REACTION_INPUT. Externally authored text reaches the command
 // only through this document, never through an environment variable or
 // a shell word.
 type triageInputDocument struct {
@@ -183,7 +183,7 @@ type triageInputDocument struct {
 }
 
 // triageResultDocument is the JSON document the command writes to the
-// path named by SORTIE_REACTION_RESULT. Unknown keys are ignored so a
+// path named by AGENTDECK_REACTION_RESULT. Unknown keys are ignored so a
 // later extension can add fields without breaking existing scripts.
 type triageResultDocument struct {
 	Disposition string `json:"disposition"`
@@ -238,7 +238,7 @@ func RunReactionTriage(
 	// The temporary directory sits outside the workspace so a stale
 	// result file cannot be read as this run's answer and so externally
 	// authored text stays out of the tree the agent reads.
-	tmpDir, tmpErr := os.MkdirTemp("", "sortie-triage-")
+	tmpDir, tmpErr := os.MkdirTemp("", "agentdeck-triage-")
 	if tmpErr != nil {
 		return finish(triageFallbackOutcome(triageFallbackStartFailed, 0), "")
 	}
@@ -259,9 +259,9 @@ func RunReactionTriage(
 	}
 
 	env := workspace.HookEnv(req.IssueID, req.Identifier, pathResult.Path, req.Attempt, req.SSHHost)
-	env["SORTIE_REACTION_KIND"] = req.Kind
-	env["SORTIE_REACTION_INPUT"] = inputPath
-	env["SORTIE_REACTION_RESULT"] = resultPath
+	env["AGENTDECK_REACTION_KIND"] = req.Kind
+	env["AGENTDECK_REACTION_INPUT"] = inputPath
+	env["AGENTDECK_REACTION_RESULT"] = resultPath
 
 	started := time.Now()
 	hookResult, hookErr := workspace.RunHook(ctx, workspace.HookParams{

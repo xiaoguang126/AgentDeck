@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/issuekit"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/issuekit"
 )
 
 func stateModel(active, terminal []string) (*issuekit.LabelStateModel, issuekit.LabelStates) {
@@ -183,7 +183,7 @@ func TestSetDisplayID(t *testing.T) {
 		want   string
 	}{
 		{"standard owner/repo#N format", "acme", "widgets", "", "acme/widgets#9"},
-		{"dotted repo name", "sortie-ai", "sortie.test", "", "sortie-ai/sortie.test#9"},
+		{"dotted repo name", "xiaoguang126", "agentdeck.test", "", "xiaoguang126/agentdeck.test#9"},
 	}
 
 	for _, tt := range tests {

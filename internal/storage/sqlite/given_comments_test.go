@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 func mustOpenFileStore(t *testing.T, path string) *Store {
@@ -62,7 +62,7 @@ func TestGivenComments(t *testing.T) {
 	c1 := givenComment("C", "c3", 4, "turn", at.Add(2*time.Minute))
 	jA1 := givenComment("A", "c1", 5, "prompt", at.Add(3*time.Minute))
 
-	path := filepath.Join(t.TempDir(), "sortie.db")
+	path := filepath.Join(t.TempDir(), "agentdeck.db")
 	first := mustOpenFileStore(t, path)
 	for issue, rows := range map[string][]storage.GivenComment{"I": {a1, a2, b1, c1}, "J": {jA1}} {
 		if err := first.RecordGivenComments(ctx, issue, rows); err != nil {

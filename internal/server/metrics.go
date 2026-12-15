@@ -4,7 +4,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 var _ domain.Metrics = (*PromMetrics)(nil)
@@ -59,10 +59,10 @@ type PromMetrics struct {
 	budgetExhaustedIssues *prometheus.GaugeVec
 }
 
-// NewPromMetrics creates a [PromMetrics] that registers all Sortie
+// NewPromMetrics creates a [PromMetrics] that registers all AgentDeck
 // collectors on a dedicated [prometheus.Registry]. The registry is
 // accessible via [PromMetrics.Registry] for handler construction.
-// version and goVersion populate the sortie_build_info gauge.
+// version and goVersion populate the agentdeck_build_info gauge.
 func NewPromMetrics(version, goVersion string) *PromMetrics {
 	if version == "" {
 		version = "dev"
@@ -74,239 +74,239 @@ func NewPromMetrics(version, goVersion string) *PromMetrics {
 	reg.MustRegister(collectors.NewGoCollector())
 
 	sessionsRunning := prometheus.NewGauge(prometheus.GaugeOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "sessions_running",
 		Help:      "Number of currently running agent sessions.",
 	})
 
 	sessionsRetrying := prometheus.NewGauge(prometheus.GaugeOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "sessions_retrying",
 		Help:      "Number of issues awaiting session retry.",
 	})
 
 	slotsAvailable := prometheus.NewGauge(prometheus.GaugeOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "slots_available",
 		Help:      "Remaining dispatch slots.",
 	})
 
 	activeSessionsElapsed := prometheus.NewGauge(prometheus.GaugeOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "active_sessions_elapsed_seconds",
 		Help:      "Sum of wall-clock elapsed seconds across all running sessions.",
 	})
 
 	tokensTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "tokens_total",
 		Help:      "Cumulative LLM tokens consumed.",
 	}, []string{"type", "model"})
 
 	agentRuntimeTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "agent_runtime_seconds_total",
 		Help:      "Cumulative agent runtime in seconds.",
 	}, []string{"model"})
 
 	dispatchesTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "dispatches_total",
 		Help:      "Dispatch attempts and their outcomes.",
 	}, []string{"outcome"})
 
 	workerExitsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "worker_exits_total",
 		Help:      "Worker exit events by type.",
 	}, []string{"exit_type", "model"})
 
 	retriesTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "retries_total",
 		Help:      "Retry scheduling events by trigger.",
 	}, []string{"trigger"})
 
 	reconciliationActions := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "reconciliation_actions_total",
 		Help:      "Reconciliation outcomes per issue.",
 	}, []string{"action"})
 
 	pollCyclesTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "poll_cycles_total",
 		Help:      "Poll tick outcomes.",
 	}, []string{"result"})
 
 	trackerRequestsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "tracker_requests_total",
 		Help:      "Tracker adapter API calls.",
 	}, []string{"operation", "result"})
 
 	handoffTransitions := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "handoff_transitions_total",
 		Help:      "Handoff state transition outcomes.",
 	}, []string{"result"})
 
 	issueParksTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "issue_parks_total",
 		Help:      "Issue park events by reason.",
 	}, []string{"reason"})
 
 	dispatchTransitions := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "dispatch_transitions_total",
 		Help:      "Dispatch-time in-progress transition attempts.",
 	}, []string{"result"})
 
 	trackerCommentsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "tracker_comments_total",
 		Help:      "Tracker comment attempts by lifecycle point and result.",
 	}, []string{"lifecycle", "result"})
 
 	toolCallsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "tool_calls_total",
 		Help:      "Agent tool call completions.",
 	}, []string{"tool", "result"})
 
 	pollDuration := prometheus.NewHistogram(prometheus.HistogramOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "poll_duration_seconds",
 		Help:      "Time per complete poll cycle.",
 		Buckets:   prometheus.ExponentialBuckets(0.1, 2, 10),
 	})
 
 	workerDuration := prometheus.NewHistogramVec(prometheus.HistogramOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "worker_duration_seconds",
 		Help:      "Wall-clock time per worker session.",
 		Buckets:   prometheus.ExponentialBuckets(10, 2, 12),
 	}, []string{"exit_type"})
 
 	buildInfo := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "build_info",
 		Help:      "Build metadata for target identification.",
 	}, []string{"version", "go_version"})
 	buildInfo.WithLabelValues(version, goVersion).Set(1)
 
 	sshHostUsage := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "ssh_host_usage",
 		Help:      "Current session count per SSH host.",
 	}, []string{"host"})
 
 	budgetExhaustedIssues := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "budget_exhausted_issues",
 		Help:      "Issues currently held out of dispatch, by reason.",
 	}, []string{"reason"})
 
 	ciStatusChecksTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "ci_status_checks_total",
 		Help:      "CI status check outcomes.",
 	}, []string{"result"})
 
 	ciEscalationsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "ci_escalations_total",
 		Help:      "CI escalation actions taken.",
 	}, []string{"action"})
 
 	reviewChecksTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "review_checks_total",
 		Help:      "Review comment check outcomes.",
 	}, []string{"result"})
 
 	reviewEscalationsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "review_escalations_total",
 		Help:      "Review reaction escalation outcomes.",
 	}, []string{"action"})
 
 	botReviewChecksTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "bot_review_checks_total",
 		Help:      "Bot review comment check outcomes.",
 	}, []string{"result"})
 
 	botReviewEscalationsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "bot_review_escalations_total",
 		Help:      "Bot review reaction escalation outcomes.",
 	}, []string{"action"})
 
 	autoMergeReactionsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "reactions_auto_merge_total",
 		Help:      "Auto-merge reaction outcomes by result.",
 	}, []string{"result"})
 
 	mergeConflictChecksTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "merge_conflict_checks_total",
 		Help:      "Merge-conflict reaction check outcomes.",
 	}, []string{"result"})
 
 	mergeConflictEscalationsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "merge_conflict_escalations_total",
 		Help:      "Merge-conflict reaction escalation outcomes.",
 	}, []string{"action"})
 
 	dispatchRuleMatchTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "dispatch_rule_match_total",
 		Help:      "Dispatch rule match outcomes by resolution layer and rule name.",
 	}, []string{"layer", "rule"})
 
 	candidateHoldsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "candidate_holds_total",
 		Help:      "Candidates the dispatch loop held, by reason.",
 	}, []string{"reason"})
 
 	budgetExhaustionsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "budget_exhaustions_total",
 		Help:      "Issue entries into the budget-exhausted set, by reason.",
 	}, []string{"reason"})
 
 	runsStoppedByBudgetTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "runs_stopped_by_budget_total",
 		Help:      "Runs stopped in flight by a budget ceiling, by reason.",
 	}, []string{"reason"})
 
 	selfReviewIterationsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "self_review_iterations_total",
 		Help:      "Self-review iterations by verdict.",
 	}, []string{"verdict"})
 
 	selfReviewSessionsTotal := prometheus.NewCounterVec(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "self_review_sessions_total",
 		Help:      "Self-review sessions by final verdict.",
 	}, []string{"final_verdict"})
 
 	selfReviewVerificationDuration := prometheus.NewHistogramVec(prometheus.HistogramOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "self_review_verification_duration_seconds",
 		Help:      "Per-command verification duration.",
 		Buckets:   prometheus.ExponentialBuckets(10, 2, 12),
 	}, []string{"command"})
 
 	selfReviewCapReachedTotal := prometheus.NewCounter(prometheus.CounterOpts{
-		Namespace: "sortie",
+		Namespace: "agentdeck",
 		Name:      "self_review_cap_reached_total",
 		Help:      "Self-review sessions that hit the iteration cap.",
 	})

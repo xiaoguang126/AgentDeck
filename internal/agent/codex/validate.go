@@ -1,11 +1,11 @@
 package codex
 
 import (
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // validateConfig checks codex-specific configuration constraints and
-// returns diagnostics for the sortie validate pipeline. It does not
+// returns diagnostics for the agentdeck validate pipeline. It does not
 // construct an adapter instance or launch a subprocess.
 func validateConfig(fields registry.AgentConfigFields) []registry.ValidationDiag {
 	pt, fault := parsePassthroughConfig(fields.Passthrough)

@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // SessionTurns is a running session's turn records. The turns are priced as

@@ -16,7 +16,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/fakemodel"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/fakemodel"
 )
 
 const (
@@ -1966,17 +1966,17 @@ func TestResponsesDeclaresFunctionsAndNamespaceMembersAsTools(t *testing.T) {
 	srv := fakemodel.Start(t, []fakemodel.Response{{Call: member}})
 	body := `{"model":"` + testModel + `","stream":true,"input":[],"tools":[` +
 		`{"type":"function","name":"read_file","parameters":` + readSchema + `},` +
-		`{"type":"namespace","name":"mcp__sortie_tools","tools":[{"type":"function","name":"sortie_status","parameters":{"type":"object"}}]},` +
+		`{"type":"namespace","name":"mcp__agentdeck_tools","tools":[{"type":"function","name":"agentdeck_status","parameters":{"type":"object"}}]},` +
 		`{"type":"web_search"}]}`
 
 	reply := send(t, srv.URL(), http.MethodPost, "/v1/responses", nil, []byte(body))
 
 	got := exchangeAt(t, srv, 0).Tools
-	want := []fakemodel.Tool{{Name: "read_file"}, {Name: "sortie_status", Namespace: "mcp__sortie_tools"}}
+	want := []fakemodel.Tool{{Name: "read_file"}, {Name: "agentdeck_status", Namespace: "mcp__agentdeck_tools"}}
 	if len(got) != len(want) || got[0].Name != want[0].Name || got[0].Namespace != "" || got[1].Name != want[1].Name || got[1].Namespace != want[1].Namespace {
 		t.Errorf("Exchange.Tools = %+v, want names and namespaces %+v with web_search left out", got, want)
 	}
-	if !strings.Contains(string(reply.body), `"name":"sortie_status","namespace":"mcp__sortie_tools"`) {
+	if !strings.Contains(string(reply.body), `"name":"agentdeck_status","namespace":"mcp__agentdeck_tools"`) {
 		t.Errorf("answer body = %s, want a function_call carrying the member's namespace", reply.body)
 	}
 }

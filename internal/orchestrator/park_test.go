@@ -12,13 +12,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/storage/sqlite"
-	"github.com/sortie-ai/sortie/internal/waittest"
-	"github.com/sortie-ai/sortie/internal/workspace"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage/sqlite"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
 )
 
 func assertReleaseKept(t *testing.T, store *stubStore, wantGesture string) {

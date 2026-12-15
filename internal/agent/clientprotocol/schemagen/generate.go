@@ -24,7 +24,7 @@ const (
 	upstreamCommit    = "ac765763d483dd92fb5b57aec154d45586be2717"
 	pinnedWireVersion = 1
 
-	generatorPackagePath = "github.com/sortie-ai/sortie/internal/agent/clientprotocol/schemagen"
+	generatorPackagePath = "github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/schemagen"
 )
 
 // rootMethods is the fixed seed for the $ref closure: the agent methods the

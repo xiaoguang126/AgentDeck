@@ -94,9 +94,9 @@ Fields:
   - Must not appear in `terminal_states` (handoff is not terminal; the issue may return to active).
   - Changes take effect for future worker exits, not in-flight sessions.
 - `no_change_state` (string, optional)
-  - Target tracker state for a worker run whose agent declared, through `.sortie/status`, that the requested outcome already held and nothing needed changing (see ADR-0028).
+  - Target tracker state for a worker run whose agent declared, through `.agentdeck/status`, that the requested outcome already held and nothing needed changing (see ADR-0028).
   - Supports `$VAR` environment indirection.
-  - Supports the `SORTIE_TRACKER_NO_CHANGE_STATE` environment override.
+  - Supports the `AGENTDECK_TRACKER_NO_CHANGE_STATE` environment override.
   - When absent, a declared run targets `handoff_state` instead; a deployment that does not set this field sees no change in where its issues land.
   - Empty values, including `$VAR` references that resolve to empty, are treated as configuration errors.
   - Requires `handoff_state` to be non-empty: a declared run performs no transition where no handoff path applies.
@@ -115,9 +115,9 @@ Fields:
   - If the issue is already in the target state (case-insensitive comparison), the `TransitionIssue` call is skipped and a debug-level message is logged.
   - Changes take effect for future dispatches, not in-flight sessions.
 - `comments` (object, optional; deprecated)
-  - Toggles for the comments the orchestrator posts at session lifecycle points. Keys: `on_dispatch`, `on_completion`, `on_failure`. Each is a boolean defaulting to `false`; a non-boolean value is rejected with a configuration error. The `SORTIE_TRACKER_COMMENTS_ON_DISPATCH`, `SORTIE_TRACKER_COMMENTS_ON_COMPLETION`, and `SORTIE_TRACKER_COMMENTS_ON_FAILURE` environment overrides set the three keys before the mapping below applies.
+  - Toggles for the comments the orchestrator posts at session lifecycle points. Keys: `on_dispatch`, `on_completion`, `on_failure`. Each is a boolean defaulting to `false`; a non-boolean value is rejected with a configuration error. The `AGENTDECK_TRACKER_COMMENTS_ON_DISPATCH`, `AGENTDECK_TRACKER_COMMENTS_ON_COMPLETION`, and `AGENTDECK_TRACKER_COMMENTS_ON_FAILURE` environment overrides set the three keys before the mapping below applies.
   - Each key that resolves to `true` subscribes the built-in `tracker_comment` destination (Section 5.3.10) to a set of events: `on_dispatch` to `session.started`; `on_completion` to `session.completed` and `session.stopped`; `on_failure` to `session.failed`. The mapping unions with the `events` of an explicit `tracker_comment` entry, so holding both forms never posts a comment twice.
-  - The settings keep working. A resolved `true` value draws a deprecation advisory (Section 5.3.10) that names the events to list in a `tracker_comment` entry before the key is removed. Sortie never rewrites `WORKFLOW.md`, and no removal date is set.
+  - The settings keep working. A resolved `true` value draws a deprecation advisory (Section 5.3.10) that names the events to list in a `tracker_comment` entry before the key is removed. AgentDeck never rewrites `WORKFLOW.md`, and no removal date is set.
   - Changes take effect for future dispatches and worker exits, not in-flight sessions.
 
 #### 5.3.2 `polling` (object)
@@ -133,7 +133,7 @@ Fields:
 Fields:
 
 - `root` (path string or `$VAR`)
-  - Default: `<system-temp>/sortie_workspaces`
+  - Default: `<system-temp>/agentdeck_workspaces`
   - `~` and strings containing path separators are expanded.
   - Bare strings without path separators are preserved as-is (relative roots are allowed but discouraged).
 - `retention_days` (integer or string integer, optional)
@@ -165,10 +165,10 @@ Fields:
 
 Hook environment variables (minimum set available to all hooks):
 
-- `SORTIE_ISSUE_ID`
-- `SORTIE_ISSUE_IDENTIFIER`
-- `SORTIE_WORKSPACE`
-- `SORTIE_ATTEMPT`
+- `AGENTDECK_ISSUE_ID`
+- `AGENTDECK_ISSUE_IDENTIFIER`
+- `AGENTDECK_WORKSPACE`
+- `AGENTDECK_ATTEMPT`
 
 These allow hooks to make decisions without parsing orchestrator internals.
 
@@ -182,12 +182,12 @@ Fields:
   - Other kinds (for example, HTTP-based adapters) are available only if you register them separately.
   - Parallels `tracker.kind`.
   - This is the default agent kind used when no `dispatch.rules` entry overrides it; see §5.3.9 for the override mechanism.
-  - A retired kind has no adapter, and its registry declaration names a replacement kind. A configuration that names a retired kind in `agent.kind`, `dispatch.default.agent`, or a `dispatch.rules` entry's `agent` is converted at load onto the replacement kind, together with the settings block the retired kind read. The conversion runs on startup, on reload, and in `sortie validate`, rewrites the configuration in memory only, and leaves the workflow file untouched. Each conversion emits one `agent.kind.retired` advisory, and a setting the conversion cannot carry fails the load as a configuration error (§6.1, §6.3). A kind that is registered as a live adapter is never converted, even when the registry also declares it retired.
+  - A retired kind has no adapter, and its registry declaration names a replacement kind. A configuration that names a retired kind in `agent.kind`, `dispatch.default.agent`, or a `dispatch.rules` entry's `agent` is converted at load onto the replacement kind, together with the settings block the retired kind read. The conversion runs on startup, on reload, and in `agentdeck validate`, rewrites the configuration in memory only, and leaves the workflow file untouched. Each conversion emits one `agent.kind.retired` advisory, and a setting the conversion cannot carry fails the load as a configuration error (§6.1, §6.3). A kind that is registered as a live adapter is never converted, even when the registry also declares it retired.
 - `command` (string or list of strings)
   - The command the default agent kind's adapter uses to launch the agent process. The default kind is `dispatch.default.agent` when set, and `agent.kind` otherwise. Adapter-defined default.
   - String form: a local subprocess adapter splits the string on whitespace into an argument vector; an SSH worker passes it to the remote shell unsplit.
   - List form: element zero names the executable and each later element is one argument. A local launch resolves element zero whole, whitespace included, and passes the other elements verbatim, without splitting. An SSH worker quotes every element as one word for the remote shell, so the remote shell does not expand or split any of them. The list form is how a path or argument that holds whitespace reaches the agent process.
-  - A list MUST NOT be empty, every element MUST be a non-empty string, and element zero MUST hold a non-whitespace character. A violation is rejected when the configuration is parsed, and the failing check names the element (`agent.command[0]`). `SORTIE_AGENT_COMMAND` sets the string form and replaces a list the file holds.
+  - A list MUST NOT be empty, every element MUST be a non-empty string, and element zero MUST hold a non-whitespace character. A violation is rejected when the configuration is parsed, and the failing check names the element (`agent.command[0]`). `AGENTDECK_AGENT_COMMAND` sets the string form and replaces a list the file holds.
   - Command governance: a session launches only a command written for its own kind. `agent.command`, in either form, is the default kind's command. A kind that replaces a converted retired kind launches the converted command. Every other kind launches its adapter's default command, so `agent.command` MAY be omitted for a kind that has one.
   - Preflight reports `agent.command` for each kind a selection can reach (`agent.kind`, `dispatch.default.agent`, and every `dispatch.rules` entry's `agent`) that launches a command and has neither a command written for it nor a default command. A kind other than the default kind draws a message naming the selector that reaches it.
   - HTTP-based agent adapters do not launch a command.
@@ -225,67 +225,67 @@ Fields:
   - Reaching the ceiling also stops a run already in flight, on the event loop, as soon as a usage figure carries the sum to the ceiling, not only at the next dispatch decision.
   - When the sum reaches `max_tokens`, a warning is logged, on the same two dispatch lanes and for the same reason `max_sessions` states above. A failed token query fails open, but not the same way on both lanes: the retry handler's check is skipped and dispatch proceeds for that issue, while the rebuild folds the prior set's entries for the failing axis forward unchanged and keeps the other axis fresh.
   - A run whose coding agent reported no token usage is recorded unmeasured and contributes nothing to the sum. A sum below `max_tokens` that includes at least one unmeasured run allows the dispatch and logs a warning naming the issue, the sum, the ceiling, and the unmeasured count.
-  - Overridable through `SORTIE_AGENT_MAX_TOKENS`. `0` disables the budget.
+  - Overridable through `AGENTDECK_AGENT_MAX_TOKENS`. `0` disables the budget.
   - Changes are re-applied at runtime: a lowered ceiling reaches a run already in flight from the next poll tick onward, and it affects future retry timer evaluations.
   - Reaching the ceiling also posts one comment on the issue naming the token budget and `agent.max_tokens` as the setting that raises it, stating whether a session was stopped in flight.
   - `token_warning_percent`, below, warns before this ceiling stops a run.
 - `max_cost_usd` (number)
   - Default: `0` (unlimited; no money ceiling enforced).
-  - Per-issue ceiling in US dollars on the issue's estimated cost: the recorded `estimated_cost_usd` of the issue's completed `run_history` entries plus the running session's live estimate (Section 13.5). A recorded cost never changes after its row is written, so a `token_rates` edit moves only the live estimate and the runs written afterward. The figure is Sortie's estimate under the layered price rates, not the provider's bill, and can differ from a cost the agent's runtime reports.
+  - Per-issue ceiling in US dollars on the issue's estimated cost: the recorded `estimated_cost_usd` of the issue's completed `run_history` entries plus the running session's live estimate (Section 13.5). A recorded cost never changes after its row is written, so a `token_rates` edit moves only the live estimate and the runs written afterward. The figure is AgentDeck's estimate under the layered price rates, not the provider's bill, and can differ from a cost the agent's runtime reports.
   - Accepts a YAML integer, a YAML float, or a string a decimal parse accepts. A value that is not a number, a NaN, an infinity, or a negative number is a configuration error at parse time; a failed reload keeps the previous configuration. `0` or an absent key disables the ceiling.
   - The ceiling is enforced on the three lanes `max_tokens` uses: the retry handler and the poll tick's rebuild block a re-dispatch, and the event loop stops a run already in flight as soon as a usage figure carries the issue's cost to the ceiling. The dispatch lanes read the issue's usage once and evaluate both the token and the money axis from that read (Section 8.4). Money is compared in whole micro-dollars, so a float sum that equals the ceiling reaches it.
   - The figure is complete only when every run that spent tokens is priced in full. A run recorded `unpriced` or `unmeasured` contributes nothing, a run recorded `partial` contributes what was priced, and the figure is then a lower bound that every surface marks as incomplete. A figure below the ceiling that is incomplete allows the dispatch and logs a warning naming the issue, the figure, the ceiling, and the counts of unmeasured, partial, and unpriced runs. A failed usage query fails open on both dispatch lanes, as the token axis does.
   - When one evaluation finds more than one ceiling reached, the reported and recorded reason follows the order `money_budget`, `token_budget`, `session_budget`. The block itself is identical whichever ceiling triggered it.
   - A stop lands at the next usage figure the agent reports: about one usage event for an agent kind that reports usage incrementally, and a whole turn for a kind that reports at turn end. The run can therefore pass the ceiling by what the agent spends before that report, and operators leave headroom. A run recorded `budget_stopped` carries the error `money ceiling reached: used <amount> of <ceiling>`.
   - Two preflight warnings apply while the ceiling is above `0`, and neither blocks dispatch: `agent.max_cost_usd.no_usage_reporting` when an agent kind the configuration reaches reports no token usage, so the ceiling cannot be reached for it, and `agent.max_cost_usd.no_rate_source` when no price source is configured, so no run can be priced (Section 6.3). The service keeps dispatching under either configuration, including after a live reload; the ceiling holds no issue whose figure stays unmeasured or unpriced.
-  - Overridable through `SORTIE_AGENT_MAX_COST_USD`. `0` disables the ceiling.
+  - Overridable through `AGENTDECK_AGENT_MAX_COST_USD`. `0` disables the ceiling.
   - Changes are re-applied at runtime: a lowered ceiling reaches a run already in flight from its next usage figure onward, and it affects future retry timer evaluations and poll tick rebuilds.
   - Reaching the ceiling also posts one comment on the issue naming the money budget and `agent.max_cost_usd` as the setting that raises it, stating the issue's estimated cost against the ceiling (prefixed `at least` when the figure is a lower bound) and whether a session was stopped in flight.
   - There is no money counterpart of `token_warning_percent`; that threshold applies to `max_tokens` only.
 - `max_daily_cost_usd` (number)
   - Default: `0` (unlimited; no daily spend ceiling enforced).
-  - Instance-wide ceiling in US dollars on the estimated cost of the current UTC calendar day, which runs from 00:00 UTC to the next 00:00 UTC. The window's spend is the recorded `estimated_cost_usd` of every `run_history` entry that completed in the window, whichever day the run started, plus the live estimate of the sessions running now (Section 13.5). It is the figure the per-issue money ceiling folds, taken over the window's runs instead of one issue's. A recorded cost never changes after its row is written, so a `token_rates` edit, a reload, a restart, or a price table download leaves the recorded part of a window unchanged and moves only the live estimate of the sessions running. The figure is Sortie's estimate under the layered price rates, not the provider's bill.
+  - Instance-wide ceiling in US dollars on the estimated cost of the current UTC calendar day, which runs from 00:00 UTC to the next 00:00 UTC. The window's spend is the recorded `estimated_cost_usd` of every `run_history` entry that completed in the window, whichever day the run started, plus the live estimate of the sessions running now (Section 13.5). It is the figure the per-issue money ceiling folds, taken over the window's runs instead of one issue's. A recorded cost never changes after its row is written, so a `token_rates` edit, a reload, a restart, or a price table download leaves the recorded part of a window unchanged and moves only the live estimate of the sessions running. The figure is AgentDeck's estimate under the layered price rates, not the provider's bill.
   - Accepts what `max_cost_usd` accepts, and a bad value is a configuration error at parse time under the same rules. `0` or an absent key disables the ceiling. It is independent of `max_cost_usd`, `max_weekly_cost_usd`, and `max_monthly_cost_usd`: each can be set without the others.
-  - While the window's spend has reached the ceiling, Sortie starts no new agent session for any issue: every poll tick holds each candidate that would otherwise dispatch, and every retry timer fire, a pull request reaction continuation included, is re-armed instead of starting a worker. A held retry keeps its attempt count, error, claim, and persisted entry, and fires again one `polling.interval_ms` later (Section 8.4). Sessions already running, their later turns, and their continuations finish, so the window's final spend can pass the ceiling by what they spend. Polling, reconciliation, reaction checks, and the per-issue ceilings keep running.
+  - While the window's spend has reached the ceiling, AgentDeck starts no new agent session for any issue: every poll tick holds each candidate that would otherwise dispatch, and every retry timer fire, a pull request reaction continuation included, is re-armed instead of starting a worker. A held retry keeps its attempt count, error, claim, and persisted entry, and fires again one `polling.interval_ms` later (Section 8.4). Sessions already running, their later turns, and their continuations finish, so the window's final spend can pass the ceiling by what they spend. Polling, reconciliation, reaction checks, and the per-issue ceilings keep running.
   - Money is compared in whole micro-dollars, so a float sum that equals the ceiling reaches it.
   - The figure is complete only when every run that spent tokens and every session running is priced in full. A run recorded `unpriced` or `unmeasured` contributes nothing, a run recorded `partial` contributes what was priced, a running session whose agent reports no usage figure contributes nothing, and the figure is then a lower bound that every surface marks as incomplete. A lower bound below the ceiling allows dispatch and logs one warning per window start. A running session that has reported nothing yet adds nothing and keeps the figure complete. A failed read of the window keeps the window's last result.
   - The evaluation runs on the poll tick and on every retry timer fire, so a change applies at the next of them. The hold lifts without operator action when the UTC day ends, and when a reload raises the ceiling above the spend or sets it to `0`.
   - Reaching the ceiling logs one warning, raises one `critical` attention item for the window (Section 13.7.2), and appears on the state API as `spend_ceiling`. The hold posts no tracker comment and emits no `budget.held` event.
   - The preflight warns while the ceiling is above `0`, and neither warning blocks dispatch: `agent.max_daily_cost_usd.no_usage_reporting` when an agent kind the configuration reaches reports no token usage, so the ceiling counts none of its spend, and `agent.max_daily_cost_usd.no_rate_source` when no price source is configured, so no run can be priced (Section 6.3).
-  - Overridable through `SORTIE_AGENT_MAX_DAILY_COST_USD`. `0` disables the ceiling.
+  - Overridable through `AGENTDECK_AGENT_MAX_DAILY_COST_USD`. `0` disables the ceiling.
   - Changes are re-applied at runtime from the next poll tick or retry timer fire.
 - `max_weekly_cost_usd` (number)
   - Default: `0` (unlimited; no weekly spend ceiling enforced).
   - Instance-wide ceiling in US dollars on the estimated cost of the current UTC week, which runs from 00:00 UTC on Monday to 00:00 UTC on the next Monday. The spend, the completeness rules, the hold, and what the hold does not stop are those of `max_daily_cost_usd`, over the week's runs. A run counts in the week that holds its completion time, so a run that crosses Monday 00:00 UTC counts in full in the new week.
   - The preflight warns while the ceiling is above `0`, and neither warning blocks dispatch: `agent.max_weekly_cost_usd.no_usage_reporting` and `agent.max_weekly_cost_usd.no_rate_source`, on the conditions of the daily ceiling (Section 6.3).
-  - Overridable through `SORTIE_AGENT_MAX_WEEKLY_COST_USD`. `0` disables the ceiling.
+  - Overridable through `AGENTDECK_AGENT_MAX_WEEKLY_COST_USD`. `0` disables the ceiling.
   - Changes are re-applied at runtime from the next poll tick or retry timer fire.
 - `max_monthly_cost_usd` (number)
   - Default: `0` (unlimited; no monthly spend ceiling enforced).
   - Instance-wide ceiling in US dollars on the estimated cost of the current UTC calendar month, which runs from 00:00 UTC on the 1st to 00:00 UTC on the 1st of the next month. The spend, the completeness rules, the hold, and what the hold does not stop are those of `max_daily_cost_usd`, over the month's runs.
   - While more than one window holds, the reason is that of the holding window whose reset is latest, because dispatch resumes only once every holding window clears; on equal resets it is that of the longer window, monthly before weekly before daily.
   - The preflight warns while the ceiling is above `0`, and neither warning blocks dispatch: `agent.max_monthly_cost_usd.no_usage_reporting` and `agent.max_monthly_cost_usd.no_rate_source`, on the conditions of the daily ceiling (Section 6.3).
-  - Overridable through `SORTIE_AGENT_MAX_MONTHLY_COST_USD`. `0` disables the ceiling.
+  - Overridable through `AGENTDECK_AGENT_MAX_MONTHLY_COST_USD`. `0` disables the ceiling.
   - Changes are re-applied at runtime from the next poll tick or retry timer fire.
 - `token_warning_percent` (integer)
   - Default: `0` (off).
   - Must be between `0` and `99`; rejected as a configuration error at parse time otherwise. It is never validated against `agent.max_tokens`, so lowering the ceiling can never make this field reject a reload.
   - The warning threshold, in tokens, is this percentage of `agent.max_tokens`, rounded up to the nearest whole token. It has no effect while `agent.max_tokens` is `0`.
   - Evaluated on the event loop, against the same live per-issue figure the ceiling reads, ahead of the ceiling's own evaluation. Once a run's figure reaches the threshold, one warning is logged for that run and the running session's `cost_budget` tool result reports the condition, so the agent can wrap up or hand off before the ceiling stops the run.
-  - Overridable through `SORTIE_AGENT_TOKEN_WARNING_PERCENT`.
+  - Overridable through `AGENTDECK_AGENT_TOKEN_WARNING_PERCENT`.
   - Changes are re-applied at runtime: a run already in flight that has not yet reached the previous threshold is evaluated against the new one from its next usage figure, and a run dispatched after the reload is evaluated against the new value from dispatch.
 - `max_consecutive_absences` (integer)
   - Default: `3`.
   - Bounds how many runs in a row may be observed to have produced no evidence of work before the issue is parked. Any run that produces evidence of work resets the count to zero.
-  - `0` and negative values are rejected as a configuration error at parse time, so startup, `sortie validate`, and the reload fail-safe path all reject them.
-  - Overridable through `SORTIE_AGENT_MAX_CONSECUTIVE_ABSENCES`.
+  - `0` and negative values are rejected as a configuration error at parse time, so startup, `agentdeck validate`, and the reload fail-safe path all reject them.
+  - Overridable through `AGENTDECK_AGENT_MAX_CONSECUTIVE_ABSENCES`.
   - Changes are re-applied at runtime and affect every lane that evaluates the ceiling: future worker exits, retry timer evaluations, and the poll tick's park sweep.
   - The separate `max_sessions` governs the total per-issue session budget.
 - `stop_grace_ms` (integer)
   - Default: `5000`.
   - The period an adapter waits, after sending a catchable termination signal, for the agent to exit on its own before it force-terminates the process group.
-  - `0`, a negative value, and a value above the largest millisecond count whose conversion to a duration stays positive are rejected as a configuration error at parse time, so startup, `sortie validate`, and the reload fail-safe path all reject them.
-  - Overridable through `SORTIE_AGENT_STOP_GRACE_MS`.
+  - `0`, a negative value, and a value above the largest millisecond count whose conversion to a duration stays positive are rejected as a configuration error at parse time, so startup, `agentdeck validate`, and the reload fail-safe path all reject them.
+  - Overridable through `AGENTDECK_AGENT_STOP_GRACE_MS`.
   - Takes effect for future worker attempts, not an in-flight session.
   - In `claude-code` and `copilot-cli`, the same value also bounds a cancelled turn's escalation to a force kill.
 
@@ -300,7 +300,7 @@ Filesystem path for the SQLite database file.
 - Supports `$VAR` environment indirection and `~` home directory expansion.
 - Absolute paths are used as-is.
 - Relative paths are resolved against the directory containing `WORKFLOW.md`.
-- Default: `.sortie.db` in the same directory as `WORKFLOW.md`.
+- Default: `.agentdeck.db` in the same directory as `WORKFLOW.md`.
 - An explicit empty string (`db_path: ""`) is equivalent to omitting the field; the default path is used.
 - Non-string values are rejected with a configuration error.
 - If the value resolves to an empty string after environment expansion (e.g., an unset `$VAR`), startup fails with a configuration error.
@@ -343,7 +343,7 @@ Each reaction kind sub-object shares a common field schema:
   - MUST be non-negative; negative values are rejected with a configuration error.
   - `review_comments` and `bot_review` do not consume this field. Each bounds its dispatches with its own `max_continuation_turns` instead, and a value set here has no effect on those two kinds.
 - `escalation` (string)
-  - Action taken when the kind stops dispatching continuations and hands the subject to a person. These conditions reach it: the kind's dispatch budget is exhausted, whether that budget is `max_retries` or `max_continuation_turns`; a `triage` command answers `escalate`; the forge refuses the merge call of `auto_merge`, or the tracker refuses the issue move of `merge_completion`, with an authentication or payload error, which escalates at once; and, for `merge_completion`, a merged pull request that the forge reports without a merge commit after the fixed grace period. For `review_comments` and `bot_review`, an exhausted budget reaches the escalation only when a comment arrives that no earlier run of the issue was given, and for `bot_review` only an inline comment counts. Valid values: `label` (default), `comment` (deprecated), and `none`. Every escalation emits its `escalation.<kind>` event (Section 5.3.10) whatever the value. `label` applies the label, and the event reaches only the destinations subscribed to it. `none` applies no label, and the event reaches only the destinations subscribed to it. `comment` applies no label and subscribes the `tracker_comment` destination to the event, keeps working, and draws a deprecation advisory whose replacement is `escalation: none` plus the event in the `events` of a `tracker_comment` entry. An omitted `escalation` resolves to `label` for every kind, `auto_merge` included, and draws no advisory. An escalation stays in force until its kind's ending fact: while it stands, the kind dispatches nothing and applies its action once for the subject it escalated, and it ends when the pull request merges, closes, or is missing, when the issue reaches a terminal state, when a person moves the issue out of `tracker.handoff_state` or releases its park so Sortie runs the issue again, or on a fact of the kind itself (Sections 11A.7 to 11G.6). An escalation survives a restart.
+  - Action taken when the kind stops dispatching continuations and hands the subject to a person. These conditions reach it: the kind's dispatch budget is exhausted, whether that budget is `max_retries` or `max_continuation_turns`; a `triage` command answers `escalate`; the forge refuses the merge call of `auto_merge`, or the tracker refuses the issue move of `merge_completion`, with an authentication or payload error, which escalates at once; and, for `merge_completion`, a merged pull request that the forge reports without a merge commit after the fixed grace period. For `review_comments` and `bot_review`, an exhausted budget reaches the escalation only when a comment arrives that no earlier run of the issue was given, and for `bot_review` only an inline comment counts. Valid values: `label` (default), `comment` (deprecated), and `none`. Every escalation emits its `escalation.<kind>` event (Section 5.3.10) whatever the value. `label` applies the label, and the event reaches only the destinations subscribed to it. `none` applies no label, and the event reaches only the destinations subscribed to it. `comment` applies no label and subscribes the `tracker_comment` destination to the event, keeps working, and draws a deprecation advisory whose replacement is `escalation: none` plus the event in the `events` of a `tracker_comment` entry. An omitted `escalation` resolves to `label` for every kind, `auto_merge` included, and draws no advisory. An escalation stays in force until its kind's ending fact: while it stands, the kind dispatches nothing and applies its action once for the subject it escalated, and it ends when the pull request merges, closes, or is missing, when the issue reaches a terminal state, when a person moves the issue out of `tracker.handoff_state` or releases its park so AgentDeck runs the issue again, or on a fact of the kind itself (Sections 11A.7 to 11G.6). An escalation survives a restart.
 - `escalation_label` (string)
   - Label applied when `escalation` is `label`. Default: `needs-human`.
 - `triage` (object)
@@ -364,7 +364,7 @@ See Section 11A for the CI feedback contract. Extra fields:
 
 **Reaction kind: `review_comments`**
 
-PR review comment routing. When configured, the orchestrator polls for human `CHANGES_REQUESTED` review comments on Sortie-created PRs and dispatches continuation turns so the agent can address the feedback. See Section 11B for the full contract.
+PR review comment routing. When configured, the orchestrator polls for human `CHANGES_REQUESTED` review comments on AgentDeck-created PRs and dispatches continuation turns so the agent can address the feedback. See Section 11B for the full contract.
 
 Extra fields:
 
@@ -388,7 +388,7 @@ reactions:
 
 **Reaction kind: `auto_merge`**
 
-Auto-merge applies to Sortie-managed PRs whose preconditions (review decision, CI conclusion, mergeability) are satisfied. See §11C for the full contract. (Runtime kind value: `merge`.)
+Auto-merge applies to AgentDeck-managed PRs whose preconditions (review decision, CI conclusion, mergeability) are satisfied. See §11C for the full contract. (Runtime kind value: `merge`.)
 
 Extra fields:
 
@@ -415,7 +415,7 @@ reactions:
 
 **Reaction kind: `bot_review`**
 
-Automated review-bot comment routing. When configured, the orchestrator polls for PR comments authored by automated review tools on Sortie-created PRs and dispatches continuation turns so the agent can address them. This is the complement of `review_comments`, which routes only human `CHANGES_REQUESTED` comments and excludes bot-authored ones. See Section 11D for the full contract. (Runtime kind value: `bot-review`.)
+Automated review-bot comment routing. When configured, the orchestrator polls for PR comments authored by automated review tools on AgentDeck-created PRs and dispatches continuation turns so the agent can address them. This is the complement of `review_comments`, which routes only human `CHANGES_REQUESTED` comments and excludes bot-authored ones. See Section 11D for the full contract. (Runtime kind value: `bot-review`.)
 
 Extra fields:
 
@@ -428,7 +428,7 @@ The kind reads no `debounce_ms` field: bot comments arrive in bulk on push and d
 
 **Reaction kind: `merge_conflicts`**
 
-Merge-conflict detection and resolution. When configured, the orchestrator polls mergeability on Sortie-created open PRs each reconcile cycle. Mergeability is evaluated on every due tick, and while a PR remains conflicted the orchestrator dispatches one rebase-and-resolve continuation turn per distinct conflicting head commit, subject to the retry budget; re-observing the same head dispatches nothing further. A return to no-conflict is not required between attempts. See Section 11E for the full contract. (Runtime kind value: `merge-conflict`.)
+Merge-conflict detection and resolution. When configured, the orchestrator polls mergeability on AgentDeck-created open PRs each reconcile cycle. Mergeability is evaluated on every due tick, and while a PR remains conflicted the orchestrator dispatches one rebase-and-resolve continuation turn per distinct conflicting head commit, subject to the retry budget; re-observing the same head dispatches nothing further. A return to no-conflict is not required between attempts. See Section 11E for the full contract. (Runtime kind value: `merge-conflict`.)
 
 `max_retries` defaults to `1` for this kind rather than the common default of `2`, because merge-conflict resolution by a coding agent is less likely to succeed on a second attempt.
 
@@ -439,7 +439,7 @@ Extra fields:
 
 **Reaction kind: `merge_completion`**
 
-Merge-completion detection. When configured, the orchestrator observes the merge state of Sortie-managed PRs independently of who performs the merge and transitions the linked issue to a single configured terminal state exactly once. See Section 11G for the full contract. (Runtime kind value: `merge-completion`.)
+Merge-completion detection. When configured, the orchestrator observes the merge state of AgentDeck-managed PRs independently of who performs the merge and transitions the linked issue to a single configured terminal state exactly once. See Section 11G for the full contract. (Runtime kind value: `merge-completion`.)
 
 The kind constrains two `tracker` fields, both checked when its configuration is constructed: `handoff_state` MUST be non-empty, and `terminal_states` MUST be written non-empty in front matter.
 
@@ -593,7 +593,7 @@ Calls. A call to a name the template set does not define fails the load for ever
 
 Fault location. Every parse and load-check fault names the file and the line within that file that hold it. Only the line of the body template carries the front matter offset.
 
-`sortie validate` warns about a define block that no prompt template calls. The warning does not fail the workflow.
+`agentdeck validate` warns about a define block that no prompt template calls. The warning does not fail the workflow.
 
 **Template lifecycle**
 
@@ -626,7 +626,7 @@ dispatch:
 
 #### 5.3.10 `notifications` (list, optional)
 
-The `notifications` list configures every outbound message Sortie sends to a destination other than the issue's own tracker fields: Slack, Telegram, Discord, and webhook backends, and the built-in `tracker_comment` destination that posts comments on the tracker issue. Each entry names the event types it receives. Two producers feed the list: the agent, through the `notify_operator` tool (Section 10.4.5), which produces `agent.message`, and the orchestrator, which produces every other event in the catalog below (Section 10.4.7). The tool is registered only when at least one entry receives `agent.message`, so the agent is never offered a tool it cannot use.
+The `notifications` list configures every outbound message AgentDeck sends to a destination other than the issue's own tracker fields: Slack, Telegram, Discord, and webhook backends, and the built-in `tracker_comment` destination that posts comments on the tracker issue. Each entry names the event types it receives. Two producers feed the list: the agent, through the `notify_operator` tool (Section 10.4.5), which produces `agent.message`, and the orchestrator, which produces every other event in the catalog below (Section 10.4.7). The tool is registered only when at least one entry receives `agent.message`, so the agent is never offered a tool it cannot use.
 
 The value is a sequence, not a single object. Each entry is a map carrying a required `kind` discriminator, an `events` list, and that backend's own fields. A second channel is a second list entry.
 
@@ -635,18 +635,18 @@ notifications:
   - kind: tracker_comment
     events: [session.completed, session.stopped, session.failed, escalation.ci_failure, auto_merge.merged, budget.held]
   - kind: slack
-    webhook_url: $SORTIE_SLACK_WEBHOOK_URL
+    webhook_url: $AGENTDECK_SLACK_WEBHOOK_URL
     events: [agent.message, session.stopped, session.failed]
     max_per_session: 20
   - kind: telegram
-    bot_token: $SORTIE_TELEGRAM_BOT_TOKEN
+    bot_token: $AGENTDECK_TELEGRAM_BOT_TOKEN
     chat_id: -1001234567890
     events: [agent.message, session.failed]
   - kind: discord
-    webhook_url: $SORTIE_DISCORD_WEBHOOK_URL
+    webhook_url: $AGENTDECK_DISCORD_WEBHOOK_URL
     events: [agent.message, session.failed]
   - kind: webhook
-    url: $SORTIE_OPS_WEBHOOK_URL
+    url: $AGENTDECK_OPS_WEBHOOK_URL
     events: [session.started, session.completed, session.stopped, session.failed]
 ```
 
@@ -688,7 +688,7 @@ A front matter fragment written in the old form, with completion and failure com
 ```yaml
 tracker:
   kind: github
-  api_key: $SORTIE_GITHUB_TOKEN
+  api_key: $AGENTDECK_GITHUB_TOKEN
   project: acme/billing-api
   comments:
     on_completion: true
@@ -701,7 +701,7 @@ reactions:
 
 notifications:
   - kind: slack
-    webhook_url: $SORTIE_SLACK_WEBHOOK_URL
+    webhook_url: $AGENTDECK_SLACK_WEBHOOK_URL
 ```
 
 The same comments and messages in the new form. The two formerly ungated events are listed because an explicit entry ends their implicit subscriptions; neither feature is configured here, so they post nothing until it is:
@@ -709,7 +709,7 @@ The same comments and messages in the new form. The two formerly ungated events 
 ```yaml
 tracker:
   kind: github
-  api_key: $SORTIE_GITHUB_TOKEN
+  api_key: $AGENTDECK_GITHUB_TOKEN
   project: acme/billing-api
 
 reactions:
@@ -721,7 +721,7 @@ notifications:
   - kind: tracker_comment
     events: [session.completed, session.stopped, session.failed, escalation.ci_failure, auto_merge.merged, budget.held]
   - kind: slack
-    webhook_url: $SORTIE_SLACK_WEBHOOK_URL
+    webhook_url: $AGENTDECK_SLACK_WEBHOOK_URL
     events: [agent.message]
 ```
 
@@ -733,9 +733,9 @@ Validation and resolution:
 - `events` is validated at the same point. A non-sequence value, a non-string element, a name outside the catalog, a repeated name, `agent.message` on `tracker_comment`, a `tracker_comment` entry without `events`, a second `tracker_comment` entry, a `tracker_comment` entry while `tracker.kind` is empty, and a `tracker_comment` entry carrying any key other than `kind` and `events` each abort config construction.
 - Workflow validation constructs every destination for orchestrator events, so an unknown `kind` or a required secret that resolves to the empty string on such an entry fails startup and rejects a reload (Section 6.2).
 - When more than one entry receives `agent.message`, the effective cap is the maximum non-zero `max_per_session` across those entries, falling back to the default when each is `0` or unset. The cap belongs to the dispatch (Section 10.4.5): a runtime that starts a new tool server process for each turn shares the same count across every turn of the run rather than restarting it.
-- A backend secret SHOULD be given as a reference to a `SORTIE_`-prefixed environment variable (`$SORTIE_NAME` or `${SORTIE_NAME}`). The `notify_operator` tool runs in a separate `sortie mcp-server` process whose environment is constructed by the agent's MCP host. The orchestrator guarantees that only its `SORTIE_`-prefixed variables are propagated into that process for `$VAR` resolution; the host MAY additionally inherit other variables from its own environment, so a reference without the prefix is not guaranteed to resolve and MAY resolve to the empty string. References are expanded against the sidecar process environment with no prefix enforcement, so the `SORTIE_` prefix is the way to guarantee a secret resolves regardless of host. When a required secret resolves to the empty string, the backend rejects it, which surfaces as a fatal sidecar startup error rather than a notification posted nowhere. The prefix is mandatory for an entry that receives `agent.message`, because the sidecar builds it; an entry that receives only orchestrator events is built only in the main process.
+- A backend secret SHOULD be given as a reference to a `AGENTDECK_`-prefixed environment variable (`$AGENTDECK_NAME` or `${AGENTDECK_NAME}`). The `notify_operator` tool runs in a separate `agentdeck mcp-server` process whose environment is constructed by the agent's MCP host. The orchestrator guarantees that only its `AGENTDECK_`-prefixed variables are propagated into that process for `$VAR` resolution; the host MAY additionally inherit other variables from its own environment, so a reference without the prefix is not guaranteed to resolve and MAY resolve to the empty string. References are expanded against the sidecar process environment with no prefix enforcement, so the `AGENTDECK_` prefix is the way to guarantee a secret resolves regardless of host. When a required secret resolves to the empty string, the backend rejects it, which surfaces as a fatal sidecar startup error rather than a notification posted nowhere. The prefix is mandatory for an entry that receives `agent.message`, because the sidecar builds it; an entry that receives only orchestrator events is built only in the main process.
 
-**Deprecation advisories.** Each deprecated form the loaded configuration relies on produces one configuration advisory that names its replacement. An advisory is logged once per configuration change, appears as a warning in `sortie validate` without changing `valid` or the exit status, and appears in the dry run. Nothing is logged per event. The conditions are:
+**Deprecation advisories.** Each deprecated form the loaded configuration relies on produces one configuration advisory that names its replacement. An advisory is logged once per configuration change, appears as a warning in `agentdeck validate` without changing `valid` or the exit status, and appears in the dry run. Nothing is logged per event. The conditions are:
 
 - `tracker.comments.on_dispatch`, `on_completion`, or `on_failure` resolves to `true`, from the file or from its environment override.
 - A reaction with a non-empty `provider` among `ci_failure`, `review_comments`, `bot_review`, `merge_conflicts`, `auto_merge`, and `merge_completion` sets `escalation: comment`.
@@ -782,19 +782,19 @@ An entry in either list matches the author identity the tracker reports, exactly
 | Linear | The ID of the user, or of the external user or bot actor when no user wrote the comment |
 | File | The comment's author string |
 
-**Validation.** The block is validated whether or not the feed is enabled, so `sortie validate` checks it offline. A value that is not a map, an `enabled` that is not a boolean, an `authors` other than `members` or `all`, and an author list that is not a list or holds an item that is not a non-empty string each abort config construction with an error on that key. An unknown key under `comment_feed` draws the unknown-field warning. An absent, null, or empty block takes every default.
+**Validation.** The block is validated whether or not the feed is enabled, so `agentdeck validate` checks it offline. A value that is not a map, an `enabled` that is not a boolean, an `authors` other than `members` or `all`, and an author list that is not a list or holds an item that is not a non-empty string each abort config construction with an error on that key. An unknown key under `comment_feed` draws the unknown-field warning. An absent, null, or empty block takes every default.
 
 **Reload.** The worker reads the block from the configuration in force when the attempt starts, self-review turns included. A reload applies to attempts that start after it, and a feed never changes its behavior inside one run.
 
-**Boundaries.** A boundary is the start of every turn the worker runs: the first turn of any run, whatever started it (poll tick, retry timer, park release, reopen, reaction), every continuation turn, and every self-review review and fix turn. At each boundary the feed selects the comments that are in author scope, were not posted by Sortie, and are not held by the conversation with the same content. A boundary never fails a turn: when the read fails, the turn goes out without comments, the failure is logged as a warning, and the next boundary reads again.
+**Boundaries.** A boundary is the start of every turn the worker runs: the first turn of any run, whatever started it (poll tick, retry timer, park release, reopen, reaction), every continuation turn, and every self-review review and fix turn. At each boundary the feed selects the comments that are in author scope, were not posted by AgentDeck, and are not held by the conversation with the same content. A boundary never fails a turn: when the read fails, the turn goes out without comments, the failure is logged as a warning, and the next boundary reads again.
 
-**Conversations and the given record.** A conversation is an agent session. A session that carried its predecessor's history (a resume that the runtime honored) is the same conversation. A session that did not, including a resume the runtime replaced with a new session, is a new conversation. A new conversation also receives, as a separate group, the comments earlier conversations on the issue were given, at their current text; its first boundary reads the issue's full comment list, because the record holds no comment text. Sortie keeps one row per issue, conversation, source, and comment, holding a hash of the comment's body, the delivering channel, and the time. The conversation identity is the session identifier the agent runtime reports and the worker accepts; the feed records nothing under an empty identifier. The worker reports the comments each turn delivered once the turn has started with the prompt, whatever the turn's outcome, and only comments that changed the rendered prompt count. The orchestrator is the only writer of the record. A crash between sending and recording re-delivers a comment once and loses none.
+**Conversations and the given record.** A conversation is an agent session. A session that carried its predecessor's history (a resume that the runtime honored) is the same conversation. A session that did not, including a resume the runtime replaced with a new session, is a new conversation. A new conversation also receives, as a separate group, the comments earlier conversations on the issue were given, at their current text; its first boundary reads the issue's full comment list, because the record holds no comment text. AgentDeck keeps one row per issue, conversation, source, and comment, holding a hash of the comment's body, the delivering channel, and the time. The conversation identity is the session identifier the agent runtime reports and the worker accepts; the feed records nothing under an empty identifier. The worker reports the comments each turn delivered once the turn has started with the prompt, whatever the turn's outcome, and only comments that changed the rendered prompt count. The orchestrator is the only writer of the record. A crash between sending and recording re-delivers a comment once and loses none.
 
 **Edits and deletions.** The hash covers the body with line endings normalized to line feeds and surrounding white space removed, so a change in line-ending style or in surrounding white space is not an edit. A comment whose hash differs from the one the conversation holds is delivered once more, in full, marked as replacing the earlier version. A deletion is ignored: a given comment cannot be withdrawn, and a retraction arrives as an edit or a new comment.
 
-**Sortie's own comments.** A comment that Sortie posts through the built-in `tracker_comment` destination is recorded by identity when it is posted and never comes back through the feed. Before a read's comments are filtered, the feed waits for the issue's `tracker_comment` posts still in flight to return, so a comment posted just before a retry cannot reach the agent as a person's. No other filter applies: no time window, text match, or credential identity, because an operator who runs Sortie with a personal token also comments from that account. A comment the agent posts with its own tools is delivered. Under a shared identity that is one repeated message in a continuing conversation and a report of earlier work in a new one; from an account of its own it is delivered until that account is listed in `exclude_authors`.
+**AgentDeck's own comments.** A comment that AgentDeck posts through the built-in `tracker_comment` destination is recorded by identity when it is posted and never comes back through the feed. Before a read's comments are filtered, the feed waits for the issue's `tracker_comment` posts still in flight to return, so a comment posted just before a retry cannot reach the agent as a person's. No other filter applies: no time window, text match, or credential identity, because an operator who runs AgentDeck with a personal token also comments from that account. A comment the agent posts with its own tools is delivered. Under a shared identity that is one repeated message in a continuing conversation and a report of earlier work in a new one; from an account of its own it is delivered until that account is listed in `exclude_authors`.
 
-**Placement.** Every render receives the `comment_feed` template variable (Section 12.1). At a boundary with pending comments the worker renders the prompt twice, once with the feed views empty and once with them filled, and compares the renders (Section 12.1 gives the rule). When the filled render is not blank and differs from the emptied one, or the emptied one fails, the template placed the comments: the prompt is sent unchanged and every pending comment counts as given. Otherwise the feed appends a block to the filled render, after the operator's render (or the built-in reaction prompt) and before the text Sortie appends on the first turn of a run, the tool advertisement and the runtime status suffix. A template that shows part of the feed, such as one view, a count, or a line pointing the agent at its tracker tool, marks every pending comment given. Self-review review and fix prompts have no operator template, so they always receive the block. The block has a group for earlier sessions and a group for new comments, each present only when it holds comments, earlier sessions first. Each body is written as a JSON string between `<issue_comment>` and `</issue_comment>`, the way the built-in review comment prompts quote theirs:
+**Placement.** Every render receives the `comment_feed` template variable (Section 12.1). At a boundary with pending comments the worker renders the prompt twice, once with the feed views empty and once with them filled, and compares the renders (Section 12.1 gives the rule). When the filled render is not blank and differs from the emptied one, or the emptied one fails, the template placed the comments: the prompt is sent unchanged and every pending comment counts as given. Otherwise the feed appends a block to the filled render, after the operator's render (or the built-in reaction prompt) and before the text AgentDeck appends on the first turn of a run, the tool advertisement and the runtime status suffix. A template that shows part of the feed, such as one view, a count, or a line pointing the agent at its tracker tool, marks every pending comment given. Self-review review and fix prompts have no operator template, so they always receive the block. The block has a group for earlier sessions and a group for new comments, each present only when it holds comments, earlier sessions first. Each body is written as a JSON string between `<issue_comment>` and `</issue_comment>`, the way the built-in review comment prompts quote theirs:
 
 ```text
 ## Issue comments from earlier agent sessions
@@ -816,9 +816,9 @@ Comments on this issue you have not been given yet, oldest first. Each comment b
 
 The author is the name the tracker reports, or `unknown author` when it reports none; the creation time is shown as read. The parenthesized edit mark appears only on a comment that replaces a version the conversation holds. `.issue.comments` stays the raw comment list and is outside the comparison, so a template that renders it also receives the block and those comments appear twice. With the feed on, `.park.comments` is the release run's pending comments, so a template that renders it places them and receives no block.
 
-**Read cost.** Each boundary makes at most one comment read, one request per page of comments. A first turn whose dispatch already read comments (the retry read, the park-release read, or the stage-hop read) reuses that read and makes none. Every other boundary reads from the point the run's previous read returned; a run's first read is a full read. Each tracker uses its cheapest read: GitHub a conditional request whose not-modified answer costs no rate limit, GitLab notes ordered by update time and read down to the first note older than the previous read, Gitea a server-side `since` filter, Linear a server-side update-time filter, and Jira newest-first pages compared by hash. On Jira an edit to a comment older than every comment a read reaches is not seen. The issue's own updated timestamp is not a change signal and is never consulted. Under `members` a forge author costs one access lookup until granted, a refused comment costs one more lookup for each new comment from the same author, and a grant is remembered for the life of the process, so an author whose access is revoked still counts until Sortie restarts. GitLab also looks up the author kind of a comment that a full read delivered, at most two requests per distinct author for the process. Neither an `include_authors` match nor `authors: all` makes a lookup.
+**Read cost.** Each boundary makes at most one comment read, one request per page of comments. A first turn whose dispatch already read comments (the retry read, the park-release read, or the stage-hop read) reuses that read and makes none. Every other boundary reads from the point the run's previous read returned; a run's first read is a full read. Each tracker uses its cheapest read: GitHub a conditional request whose not-modified answer costs no rate limit, GitLab notes ordered by update time and read down to the first note older than the previous read, Gitea a server-side `since` filter, Linear a server-side update-time filter, and Jira newest-first pages compared by hash. On Jira an edit to a comment older than every comment a read reaches is not seen. The issue's own updated timestamp is not a change signal and is never consulted. Under `members` a forge author costs one access lookup until granted, a refused comment costs one more lookup for each new comment from the same author, and a grant is remembered for the life of the process, so an author whose access is revoked still counts until AgentDeck restarts. GitLab also looks up the author kind of a comment that a full read delivered, at most two requests per distinct author for the process. Neither an `include_authors` match nor `authors: all` makes a lookup.
 
-**Access needed by `members`.** The lookup runs with the tracker token Sortie already holds.
+**Access needed by `members`.** The lookup runs with the tracker token AgentDeck already holds.
 
 - GitHub reads the author's collaborator permission, which needs push access to the repository, the Write role or above. Write and admin permission grant; every other level refuses.
 - GitLab needs nothing beyond the documented `api` scope; the lookup reads the author's project membership, developer access or higher.
@@ -831,7 +831,7 @@ A token that cannot ask the question draws one error log per process that names 
 
 The Markdown body of `WORKFLOW.md` is the per-issue prompt template.
 
-Sortie uses Go `text/template` for prompt rendering.
+AgentDeck uses Go `text/template` for prompt rendering.
 
 Rendering requirements:
 
@@ -863,7 +863,7 @@ Template input variables:
   - `parked_at` and `released_at` (strings): RFC 3339 times in UTC, whole seconds.
   - `gesture` (string): `label_removed` or `state_changed`.
   - `comments` (list, never null): each with `id`, `author`, `body`, and `created_at`, oldest first.
-    - Feed off: the comments created since the parked run's last prompt, less every comment Sortie posted. The window includes the second of that prompt and starts at the park time when the park records no last prompt (Section 17).
+    - Feed off: the comments created since the parked run's last prompt, less every comment AgentDeck posted. The window includes the second of that prompt and starts at the park time when the park records no last prompt (Section 17).
     - Feed on: the release run's pending comments, those of `comment_feed.earlier` followed by those of `comment_feed.new`.
 - `comment_feed` (object)
   - Always present, on every render; `new` and `earlier` are lists that are never null and are empty unless the render is the filled render of a boundary with pending comments, so a template that references them never fails.

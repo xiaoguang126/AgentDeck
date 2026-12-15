@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
 )
 
 const (
@@ -72,7 +72,7 @@ func TestRecordingMCPRelay_AssertToolCallSucceeded(t *testing.T) {
 	t.Parallel()
 
 	const (
-		statusCall    = `{"pid":10,"dir":"to_server","msg":{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"sortie_status","arguments":{}}}}`
+		statusCall    = `{"pid":10,"dir":"to_server","msg":{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"agentdeck_status","arguments":{}}}}`
 		statusOK      = `{"pid":10,"dir":"to_client","msg":{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{}"}]}}}`
 		statusErr     = `{"pid":10,"dir":"to_client","msg":{"jsonrpc":"2.0","id":3,"error":{"code":-32602,"message":"bad"}}}`
 		otherID       = `{"pid":10,"dir":"to_client","msg":{"jsonrpc":"2.0","id":4,"result":{}}}`
@@ -80,14 +80,14 @@ func TestRecordingMCPRelay_AssertToolCallSucceeded(t *testing.T) {
 		serverRequest = `{"pid":10,"dir":"to_client","msg":{"jsonrpc":"2.0","id":3,"method":"ping"}}`
 		otherToolCall = `{"pid":10,"dir":"to_server","msg":{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"other_tool"}}}`
 		listCall      = `{"pid":10,"dir":"to_server","msg":{"jsonrpc":"2.0","id":3,"method":"tools/list"}}`
-		envHeld       = `{"pid":10,"dir":"env","env":{"SORTIE_DISPATCH_ID":"abc"}}`
-		envDiffers    = `{"pid":10,"dir":"env","env":{"SORTIE_DISPATCH_ID":"xyz"}}`
-		envOtherPID   = `{"pid":11,"dir":"env","env":{"SORTIE_DISPATCH_ID":"abc"}}`
+		envHeld       = `{"pid":10,"dir":"env","env":{"AGENTDECK_DISPATCH_ID":"abc"}}`
+		envDiffers    = `{"pid":10,"dir":"env","env":{"AGENTDECK_DISPATCH_ID":"xyz"}}`
+		envOtherPID   = `{"pid":11,"dir":"env","env":{"AGENTDECK_DISPATCH_ID":"abc"}}`
 	)
 
-	identity := map[string]string{"SORTIE_DISPATCH_ID": "abc"}
+	identity := map[string]string{"AGENTDECK_DISPATCH_ID": "abc"}
 	pairedByRequest := []string{
-		`{"pid":10,"dir":"to_server","req":1,"msg":{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"sortie_status"}}}`,
+		`{"pid":10,"dir":"to_server","req":1,"msg":{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"agentdeck_status"}}}`,
 		`{"pid":10,"dir":"to_server","req":2,"msg":{"jsonrpc":"2.0","id":5,"method":"tools/list"}}`,
 		`{"pid":10,"dir":"to_client","req":2,"msg":{"jsonrpc":"2.0","id":5,"result":{"tools":[]}}}`,
 		`{"pid":10,"dir":"to_client","req":1,"msg":{"jsonrpc":"2.0","id":5,"error":{"code":-32603,"message":"boom"}}}`,
@@ -129,10 +129,10 @@ func TestRecordingMCPRelay_AssertToolCallSucceeded(t *testing.T) {
 			}
 			rec := &recordingTB{TB: t}
 
-			relay.AssertToolCallSucceeded(rec, "sortie_status", tt.env)
+			relay.AssertToolCallSucceeded(rec, "agentdeck_status", tt.env)
 
 			if failed := rec.errors > 0; failed != tt.wantFail {
-				t.Errorf("AssertToolCallSucceeded(%q) failed = %v, want %v", "sortie_status", failed, tt.wantFail)
+				t.Errorf("AssertToolCallSucceeded(%q) failed = %v, want %v", "agentdeck_status", failed, tt.wantFail)
 			}
 		})
 	}
@@ -158,7 +158,7 @@ func eraTraffic(era string, overHTTP bool) []string {
 		record("to_client", 1, `{"jsonrpc":"2.0","id":1,"result":{}}`),
 		record("to_server", 2, `{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{`+strings.TrimPrefix(meta, ",")+`}}`),
 		record("to_client", 2, `{"jsonrpc":"2.0","id":2,"result":{"tools":[]}}`),
-		record("to_server", 3, `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"sortie_status"`+meta+`}}`),
+		record("to_server", 3, `{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"agentdeck_status"`+meta+`}}`),
 		record("to_client", 3, `{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{}"}]}}`),
 	}
 }
@@ -220,7 +220,7 @@ func TestMCPRelayScenario_RelaysAndRecords(t *testing.T) {
 		t.Fatalf("Start(%q): %v", relay.Command, err)
 	}
 
-	request := `{"jsonrpc":"2.0","id":"call-7","method":"tools/call","params":{"name":"sortie_status"}}`
+	request := `{"jsonrpc":"2.0","id":"call-7","method":"tools/call","params":{"name":"agentdeck_status"}}`
 	if _, err := fmt.Fprintln(stdin, request); err != nil {
 		t.Fatalf("write request: %v", err)
 	}
@@ -240,5 +240,5 @@ func TestMCPRelayScenario_RelaysAndRecords(t *testing.T) {
 		t.Errorf("relayed response = %q, want %q", gotLine, wantLine)
 	}
 
-	relay.AssertToolCallSucceeded(t, "sortie_status", map[string]string{relayedEnvName: relayedEnvValue})
+	relay.AssertToolCallSucceeded(t, "agentdeck_status", map[string]string{relayedEnvName: relayedEnvValue})
 }

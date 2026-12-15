@@ -95,7 +95,7 @@ type ReviewIssue struct {
 }
 
 // ReviewVerdict is the structured response from the agent's review turn,
-// read from .sortie/review_verdict.json in the workspace directory.
+// read from .agentdeck/review_verdict.json in the workspace directory.
 type ReviewVerdict struct {
 	// Verdict is the agent's assessment: "pass" or "iterate".
 	Verdict string `json:"verdict"`
@@ -127,7 +127,7 @@ type ReviewIterationRecord struct {
 	// verdict file was missing or unparseable.
 	Verdict string `json:"verdict"`
 
-	// VerdictRaw is the raw JSON content of .sortie/review_verdict.json.
+	// VerdictRaw is the raw JSON content of .agentdeck/review_verdict.json.
 	// Empty when the file was absent.
 	VerdictRaw string `json:"verdict_raw,omitempty"`
 

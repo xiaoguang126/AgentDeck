@@ -54,7 +54,7 @@ ${section}
 ${examples}
 </examples>
 
-Write the announcement for Sortie ${version}. Its changes are the commits in ${previous}..HEAD.
+Write the announcement for AgentDeck ${version}. Its changes are the commits in ${previous}..HEAD.
 EOF
 )
 

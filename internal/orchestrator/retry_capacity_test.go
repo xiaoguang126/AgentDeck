@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // TestHandleRetryTimer_CapacityShortageKeepsAttempt fires a retry several

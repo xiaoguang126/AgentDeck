@@ -30,17 +30,17 @@ Four facts about the pre-decision system shape the answer:
 5. **Strict backward compatibility.** Every workflow that loads today loads unchanged and behaves the same. A rule without the new keys ends on `handoff_state` exactly as before.
 6. **One claim, one stage.** A claim keeps its rule for its lifetime. A stage change must be a claim boundary, with a fresh selection and a fresh session, so that no running session, retry or reaction continues one stage's work under another stage's rule.
 7. **The orchestrator never reads the work.** Files pass between stages through the workspace. The orchestrator does not open, parse or judge them.
-8. **Validation stays cheap and offline.** Every check runs the same way at startup, on reload, at every tick and in `sortie validate`, with no network call.
+8. **Validation stays cheap and offline.** Every check runs the same way at startup, on reload, at every tick and in `agentdeck validate`, with no network call.
 9. **Every hop is attributable.** Run history must show which stage handed the issue to which, whether the tracker accepted the write, and which runs belong to one pass through the chain.
 
 ## Considered Options
 
 Where the stage lives and who moves it:
 
-- **A per-rule `next` naming another rule, carried by a Sortie-owned stage label, with the issue kept active and guarded statically and at runtime.**
+- **A per-rule `next` naming another rule, carried by a AgentDeck-owned stage label, with the issue kept active and guarded statically and at runtime.**
 - **A per-rule handoff target restricted to non-active states, with the next stage started by a separate trigger.**
 - **A per-rule handoff target that names a native tracker state, which may be active.**
-- **The stage stored only in Sortie's database.**
+- **The stage stored only in AgentDeck's database.**
 - **Transitions written by the agent.**
 - **No change: document the manual step between stages.**
 
@@ -56,7 +56,7 @@ Whether a hop also moves native tracker state:
 
 ## Decision Outcome
 
-Chosen option: **a per-rule `next` naming another rule, carried by a Sortie-owned stage label, with the issue kept active and guarded statically and at runtime; output checking left to the stage; the stage label written alone**, because it expresses a chain of any length in the rule shape operators already write, behaves identically on every tracker, makes each stage its own claim, and bounds every loop by two independent guards while leaving every existing workflow untouched.
+Chosen option: **a per-rule `next` naming another rule, carried by a AgentDeck-owned stage label, with the issue kept active and guarded statically and at runtime; output checking left to the stage; the stage label written alone**, because it expresses a chain of any length in the rule shape operators already write, behaves identically on every tracker, makes each stage its own claim, and bounds every loop by two independent guards while leaving every existing workflow untouched.
 
 ### Rule shape
 
@@ -67,7 +67,7 @@ dispatch:
   max_consecutive_hops: 10           # optional; per-issue ceiling on automatic hops
   rules:
     - name: specify
-      stage: stage-specify           # Sortie-owned stage label; selects this rule
+      stage: stage-specify           # AgentDeck-owned stage label; selects this rule
       next: plan                     # rule the issue moves to after a successful run
       template: ./prompts/specify.md
     - name: plan
@@ -79,7 +79,7 @@ dispatch:
       template: ./prompts/implement.md
 ```
 
-- **`stage`** is a label. A rule that carries it is selected by that label instead of by a `match` block, so `stage` and `match` are mutually exclusive on one rule. The label is the stage's position in the tracker, and it is Sortie-owned: the orchestrator adds and removes it, and a person places an issue on a stage by applying it.
+- **`stage`** is a label. A rule that carries it is selected by that label instead of by a `match` block, so `stage` and `match` are mutually exclusive on one rule. The label is the stage's position in the tracker, and it is AgentDeck-owned: the orchestrator adds and removes it, and a person places an issue on a stage by applying it.
 - **`next`** names another rule by its `name`. Absent `next` means the behavior every rule has today: a successful run ends on the workflow-wide handoff write point, which selects `no_change_state` for a declaration that stood and `handoff_state` otherwise, behind the human gate.
 
 A rule that carries `stage` or `next` must have a `name`, and the name is the stage's name in logs, run history and templates. A rule with `stage` and no `match` is not a catch-all: it is selected only by its label, so the rule that only the last position may hold stays the one rule with neither. `next` may sit on a rule without `stage`, so an entry rule that matches an ordinary label can start a chain; the target of a `next` must carry `stage`. `dispatch.default` carries neither key.
@@ -100,7 +100,7 @@ The hop is the same pre-write discipline as the handoff write, then one tracker 
 
 1. The terminal test against the freshest observation and, when `tracker.terminal_states` is non-empty, the verification read run first. A terminal result suppresses the hop and the exit takes the terminal disposition.
 2. The orchestrator adds the next rule's stage label to the issue.
-3. It then removes every other configured stage label the issue carries. A stage label is Sortie-owned, so removing a stale one is cleanup, not a judgment.
+3. It then removes every other configured stage label the issue carries. A stage label is AgentDeck-owned, so removing a stale one is cleanup, not a judgment.
 4. It cancels the issue's queued retry and every pending reaction entry, releases the claim, and seeds no reaction entries from this exit.
 
 The issue stays in its active state. The next poll tick selects the next rule by its label, takes a fresh claim, freezes a fresh selection and starts a fresh session, never a resume of the previous stage's session, because a session belongs to one rule's kind and template. An issue in the chain therefore spends one poll interval between stages.
@@ -111,7 +111,7 @@ Until a later read of the issue observes the label a hop added, the issue is not
 
 ### Two loop guards
 
-**Static, at load and in `sortie validate`.** `next` names an existing rule; it does not name the rule that carries it; its target carries `stage`; and the graph of `next` links is acyclic. Each rule has at most one `next`, so an acyclic graph means every chain ends, and its length is bounded by the number of staged rules. A cycle is an error that names every rule on it.
+**Static, at load and in `agentdeck validate`.** `next` names an existing rule; it does not name the rule that carries it; its target carries `stage`; and the graph of `next` links is acyclic. Each rule has at most one `next`, so an acyclic graph means every chain ends, and its length is bounded by the number of staged rules. A cycle is an error that names every rule on it.
 
 **Runtime, per issue.** The orchestrator counts consecutive automatic hops for each issue, durably. The count resets when the issue is observed outside the active states, by a handoff, a park, a terminal state or any non-active state a person moves it to, and when a park on it is released. A reading of no state resets the count only when it repeats on the next reading, because a healthy label edit can show an issue with no state label for a moment. It does not reset when a stage label changes while the issue stays active, because a label move cannot be told apart from tracker automation, and automation that moves labels can rebuild a cycle the static guard cannot see. A hop that would exceed `dispatch.max_consecutive_hops` is not made, and the exit falls back to the handoff write point. The ceiling is per issue rather than per chain for the same reason: a loop that leaves the chain through an external move and re-enters it is still one issue spinning.
 
@@ -119,7 +119,7 @@ Until a later read of the issue observes the label a hop added, the issue is not
 
 ### Validation
 
-Every check runs offline through one code path at startup, on reload, before every tick's dispatch and in `sortie validate`.
+Every check runs offline through one code path at startup, on reload, before every tick's dispatch and in `agentdeck validate`.
 
 Errors:
 
@@ -139,7 +139,7 @@ Warnings:
 
 ### The tracker operation
 
-Removing a label is a new tracker operation that every adapter implements, as it implements adding one, because every tracker Sortie supports can remove a label it can add. Every adapter guarantees that both the labels it adds and the labels it removes are visible to subsequent reads of the issue, the candidate listing included. The add operation loses its permission to accept a write and record nothing, because a hop the tracker silently drops would re-run the previous stage until the ceiling.
+Removing a label is a new tracker operation that every adapter implements, as it implements adding one, because every tracker AgentDeck supports can remove a label it can add. Every adapter guarantees that both the labels it adds and the labels it removes are visible to subsequent reads of the issue, the candidate listing included. The add operation loses its permission to accept a write and record nothing, because a hop the tracker silently drops would re-run the previous stage until the ceiling.
 
 ### The orchestrator's tracker writes
 
@@ -177,7 +177,7 @@ Every prompt render receives a `stage` object with three fields, present on ever
 
 ### Recording
 
-Each run-history row carries the run's chain identifier, assigned at the first dispatch that no hop reached, whether or not its rule is a stage, and inherited by every run the chain's hops lead to. A run that reached a hop decision also records the target rule and the write result: `advanced`, `partial`, `failed`, or `ceiling`. The orchestrator emits `stage.advanced` for a hop that was made and `stage.not_advanced` for a hop that was due and not made, each carrying the issue, the source rule, the target rule, the chain identifier, the hop count and, for the second, the reason. Both are ordinary events any notification destination may subscribe to; no destination receives them implicitly. `sortie stats` and the dashboard show a run's chain and stage beside its rule.
+Each run-history row carries the run's chain identifier, assigned at the first dispatch that no hop reached, whether or not its rule is a stage, and inherited by every run the chain's hops lead to. A run that reached a hop decision also records the target rule and the write result: `advanced`, `partial`, `failed`, or `ceiling`. The orchestrator emits `stage.advanced` for a hop that was made and `stage.not_advanced` for a hop that was due and not made, each carrying the issue, the source rule, the target rule, the chain identifier, the hop count and, for the second, the reason. Both are ordinary events any notification destination may subscribe to; no destination receives them implicitly. `agentdeck stats` and the dashboard show a run's chain and stage beside its rule.
 
 ### Examples
 
@@ -223,7 +223,7 @@ These extend the shape chosen here additively and are not part of it:
 
 **A per-rule handoff target that names a native tracker state, which may be active.** It reuses the transition the orchestrator already performs and shows the stage on a board. It fails the one-mechanism driver. Rules cannot match native state, so the next stage would need a new match key; the in-progress transition at each dispatch writes one state over every stage state, so the two settings would conflict; a tracker's transition graph may refuse the move between two stage states the operator never connected; and on a tracker that derives state from labels a stage would be one more state label, which makes stages and the active set the same list. A label is uniform on every tracker and touches none of that.
 
-**The stage stored only in Sortie's database.** No tracker write, no new tracker operation, and no read lag: the orchestrator would always know the stage. But the stage would be invisible where people work. A person could not see which stage an issue is in, could not place an issue on a stage or send it back, except through a new operator surface that most people who triage tickets cannot reach, and two Sortie instances sharing a tracker would disagree. It would also make a database restore or a new deployment lose every issue's position. The tracker is the source of truth for where an issue is, and a stage is part of where it is.
+**The stage stored only in AgentDeck's database.** No tracker write, no new tracker operation, and no read lag: the orchestrator would always know the stage. But the stage would be invisible where people work. A person could not see which stage an issue is in, could not place an issue on a stage or send it back, except through a new operator surface that most people who triage tickets cannot reach, and two AgentDeck instances sharing a tracker would disagree. It would also make a database restore or a new deployment lose every issue's position. The tracker is the source of truth for where an issue is, and a stage is part of where it is.
 
 **Transitions written by the agent.** The agent can already write to the tracker through its tool, and it knows best whether its stage's work is done. It is rejected as the mechanism for the same reasons handoff is the orchestrator's: a tool call is probabilistic, a crash or a timeout skips it, correctness would depend on every template instructing it correctly, and the agent would be writing a routing decision the orchestrator then trusts without having observed the success it implies. An agent that moves the issue itself remains possible and compatible: the orchestrator's pre-write observation sees the change and the issue routes by what is there.
 
@@ -260,7 +260,7 @@ These extend the shape chosen here additively and are not part of it:
 The decision is implemented when all of the following hold:
 
 1. A workflow without `stage` or `next` loads, validates, dispatches and records exactly as before, apart from the new columns and the always-present `stage` template object.
-2. `sortie validate` reports offline, through the same path as preflight: a missing or self-named target, a target without `stage`, a cycle naming its rules, `stage` beside `match`, duplicate stage labels, a stage label colliding with any configured state name or applied label, `next` without `handoff_state`, an out-of-range or too-small `dispatch.max_consecutive_hops`, and the `agent.max_sessions` warning.
+2. `agentdeck validate` reports offline, through the same path as preflight: a missing or self-named target, a target without `stage`, a cycle naming its rules, `stage` beside `match`, duplicate stage labels, a stage label colliding with any configured state name or applied label, `next` without `handoff_state`, an out-of-range or too-small `dispatch.max_consecutive_hops`, and the `agent.max_sessions` warning.
 3. A successful run of a rule with `next` adds the target label, removes the other stage labels, cancels the issue's pending reactions and queued retry, releases the claim, leaves the issue active, and the next tick dispatches the target rule on a new claim and a new session with `stage.previous` set.
 4. A blocked, failed or evidence-withheld run, or a terminal issue, does not advance. A failed add, a reached ceiling and a vanished `next` each fall back to the handoff write point; a failed removal records `partial` and still advances.
 5. The hop count persists across restarts, resets only on an observation outside the active states or a released park, where a reading of no state counts only when the next reading repeats it because a healthy label edit can show an issue with no state label for a moment, and stops a cycle created by moving labels externally at the ceiling.

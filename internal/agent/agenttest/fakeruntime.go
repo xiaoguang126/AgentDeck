@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // Scenario is the body of a fake runtime. It runs inside a re-executed copy of

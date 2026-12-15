@@ -14,20 +14,20 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/commentfeed"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/logging"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/workspace"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/commentfeed"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 // WorkerExitKind classifies how the worker attempt terminated.
@@ -48,7 +48,7 @@ const (
 	WorkerExitCancelled WorkerExitKind = "cancelled"
 )
 
-// workerState is the .sortie/state.json shape the running agent reads back
+// workerState is the .agentdeck/state.json shape the running agent reads back
 // through its status tool. The five token members are nil together,
 // exactly when TokensMeasured is false, and a nil member serializes as JSON
 // null rather than being omitted, so the agent cannot mistake an unmeasured
@@ -82,13 +82,13 @@ func (s workerState) withTokens(usage domain.TokenUsage, measured bool) workerSt
 	return s
 }
 
-// writeWorkerState writes session runtime state to .sortie/state.json.
+// writeWorkerState writes session runtime state to .agentdeck/state.json.
 func writeWorkerState(workspacePath string, state workerState) error {
 	data, err := json.Marshal(state)
 	if err != nil {
 		return fmt.Errorf("marshal worker state: %w", err)
 	}
-	return workspacekit.WriteSortieFile(workspacePath, "state.json", data)
+	return workspacekit.WriteAgentDeckFile(workspacePath, "state.json", data)
 }
 
 // WorkerResult is the terminal outcome of a single worker attempt,
@@ -436,7 +436,7 @@ type WorkerDeps struct {
 	// DBPath is the absolute SQLite database path, passed to the MCP server.
 	DBPath string
 
-	// MCPServerBinary is the absolute path to the sortie binary spawned as
+	// MCPServerBinary is the absolute path to the agentdeck binary spawned as
 	// the tool server. Empty resolves to the running executable.
 	MCPServerBinary string
 
@@ -990,7 +990,7 @@ func RunWorkerAttempt(ctx context.Context, issue domain.Issue, attempt *int, dep
 			return
 		}
 		// The read-only path reuses the per-issue directory, which may hold
-		// a stale .sortie/status; clear it so a stale recognized status does
+		// a stale .agentdeck/status; clear it so a stale recognized status does
 		// not end the review on turn one.
 		workspace.CleanupStatusFile(ensureResult.Path, logger)
 		wsResult = workspace.PrepareResult(ensureResult)
@@ -1091,7 +1091,7 @@ func RunWorkerAttempt(ctx context.Context, issue domain.Issue, attempt *int, dep
 			Attempt:               attempt,
 			AgentKind:             agentKind,
 			OperatorMCPConfigPath: deps.AgentSettings.MCPConfigPath,
-			ProcessEnv:            CollectSortieEnv(),
+			ProcessEnv:            CollectAgentDeckEnv(),
 		})
 		if genErr != nil {
 			mcpErr := fmt.Errorf("mcp config generation: %w", genErr)
@@ -1628,7 +1628,7 @@ func RunWorkerAttempt(ctx context.Context, issue domain.Issue, attempt *int, dep
 
 		// A dispatch that does not drive issue state skips the per-turn
 		// refresh and its active-state gate, resting only on max_turns or the
-		// agent's own .sortie/status signal.
+		// agent's own .agentdeck/status signal.
 		if deps.Posture.DrivesIssueState() {
 			refreshed, err := deps.TrackerAdapter.FetchIssueStatesByIDs(runContextFrom(ctx), []string{issue.ID})
 			cancelledAtEnding = ctx.Err() != nil
@@ -1774,9 +1774,9 @@ func RunWorkerAttempt(ctx context.Context, issue domain.Issue, attempt *int, dep
 		default:
 			selfReviewStatus = "error"
 		}
-		if f, summaryErr := workspacekit.OpenSortieFile(wsResult.Path, "review_summary.md"); summaryErr == nil {
+		if f, summaryErr := workspacekit.OpenAgentDeckFile(wsResult.Path, "review_summary.md"); summaryErr == nil {
 			_ = f.Close() //nolint:errcheck // the handle only confirms the summary is readable; nothing is read from it here
-			selfReviewSummaryPath = filepath.Join(wsResult.Path, workspacekit.SortieDir, "review_summary.md")
+			selfReviewSummaryPath = filepath.Join(wsResult.Path, workspacekit.AgentDeckDir, "review_summary.md")
 		}
 	}
 
@@ -2073,7 +2073,7 @@ func retractUnconfirmedNoChangeDeclaration(pendingSoftStopReason string, reviewM
 // registry's tools, appended to the first-turn prompt.
 func buildToolAdvertisement(reg *domain.ToolRegistry, project string) string {
 	var sb strings.Builder
-	sb.WriteString("## Available Sortie tools\n\n")
+	sb.WriteString("## Available AgentDeck tools\n\n")
 	if project != "" {
 		sb.WriteString("All operations are scoped to project: ")
 		sb.WriteString(project)

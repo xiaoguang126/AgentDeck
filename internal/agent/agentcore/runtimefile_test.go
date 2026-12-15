@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
 )
 
 type matchCase struct {
@@ -70,8 +70,8 @@ var matchCases = []matchCase{
 	},
 	{
 		name:        "missing home",
-		homeVar:     "SORTIE_TEST_UNSET_HOME",
-		homeDefault: []string{".sortie-no-such-runtime-home"},
+		homeVar:     "AGENTDECK_TEST_UNSET_HOME",
+		homeDefault: []string{".agentdeck-no-such-runtime-home"},
 		segments:    []string{"tmp", "*", "chats", "session-*-abcd.jsonl"},
 	},
 }
@@ -140,7 +140,7 @@ func invalidPathTargets(t *testing.T) map[string]LaunchTarget {
 func TestScanRuntimeFileRejects(t *testing.T) {
 	t.Parallel()
 
-	const homeVar = "SORTIE_TEST_RUNTIME_HOME"
+	const homeVar = "AGENTDECK_TEST_RUNTIME_HOME"
 	errStop := errors.New("stop")
 
 	tests := []struct {
@@ -323,7 +323,7 @@ func TestRuntimePathRefusal(t *testing.T) {
 func TestLaunchTarget_MatchRuntimeFiles(t *testing.T) {
 	t.Parallel()
 
-	const homeVar = "SORTIE_TEST_RUNTIME_HOME"
+	const homeVar = "AGENTDECK_TEST_RUNTIME_HOME"
 	home := t.TempDir()
 	writeMatchTree(t, home)
 	env := []string{homeVar + "=" + home}

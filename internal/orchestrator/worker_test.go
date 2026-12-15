@@ -23,17 +23,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	agentusage "github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/commentfeed"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/waittest"
-	"github.com/sortie-ai/sortie/internal/workspace"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	agentusage "github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/commentfeed"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
 )
 
 func mustParseTemplate(t *testing.T, body string) *prompt.Template {
@@ -416,9 +416,9 @@ func (nopWriter) Write(p []byte) (int, error) { return len(p), nil }
 
 func writeStatusFile(t *testing.T, wsPath, status string) {
 	t.Helper()
-	dir := filepath.Join(wsPath, ".sortie")
+	dir := filepath.Join(wsPath, ".agentdeck")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatalf("MkdirAll(.sortie): %v", err)
+		t.Fatalf("MkdirAll(.agentdeck): %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "status"), []byte(status), 0o600); err != nil {
 		t.Fatalf("WriteFile(status): %v", err)
@@ -1972,7 +1972,7 @@ func TestRunWorkerAttempt(t *testing.T) {
 		p := capturedPrompt
 		mu.Unlock()
 
-		if strings.Contains(p, "Available Sortie tools") {
+		if strings.Contains(p, "Available AgentDeck tools") {
 			t.Errorf("prompt should not contain tool advertisement with nil ToolRegistry:\n%s", p)
 		}
 	})
@@ -2017,7 +2017,7 @@ func TestRunWorkerAttempt(t *testing.T) {
 		p := capturedPrompt
 		mu.Unlock()
 
-		if strings.Contains(p, "Available Sortie tools") {
+		if strings.Contains(p, "Available AgentDeck tools") {
 			t.Errorf("prompt should not contain tool advertisement with empty ToolRegistry:\n%s", p)
 		}
 	})
@@ -2102,7 +2102,7 @@ func TestRunWorkerAttempt(t *testing.T) {
 		p := capturedPrompt
 		mu.Unlock()
 
-		if strings.Contains(p, "Available Sortie tools") {
+		if strings.Contains(p, "Available AgentDeck tools") {
 			t.Errorf("prompt should not contain tool advertisement with nil AgentToolChannelFunc:\n%s", p)
 		}
 
@@ -2175,7 +2175,7 @@ func TestRunWorkerAttempt(t *testing.T) {
 				p := capturedPrompt
 				mu.Unlock()
 
-				if strings.Contains(p, "Available Sortie tools") {
+				if strings.Contains(p, "Available AgentDeck tools") {
 					t.Errorf("turn 1 prompt contains the tool advertisement, want none:\n%s", p)
 				}
 			})
@@ -2370,7 +2370,7 @@ func TestRunWorkerAttempt_SelfReviewFoldsWorkerMirror(t *testing.T) {
 
 		state := readWorkerStateFile(t, result.WorkspacePath)
 		if state.TotalTokens == nil || *state.TotalTokens != reviewUsage.TotalTokens {
-			t.Errorf(".sortie/state.json total_tokens = %v, want %d", state.TotalTokens, reviewUsage.TotalTokens)
+			t.Errorf(".agentdeck/state.json total_tokens = %v, want %d", state.TotalTokens, reviewUsage.TotalTokens)
 		}
 		assertNonTokenFieldsMatch(t, state, codingTurnState)
 	}
@@ -3654,9 +3654,9 @@ func TestRunWorkerAttempt_MCPConfig(t *testing.T) {
 			t.Errorf("StartSessionParams.MCPConfigPath = %q, want empty (workflow path not set)", got)
 		}
 
-		sortieDir := filepath.Join(result.WorkspacePath, ".sortie")
-		if _, err := os.Stat(sortieDir); !os.IsNotExist(err) {
-			t.Errorf(".sortie dir %q exists, want absent when MCP config skipped", sortieDir)
+		agentdeckDir := filepath.Join(result.WorkspacePath, ".agentdeck")
+		if _, err := os.Stat(agentdeckDir); !os.IsNotExist(err) {
+			t.Errorf(".agentdeck dir %q exists, want absent when MCP config skipped", agentdeckDir)
 		}
 	})
 
@@ -3697,8 +3697,8 @@ func TestRunWorkerAttempt_MCPConfig(t *testing.T) {
 		if got == "" {
 			t.Fatal("StartSessionParams.MCPConfigPath is empty, want non-empty")
 		}
-		if !strings.HasSuffix(got, filepath.Join(".sortie", "mcp.json")) {
-			t.Errorf("MCPConfigPath = %q, want suffix %q", got, filepath.Join(".sortie", "mcp.json"))
+		if !strings.HasSuffix(got, filepath.Join(".agentdeck", "mcp.json")) {
+			t.Errorf("MCPConfigPath = %q, want suffix %q", got, filepath.Join(".agentdeck", "mcp.json"))
 		}
 
 		if _, err := os.Stat(got); err != nil {
@@ -3708,10 +3708,10 @@ func TestRunWorkerAttempt_MCPConfig(t *testing.T) {
 		gitignorePath := filepath.Join(filepath.Dir(got), ".gitignore")
 		giData, err := os.ReadFile(gitignorePath)
 		if err != nil {
-			t.Fatalf(".sortie/.gitignore not found: %v", err)
+			t.Fatalf(".agentdeck/.gitignore not found: %v", err)
 		}
 		if string(giData) != "*\n" {
-			t.Errorf(".sortie/.gitignore = %q, want %q", string(giData), "*\n")
+			t.Errorf(".agentdeck/.gitignore = %q, want %q", string(giData), "*\n")
 		}
 	})
 
@@ -3725,7 +3725,7 @@ func TestRunWorkerAttempt_MCPConfig(t *testing.T) {
 		operatorPath := filepath.Join(tmpDir, "op-mcp.json")
 		collision := map[string]any{
 			"mcpServers": map[string]any{
-				"sortie-tools": map[string]any{"type": "stdio", "command": "/other"},
+				"agentdeck-tools": map[string]any{"type": "stdio", "command": "/other"},
 			},
 		}
 		collisionData, _ := json.Marshal(collision)
@@ -3839,8 +3839,8 @@ func TestRunWorkerAttempt_MCPConfig(t *testing.T) {
 		if !ok {
 			t.Fatalf("mcpServers is not an object: %v", merged["mcpServers"])
 		}
-		if _, ok := servers["sortie-tools"]; !ok {
-			t.Error("sortie-tools missing from merged config")
+		if _, ok := servers["agentdeck-tools"]; !ok {
+			t.Error("agentdeck-tools missing from merged config")
 		}
 		if _, ok := servers["my-custom-tool"]; !ok {
 			t.Error("my-custom-tool missing from merged config (operator entry was not preserved)")
@@ -3939,16 +3939,16 @@ func TestRunWorkerAttempt_MCPConfig(t *testing.T) {
 			t.Error("default-marker present in mcpServers, want absent (default kind's block must not leak into a routed session)")
 		}
 
-		sortieTools, ok := servers["sortie-tools"].(map[string]any)
+		agentdeckTools, ok := servers["agentdeck-tools"].(map[string]any)
 		if !ok {
-			t.Fatalf("sortie-tools is not an object: %v", servers["sortie-tools"])
+			t.Fatalf("agentdeck-tools is not an object: %v", servers["agentdeck-tools"])
 		}
-		env, ok := sortieTools["env"].(map[string]any)
+		env, ok := agentdeckTools["env"].(map[string]any)
 		if !ok {
-			t.Fatalf("sortie-tools.env is not an object: %v", sortieTools["env"])
+			t.Fatalf("agentdeck-tools.env is not an object: %v", agentdeckTools["env"])
 		}
-		if got, want := env["SORTIE_SESSION_AGENT_KIND"], "codex"; got != want {
-			t.Errorf("SORTIE_SESSION_AGENT_KIND = %v, want %q", got, want)
+		if got, want := env["AGENTDECK_SESSION_AGENT_KIND"], "codex"; got != want {
+			t.Errorf("AGENTDECK_SESSION_AGENT_KIND = %v, want %q", got, want)
 		}
 	})
 
@@ -4016,7 +4016,7 @@ func TestRunWorkerAttempt_MCPConfig(t *testing.T) {
 		}
 	})
 
-	// Env forwarding: deps.DBPath must appear as SORTIE_DB_PATH in the
+	// Env forwarding: deps.DBPath must appear as AGENTDECK_DB_PATH in the
 	// generated config's env block.
 	t.Run("dbpath_forwarded_to_mcp_config_env", func(t *testing.T) {
 		t.Parallel()
@@ -4025,7 +4025,7 @@ func TestRunWorkerAttempt_MCPConfig(t *testing.T) {
 		cfg := defaultWorkerConfig(tmpDir)
 		cfg.Agent.MaxTurns = 1
 
-		const testDBPath = "/var/sortie/test.sqlite"
+		const testDBPath = "/var/agentdeck/test.sqlite"
 
 		var capturedMCPConfigPath atomic.Value
 		ec := newExitCapture()
@@ -4064,20 +4064,20 @@ func TestRunWorkerAttempt_MCPConfig(t *testing.T) {
 			t.Fatalf("Unmarshal mcp.json: %v", err)
 		}
 		servers, _ := mcpCfg["mcpServers"].(map[string]any)
-		sortieEntry, _ := servers["sortie-tools"].(map[string]any)
-		env, _ := sortieEntry["env"].(map[string]any)
+		agentdeckEntry, _ := servers["agentdeck-tools"].(map[string]any)
+		env, _ := agentdeckEntry["env"].(map[string]any)
 
-		if got := env["SORTIE_DB_PATH"]; got != testDBPath {
-			t.Errorf("env[SORTIE_DB_PATH] = %q, want %q", got, testDBPath)
+		if got := env["AGENTDECK_DB_PATH"]; got != testDBPath {
+			t.Errorf("env[AGENTDECK_DB_PATH] = %q, want %q", got, testDBPath)
 		}
 	})
 }
 
 func readWorkerStateFile(t *testing.T, wsPath string) workerState {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(wsPath, ".sortie", "state.json"))
+	data, err := os.ReadFile(filepath.Join(wsPath, ".agentdeck", "state.json"))
 	if err != nil {
-		t.Fatalf("ReadFile(.sortie/state.json): %v", err)
+		t.Fatalf("ReadFile(.agentdeck/state.json): %v", err)
 	}
 	var s workerState
 	if err := json.Unmarshal(data, &s); err != nil {
@@ -4357,9 +4357,9 @@ func TestRunWorkerAttempt_StateFileTokenGate(t *testing.T) {
 
 func readDispatchRecord(t *testing.T, wsPath string) workspace.DispatchIdentity {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(wsPath, ".sortie", "dispatch.json"))
+	data, err := os.ReadFile(filepath.Join(wsPath, ".agentdeck", "dispatch.json"))
 	if err != nil {
-		t.Fatalf("ReadFile(.sortie/dispatch.json): %v", err)
+		t.Fatalf("ReadFile(.agentdeck/dispatch.json): %v", err)
 	}
 	var rec workspace.DispatchIdentity
 	if err := json.Unmarshal(data, &rec); err != nil {
@@ -4369,7 +4369,7 @@ func readDispatchRecord(t *testing.T, wsPath string) workspace.DispatchIdentity 
 }
 
 func dispatchRecordExists(wsPath string) bool {
-	_, err := os.Stat(filepath.Join(wsPath, ".sortie", "dispatch.json"))
+	_, err := os.Stat(filepath.Join(wsPath, ".agentdeck", "dispatch.json"))
 	return err == nil
 }
 
@@ -4421,7 +4421,7 @@ func TestRunWorkerAttempt_DispatchIdentityRecordPoints(t *testing.T) {
 						t.Errorf("record after an empty-SessionID session_started = %+v, want unchanged %+v", rec, want)
 					}
 
-					if err := os.Remove(filepath.Join(wsPath(), ".sortie", "dispatch.json")); err != nil {
+					if err := os.Remove(filepath.Join(wsPath(), ".agentdeck", "dispatch.json")); err != nil {
 						t.Fatalf("Remove(dispatch.json): %v", err)
 					}
 					if dispatchRecordExists(wsPath()) {
@@ -4789,7 +4789,7 @@ func TestRunWorkerAttempt_WriteWorkerState_SymlinkContainment(t *testing.T) {
 				TrackerAdapter: &mockTrackerAdapter{},
 				AgentAdapter: &mockAgentAdapter{
 					startSessionFn: func(_ context.Context, params domain.StartSessionParams) (domain.Session, error) {
-						linkPath = filepath.Join(params.WorkspacePath, ".sortie", name)
+						linkPath = filepath.Join(params.WorkspacePath, ".agentdeck", name)
 						mustSymlink(t, targetPath, linkPath)
 						return domain.Session{ID: "sess-1"}, nil
 					},
@@ -4873,8 +4873,8 @@ func TestRunWorkerAttempt_WorkspaceReplacedBySymlinkRefusesWrites(t *testing.T) 
 	cfg.Agent.MaxTurns = 1
 
 	target := t.TempDir()
-	if err := os.Mkdir(filepath.Join(target, ".sortie"), 0o750); err != nil {
-		t.Fatalf("Mkdir(target/.sortie): %v", err)
+	if err := os.Mkdir(filepath.Join(target, ".agentdeck"), 0o750); err != nil {
+		t.Fatalf("Mkdir(target/.agentdeck): %v", err)
 	}
 	var logBuf syncWorkerLogBuffer
 	logger := slog.New(slog.NewTextHandler(&logBuf, &slog.HandlerOptions{Level: slog.LevelWarn}))
@@ -4903,12 +4903,12 @@ func TestRunWorkerAttempt_WorkspaceReplacedBySymlinkRefusesWrites(t *testing.T) 
 	RunWorkerAttempt(context.Background(), workerTestIssue(), nil, deps)
 	ec.waitResult(t)
 
-	entries, err := os.ReadDir(filepath.Join(target, ".sortie"))
+	entries, err := os.ReadDir(filepath.Join(target, ".agentdeck"))
 	if err != nil {
-		t.Fatalf("ReadDir(target/.sortie): %v", err)
+		t.Fatalf("ReadDir(target/.agentdeck): %v", err)
 	}
 	if len(entries) != 0 {
-		t.Errorf("link target's .sortie gained entries %v, want none (a swapped workspace refuses every .sortie write)", entries)
+		t.Errorf("link target's .agentdeck gained entries %v, want none (a swapped workspace refuses every .agentdeck write)", entries)
 	}
 
 	logged := logBuf.String()
@@ -5108,7 +5108,7 @@ func TestRunWorkerAttempt_UsageArrivalNoneDiscardsFigures(t *testing.T) {
 	})
 }
 
-const sessionStartedText = "Sortie session started."
+const sessionStartedText = "AgentDeck session started."
 
 func workerDotEnvSecret(t *testing.T) string {
 	t.Helper()
@@ -5136,10 +5136,10 @@ func TestRunWorkerAttempt_RegistersDotEnvCredentialBeforeVerifyCredential(t *tes
 	// Not parallel: mutates the process environment via t.Setenv.
 	value := workerDotEnvSecret(t)
 	path := filepath.Join(t.TempDir(), ".env")
-	if err := os.WriteFile(path, []byte("SORTIE_WORKER_TEST_TOKEN="+value+"\n"), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte("AGENTDECK_WORKER_TEST_TOKEN="+value+"\n"), 0o600); err != nil {
 		t.Fatalf("os.WriteFile: %v", err)
 	}
-	t.Setenv("SORTIE_ENV_FILE", path)
+	t.Setenv("AGENTDECK_ENV_FILE", path)
 
 	tmpDir := t.TempDir()
 	cfg := defaultWorkerConfig(tmpDir)
@@ -5524,7 +5524,7 @@ func TestRunWorkerAttempt_A2OStatusSignal(t *testing.T) {
 				},
 				runTurnFn: func(_ context.Context, session domain.Session, _ domain.RunTurnParams) (domain.TurnResult, error) {
 					if p, ok := wsPath.Load().(string); ok && p != "" {
-						statusDir := filepath.Join(p, ".sortie")
+						statusDir := filepath.Join(p, ".agentdeck")
 						if err := os.MkdirAll(statusDir, 0o755); err == nil {
 							_ = os.WriteFile(filepath.Join(statusDir, "status"), []byte("blocked\n"), 0o644)
 						}
@@ -5578,7 +5578,7 @@ func TestRunWorkerAttempt_A2OStatusSignal(t *testing.T) {
 				},
 				runTurnFn: func(_ context.Context, session domain.Session, _ domain.RunTurnParams) (domain.TurnResult, error) {
 					if p, ok := wsPath.Load().(string); ok && p != "" {
-						statusDir := filepath.Join(p, ".sortie")
+						statusDir := filepath.Join(p, ".agentdeck")
 						if err := os.MkdirAll(statusDir, 0o755); err == nil {
 							_ = os.WriteFile(filepath.Join(statusDir, "status"), []byte("needs-human-review\n"), 0o644)
 						}
@@ -5667,7 +5667,7 @@ func TestRunWorkerAttempt_A2OStatusSignal(t *testing.T) {
 		cfg.Agent.MaxTurns = 1
 
 		wsPath := filepath.Join(tmpDir, "TEST-1")
-		statusDir := filepath.Join(wsPath, ".sortie")
+		statusDir := filepath.Join(wsPath, ".agentdeck")
 		if err := os.MkdirAll(statusDir, 0o755); err != nil {
 			t.Fatalf("MkdirAll: %v", err)
 		}
@@ -5777,7 +5777,7 @@ func TestRuntimeStatusSuffixInjection(t *testing.T) {
 			if strings.Contains(prompts[1], prompt.RuntimeStatusSuffix) {
 				t.Errorf("turn 2 prompt = %q, want no RuntimeStatusSuffix", prompts[1])
 			}
-			if toolAt := strings.Index(prompts[0], "## Available Sortie tools"); tt.advertiseTool && (toolAt < 0 || toolAt > suffixAt) {
+			if toolAt := strings.Index(prompts[0], "## Available AgentDeck tools"); tt.advertiseTool && (toolAt < 0 || toolAt > suffixAt) {
 				t.Errorf("turn 1 prompt = %q, want the tool advertisement before RuntimeStatusSuffix", prompts[0])
 			}
 		})
@@ -6093,7 +6093,7 @@ func TestRunWorkerAttempt_SessionToolRegistryFunc(t *testing.T) {
 		reg := domain.NewToolRegistry()
 		for _, name := range []string{
 			"tracker_api",
-			"sortie_status",
+			"agentdeck_status",
 			"workspace_history",
 			"cost_budget",
 			"notify_operator",
@@ -6149,7 +6149,7 @@ func TestRunWorkerAttempt_SessionToolRegistryFunc(t *testing.T) {
 
 		wantHeadings := []string{
 			"### tracker_api",
-			"### sortie_status",
+			"### agentdeck_status",
 			"### workspace_history",
 			"### cost_budget",
 			"### notify_operator",
@@ -6160,7 +6160,7 @@ func TestRunWorkerAttempt_SessionToolRegistryFunc(t *testing.T) {
 			}
 		}
 
-		if !strings.Contains(p, "## Available Sortie tools") {
+		if !strings.Contains(p, "## Available AgentDeck tools") {
 			t.Errorf("first-turn prompt missing advertisement header:\n%s", p)
 		}
 	})
@@ -6205,7 +6205,7 @@ func TestRunWorkerAttempt_SessionToolRegistryFunc(t *testing.T) {
 		p := capturedPrompt
 		mu.Unlock()
 
-		advIdx := strings.Index(p, "## Available Sortie tools")
+		advIdx := strings.Index(p, "## Available AgentDeck tools")
 		if advIdx < 0 {
 			t.Fatalf("first-turn prompt missing tool advertisement header:\n%s", p)
 		}
@@ -6267,12 +6267,12 @@ func TestRunWorkerAttempt_SessionToolRegistryFunc(t *testing.T) {
 			t.Fatalf("captured %d prompts, want 3", len(prompts))
 		}
 
-		if !strings.Contains(prompts[0], "## Available Sortie tools") {
+		if !strings.Contains(prompts[0], "## Available AgentDeck tools") {
 			t.Errorf("turn 1 prompt missing tool advertisement:\n%s", prompts[0])
 		}
 
 		for i := 1; i < len(prompts); i++ {
-			if strings.Contains(prompts[i], "## Available Sortie tools") {
+			if strings.Contains(prompts[i], "## Available AgentDeck tools") {
 				t.Errorf("turn %d prompt must not contain tool advertisement:\n%s", i+1, prompts[i])
 			}
 		}
@@ -6325,7 +6325,7 @@ func TestRunWorkerAttempt_SessionToolRegistryFunc(t *testing.T) {
 		p := capturedPrompt
 		mu.Unlock()
 
-		if strings.Contains(p, "## Available Sortie tools") {
+		if strings.Contains(p, "## Available AgentDeck tools") {
 			t.Errorf("first-turn prompt must not contain tool advertisement after builder error:\n%s", p)
 		}
 
@@ -6437,7 +6437,7 @@ func TestRunWorkerAttempt_ReadOnly_StaleStatusCleaned(t *testing.T) {
 	cfg.Agent.MaxTurns = 1
 
 	wsPath := filepath.Join(tmpDir, "TEST-1")
-	statusDir := filepath.Join(wsPath, ".sortie")
+	statusDir := filepath.Join(wsPath, ".agentdeck")
 	if err := os.MkdirAll(statusDir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
@@ -6769,7 +6769,7 @@ func TestRunWorkerAttempt_Fix_FreshSessionClearsStaleStatus(t *testing.T) {
 	cfg.Agent.MaxTurns = 1
 
 	wsPath := filepath.Join(tmpDir, "TEST-1")
-	statusDir := filepath.Join(wsPath, ".sortie")
+	statusDir := filepath.Join(wsPath, ".agentdeck")
 	if err := os.MkdirAll(statusDir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
@@ -7152,7 +7152,7 @@ func TestRunWorkerAttempt_BlockedSignalSkipsSelfReview(t *testing.T) {
 		t.Errorf("FetchIssueStatesByIDs called %d times, want 0 (no per-turn refresh on a blocked signal)", got)
 	}
 
-	statusPath := filepath.Join(result.WorkspacePath, ".sortie", "status")
+	statusPath := filepath.Join(result.WorkspacePath, ".agentdeck", "status")
 	data, err := os.ReadFile(statusPath) //nolint:gosec // test-controlled path
 	if err != nil {
 		t.Fatalf("reading %q: %v", statusPath, err)
@@ -7208,7 +7208,7 @@ func TestRunWorkerAttempt_SelfReviewDisabledSignalUnchanged(t *testing.T) {
 		t.Errorf("TurnsCompleted = %d, want 1", result.TurnsCompleted)
 	}
 
-	statusPath := filepath.Join(result.WorkspacePath, ".sortie", "status")
+	statusPath := filepath.Join(result.WorkspacePath, ".agentdeck", "status")
 	data, err := os.ReadFile(statusPath) //nolint:gosec // test-controlled path
 	if err != nil {
 		t.Fatalf("reading %q: %v", statusPath, err)
@@ -7247,7 +7247,7 @@ func TestRunWorkerAttempt_CompletionSignalConsumedOnEntry(t *testing.T) {
 			runTurnFn: func(_ context.Context, session domain.Session, params domain.RunTurnParams) (domain.TurnResult, error) {
 				switch {
 				case isSelfReviewTurnPrompt(params.Prompt):
-					statusPath := filepath.Join(wsPath(), ".sortie", "status")
+					statusPath := filepath.Join(wsPath(), ".agentdeck", "status")
 					_, statErr := os.Stat(statusPath)
 					statusExistedAtReviewTurn = statErr == nil
 					writeVerdictFile(t, wsPath(), domain.ReviewVerdict{Verdict: "pass", Summary: "looks good"})
@@ -7341,7 +7341,7 @@ func TestRunWorkerAttempt_InPhaseBlockedOnReviewTurn(t *testing.T) {
 		t.Errorf("ExitKind = %q, want %q", result.ExitKind, WorkerExitNormal)
 	}
 
-	statusPath := filepath.Join(result.WorkspacePath, ".sortie", "status")
+	statusPath := filepath.Join(result.WorkspacePath, ".agentdeck", "status")
 	if _, err := os.Stat(statusPath); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("os.Stat(%q) error = %v, want fs.ErrNotExist", statusPath, err)
 	}
@@ -7411,7 +7411,7 @@ func TestRunWorkerAttempt_InPhaseBlockedOnFixTurn(t *testing.T) {
 		t.Errorf("ExitKind = %q, want %q", result.ExitKind, WorkerExitNormal)
 	}
 
-	statusPath := filepath.Join(result.WorkspacePath, ".sortie", "status")
+	statusPath := filepath.Join(result.WorkspacePath, ".agentdeck", "status")
 	if _, err := os.Stat(statusPath); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("os.Stat(%q) error = %v, want fs.ErrNotExist", statusPath, err)
 	}
@@ -7477,7 +7477,7 @@ func TestRunWorkerAttempt_TurnBudgetInPhaseBlockedOnFixTurn_BecomesSoftStop(t *t
 		t.Errorf("ExitKind = %q, want %q", result.ExitKind, WorkerExitNormal)
 	}
 
-	statusPath := filepath.Join(result.WorkspacePath, ".sortie", "status")
+	statusPath := filepath.Join(result.WorkspacePath, ".agentdeck", "status")
 	if _, err := os.Stat(statusPath); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("os.Stat(%q) error = %v, want fs.ErrNotExist", statusPath, err)
 	}
@@ -7494,7 +7494,7 @@ func TestRunWorkerAttempt_CompletionSignalRecordsReviewMetadata(t *testing.T) {
 
 	cfg := defaultWorkerConfig(tmpDir)
 	cfg.Agent.MaxTurns = 10
-	cfg.Hooks.AfterRun = fmt.Sprintf(`echo -n "$SORTIE_SELF_REVIEW_STATUS" > %q`, statusOut)
+	cfg.Hooks.AfterRun = fmt.Sprintf(`echo -n "$AGENTDECK_SELF_REVIEW_STATUS" > %q`, statusOut)
 	cfg.SelfReview = config.SelfReviewConfig{
 		Enabled:               true,
 		MaxIterations:         1,
@@ -7540,7 +7540,7 @@ func TestRunWorkerAttempt_CompletionSignalRecordsReviewMetadata(t *testing.T) {
 		t.Fatalf("reading %q: %v", statusOut, err)
 	}
 	if got := string(data); got != "passed" {
-		t.Errorf("SORTIE_SELF_REVIEW_STATUS = %q, want %q", got, "passed")
+		t.Errorf("AGENTDECK_SELF_REVIEW_STATUS = %q, want %q", got, "passed")
 	}
 }
 
@@ -7553,7 +7553,7 @@ func TestRunWorkerAttempt_CompletionSignalPhaseRunsBeforeTeardown(t *testing.T) 
 	tmpDir := t.TempDir()
 	issue := workerTestIssue()
 	wsRoot := filepath.Join(tmpDir, issue.Identifier)
-	summaryPath := filepath.Join(wsRoot, ".sortie", "review_summary.md")
+	summaryPath := filepath.Join(wsRoot, ".agentdeck", "review_summary.md")
 	hookRanAfterSummary := filepath.Join(tmpDir, "hook_ran_after_summary")
 
 	cfg := defaultWorkerConfig(tmpDir)
@@ -7664,7 +7664,7 @@ func TestRunWorkerAttempt_TurnBudgetInPhaseNeedsHumanReview(t *testing.T) {
 		t.Errorf("FinalVerdict = %q, want %q (the in-phase signal must not have aborted the phase)", result.ReviewMetadata.FinalVerdict, "pass")
 	}
 
-	statusPath := filepath.Join(result.WorkspacePath, ".sortie", "status")
+	statusPath := filepath.Join(result.WorkspacePath, ".agentdeck", "status")
 	if _, err := os.Stat(statusPath); !os.IsNotExist(err) {
 		t.Errorf("status file still present after an in-phase needs-human-review on the turn-budget path, want removed: err=%v", err)
 	}
@@ -7728,7 +7728,7 @@ func TestRunWorkerAttempt_TurnBudgetInPhaseBlocked_BecomesSoftStop(t *testing.T)
 		t.Errorf("last iteration VerdictParseError = %q, want to name %q", last.VerdictParseError, "blocked")
 	}
 
-	statusPath := filepath.Join(result.WorkspacePath, ".sortie", "status")
+	statusPath := filepath.Join(result.WorkspacePath, ".agentdeck", "status")
 	if _, err := os.Stat(statusPath); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("os.Stat(%q) error = %v, want fs.ErrNotExist", statusPath, err)
 	}
@@ -7743,7 +7743,7 @@ func TestRunWorkerAttempt_AfterRunHookObservesConsumedBlockedStatus(t *testing.T
 	tmpDir := t.TempDir()
 	issue := workerTestIssue()
 	wsRoot := filepath.Join(tmpDir, issue.Identifier)
-	statusPath := filepath.Join(wsRoot, ".sortie", "status")
+	statusPath := filepath.Join(wsRoot, ".agentdeck", "status")
 	hookObservedAbsent := filepath.Join(tmpDir, "hook_observed_absent")
 
 	cfg := defaultWorkerConfig(tmpDir)
@@ -8774,7 +8774,7 @@ func TestRunWorkerAttempt_AdmissionParity(t *testing.T) {
 				RunWorkerAttempt(context.Background(), workerTestIssue(), nil, deps)
 				result := ec.waitResult(t)
 
-				statusPath := filepath.Join(result.WorkspacePath, ".sortie", "status")
+				statusPath := filepath.Join(result.WorkspacePath, ".agentdeck", "status")
 				if tc.wantAdmitted {
 					if result.ReviewMetadata == nil {
 						t.Fatal("ReviewMetadata = nil, want non-nil (the phase must have run)")
@@ -9167,7 +9167,7 @@ func TestRunWorkerAttempt_TurnBudgetInPhaseNoChangeNeeded(t *testing.T) {
 		t.Errorf("FinalVerdict = %q, want %q (the in-phase declaration must not have aborted the phase)", result.ReviewMetadata.FinalVerdict, "pass")
 	}
 
-	statusPath := filepath.Join(result.WorkspacePath, ".sortie", "status")
+	statusPath := filepath.Join(result.WorkspacePath, ".agentdeck", "status")
 	if _, err := os.Stat(statusPath); !os.IsNotExist(err) {
 		t.Errorf("status file still present after an in-phase no-change-needed declaration, want removed: err=%v", err)
 	}

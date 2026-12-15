@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
-const operatorHeader = "[INFO] PROJ-1: session.started\nSortie session started."
+const operatorHeader = "[INFO] PROJ-1: session.started\nAgentDeck session started."
 
 type receivedRequest struct {
 	method string

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // childEnv, when set to "1" in the test binary's own environment,
@@ -24,7 +24,7 @@ import (
 // internal/agent/procutil/pgid_test.go use, chosen because it needs no
 // external interpreter and so runs unchanged on every platform this
 // project builds for, including Windows.
-const childEnv = "SORTIE_TEST_JSONRPC_SUBPROCESS_CHILD"
+const childEnv = "AGENTDECK_TEST_JSONRPC_SUBPROCESS_CHILD"
 
 func TestMain(m *testing.M) {
 	if os.Getenv(childEnv) == "1" {

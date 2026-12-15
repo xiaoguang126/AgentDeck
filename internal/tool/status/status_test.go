@@ -87,8 +87,8 @@ func TestStatusTool_Name(t *testing.T) {
 	t.Parallel()
 
 	tool := New(stubReader(nil, errors.New("unused")))
-	if got := tool.Name(); got != "sortie_status" {
-		t.Errorf("Name() = %q, want %q", got, "sortie_status")
+	if got := tool.Name(); got != "agentdeck_status" {
+		t.Errorf("Name() = %q, want %q", got, "agentdeck_status")
 	}
 }
 
@@ -105,10 +105,10 @@ func TestStatusTool_Execute_CallsReaderWithStateFileName(t *testing.T) {
 	New(reader).Execute(context.Background(), json.RawMessage(`{}`)) //nolint:errcheck // only the reader call is under test
 
 	if gotName != "state.json" {
-		t.Errorf("readSortieFile name = %q, want %q", gotName, "state.json")
+		t.Errorf("readAgentDeckFile name = %q, want %q", gotName, "state.json")
 	}
 	if gotMaxBytes != maxStateFileBytes {
-		t.Errorf("readSortieFile maxBytes = %d, want %d", gotMaxBytes, maxStateFileBytes)
+		t.Errorf("readAgentDeckFile maxBytes = %d, want %d", gotMaxBytes, maxStateFileBytes)
 	}
 }
 

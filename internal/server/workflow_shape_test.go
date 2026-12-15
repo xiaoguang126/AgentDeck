@@ -14,12 +14,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/workflow"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/workflow"
 )
 
 const pathAbsent = "<absent>"
@@ -321,9 +321,9 @@ dispatch:
 
 func TestStateConfig_NoCredential(t *testing.T) {
 	const notifyURL = "https://hooks.example.com/SENTINEL-NOTIFY"
-	t.Setenv("SORTIE_TEST_NOTIFY_URL", notifyURL)
+	t.Setenv("AGENTDECK_TEST_NOTIFY_URL", notifyURL)
 	sentinels := regexp.MustCompile(`SENTINEL-[A-Z]+`).FindAllString(shapeSSHYAML+notifyURL, -1)
-	h := newShapeHarness(t, shapeSSHYAML+"notifications: [{kind: webhook, url: $SORTIE_TEST_NOTIFY_URL, events: [session.completed]}]\n")
+	h := newShapeHarness(t, shapeSSHYAML+"notifications: [{kind: webhook, url: $AGENTDECK_TEST_NOTIFY_URL, events: [session.completed]}]\n")
 
 	body, _ := h.state(t)
 

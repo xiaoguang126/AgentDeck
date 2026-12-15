@@ -17,20 +17,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 const (
 	// toolServerName is the declared MCP server's name, used both in the
 	// generated configuration and reported in its handshake.
-	toolServerName = "sortie-probe-tools"
+	toolServerName = "agentdeck-probe-tools"
 
-	probeToolName = "sortie_probe_tool"
+	probeToolName = "agentdeck_probe_tool"
 
 	// toolInductionTurnBound bounds one tool-server or
 	// permission-handling induction turn.
@@ -52,11 +52,11 @@ type mcpToolServerParams struct {
 // path.
 func writeToolServerMCPConfig(t *testing.T, dir, entry string) string {
 	t.Helper()
-	sortieDir := filepath.Join(dir, workspacekit.SortieDir)
-	if err := os.Mkdir(sortieDir, 0o750); err != nil && !os.IsExist(err) {
-		t.Fatalf("create %s: %v", sortieDir, err)
+	agentdeckDir := filepath.Join(dir, workspacekit.AgentDeckDir)
+	if err := os.Mkdir(agentdeckDir, 0o750); err != nil && !os.IsExist(err) {
+		t.Fatalf("create %s: %v", agentdeckDir, err)
 	}
-	path := filepath.Join(sortieDir, "mcp.json")
+	path := filepath.Join(agentdeckDir, "mcp.json")
 	content := fmt.Sprintf(`{"mcpServers":{%q:%s}}`, toolServerName, entry)
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatalf("write induction MCP configuration %s: %v", path, err)

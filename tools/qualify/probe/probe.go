@@ -1,6 +1,6 @@
 // Package probe drives the live qualification profile against any runtime
 // a [profile.RuntimeProfile] describes, gated behind
-// SORTIE_CLIENTPROTOCOL_QUALIFICATION_TEST. Every graded observation is
+// AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_TEST. Every graded observation is
 // delegated to tools/qualify/eval, so the live and offline paths share one
 // derivation. Use [Gated] to resolve coordinates and [Run] to drive one
 // collection.
@@ -15,19 +15,19 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // The qualification profile's coordinates: names are read and printed,
 // values never are.
 const (
-	qualificationGateEnv      = "SORTIE_CLIENTPROTOCOL_QUALIFICATION_TEST"
-	qualificationCommandEnv   = "SORTIE_CLIENTPROTOCOL_QUALIFICATION_COMMAND"
-	qualificationModelEnv     = "SORTIE_CLIENTPROTOCOL_QUALIFICATION_MODEL"
-	qualificationAuthNamesEnv = "SORTIE_CLIENTPROTOCOL_QUALIFICATION_AUTH_ENV_NAMES"
-	qualificationProfileEnv   = "SORTIE_CLIENTPROTOCOL_QUALIFICATION_PROFILE"
-	qualificationSkipReason   = "skipping Agent Client Protocol qualification: set SORTIE_CLIENTPROTOCOL_QUALIFICATION_TEST=1 to enable the live profile"
+	qualificationGateEnv      = "AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_TEST"
+	qualificationCommandEnv   = "AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_COMMAND"
+	qualificationModelEnv     = "AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_MODEL"
+	qualificationAuthNamesEnv = "AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_AUTH_ENV_NAMES"
+	qualificationProfileEnv   = "AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_PROFILE"
+	qualificationSkipReason   = "skipping Agent Client Protocol qualification: set AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_TEST=1 to enable the live profile"
 )
 
 // Coordinates is the resolved coordinate set a live profile launches with.
@@ -200,7 +200,7 @@ func ResolveCoordinates(env func(string) (string, bool)) (Coordinates, error) {
 }
 
 // Gated reports false and calls t.Skip naming the gate variable when
-// SORTIE_CLIENTPROTOCOL_QUALIFICATION_TEST is not "1". With the gate set,
+// AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_TEST is not "1". With the gate set,
 // it resolves coordinates, calling t.Fatalf on any invalid one and
 // skipping cleanly on an unsupplied authentication credential.
 func Gated(t *testing.T) (Coordinates, bool) {

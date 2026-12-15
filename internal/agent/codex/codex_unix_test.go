@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/launchtest"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/launchtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // scenarioCodexSSHStandIn names the Go fake runtime registered below
@@ -213,7 +213,7 @@ func TestStartSession_SSH_NoDDEndsAsPortExit(t *testing.T) {
 		SSHEnvNames:   []string{carriedName},
 	})
 
-	const ddMissingMessage = "sortie: dd is required on the remote host to receive environment variables"
+	const ddMissingMessage = "agentdeck: dd is required on the remote host to receive environment variables"
 
 	var agentErr *domain.AgentError
 	if !errors.As(err, &agentErr) {

@@ -1,5 +1,5 @@
 {
-  "name": "sortie-dashboard",
+  "name": "agentdeck-dashboard",
   "private": true,
   "type": "module",
   "scripts": {

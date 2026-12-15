@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func setTempRoot(t *testing.T, root string) {
@@ -41,19 +41,19 @@ func assertTempRootEmpty(t *testing.T, root string) {
 
 func assertKiroAgentDefinition(t *testing.T, dir string) {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(dir, "sortie_verify.json"))
+	data, err := os.ReadFile(filepath.Join(dir, "agentdeck_verify.json"))
 	if err != nil {
-		t.Fatalf("ReadFile(sortie_verify.json): %v", err)
+		t.Fatalf("ReadFile(agentdeck_verify.json): %v", err)
 	}
 	var agent map[string]json.RawMessage
 	if err := json.Unmarshal(data, &agent); err != nil {
-		t.Fatalf("sortie_verify.json = %q, want a JSON object: %v", data, err)
+		t.Fatalf("agentdeck_verify.json = %q, want a JSON object: %v", data, err)
 	}
 	if got := string(agent["tools"]); got != "[]" {
-		t.Errorf("sortie_verify.json tools = %q, want %q", got, "[]")
+		t.Errorf("agentdeck_verify.json tools = %q, want %q", got, "[]")
 	}
 	if _, ok := agent["model"]; ok {
-		t.Errorf("sortie_verify.json carries a model field, want none: the launch's own --model must stand")
+		t.Errorf("agentdeck_verify.json carries a model field, want none: the launch's own --model must stand")
 	}
 }
 
@@ -203,7 +203,7 @@ func TestVerificationAdditionsConformToTheRegistryContract(t *testing.T) {
 
 		refusals := map[string]agentcore.LaunchTarget{
 			"remote launch": {Command: "ssh", RemoteCommand: executable + " --acp", SSHHost: "worker"},
-			"unnamed":       {Command: "/opt/sortie-neutral/sortie-neutral-launch", Args: []string{"--acp"}},
+			"unnamed":       {Command: "/opt/agentdeck-neutral/agentdeck-neutral-launch", Args: []string{"--acp"}},
 		}
 		if kind == opencodeAgentName {
 			delete(refusals, "remote launch")
@@ -301,9 +301,9 @@ func TestVerificationSwitchesPerRuntime(t *testing.T) {
 		{name: "gemini points at a private system prompt file", kind: geminiAgentName,
 			wantPromptIn: "GEMINI_SYSTEM_MD="},
 		{name: "kiro selects a tool-less agent for a spaced --model", kind: kiroAgentName, args: []string{"acp", "--model", "x"},
-			wantArgs: []string{"--agent", "sortie_verify"}, wantAgentDirIn: "KIRO_AGENT_CONFIG_DIR="},
+			wantArgs: []string{"--agent", "agentdeck_verify"}, wantAgentDirIn: "KIRO_AGENT_CONFIG_DIR="},
 		{name: "kiro selects a tool-less agent for an attached --model", kind: kiroAgentName, args: []string{"acp", "--model=x"},
-			wantArgs: []string{"--agent", "sortie_verify"}, wantAgentDirIn: "KIRO_AGENT_CONFIG_DIR="},
+			wantArgs: []string{"--agent", "agentdeck_verify"}, wantAgentDirIn: "KIRO_AGENT_CONFIG_DIR="},
 	}
 
 	for _, tt := range tests {

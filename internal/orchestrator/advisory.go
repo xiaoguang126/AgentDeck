@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/sortie-ai/sortie/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/config"
 )
 
 // LogAdvisories writes one Warn record per entry of advisories, in

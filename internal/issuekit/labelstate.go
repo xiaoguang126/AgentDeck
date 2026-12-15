@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // LabelStates is one snapshot of the state vocabulary a label-modelled
@@ -86,7 +86,7 @@ func (s LabelStates) MissingActiveLabels(catalog []string) []string {
 }
 
 // checkedActive returns the active states the missing-label check covers:
-// Sortie writes the in-progress label itself, so a missing one surfaces as a
+// AgentDeck writes the in-progress label itself, so a missing one surfaces as a
 // transition error rather than a silent gap.
 func (s LabelStates) checkedActive() []string {
 	var checked []string

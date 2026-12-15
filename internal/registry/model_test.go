@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func TestModelSetting(t *testing.T) {
@@ -19,7 +19,7 @@ func TestModelSetting(t *testing.T) {
 	}{
 		{name: "nil map"},
 		{name: "null value", passthrough: map[string]any{registry.ModelKey: nil}},
-		{name: "string kept byte for byte", passthrough: map[string]any{registry.ModelKey: "  Provider/Sortie-Model.7\t"}, want: "  Provider/Sortie-Model.7\t"},
+		{name: "string kept byte for byte", passthrough: map[string]any{registry.ModelKey: "  Provider/AgentDeck-Model.7\t"}, want: "  Provider/AgentDeck-Model.7\t"},
 		{name: "integer", passthrough: map[string]any{registry.ModelKey: 7}, wantGot: "integer"},
 		{name: "map", passthrough: map[string]any{registry.ModelKey: map[string]any{"name": "m"}}, wantGot: "mapping"},
 	}

@@ -1,7 +1,7 @@
 ListenAddress 127.0.0.1
 HostKey /etc/ssh/ssh_host_ed25519_key
-AuthorizedKeysFile /etc/sortie-lab/authorized_keys
-AllowUsers sortie
+AuthorizedKeysFile /etc/agentdeck-lab/authorized_keys
+AllowUsers agentdeck
 PubkeyAuthentication yes
 PasswordAuthentication no
 KbdInteractiveAuthentication no

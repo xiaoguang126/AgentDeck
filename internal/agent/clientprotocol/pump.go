@@ -12,13 +12,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol/usagesource"
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/agent/toolrelay"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/usagesource"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/agent/toolrelay"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
 )
 
 // Operator-facing messages; none interpolates a body, a raw line, or a code

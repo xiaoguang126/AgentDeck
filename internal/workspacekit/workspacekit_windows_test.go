@@ -32,29 +32,29 @@ func TestVerifyDir_JunctionRefused(t *testing.T) {
 	}
 }
 
-func TestOpenSortieDir_JunctionAtWorkspacePathRefused(t *testing.T) {
+func TestOpenAgentDeckDir_JunctionAtWorkspacePathRefused(t *testing.T) {
 	t.Parallel()
 
 	target := t.TempDir()
 	link := filepath.Join(t.TempDir(), "workspace-junction")
 	mustJunction(t, target, link)
 
-	if _, err := OpenSortieDir(link, false); !errors.Is(err, ErrNotDirectory) {
-		t.Errorf("OpenSortieDir(junction workspace) = %v, want wrapping ErrNotDirectory", err)
+	if _, err := OpenAgentDeckDir(link, false); !errors.Is(err, ErrNotDirectory) {
+		t.Errorf("OpenAgentDeckDir(junction workspace) = %v, want wrapping ErrNotDirectory", err)
 	}
 }
 
-func TestOpenSortieDir_JunctionAtSortiePathRefused(t *testing.T) {
+func TestOpenAgentDeckDir_JunctionAtAgentDeckPathRefused(t *testing.T) {
 	t.Parallel()
 
 	ws := prepareWorkspace(t)
-	if err := os.Remove(filepath.Join(ws, SortieDir)); err != nil {
-		t.Fatalf("Remove(%s): %v", SortieDir, err)
+	if err := os.Remove(filepath.Join(ws, AgentDeckDir)); err != nil {
+		t.Fatalf("Remove(%s): %v", AgentDeckDir, err)
 	}
 	target := t.TempDir()
-	mustJunction(t, target, filepath.Join(ws, SortieDir))
+	mustJunction(t, target, filepath.Join(ws, AgentDeckDir))
 
-	if _, err := OpenSortieDir(ws, false); !errors.Is(err, ErrNotDirectory) {
-		t.Errorf("OpenSortieDir(junction .sortie) = %v, want wrapping ErrNotDirectory", err)
+	if _, err := OpenAgentDeckDir(ws, false); !errors.Is(err, ErrNotDirectory) {
+		t.Errorf("OpenAgentDeckDir(junction .agentdeck) = %v, want wrapping ErrNotDirectory", err)
 	}
 }

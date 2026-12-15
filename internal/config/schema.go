@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/maputil"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/maputil"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 // FieldType classifies the expected YAML type for a config field.
@@ -146,7 +146,7 @@ var knownFieldsRegistry = map[string]SectionSchema{
 
 // staticKnownExtensionKeys lists extension top-level keys defined by
 // the architecture spec. These are not core schema keys but are
-// recognized by Sortie's optional modules.
+// recognized by AgentDeck's optional modules.
 var staticKnownExtensionKeys = map[string]bool{
 	"server":      true,
 	"logging":     true,
@@ -498,7 +498,7 @@ func isShellNameByte(b byte, start bool) bool {
 
 // formatUnresolvedExtensionVarMessage returns the operator-facing
 // message for the unresolved_extension_var warning. The variable name
-// is rendered via the %q verb so a name such as SORTIE_GITHUB_TOKEN
+// is rendered via the %q verb so a name such as AGENTDECK_GITHUB_TOKEN
 // prints surrounded by double quotes. The message is byte-stable
 // across calls with the same input so operators can alert on it.
 func formatUnresolvedExtensionVarMessage(unsetNames []string) string {

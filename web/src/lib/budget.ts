@@ -117,7 +117,7 @@ export function hasRateSource(state: StateResponse | undefined): boolean {
   return state?.cost_unpriced_running !== undefined;
 }
 
-/** A figure Sortie does not know stays null, never zero. */
+/** A figure AgentDeck does not know stays null, never zero. */
 export function budgetOf(
   detail: IssueDetailResponse,
   state: StateResponse | undefined,

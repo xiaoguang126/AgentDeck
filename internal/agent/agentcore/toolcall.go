@@ -3,7 +3,7 @@ package agentcore
 import (
 	"encoding/json"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // ToolCall is one tool call as an adapter maps it. It carries only what the

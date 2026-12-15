@@ -42,7 +42,7 @@ jobs:
 
           # The announcement links to this release's entry in the docs changelog.
           version_re=$(printf '%s' "${VERSION}" | sed 's/\./\\./g')
-          until curl -fsS https://docs.sortie-ai.com/changelog/ | grep -qE "#${version_re}([^0-9A-Za-z.-]|$)"; do
+          until curl -fsS https://github.com/xiaoguang126/agentdeck/tree/main/docs/changelog/ | grep -qE "#${version_re}([^0-9A-Za-z.-]|$)"; do
             sleep 60
           done
 
@@ -50,10 +50,10 @@ jobs:
           jq -r -L scripts/lib 'include "release-note"; .body | release_note' release.json >note.md
 
           {
-            printf '## Sortie %s is out\n\n' "${VERSION}"
+            printf '## AgentDeck %s is out\n\n' "${VERSION}"
             cat note.md
-            printf '\n**Full list of changes:** <https://docs.sortie-ai.com/changelog/#%s>\n' "${VERSION}"
-            printf '**Install instructions:** <https://docs.sortie-ai.com/getting-started/installation/>\n'
+            printf '\n**Full list of changes:** <https://github.com/xiaoguang126/agentdeck/tree/main/docs/changelog/#%s>\n' "${VERSION}"
+            printf '**Install instructions:** <https://github.com/xiaoguang126/agentdeck/tree/main/docs/getting-started/installation/>\n'
           } >message.md
 
           scripts/discord-notify.sh <message.md

@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // labelReviewSCMFake is a controllable domain.SCMAdapter for label-review
@@ -219,7 +219,7 @@ func stateWithLabelReviewPending(t *testing.T, issueID string, prNumber int) *St
 func defaultLabelReviewConfig() LabelReviewReactionConfig {
 	return LabelReviewReactionConfig{
 		Provider:       "github",
-		ReviewLabel:    "sortie:review",
+		ReviewLabel:    "agentdeck:review",
 		PollIntervalMS: 60000,
 	}
 }
@@ -294,7 +294,7 @@ func TestReconcileLabelReviewCommands_Dispatch(t *testing.T) {
 	state.PendingReactions[rkey].RuleSettingsApplied = true
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 	}
 	store := newLabelReviewFingerprintStore()
@@ -400,7 +400,7 @@ func TestReconcileLabelReviewCommands_ContinuesAfterAgeRemoval(t *testing.T) {
 
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 	}
 	store := newLabelReviewFingerprintStore()
@@ -432,8 +432,8 @@ func TestReconcileLabelReviewCommands_LabelAbsentAtDetection(t *testing.T) {
 	state := stateWithLabelReviewPending(t, issueID, 10)
 	rkey := ReactionKey(issueID, ReactionKindLabelReview)
 	events := []domain.LabelEvent{
-		labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-2*time.Minute)),
-		labelEvent("2", "sortie:review", "alice", false, labelReviewBaseTime.Add(-1*time.Minute)),
+		labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-2*time.Minute)),
+		labelEvent("2", "agentdeck:review", "alice", false, labelReviewBaseTime.Add(-1*time.Minute)),
 	}
 	scm := &labelReviewSCMFake{events: events}
 	store := newLabelReviewFingerprintStore()
@@ -467,9 +467,9 @@ func TestReconcileLabelReviewCommands_BurstCollapse(t *testing.T) {
 	state := stateWithLabelReviewPending(t, issueID, 10)
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-3*time.Minute)),
-			labelEvent("2", "sortie:review", "bob", true, labelReviewBaseTime.Add(-2*time.Minute)),
-			labelEvent("3", "sortie:review", "carol", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-3*time.Minute)),
+			labelEvent("2", "agentdeck:review", "bob", true, labelReviewBaseTime.Add(-2*time.Minute)),
+			labelEvent("3", "agentdeck:review", "carol", true, labelReviewBaseTime.Add(-1*time.Minute)),
 			// A foreign label newer than every match: it advances the
 			// examined-events window but must not become the dispatch actor.
 			labelEvent("4", "bug", "dave", true, labelReviewBaseTime.Add(-30*time.Second)),
@@ -509,7 +509,7 @@ func TestReconcileLabelReviewCommands_DepthOneWhileRunning(t *testing.T) {
 
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 	}
 	store := newLabelReviewFingerprintStore()
@@ -544,7 +544,7 @@ func TestReconcileLabelReviewCommands_DepthOneWhileQueued(t *testing.T) {
 
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 	}
 	store := newLabelReviewFingerprintStore()
@@ -573,7 +573,7 @@ func TestReconcileLabelReviewCommands_RepeatAfterCompletion(t *testing.T) {
 	rkey := ReactionKey(issueID, ReactionKindLabelReview)
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-2*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-2*time.Minute)),
 		},
 	}
 	store := newLabelReviewFingerprintStore()
@@ -598,7 +598,7 @@ func TestReconcileLabelReviewCommands_RepeatAfterCompletion(t *testing.T) {
 	pending := state.PendingReactions[rkey]
 	pending.PendingRetryAt = time.Time{}
 	state.PendingReactions[rkey] = pending
-	scm.events = append(scm.events, labelEvent("2", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)))
+	scm.events = append(scm.events, labelEvent("2", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)))
 
 	reconcileLabelReviewCommands(state, params, discardLogger(), context.Background(), &domain.NoopMetrics{})
 
@@ -619,7 +619,7 @@ func TestReconcileLabelReviewCommands_AtMostOnceAcrossRestart(t *testing.T) {
 	t.Parallel()
 
 	const issueID = "LR-RESTART"
-	event := labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute))
+	event := labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute))
 	store := newLabelReviewFingerprintStore()
 
 	state1 := stateWithLabelReviewPending(t, issueID, 10)
@@ -663,7 +663,7 @@ func TestReconcileLabelReviewCommands_AcknowledgmentBestEffort(t *testing.T) {
 	state := stateWithLabelReviewPending(t, issueID, 10)
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 		removeErr: errors.New("insufficient scope"),
 	}
@@ -678,8 +678,8 @@ func TestReconcileLabelReviewCommands_AcknowledgmentBestEffort(t *testing.T) {
 	if scm.removeCalls != 1 {
 		t.Fatalf("RemoveLabel calls = %d, want 1", scm.removeCalls)
 	}
-	if scm.removedLabel[0] != "sortie:review" {
-		t.Errorf("RemoveLabel label = %q, want %q", scm.removedLabel[0], "sortie:review")
+	if scm.removedLabel[0] != "agentdeck:review" {
+		t.Errorf("RemoveLabel label = %q, want %q", scm.removedLabel[0], "agentdeck:review")
 	}
 	if !strings.Contains(buf.String(), "label-review label removal failed") {
 		t.Errorf("log output = %q, want to contain the label-removal-failure warning", buf.String())
@@ -704,7 +704,7 @@ func TestReconcileLabelReviewCommands_SelfAuthoredEventsExcluded(t *testing.T) {
 	state := stateWithLabelReviewPending(t, issueID, 10)
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "sortie-bot", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "agentdeck-bot", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 	}
 	store := newLabelReviewFingerprintStore()
@@ -720,8 +720,8 @@ func TestReconcileLabelReviewCommands_SelfAuthoredEventsExcluded(t *testing.T) {
 	if !ok {
 		t.Fatalf("label_review context type = %T, want map[string]any", retry.ContinuationContext["label_review"])
 	}
-	if lrMap["actor"] != "sortie-bot" {
-		t.Errorf("label_review[actor] = %v, want %q", lrMap["actor"], "sortie-bot")
+	if lrMap["actor"] != "agentdeck-bot" {
+		t.Errorf("label_review[actor] = %v, want %q", lrMap["actor"], "agentdeck-bot")
 	}
 }
 
@@ -810,7 +810,7 @@ func TestReconcileLabelReviewCommands_NoTTLDrop(t *testing.T) {
 
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 	}
 	store := newLabelReviewFingerprintStore()
@@ -854,7 +854,7 @@ func TestReconcileLabelReviewCommands_CrossKindIsolation(t *testing.T) {
 
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 	}
 	params := labelReviewParams(store, scm)
@@ -898,7 +898,7 @@ func TestReconcileLabelReviewCommands_DispatchLogsActorAndPRNumber(t *testing.T)
 	state := stateWithLabelReviewPending(t, issueID, 77)
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 	}
 	store := newLabelReviewFingerprintStore()
@@ -928,7 +928,7 @@ func TestReconcileLabelReviewCommands_JournalSubstrateNotSnapshot(t *testing.T) 
 	state := stateWithLabelReviewPending(t, issueID, 10)
 	scm := &labelReviewSCMPanicOnOthers{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 	}
 	store := newLabelReviewFingerprintStore()
@@ -1007,7 +1007,7 @@ func TestReconcileLabelCommands_DispatchesOnceOtherKindSessionEnds(t *testing.T)
 		{
 			name:   "label_review",
 			kind:   ReactionKindLabelReview,
-			label:  "sortie:review",
+			label:  "agentdeck:review",
 			state:  func(t *testing.T) *State { return stateWithLabelReviewPending(t, issueID, 10) },
 			params: labelReviewParams,
 			reconcile: func(s *State, p ReconcileParams) {
@@ -1017,7 +1017,7 @@ func TestReconcileLabelCommands_DispatchesOnceOtherKindSessionEnds(t *testing.T)
 		{
 			name:   "label_fix",
 			kind:   ReactionKindLabelFix,
-			label:  "sortie:fix",
+			label:  "agentdeck:fix",
 			state:  func(t *testing.T) *State { return stateWithLabelFixPending(t, issueID, 10, "feature/lbl-defer") },
 			params: labelFixParams,
 			reconcile: func(s *State, p ReconcileParams) {
@@ -1129,7 +1129,7 @@ func TestReconcileLabelReviewCommands_ForeignIncumbentDefers(t *testing.T) {
 
 	scm := &labelReviewSCMFake{
 		events: []domain.LabelEvent{
-			labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
+			labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute)),
 		},
 	}
 	store := newLabelReviewFingerprintStore()
@@ -1180,7 +1180,7 @@ func TestReconcileLabelReviewCommands_SameKindCollapseAdvancesMarkAndReenqueues(
 		ReactionKind: ReactionKindLabelReview,
 	}
 
-	event := labelEvent("1", "sortie:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute))
+	event := labelEvent("1", "agentdeck:review", "alice", true, labelReviewBaseTime.Add(-1*time.Minute))
 	scm := &labelReviewSCMFake{events: []domain.LabelEvent{event}}
 	store := newLabelReviewFingerprintStore()
 	params := labelReviewParams(store, scm)

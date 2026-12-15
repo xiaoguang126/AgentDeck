@@ -19,11 +19,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // Declaration is one runtime's usage declaration on the generic protocol kind,
@@ -219,7 +219,7 @@ type PullRuntime interface {
 	// code wraps ErrMethodNotFound.
 	Request(ctx context.Context, method string, params any) (json.RawMessage, error)
 
-	// LaunchEnv returns a variable as the runtime receives it from Sortie.
+	// LaunchEnv returns a variable as the runtime receives it from AgentDeck.
 	LaunchEnv(name string) (string, bool)
 
 	// ReadHomeFile reads the file path names under the runtime's home, which
@@ -243,7 +243,7 @@ type PullRuntime interface {
 	MatchHomeFiles(ctx context.Context, pattern agentcore.RuntimePath) ([]agentcore.RuntimePath, error)
 
 	// RemoteHost reports whether the runtime runs on another host, reached
-	// over SSH, rather than on Sortie's own.
+	// over SSH, rather than on AgentDeck's own.
 	RemoteHost() bool
 
 	// CommandWords returns the words of the configured agent command, never the
@@ -323,7 +323,7 @@ type VerificationAddition interface {
 	//
 	// An addition whose switches are only Merges MAY claim a remote launch. One
 	// with a file, an argument or a plain Env entry refuses it, because a file
-	// Sortie writes exists only on the launching host.
+	// AgentDeck writes exists only on the launching host.
 	Claim(target agentcore.LaunchTarget) (VerificationSwitches, bool)
 
 	// Context reports which agent context components the verification request

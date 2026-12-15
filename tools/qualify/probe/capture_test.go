@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/tools/qualify/eval"
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/evidencetest"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/eval"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidencetest"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 const stalenessProfilesDir = "../profiles"

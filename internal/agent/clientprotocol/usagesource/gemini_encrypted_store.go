@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/crypto/scrypt"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 )
 
 // The runtime derives its file key with Node's crypto.scryptSync, whose
@@ -33,7 +33,7 @@ const (
 var errGeminiEncryptedStore = errors.New("decode gemini encrypted sign-in file")
 
 // geminiHostSalt is the runtime's key salt, built from the runtime host's own
-// host and user names, which differ from Sortie's for a remote session.
+// host and user names, which differ from AgentDeck's for a remote session.
 func geminiHostSalt(ctx context.Context, rt PullRuntime) (string, error) {
 	host, name, err := geminiHostNames(ctx, rt)
 	if err != nil {

@@ -14,14 +14,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 func writeConfig(t *testing.T, content string) string {
 	t.Helper()
 
-	dir := filepath.Join(t.TempDir(), workspacekit.SortieDir)
+	dir := filepath.Join(t.TempDir(), workspacekit.AgentDeckDir)
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		t.Fatalf("MkdirAll(%q): %v", dir, err)
 	}
@@ -49,7 +49,7 @@ func mustParseError(t *testing.T, path string) *Error {
 func TestParse_StdioEntry(t *testing.T) {
 	t.Parallel()
 
-	path := writeConfig(t, `{"mcpServers":{"sortie-tools":{"type":"stdio","command":"/usr/local/bin/sortie","args":["mcp-server"],"env":{"SORTIE_ISSUE_ID":"abc-123"}}}}`)
+	path := writeConfig(t, `{"mcpServers":{"agentdeck-tools":{"type":"stdio","command":"/usr/local/bin/agentdeck","args":["mcp-server"],"env":{"AGENTDECK_ISSUE_ID":"abc-123"}}}}`)
 
 	servers, err := Parse(path)
 	if err != nil {
@@ -60,20 +60,20 @@ func TestParse_StdioEntry(t *testing.T) {
 	}
 
 	got := servers[0]
-	if got.Name != "sortie-tools" {
-		t.Errorf("Server.Name = %q, want %q", got.Name, "sortie-tools")
+	if got.Name != "agentdeck-tools" {
+		t.Errorf("Server.Name = %q, want %q", got.Name, "agentdeck-tools")
 	}
 	if got.Transport != TransportStdio {
 		t.Errorf("Server.Transport = %q, want %q", got.Transport, TransportStdio)
 	}
-	if got.Command != "/usr/local/bin/sortie" {
-		t.Errorf("Server.Command = %q, want %q", got.Command, "/usr/local/bin/sortie")
+	if got.Command != "/usr/local/bin/agentdeck" {
+		t.Errorf("Server.Command = %q, want %q", got.Command, "/usr/local/bin/agentdeck")
 	}
 	if len(got.Args) != 1 || got.Args[0] != "mcp-server" {
 		t.Errorf("Server.Args = %v, want [mcp-server]", got.Args)
 	}
-	if got.Env["SORTIE_ISSUE_ID"] != "abc-123" {
-		t.Errorf("Server.Env[%q] = %q, want %q", "SORTIE_ISSUE_ID", got.Env["SORTIE_ISSUE_ID"], "abc-123")
+	if got.Env["AGENTDECK_ISSUE_ID"] != "abc-123" {
+		t.Errorf("Server.Env[%q] = %q, want %q", "AGENTDECK_ISSUE_ID", got.Env["AGENTDECK_ISSUE_ID"], "abc-123")
 	}
 	if got.Enabled != nil {
 		t.Errorf("Server.Enabled = %v, want nil", *got.Enabled)
@@ -213,7 +213,7 @@ func TestParse_EntryNotExpressible(t *testing.T) {
 func TestParse_EnabledFalseRoundTrips(t *testing.T) {
 	t.Parallel()
 
-	path := writeConfig(t, `{"mcpServers":{"sortie-tools":{"command":"/bin/echo","enabled":false}}}`)
+	path := writeConfig(t, `{"mcpServers":{"agentdeck-tools":{"command":"/bin/echo","enabled":false}}}`)
 
 	servers, err := Parse(path)
 	if err != nil {
@@ -256,7 +256,7 @@ func TestParse_UnreadablePath(t *testing.T) {
 		path string
 	}{
 		{"empty path", ""},
-		{"missing file", filepath.Join(t.TempDir(), workspacekit.SortieDir, "does-not-exist.json")},
+		{"missing file", filepath.Join(t.TempDir(), workspacekit.AgentDeckDir, "does-not-exist.json")},
 	}
 
 	for _, tt := range tests {
@@ -271,7 +271,7 @@ func TestParse_UnreadablePath(t *testing.T) {
 	}
 }
 
-func TestParse_PathOutsideSortieDirIsRejected(t *testing.T) {
+func TestParse_PathOutsideAgentDeckDirIsRejected(t *testing.T) {
 	t.Parallel()
 
 	dir := t.TempDir()
@@ -290,10 +290,10 @@ func TestParse_LinkedWorkspaceDirYieldsErrLink(t *testing.T) {
 	t.Parallel()
 
 	target := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(target, workspacekit.SortieDir), 0o750); err != nil {
+	if err := os.MkdirAll(filepath.Join(target, workspacekit.AgentDeckDir), 0o750); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
-	mcpPath := filepath.Join(target, workspacekit.SortieDir, "mcp.json")
+	mcpPath := filepath.Join(target, workspacekit.AgentDeckDir, "mcp.json")
 	if err := os.WriteFile(mcpPath, []byte(`{"mcpServers":{}}`), 0o600); err != nil {
 		t.Fatalf("WriteFile: %v", err)
 	}
@@ -306,7 +306,7 @@ func TestParse_LinkedWorkspaceDirYieldsErrLink(t *testing.T) {
 		t.Fatalf("Symlink: %v", err)
 	}
 
-	path := filepath.Join(link, workspacekit.SortieDir, "mcp.json")
+	path := filepath.Join(link, workspacekit.AgentDeckDir, "mcp.json")
 	parseErr := mustParseError(t, path)
 	if parseErr.Kind != ErrorUnreadable {
 		t.Errorf("Error.Kind = %q, want %q", parseErr.Kind, ErrorUnreadable)
@@ -365,10 +365,10 @@ func TestConfig_Render_DialectForms(t *testing.T) {
 	t.Parallel()
 
 	const (
-		jsonHTTPTools = `"sortie-tools":{"type":"http","url":"http://127.0.0.1:1/mcp","headers":{"Authorization":"Bearer ${SORTIE_TOOL_SERVER_BEARER}"}}`
-		jsonExt       = `"ext":{"type":"http","url":"https://x/mcp","headers":{"B":"${SORTIE_MCP_HEADER_1}"}}`
-		tomlTools     = `mcp_servers.sortie-tools={url="http://127.0.0.1:1/mcp", bearer_token_env_var="SORTIE_TOOL_SERVER_BEARER", default_tools_approval_mode="approve"}`
-		tomlExt       = `mcp_servers.ext={url="https://x/mcp", env_http_headers={"B"="SORTIE_MCP_HEADER_1"}, default_tools_approval_mode="approve"}`
+		jsonHTTPTools = `"agentdeck-tools":{"type":"http","url":"http://127.0.0.1:1/mcp","headers":{"Authorization":"Bearer ${AGENTDECK_TOOL_SERVER_BEARER}"}}`
+		jsonExt       = `"ext":{"type":"http","url":"https://x/mcp","headers":{"B":"${AGENTDECK_MCP_HEADER_1}"}}`
+		tomlTools     = `mcp_servers.agentdeck-tools={url="http://127.0.0.1:1/mcp", bearer_token_env_var="AGENTDECK_TOOL_SERVER_BEARER", default_tools_approval_mode="approve"}`
+		tomlExt       = `mcp_servers.ext={url="https://x/mcp", env_http_headers={"B"="AGENTDECK_MCP_HEADER_1"}, default_tools_approval_mode="approve"}`
 	)
 
 	tests := []struct {
@@ -386,7 +386,7 @@ func TestConfig_Render_DialectForms(t *testing.T) {
 		},
 		{
 			name: "always-load json marks the HTTP tool server", dialect: registry.MCPDialectMCPServersJSONAlwaysLoad, config: extHTTPConfig, toolServer: toolEndpoint,
-			wantDoc: `{"mcpServers":{"sortie-tools":{"alwaysLoad":true,"type":"http","url":"http://127.0.0.1:1/mcp","headers":{"Authorization":"Bearer ${SORTIE_TOOL_SERVER_BEARER}"}},` + jsonExt + `}}`,
+			wantDoc: `{"mcpServers":{"agentdeck-tools":{"alwaysLoad":true,"type":"http","url":"http://127.0.0.1:1/mcp","headers":{"Authorization":"Bearer ${AGENTDECK_TOOL_SERVER_BEARER}"}},` + jsonExt + `}}`,
 		},
 		{
 			name: "toml with tool server", dialect: registry.MCPDialectMCPServersTOML, config: extHTTPConfig, toolServer: toolEndpoint,
@@ -395,7 +395,7 @@ func TestConfig_Render_DialectForms(t *testing.T) {
 		{
 			name: "acp with tool server", dialect: registry.MCPDialectACPSession, config: extHTTPConfig, toolServer: toolEndpoint,
 			wantEntries: []string{
-				`{"type":"http","name":"sortie-tools","url":"http://127.0.0.1:1/mcp","headers":[{"name":"Authorization","value":"Bearer ` + seededBearer + `"}]}`,
+				`{"type":"http","name":"agentdeck-tools","url":"http://127.0.0.1:1/mcp","headers":[{"name":"Authorization","value":"Bearer ` + seededBearer + `"}]}`,
 				`{"type":"http","name":"ext","url":"https://x/mcp","headers":[{"name":"B","value":"` + seededHeader + `"}]}`,
 			},
 		},
@@ -458,7 +458,7 @@ func TestConfig_Render_TOMLEnvValuesStayOffArgsUnlessCollided(t *testing.T) {
 	t.Parallel()
 
 	cfg := mustLoad(t, `{"mcpServers":{
-"sortie-tools":{"command":"/bin/sortie","env":{"CLASH":"seeded-env-a","OPS":"`+seededEnv+`","HELD":"held-value"}},
+"agentdeck-tools":{"command":"/bin/agentdeck","env":{"CLASH":"seeded-env-a","OPS":"`+seededEnv+`","HELD":"held-value"}},
 "ops":{"command":"/bin/ops","env":{"CLASH":"seeded-env-b"}}}}`)
 	var logs bytes.Buffer
 

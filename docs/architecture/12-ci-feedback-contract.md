@@ -52,9 +52,9 @@ Each `CheckRun` contains:
 
 `log_excerpt` handling:
 
-- The excerpt is the output of the failing step of the first failing check, or the end of that check's job log when the step cannot be located. A log-derived excerpt opens with one Sortie note line saying which: the failing step's name, the same with a remark that other steps ran at the same time and their output is interleaved, the failing step could not be located and these are the last lines of the job log, or the failing step could not be located and the log was not read to its end. A provider whose failure text is not a log, such as Gitea, adds no note.
-- CI logs may contain secrets accidentally printed by build scripts. Adapters MUST bound the excerpt to the configured `max_log_lines` log lines, which with the Sortie lines makes at most `max_log_lines` plus three lines, and SHOULD strip ANSI escape sequences. The shared mechanism strips escape sequences and control characters from every line, cuts a line at 4096 bytes, and reads at most 16 MiB of log.
-- When the failing step is longer than the budget, the excerpt keeps the opening lines that show the command the step ran (at most one fifth of `max_log_lines`) and the step's last lines, and replaces each cut span with an omission line of the form `[sortie] N lines omitted.`. The step's output ends at the line where it reaches the runner's error, so output of later steps that shares its last second is left out.
+- The excerpt is the output of the failing step of the first failing check, or the end of that check's job log when the step cannot be located. A log-derived excerpt opens with one AgentDeck note line saying which: the failing step's name, the same with a remark that other steps ran at the same time and their output is interleaved, the failing step could not be located and these are the last lines of the job log, or the failing step could not be located and the log was not read to its end. A provider whose failure text is not a log, such as Gitea, adds no note.
+- CI logs may contain secrets accidentally printed by build scripts. Adapters MUST bound the excerpt to the configured `max_log_lines` log lines, which with the AgentDeck lines makes at most `max_log_lines` plus three lines, and SHOULD strip ANSI escape sequences. The shared mechanism strips escape sequences and control characters from every line, cuts a line at 4096 bytes, and reads at most 16 MiB of log.
+- When the failing step is longer than the budget, the excerpt keeps the opening lines that show the command the step ran (at most one fifth of `max_log_lines`) and the step's last lines, and replaces each cut span with an omission line of the form `[agentdeck] N lines omitted.`. The step's output ends at the line where it reaches the runner's error, so output of later steps that shares its last second is left out.
 - Consumers MUST NOT persist log excerpts to the database or expose them via unauthenticated API endpoints.
 - The orchestrator omits the log section from the continuation prompt when `log_excerpt` is empty.
 
@@ -85,7 +85,7 @@ Orchestrator behavior on CI errors:
 
 - Log a warning with the ref and error category.
 - Re-enqueue the pending CI check entry for the next reconciliation tick.
-- Increment `sortie_ci_status_checks_total{result="error"}`.
+- Increment `agentdeck_ci_status_checks_total{result="error"}`.
 
 ### 11A.4 Reconcile loop integration
 
@@ -141,7 +141,7 @@ In either case:
 Every escalation emits the `escalation.ci_failure` event (Section 10.4.7) under every posture, in a detached goroutine with a 30-second timeout. The event body is a plain-text message listing the ref, the number of CI fixes dispatched, and the names, conclusions, and details URLs of exactly the checks the verdict counted as failing. The reaction layer applies the same shared classification rather than restating the conclusion set; it MUST NOT import an adapter package. The posture decides whether a label is applied and which destination receives the event without further configuration:
 
 - `escalation: label` (default): add `escalation_label` (default `needs-human`) to the tracker issue via `TrackerAdapter.AddLabel`. The label call runs in its own detached goroutine with a 30-second timeout. The event reaches only destinations that subscribe to `escalation.ci_failure`, so the issue receives no comment unless a `tracker_comment` entry lists it.
-- `escalation: comment` (deprecated): apply no label; the `tracker_comment` destination receives the event through a subscription Sortie synthesizes from this value. The comment keeps posting and a deprecation advisory names the replacement: `escalation: none` plus `escalation.ci_failure` in the events of a `tracker_comment` entry (Section 5.3.10).
+- `escalation: comment` (deprecated): apply no label; the `tracker_comment` destination receives the event through a subscription AgentDeck synthesizes from this value. The comment keeps posting and a deprecation advisory names the replacement: `escalation: none` plus `escalation.ci_failure` in the events of a `tracker_comment` entry (Section 5.3.10).
 - `escalation: none`: apply no label; the event reaches only destinations subscribed to it.
 
 Escalation is a soft stop that stands until a fact ends it, not a terminal action. When no escalation stands on the entry, the escalation records on it the time of the pass, its trigger (`budget_exhausted` or `triage`), and its subject, the pull request head, and stores that record with the counter and the pull request identity. The time is set once, whatever the outcome of the tracker write, and a recheck of a head that stays red never moves it. The configured action applies once per head: when an escalation of a head ends and a later escalation of the same head begins, the entry records a new time and trigger and applies no action. After escalation:
@@ -159,11 +159,11 @@ The escalation ends on any of these facts, and on no other:
 - A new head, through the epoch transition (Section 11A.9), which clears the escalation with the per-head state.
 - For a budget escalation, a reload that raises `reactions.ci_failure.max_retries` above the fixes dispatched, at the next failing verdict.
 - A merge, a close, or a missing pull request, and a tracker issue in a terminal state. Each ends the watch, so the pass drops the entry and its counter.
-- A person moving the issue out of `tracker.handoff_state`, or releasing its park so Sortie runs the issue again, while Sortie does not drive it (Section 8.5 Part B). That reading drops the entry and its counter, so the next run starts the reaction with a fresh budget. The counter stays after an escalation because it guards against Sortie's own next fix on the same work, and kept past a person's answer it would escalate the next run's first failure with no fix.
+- A person moving the issue out of `tracker.handoff_state`, or releasing its park so AgentDeck runs the issue again, while AgentDeck does not drive it (Section 8.5 Part B). That reading drops the entry and its counter, so the next run starts the reaction with a fresh budget. The counter stays after an escalation because it guards against AgentDeck's own next fix on the same work, and kept past a person's answer it would escalate the next run's first failure with no fix.
 
-A restart restores a standing escalation with its time, trigger, subject, and counter (Section 14.3), so Sortie does not spend a second fix budget and escalate again.
+A restart restores a standing escalation with its time, trigger, subject, and counter (Section 14.3), so AgentDeck does not spend a second fix budget and escalate again.
 
-Escalation failures are logged and counted (`sortie_ci_escalations_total{action="error"}`) but do not block claim release. Under `comment` and `none`, the counter records `comment` when the `tracker_comment` destination accepted the event, `error` when it failed, and `none` when it was not a destination of the event.
+Escalation failures are logged and counted (`agentdeck_ci_escalations_total{action="error"}`) but do not block claim release. Under `comment` and `none`, the counter records `comment` when the `tracker_comment` destination accepted the event, `error` when it failed, and `none` when it was not a destination of the event.
 
 ### 11A.8 Adapter registration
 

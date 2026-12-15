@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 var fullCaps = storage.RunHistoryCapabilities{
@@ -569,9 +569,9 @@ func TestDegradedSchemaWarning(t *testing.T) {
 			name: "nothing recorded names every group once",
 			caps: storage.RunHistoryCapabilities{},
 			want: []string{
-				"before sortie recorded turns, self-review results, dispatch-rule routing, tokens and cost",
+				"before agentdeck recorded turns, self-review results, dispatch-rule routing, tokens and cost",
 				"stage chains, what started each run, the first run after each stage hop, which runs required action",
-				"Run sortie once with this workflow to add them.",
+				"Run agentdeck once with this workflow to add them.",
 			},
 			absent: []string{"does carry", "falls back"},
 		},
@@ -579,7 +579,7 @@ func TestDegradedSchemaWarning(t *testing.T) {
 			name: "partly migrated discloses the figures it drops anyway",
 			caps: storage.RunHistoryCapabilities{HasTurnsCompleted: true, HasReviewMetadata: true},
 			want: []string{
-				"before sortie recorded dispatch-rule routing, tokens and cost",
+				"before agentdeck recorded dispatch-rule routing, tokens and cost",
 				"also leaves out turns, self-review results, which this database does carry",
 			},
 		},
@@ -589,7 +589,7 @@ func TestDegradedSchemaWarning(t *testing.T) {
 				HasTurnsCompleted: true, HasReviewMetadata: true, HasRuleRouting: true,
 			},
 			want: []string{
-				"before sortie recorded tokens and cost",
+				"before agentdeck recorded tokens and cost",
 				"also leaves out turns, self-review results, dispatch-rule routing, which this database does carry",
 			},
 		},
@@ -599,7 +599,7 @@ func TestDegradedSchemaWarning(t *testing.T) {
 				HasTurnsCompleted: true, HasReviewMetadata: true, HasRuleRouting: true, HasTokens: true,
 			},
 			want: []string{
-				"before sortie recorded which runs the coding agent could measure",
+				"before agentdeck recorded which runs the coding agent could measure",
 				"also leaves out turns, self-review results, dispatch-rule routing, tokens and cost, which this database does carry",
 			},
 			absent: []string{"tokens_measured", "run_history"},
@@ -607,13 +607,13 @@ func TestDegradedSchemaWarning(t *testing.T) {
 		{
 			name: "configured model group is listed as unrecorded when absent",
 			caps: storage.RunHistoryCapabilities{},
-			want: []string{"before sortie recorded", "the model each run was configured with"},
+			want: []string{"before agentdeck recorded", "the model each run was configured with"},
 		},
 		{
 			name:   "configured model group is listed among the carried ones when present",
 			caps:   storage.RunHistoryCapabilities{HasTurnsCompleted: true, HasConfiguredSettings: true},
 			want:   []string{"the model each run was configured with, which this database does carry"},
-			absent: []string{"before sortie recorded turns"},
+			absent: []string{"before agentdeck recorded turns"},
 		},
 	}
 
@@ -1476,10 +1476,10 @@ func TestStatsByChain(t *testing.T) {
 func TestAggregatorReport_WarningsComposition(t *testing.T) {
 	t.Parallel()
 
-	const funnelMissing = "this database was written before sortie recorded which runs required action, so the report leaves out the funnel of each stage chain, cost, and the breakdown by skill. Run sortie once with this workflow to add them."
-	const funnelMissingWithoutChains = "this database was written before sortie recorded which runs required action, so the report leaves out cost and the breakdown by skill. Run sortie once with this workflow to add them."
-	const everyLaterTierMissing = "this database was written before sortie recorded the model of each run, stage chains, what started each run, the first run after each stage hop, and the skill calls of each run, so the report leaves out the breakdown by model, the breakdown by stage chain, the breakdown by retry trigger, the breakdown by run origin, cost, and the breakdown by skill. Run sortie once with this workflow to add them."
-	const skillsMissing = "this database was written before sortie recorded the skill calls of each run, so the report leaves out the breakdown by skill. Run sortie once with this workflow to add it."
+	const funnelMissing = "this database was written before agentdeck recorded which runs required action, so the report leaves out the funnel of each stage chain, cost, and the breakdown by skill. Run agentdeck once with this workflow to add them."
+	const funnelMissingWithoutChains = "this database was written before agentdeck recorded which runs required action, so the report leaves out cost and the breakdown by skill. Run agentdeck once with this workflow to add them."
+	const everyLaterTierMissing = "this database was written before agentdeck recorded the model of each run, stage chains, what started each run, the first run after each stage hop, and the skill calls of each run, so the report leaves out the breakdown by model, the breakdown by stage chain, the breakdown by retry trigger, the breakdown by run origin, cost, and the breakdown by skill. Run agentdeck once with this workflow to add them."
+	const skillsMissing = "this database was written before agentdeck recorded the skill calls of each run, so the report leaves out the breakdown by skill. Run agentdeck once with this workflow to add it."
 
 	supportedCaps := withTriggerBreakdown(fullCaps)
 	supportedCaps.HasSkills = true

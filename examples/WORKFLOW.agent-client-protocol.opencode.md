@@ -2,7 +2,7 @@
 tracker:
   kind: github
   api_key: $GITHUB_TOKEN
-  project: $SORTIE_GITHUB_PROJECT
+  project: $AGENTDECK_GITHUB_PROJECT
   query_filter: "label:agent-ready"
   active_states: [backlog, in-progress]
   in_progress_state: in-progress
@@ -13,21 +13,21 @@ polling:
   interval_ms: 120000
 
 workspace:
-  root: $SORTIE_WORKSPACE_ROOT
+  root: $AGENTDECK_WORKSPACE_ROOT
 
 hooks:
   after_create: |
-    git clone --depth 1 $SORTIE_REPO_URL .
+    git clone --depth 1 $AGENTDECK_REPO_URL .
   before_run: |
     git fetch origin main
-    git checkout -B "sortie/$SORTIE_ISSUE_IDENTIFIER" origin/main
+    git checkout -B "agentdeck/$AGENTDECK_ISSUE_IDENTIFIER" origin/main
   after_run: |
     git add -A
     git diff --cached --quiet || \
-      git commit -m "sortie($SORTIE_ISSUE_IDENTIFIER): automated changes"
-    git push origin "sortie/$SORTIE_ISSUE_IDENTIFIER" --force-with-lease
+      git commit -m "agentdeck($AGENTDECK_ISSUE_IDENTIFIER): automated changes"
+    git push origin "agentdeck/$AGENTDECK_ISSUE_IDENTIFIER" --force-with-lease
   before_remove: |
-    git push origin --delete "sortie/$SORTIE_ISSUE_IDENTIFIER" 2>/dev/null || true
+    git push origin --delete "agentdeck/$AGENTDECK_ISSUE_IDENTIFIER" 2>/dev/null || true
   timeout_ms: 120000
 
 agent:
@@ -49,7 +49,7 @@ server:
   port: 8642
 ---
 
-You are a senior engineer. Your work is tracked by an automated orchestrator (Sortie)
+You are a senior engineer. Your work is tracked by an automated orchestrator (AgentDeck)
 that manages your session, retries failures, and monitors progress.
 
 {{ if .label_review }}
@@ -62,7 +62,7 @@ Produce a code review of pull request {{ .label_review.pr_number }} in
 1. Fetch the diff for this pull request using your SCM tooling.
 2. Review the changes for correctness, clarity, and regressions.
 3. Post your review comments on the pull request. Do not modify the branch or push commits.
-4. Write `needs-human-review` to `.sortie/status` to signal completion.
+4. Write `needs-human-review` to `.agentdeck/status` to signal completion.
 
 {{ else if .label_fix }}
 
@@ -74,7 +74,7 @@ Check out {{ .label_fix.branch }} for pull request {{ .label_fix.pr_number }} in
 1. Fetch the outstanding review comments for this pull request using your SCM tooling.
 2. Address the feedback and push the fixes to {{ .label_fix.branch }}.
 3. Post a summary comment on the pull request describing the changes you made.
-4. Write `needs-human-review` to `.sortie/status` to signal completion.
+4. Write `needs-human-review` to `.agentdeck/status` to signal completion.
 
 {{ else if .merge_conflict }}
 
@@ -87,7 +87,7 @@ its base branch {{ .merge_conflict.base }}. Resolve them now:
 2. Rebase {{ .merge_conflict.branch }} onto {{ .merge_conflict.base }}.
 3. Resolve every conflict, preserving both the intent of this pull request and the base changes.
 4. Push the rebased branch.
-5. Write `needs-human-review` to `.sortie/status` to signal completion.
+5. Write `needs-human-review` to `.agentdeck/status` to signal completion.
 
 {{ else }}
 

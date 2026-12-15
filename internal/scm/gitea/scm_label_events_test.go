@@ -9,9 +9,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
 )
 
 // buildLabelTimelinePage returns a JSON array of n synthetic label-add
@@ -351,7 +351,7 @@ func TestGiteaSCMRemoveLabel(t *testing.T) {
 					_, _ = w.Write([]byte(`[]`))
 					return
 				}
-				_, _ = w.Write([]byte(`[{"id":9,"name":"Sortie:Review"}]`))
+				_, _ = w.Write([]byte(`[{"id":9,"name":"AgentDeck:Review"}]`))
 			default:
 				w.WriteHeader(http.StatusNotFound)
 			}
@@ -359,7 +359,7 @@ func TestGiteaSCMRemoveLabel(t *testing.T) {
 		defer srv.Close()
 
 		adapter := mustSCMAdapter(t, srv.URL)
-		err := adapter.RemoveLabel(context.Background(), 6, testOwner, testRepo, "  sortie:review\t")
+		err := adapter.RemoveLabel(context.Background(), 6, testOwner, testRepo, "  agentdeck:review\t")
 		if err != nil {
 			t.Fatalf("RemoveLabel: unexpected error: %v", err)
 		}

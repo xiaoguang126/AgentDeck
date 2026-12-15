@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // assertNoMessageContains fails the test if any diag's Message contains substr.
@@ -138,7 +138,7 @@ func TestValidateReactionConfigs(t *testing.T) {
 			// buildReactionsConfig hard-errors on a malformed escalation
 			// before ValidateReactionConfigs ever runs, so this arm is
 			// reachable ONLY through this direct call, never through
-			// runValidate. See TestValidateShadowedEscalation in cmd/sortie
+			// runValidate. See TestValidateShadowedEscalation in cmd/agentdeck
 			// for the end-to-end proof that the config layer fires first.
 			name: "bot_review shadowed escalation reachable only by direct call",
 			cfg: config.ServiceConfig{
@@ -304,7 +304,7 @@ func TestValidateReactionConfigs(t *testing.T) {
 	t.Run("messages never leak a secret value", func(t *testing.T) {
 		t.Parallel()
 
-		const secret = "sortie-secret-token-9f3ac1" //nolint:gosec // test fixture value, not a real credential
+		const secret = "agentdeck-secret-token-9f3ac1" //nolint:gosec // test fixture value, not a real credential
 
 		cfg := config.ServiceConfig{
 			Tracker: config.TrackerConfig{APIKey: secret},

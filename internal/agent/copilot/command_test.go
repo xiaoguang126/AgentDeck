@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func assertHasArgPair(t *testing.T, args []string, flag, value string) {
@@ -339,22 +339,22 @@ func TestBuildArgs(t *testing.T) {
 		},
 		{
 			name:   "worker mcp config takes priority over operator",
-			state:  &sessionState{mcpConfigPath: "/ws/.sortie/mcp.json"},
+			state:  &sessionState{mcpConfigPath: "/ws/.agentdeck/mcp.json"},
 			prompt: "p",
 			pt:     passthroughConfig{MCPConfig: "/op/mcp.json"},
 			check: func(t *testing.T, args []string) {
 				t.Helper()
-				assertHasArgPair(t, args, "--additional-mcp-config", "@/ws/.sortie/mcp.json")
+				assertHasArgPair(t, args, "--additional-mcp-config", "@/ws/.agentdeck/mcp.json")
 			},
 		},
 		{
 			name:   "worker mcp config used when operator config absent",
-			state:  &sessionState{mcpConfigPath: "/ws/.sortie/mcp.json"},
+			state:  &sessionState{mcpConfigPath: "/ws/.agentdeck/mcp.json"},
 			prompt: "p",
 			pt:     passthroughConfig{},
 			check: func(t *testing.T, args []string) {
 				t.Helper()
-				assertHasArgPair(t, args, "--additional-mcp-config", "@/ws/.sortie/mcp.json")
+				assertHasArgPair(t, args, "--additional-mcp-config", "@/ws/.agentdeck/mcp.json")
 			},
 		},
 		{

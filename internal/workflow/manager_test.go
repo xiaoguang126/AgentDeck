@@ -20,12 +20,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func validWorkflow(intervalMS int) []byte {
@@ -424,7 +424,7 @@ func startHeldDownload(t *testing.T, body []byte) heldDownload {
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)
 	}
-	downloader := pricing.NewDownloader(filepath.Join(dir, "sortie.db"), testLogger())
+	downloader := pricing.NewDownloader(filepath.Join(dir, "agentdeck.db"), testLogger())
 	mgr.SetDownloader(downloader)
 	held.mgr = mgr
 
@@ -1467,7 +1467,7 @@ func TestManager_LabelCommandsRecordsNoBranchAdvisory(t *testing.T) {
 			t.Parallel()
 
 			dir := t.TempDir()
-			workflow := "---\nreactions:\n  label_commands:\n    provider: github\n    review_label: \"sortie:review\"\n    fix_label: \"sortie:fix\"\n"
+			workflow := "---\nreactions:\n  label_commands:\n    provider: github\n    review_label: \"agentdeck:review\"\n    fix_label: \"agentdeck:fix\"\n"
 			if tt.ruleTemplate != "" {
 				mustWriteFile(t, filepath.Join(dir, "chain.md"), []byte(tt.ruleTemplate))
 				workflow += "dispatch:\n  rules:\n    - name: all\n      template: chain.md\n"

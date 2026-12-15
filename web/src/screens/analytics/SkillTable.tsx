@@ -19,7 +19,7 @@ import type { SortColumn } from "@/components/use-table-sort";
 import type { ReactNode } from "react";
 
 const LOWER_BOUND =
-  "At least this many. It leaves out runs Sortie recorded before it kept skill calls.";
+  "At least this many. It leaves out runs AgentDeck recorded before it kept skill calls.";
 
 const SORT_COLUMNS: readonly SortColumn<SkillCount>[] = [
   { id: "name", value: (row) => row.skill },

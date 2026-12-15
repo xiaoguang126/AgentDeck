@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 var _ storage.GivenCommentStore = (*Store)(nil)

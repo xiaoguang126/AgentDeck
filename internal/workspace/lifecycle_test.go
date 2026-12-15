@@ -65,17 +65,17 @@ func TestHookEnv(t *testing.T) {
 
 			env := HookEnv(tt.issueID, tt.identifier, tt.workspace, tt.attempt)
 
-			if got := env["SORTIE_ISSUE_ID"]; got != tt.issueID {
-				t.Errorf("SORTIE_ISSUE_ID = %q, want %q", got, tt.issueID)
+			if got := env["AGENTDECK_ISSUE_ID"]; got != tt.issueID {
+				t.Errorf("AGENTDECK_ISSUE_ID = %q, want %q", got, tt.issueID)
 			}
-			if got := env["SORTIE_ISSUE_IDENTIFIER"]; got != tt.identifier {
-				t.Errorf("SORTIE_ISSUE_IDENTIFIER = %q, want %q", got, tt.identifier)
+			if got := env["AGENTDECK_ISSUE_IDENTIFIER"]; got != tt.identifier {
+				t.Errorf("AGENTDECK_ISSUE_IDENTIFIER = %q, want %q", got, tt.identifier)
 			}
-			if got := env["SORTIE_WORKSPACE"]; got != tt.workspace {
-				t.Errorf("SORTIE_WORKSPACE = %q, want %q", got, tt.workspace)
+			if got := env["AGENTDECK_WORKSPACE"]; got != tt.workspace {
+				t.Errorf("AGENTDECK_WORKSPACE = %q, want %q", got, tt.workspace)
 			}
-			if got := env["SORTIE_ATTEMPT"]; got != tt.wantAttempt {
-				t.Errorf("SORTIE_ATTEMPT = %q, want %q", got, tt.wantAttempt)
+			if got := env["AGENTDECK_ATTEMPT"]; got != tt.wantAttempt {
+				t.Errorf("AGENTDECK_ATTEMPT = %q, want %q", got, tt.wantAttempt)
 			}
 			if len(env) != 4 {
 				t.Errorf("env has %d keys, want 4", len(env))
@@ -91,8 +91,8 @@ func TestHookEnv_SSHHost(t *testing.T) {
 		t.Parallel()
 
 		env := HookEnv("id-1", "PROJ-1", "/ws", 1, "worker-host")
-		if got := env["SORTIE_SSH_HOST"]; got != "worker-host" {
-			t.Errorf("SORTIE_SSH_HOST = %q, want %q", got, "worker-host")
+		if got := env["AGENTDECK_SSH_HOST"]; got != "worker-host" {
+			t.Errorf("AGENTDECK_SSH_HOST = %q, want %q", got, "worker-host")
 		}
 		if len(env) != 5 {
 			t.Errorf("env has %d keys, want 5", len(env))
@@ -103,8 +103,8 @@ func TestHookEnv_SSHHost(t *testing.T) {
 		t.Parallel()
 
 		env := HookEnv("id-1", "PROJ-1", "/ws", 1, "")
-		if _, ok := env["SORTIE_SSH_HOST"]; ok {
-			t.Error("SORTIE_SSH_HOST present with empty host, want absent")
+		if _, ok := env["AGENTDECK_SSH_HOST"]; ok {
+			t.Error("AGENTDECK_SSH_HOST present with empty host, want absent")
 		}
 		if len(env) != 4 {
 			t.Errorf("env has %d keys, want 4", len(env))
@@ -115,8 +115,8 @@ func TestHookEnv_SSHHost(t *testing.T) {
 		t.Parallel()
 
 		env := HookEnv("id-1", "PROJ-1", "/ws", 1)
-		if _, ok := env["SORTIE_SSH_HOST"]; ok {
-			t.Error("SORTIE_SSH_HOST present without arg, want absent")
+		if _, ok := env["AGENTDECK_SSH_HOST"]; ok {
+			t.Error("AGENTDECK_SSH_HOST present without arg, want absent")
 		}
 		if len(env) != 4 {
 			t.Errorf("env has %d keys, want 4", len(env))
@@ -156,7 +156,7 @@ func TestPrepare(t *testing.T) {
 			Identifier:    "PROJ-2",
 			IssueID:       "id-2",
 			Attempt:       1,
-			AfterCreate:   `touch "$SORTIE_WORKSPACE/.created"`,
+			AfterCreate:   `touch "$AGENTDECK_WORKSPACE/.created"`,
 			HookTimeoutMS: 5000,
 		})
 		if err != nil {
@@ -219,7 +219,7 @@ func TestPrepare(t *testing.T) {
 		}
 
 		// Retry with a succeeding hook.
-		params.AfterCreate = `touch "$SORTIE_WORKSPACE/.created"`
+		params.AfterCreate = `touch "$AGENTDECK_WORKSPACE/.created"`
 		result, err := Prepare(context.Background(), params)
 		if err != nil {
 			t.Fatalf("second Prepare() error: %v", err)
@@ -243,7 +243,7 @@ func TestPrepare(t *testing.T) {
 			Identifier:    "PROJ-6",
 			IssueID:       "id-6",
 			Attempt:       1,
-			AfterCreate:   `touch "$SORTIE_WORKSPACE/.should_not_exist"`,
+			AfterCreate:   `touch "$AGENTDECK_WORKSPACE/.should_not_exist"`,
 			HookTimeoutMS: 5000,
 		})
 		if err != nil {
@@ -264,7 +264,7 @@ func TestPrepare(t *testing.T) {
 			Identifier:    "PROJ-7",
 			IssueID:       "id-7",
 			Attempt:       1,
-			BeforeRun:     `touch "$SORTIE_WORKSPACE/.before_run"`,
+			BeforeRun:     `touch "$AGENTDECK_WORKSPACE/.before_run"`,
 			HookTimeoutMS: 5000,
 		})
 		if err != nil {
@@ -331,7 +331,7 @@ func TestPrepare(t *testing.T) {
 		t.Parallel()
 		root := t.TempDir()
 
-		envScript := `printf "%s\n%s\n%s\n%s" "$SORTIE_ISSUE_ID" "$SORTIE_ISSUE_IDENTIFIER" "$SORTIE_WORKSPACE" "$SORTIE_ATTEMPT" > "$SORTIE_WORKSPACE/env.txt"`
+		envScript := `printf "%s\n%s\n%s\n%s" "$AGENTDECK_ISSUE_ID" "$AGENTDECK_ISSUE_IDENTIFIER" "$AGENTDECK_WORKSPACE" "$AGENTDECK_ATTEMPT" > "$AGENTDECK_WORKSPACE/env.txt"`
 		result, err := Prepare(context.Background(), PrepareParams{
 			Root:          root,
 			Identifier:    "ENV-1",
@@ -353,16 +353,16 @@ func TestPrepare(t *testing.T) {
 			t.Fatalf("expected 4 lines, got %d: %q", len(lines), string(data))
 		}
 		if lines[0] != "tracker-id-99" {
-			t.Errorf("SORTIE_ISSUE_ID = %q, want %q", lines[0], "tracker-id-99")
+			t.Errorf("AGENTDECK_ISSUE_ID = %q, want %q", lines[0], "tracker-id-99")
 		}
 		if lines[1] != "ENV-1" {
-			t.Errorf("SORTIE_ISSUE_IDENTIFIER = %q, want %q", lines[1], "ENV-1")
+			t.Errorf("AGENTDECK_ISSUE_IDENTIFIER = %q, want %q", lines[1], "ENV-1")
 		}
 		if lines[2] != result.Path {
-			t.Errorf("SORTIE_WORKSPACE = %q, want %q", lines[2], result.Path)
+			t.Errorf("AGENTDECK_WORKSPACE = %q, want %q", lines[2], result.Path)
 		}
 		if lines[3] != "7" {
-			t.Errorf("SORTIE_ATTEMPT = %q, want %q", lines[3], "7")
+			t.Errorf("AGENTDECK_ATTEMPT = %q, want %q", lines[3], "7")
 		}
 	})
 
@@ -400,7 +400,7 @@ func TestFinish(t *testing.T) {
 			Identifier:    "F-1",
 			IssueID:       "id-1",
 			Attempt:       1,
-			AfterRun:      `touch "$SORTIE_WORKSPACE/.after_run"`,
+			AfterRun:      `touch "$AGENTDECK_WORKSPACE/.after_run"`,
 			HookTimeoutMS: 5000,
 		})
 
@@ -533,7 +533,7 @@ func TestFinish(t *testing.T) {
 		assertFileExists(t, marker)
 	})
 
-	t.Run("SORTIE_SELF_REVIEW_STATUS defaults to disabled", func(t *testing.T) {
+	t.Run("AGENTDECK_SELF_REVIEW_STATUS defaults to disabled", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		out := filepath.Join(dir, "sr_status.txt")
@@ -543,7 +543,7 @@ func TestFinish(t *testing.T) {
 			Identifier:       "F-SR-1",
 			IssueID:          "id-sr-1",
 			Attempt:          1,
-			AfterRun:         `echo -n "$SORTIE_SELF_REVIEW_STATUS" > "` + out + `"`,
+			AfterRun:         `echo -n "$AGENTDECK_SELF_REVIEW_STATUS" > "` + out + `"`,
 			HookTimeoutMS:    5000,
 			SelfReviewStatus: "", // empty -> "disabled"
 		})
@@ -553,11 +553,11 @@ func TestFinish(t *testing.T) {
 			t.Fatalf("reading %q: %v", out, err)
 		}
 		if string(data) != "disabled" {
-			t.Errorf("SORTIE_SELF_REVIEW_STATUS = %q, want %q", string(data), "disabled")
+			t.Errorf("AGENTDECK_SELF_REVIEW_STATUS = %q, want %q", string(data), "disabled")
 		}
 	})
 
-	t.Run("SORTIE_SELF_REVIEW_STATUS passed when set", func(t *testing.T) {
+	t.Run("AGENTDECK_SELF_REVIEW_STATUS passed when set", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		out := filepath.Join(dir, "sr_status.txt")
@@ -567,7 +567,7 @@ func TestFinish(t *testing.T) {
 			Identifier:       "F-SR-2",
 			IssueID:          "id-sr-2",
 			Attempt:          1,
-			AfterRun:         `echo -n "$SORTIE_SELF_REVIEW_STATUS" > "` + out + `"`,
+			AfterRun:         `echo -n "$AGENTDECK_SELF_REVIEW_STATUS" > "` + out + `"`,
 			HookTimeoutMS:    5000,
 			SelfReviewStatus: "passed",
 		})
@@ -577,22 +577,22 @@ func TestFinish(t *testing.T) {
 			t.Fatalf("reading %q: %v", out, err)
 		}
 		if string(data) != "passed" {
-			t.Errorf("SORTIE_SELF_REVIEW_STATUS = %q, want %q", string(data), "passed")
+			t.Errorf("AGENTDECK_SELF_REVIEW_STATUS = %q, want %q", string(data), "passed")
 		}
 	})
 
-	t.Run("SORTIE_SELF_REVIEW_SUMMARY_PATH set when non-empty", func(t *testing.T) {
+	t.Run("AGENTDECK_SELF_REVIEW_SUMMARY_PATH set when non-empty", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		out := filepath.Join(dir, "sr_summary.txt")
-		summaryPath := "/workspace/.sortie/review_summary.md"
+		summaryPath := "/workspace/.agentdeck/review_summary.md"
 
 		Finish(context.Background(), FinishParams{
 			Path:                  dir,
 			Identifier:            "F-SR-3",
 			IssueID:               "id-sr-3",
 			Attempt:               1,
-			AfterRun:              `echo -n "$SORTIE_SELF_REVIEW_SUMMARY_PATH" > "` + out + `"`,
+			AfterRun:              `echo -n "$AGENTDECK_SELF_REVIEW_SUMMARY_PATH" > "` + out + `"`,
 			HookTimeoutMS:         5000,
 			SelfReviewStatus:      "passed",
 			SelfReviewSummaryPath: summaryPath,
@@ -603,11 +603,11 @@ func TestFinish(t *testing.T) {
 			t.Fatalf("reading %q: %v", out, err)
 		}
 		if string(data) != summaryPath {
-			t.Errorf("SORTIE_SELF_REVIEW_SUMMARY_PATH = %q, want %q", string(data), summaryPath)
+			t.Errorf("AGENTDECK_SELF_REVIEW_SUMMARY_PATH = %q, want %q", string(data), summaryPath)
 		}
 	})
 
-	t.Run("SORTIE_SELF_REVIEW_SUMMARY_PATH absent when empty", func(t *testing.T) {
+	t.Run("AGENTDECK_SELF_REVIEW_SUMMARY_PATH absent when empty", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		out := filepath.Join(dir, "sr_summary.txt")
@@ -618,7 +618,7 @@ func TestFinish(t *testing.T) {
 			Identifier:            "F-SR-4",
 			IssueID:               "id-sr-4",
 			Attempt:               1,
-			AfterRun:              `[ -n "$SORTIE_SELF_REVIEW_SUMMARY_PATH" ] && echo -n "PRESENT" > "` + out + `" || true`,
+			AfterRun:              `[ -n "$AGENTDECK_SELF_REVIEW_SUMMARY_PATH" ] && echo -n "PRESENT" > "` + out + `" || true`,
 			HookTimeoutMS:         5000,
 			SelfReviewStatus:      "disabled",
 			SelfReviewSummaryPath: "",
@@ -627,13 +627,13 @@ func TestFinish(t *testing.T) {
 		// File should not be created (env var absent or empty).
 		if _, err := os.Stat(out); !os.IsNotExist(err) {
 			data, _ := os.ReadFile(out)
-			t.Errorf("SORTIE_SELF_REVIEW_SUMMARY_PATH should be absent, but hook saw it; content = %q", data)
+			t.Errorf("AGENTDECK_SELF_REVIEW_SUMMARY_PATH should be absent, but hook saw it; content = %q", data)
 		}
 	})
 }
 
 func TestFinish_RunOutcomeBeatsParentEnvironment(t *testing.T) {
-	t.Setenv("SORTIE_RUN_OUTCOME", "succeeded")
+	t.Setenv("AGENTDECK_RUN_OUTCOME", "succeeded")
 	dir := t.TempDir()
 
 	Finish(context.Background(), FinishParams{
@@ -641,7 +641,7 @@ func TestFinish_RunOutcomeBeatsParentEnvironment(t *testing.T) {
 		Identifier:    "F-RO-1",
 		IssueID:       "id-ro-1",
 		Attempt:       1,
-		AfterRun:      `[ "$SORTIE_RUN_OUTCOME" = failed ] && touch "$SORTIE_WORKSPACE/.failed"`,
+		AfterRun:      `[ "$AGENTDECK_RUN_OUTCOME" = failed ] && touch "$AGENTDECK_WORKSPACE/.failed"`,
 		HookTimeoutMS: 5000,
 		RunOutcome:    "failed",
 	})
@@ -1114,8 +1114,8 @@ func TestLifecycleFullSequence(t *testing.T) {
 		Identifier:    "LIFE-1",
 		IssueID:       "lifecycle-id",
 		Attempt:       2,
-		AfterCreate:   `touch "$SORTIE_WORKSPACE/.after_create_marker"`,
-		BeforeRun:     `touch "$SORTIE_WORKSPACE/.before_run_marker"`,
+		AfterCreate:   `touch "$AGENTDECK_WORKSPACE/.after_create_marker"`,
+		BeforeRun:     `touch "$AGENTDECK_WORKSPACE/.before_run_marker"`,
 		HookTimeoutMS: 5000,
 	})
 	if err != nil {
@@ -1133,7 +1133,7 @@ func TestLifecycleFullSequence(t *testing.T) {
 		Identifier:    "LIFE-1",
 		IssueID:       "lifecycle-id",
 		Attempt:       2,
-		AfterRun:      `touch "$SORTIE_WORKSPACE/.after_run_marker"`,
+		AfterRun:      `touch "$AGENTDECK_WORKSPACE/.after_run_marker"`,
 		HookTimeoutMS: 5000,
 	})
 	assertFileExists(t, filepath.Join(result.Path, ".after_run_marker"))
@@ -1264,7 +1264,7 @@ func TestCleanupTerminal(t *testing.T) {
 		envFile := filepath.Join(markerDir, "env.txt")
 		mustEnsure(t, root, "MAP-1")
 
-		script := `printf "%s" "$SORTIE_ISSUE_ID" > "` + envFile + `"`
+		script := `printf "%s" "$AGENTDECK_ISSUE_ID" > "` + envFile + `"`
 		result := CleanupTerminal(context.Background(), CleanupTerminalParams{
 			Root:        root,
 			Identifiers: []string{"MAP-1"},
@@ -1282,7 +1282,7 @@ func TestCleanupTerminal(t *testing.T) {
 			t.Fatalf("ReadFile: %v", err)
 		}
 		if got := string(data); got != "tracker-id-42" {
-			t.Errorf("SORTIE_ISSUE_ID = %q, want %q", got, "tracker-id-42")
+			t.Errorf("AGENTDECK_ISSUE_ID = %q, want %q", got, "tracker-id-42")
 		}
 	})
 
@@ -1293,7 +1293,7 @@ func TestCleanupTerminal(t *testing.T) {
 		envFile := filepath.Join(markerDir, "env.txt")
 		mustEnsure(t, root, "FALL-1")
 
-		script := `printf "%s" "$SORTIE_ISSUE_ID" > "` + envFile + `"`
+		script := `printf "%s" "$AGENTDECK_ISSUE_ID" > "` + envFile + `"`
 		result := CleanupTerminal(context.Background(), CleanupTerminalParams{
 			Root:          root,
 			Identifiers:   []string{"FALL-1"},
@@ -1308,7 +1308,7 @@ func TestCleanupTerminal(t *testing.T) {
 			t.Fatalf("ReadFile: %v", err)
 		}
 		if got := string(data); got != "FALL-1" {
-			t.Errorf("SORTIE_ISSUE_ID = %q, want %q (fallback to identifier)", got, "FALL-1")
+			t.Errorf("AGENTDECK_ISSUE_ID = %q, want %q (fallback to identifier)", got, "FALL-1")
 		}
 	})
 
@@ -1414,8 +1414,8 @@ func TestPrepare_PreRunFunc(t *testing.T) {
 			Identifier:    "PRE-2",
 			IssueID:       "id-pre-2",
 			Attempt:       0,
-			AfterCreate:   `touch "$SORTIE_WORKSPACE/.after_create_marker"`,
-			BeforeRun:     `touch "$SORTIE_WORKSPACE/.before_run_marker"`,
+			AfterCreate:   `touch "$AGENTDECK_WORKSPACE/.after_create_marker"`,
+			BeforeRun:     `touch "$AGENTDECK_WORKSPACE/.before_run_marker"`,
 			HookTimeoutMS: 5000,
 			PreRunFunc: func(wsPath string) {
 				_, err1 := os.Stat(filepath.Join(wsPath, ".after_create_marker"))

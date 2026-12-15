@@ -15,7 +15,7 @@ import (
 // usageContractRegistryImportPath is the import path the checker
 // resolves the "registry" package qualifier from, per file, rather
 // than assuming the literal identifier "registry".
-const usageContractRegistryImportPath = "github.com/sortie-ai/sortie/internal/registry"
+const usageContractRegistryImportPath = "github.com/xiaoguang126/agentdeck/internal/registry"
 
 // usageContractAllowlist names the support packages under internal/agent/
 // the wiring rule skips: they register no agent kind and may construct a
@@ -398,7 +398,7 @@ func TestCheckTurnEndUsageWiring_DetectsViolations(t *testing.T) {
 			name: "two calls",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 type adapter struct{}
 
@@ -413,7 +413,7 @@ func (a *adapter) StartSession() {
 			name: "the one call sits in RunTurn, not StartSession",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 type adapter struct{}
 
@@ -427,7 +427,7 @@ func (a *adapter) RunTurn() {
 			name: "the one call sits in a function literal declared inside StartSession",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 type adapter struct{}
 
@@ -443,7 +443,7 @@ func (a *adapter) StartSession() func() *agentcore.TurnEndUsage {
 			name: "a FinalizeTurn call is present",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 type adapter struct{}
 
@@ -462,8 +462,8 @@ func (a *adapter) OnFinalize() {
 			src: `package fixture
 
 import (
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	dom "github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	dom "github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 type adapter struct{}
@@ -482,7 +482,7 @@ func (a *adapter) emit() dom.AgentEvent {
 			name: "one call directly in StartSession draws none",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 type adapter struct{}
 
@@ -496,7 +496,7 @@ func (a *adapter) StartSession() {
 			name: "a package constructing no TurnEndUsage and naming domain.EventTokenUsage draws none",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/domain"
+import "github.com/xiaoguang126/agentdeck/internal/domain"
 
 type adapter struct{}
 

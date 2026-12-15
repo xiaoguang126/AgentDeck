@@ -15,7 +15,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "The review triage command requested human attention for PR #42.\n\nSortie ran the configured triage command before dispatching a continuation and the command answered \"escalate\", so no continuation was dispatched and no retry or continuation budget was spent. Manual intervention required."
+        "text": "The review triage command requested human attention for PR #42.\n\nAgentDeck ran the configured triage command before dispatching a continuation and the command answered \"escalate\", so no continuation was dispatched and no retry or continuation budget was spent. Manual intervention required."
       }
     ]
   }

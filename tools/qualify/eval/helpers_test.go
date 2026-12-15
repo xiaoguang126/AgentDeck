@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/evidencetest"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidencetest"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // writeLines writes raw JSONL bodies to a temp file so a control can supply

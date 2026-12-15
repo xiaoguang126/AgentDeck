@@ -1,14 +1,14 @@
 === call ===
 api
-repos/sortie-ai/sortie/actions/runs/42
+repos/xiaoguang126/agentdeck/actions/runs/42
 --jq
 .workflow_id
 === call ===
 api
-repos/sortie-ai/sortie/actions/workflows/7/runs?status=completed&branch=main&per_page=10&exclude_pull_requests=true
+repos/xiaoguang126/agentdeck/actions/workflows/7/runs?status=completed&branch=main&per_page=10&exclude_pull_requests=true
 === call ===
 api
-repos/sortie-ai/sortie/issues?state=all&labels=ci-nightly&sort=created&direction=desc&per_page=100&page=1
+repos/xiaoguang126/agentdeck/issues?state=all&labels=ci-nightly&sort=created&direction=desc&per_page=100&page=1
 === call ===
 issue
 reopen
@@ -27,7 +27,7 @@ edit
 area:agent-adapter
 === call ===
 api
-repos/sortie-ai/sortie/issues/99
+repos/xiaoguang126/agentdeck/issues/99
 --jq
 .node_id
 === call ===

@@ -15,7 +15,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
 )
 
 // sendTimeout bounds each outbound POST so a slow endpoint cannot stall

@@ -1,11 +1,11 @@
 package copilot
 
 import (
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // validateConfig checks copilot-cli-specific configuration constraints and
-// returns diagnostics for the sortie validate pipeline. It does not
+// returns diagnostics for the agentdeck validate pipeline. It does not
 // construct an adapter instance or launch a subprocess.
 //
 // A configured allowed_tools replaces the unconditional --allow-all

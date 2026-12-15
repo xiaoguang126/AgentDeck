@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
 )
 
 // defaultTimeout bounds every GraphQL request.

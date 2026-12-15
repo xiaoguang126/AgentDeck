@@ -1,4 +1,4 @@
-// Package server implements Sortie's embedded HTTP server for
+// Package server implements AgentDeck's embedded HTTP server for
 // observability and operational control. Start with [New] to construct
 // a server and [Server.ListenAndServe] to begin accepting connections.
 package server
@@ -14,10 +14,10 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/server/ui"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/server/ui"
 )
 
 // SnapshotFunc returns the orchestrator's last published runtime state, with
@@ -360,7 +360,7 @@ type Params struct {
 	// each GET /api/v1/state; nil omits config.
 	WorkflowShapeFn func() orchestrator.WorkflowShape
 
-	// HealthFn returns the health of Sortie's own checks. Called on each
+	// HealthFn returns the health of AgentDeck's own checks. Called on each
 	// GET /api/v1/state; nil omits health.
 	HealthFn func() orchestrator.SnapshotHealth
 

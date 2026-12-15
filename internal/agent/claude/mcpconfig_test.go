@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
 )
 
 func TestPlaceMCPConfig(t *testing.T) {

@@ -7,11 +7,11 @@ import (
 	"io/fs"
 	"log/slog"
 
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 // StatusSignal represents the parsed A2O status file value. The
-// orchestrator reads <workspace>/.sortie/status after each completed
+// orchestrator reads <workspace>/.agentdeck/status after each completed
 // turn to detect agent-reported blockage. Unrecognized or absent
 // values are represented by [StatusNone].
 type StatusSignal string
@@ -23,7 +23,7 @@ const (
 	StatusNone StatusSignal = ""
 
 	// StatusBlocked indicates the agent self-assessed further work as
-	// futile and wrote "blocked" to .sortie/status.
+	// futile and wrote "blocked" to .agentdeck/status.
 	StatusBlocked StatusSignal = "blocked"
 
 	// StatusNeedsHumanReview indicates the agent determined that human
@@ -69,10 +69,10 @@ const statusFileMaxBytes = 1024
 // ReadStatusFile reads the A2O status file from the workspace
 // directory and returns the parsed status signal and, for a recognized
 // signal, the statement after its first line. The file path is
-// <workspacePath>/.sortie/status.
+// <workspacePath>/.agentdeck/status.
 //
 // Returns a zero [StatusFile] when the file is absent, unreadable,
-// empty after trimming, or when the workspace directory, .sortie, or
+// empty after trimming, or when the workspace directory, .agentdeck, or
 // status is a symbolic link or otherwise refused. Read errors, other
 // than absence, are logged at warn level; the function never returns an
 // error to the caller.
@@ -81,10 +81,10 @@ func ReadStatusFile(workspacePath string, logger *slog.Logger) StatusFile {
 		logger = slog.Default()
 	}
 
-	f, err := workspacekit.OpenSortieFile(workspacePath, "status")
+	f, err := workspacekit.OpenAgentDeckFile(workspacePath, "status")
 	if err != nil {
 		if !errors.Is(err, fs.ErrNotExist) {
-			logger.Warn("failed to open .sortie/status",
+			logger.Warn("failed to open .agentdeck/status",
 				slog.String("workspace", workspacePath),
 				slog.Any("error", err),
 			)
@@ -97,7 +97,7 @@ func ReadStatusFile(workspacePath string, logger *slog.Logger) StatusFile {
 	// longer one.
 	data, err := io.ReadAll(io.LimitReader(f, statusFileMaxBytes+1))
 	if err != nil {
-		logger.Warn("failed to read .sortie/status",
+		logger.Warn("failed to read .agentdeck/status",
 			slog.String("workspace", workspacePath),
 			slog.Any("error", err),
 		)
@@ -121,7 +121,7 @@ func ReadStatusFile(workspacePath string, logger *slog.Logger) StatusFile {
 	case "no-change-needed":
 		signal = StatusNoChangeNeeded
 	default:
-		logger.Warn("unrecognized .sortie/status value",
+		logger.Warn("unrecognized .agentdeck/status value",
 			slog.String("workspace", workspacePath),
 			slog.String("value", token),
 		)
@@ -135,17 +135,17 @@ func ReadStatusFile(workspacePath string, logger *slog.Logger) StatusFile {
 	return StatusFile{Signal: signal, Statement: statement}
 }
 
-// CleanupStatusFile removes the .sortie/status file from the
+// CleanupStatusFile removes the .agentdeck/status file from the
 // workspace directory if it exists. The removal is best-effort:
 // errors are logged and ignored, never propagated. A symbolic link or
-// any other refusal at the workspace directory, .sortie, or status
+// any other refusal at the workspace directory, .agentdeck, or status
 // leaves the file in place.
 func CleanupStatusFile(workspacePath string, logger *slog.Logger) {
 	if logger == nil {
 		logger = slog.Default()
 	}
 
-	if err := workspacekit.RemoveSortieFile(workspacePath, "status"); err != nil && !errors.Is(err, fs.ErrNotExist) {
+	if err := workspacekit.RemoveAgentDeckFile(workspacePath, "status"); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		logger.Warn("status file cleanup failed",
 			slog.String("workspace", workspacePath),
 			slog.Any("error", err),

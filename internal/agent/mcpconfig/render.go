@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // ErrUnknownDialect reports that [Config.Render] was asked for a dialect it
@@ -18,7 +18,7 @@ var ErrUnknownDialect = errors.New("unknown MCP configuration syntax")
 
 // RenderInput carries what [Config.Render] needs beyond the server model.
 type RenderInput struct {
-	// ToolServer is Sortie's HTTP tool server. Nil renders no HTTP
+	// ToolServer is AgentDeck's HTTP tool server. Nil renders no HTTP
 	// [ToolServerName] entry.
 	ToolServer *Endpoint
 
@@ -78,7 +78,7 @@ var dialects = map[registry.MCPDialect]dialect{
 	registry.MCPDialectACPSession:               acpDialect{},
 }
 
-// Render formats the session's servers in dialect d, Sortie's HTTP entry first
+// Render formats the session's servers in dialect d, AgentDeck's HTTP entry first
 // when in.ToolServer is set.
 //
 // For mcp_servers_toml a stdio env value travels in [Delivery.Env] instead of

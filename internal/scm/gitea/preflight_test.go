@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // fastPreflightBackoff replaces the package-level preflightBackoff with
@@ -81,7 +81,7 @@ func newPreflightServer(t *testing.T) *preflightServer {
 func TestRunPreflight(t *testing.T) {
 	t.Run("succeeds when both routes return 200", func(t *testing.T) {
 		ps := newPreflightServer(t)
-		client := newGiteaClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGiteaClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		if err := runPreflight(context.Background(), client, testOwner, testRepo); err != nil {
 			t.Fatalf("runPreflight: %v", err)
@@ -97,7 +97,7 @@ func TestRunPreflight(t *testing.T) {
 	t.Run("401 on user check is a non-retryable auth error", func(t *testing.T) {
 		ps := newPreflightServer(t)
 		ps.userStatus.Store(http.StatusUnauthorized)
-		client := newGiteaClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGiteaClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		err := runPreflight(context.Background(), client, testOwner, testRepo)
 		assertTrackerErrorKind(t, err, domain.ErrTrackerAuth)
@@ -113,7 +113,7 @@ func TestRunPreflight(t *testing.T) {
 	t.Run("404 on repo check is a non-retryable not-found error", func(t *testing.T) {
 		ps := newPreflightServer(t)
 		ps.repoStatus.Store(http.StatusNotFound)
-		client := newGiteaClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGiteaClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		err := runPreflight(context.Background(), client, testOwner, testRepo)
 		assertTrackerErrorKind(t, err, domain.ErrTrackerNotFound)
@@ -131,7 +131,7 @@ func TestRunPreflight(t *testing.T) {
 
 		ps := newPreflightServer(t)
 		ps.userStatus.Store(http.StatusInternalServerError)
-		client := newGiteaClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGiteaClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		err := runPreflight(context.Background(), client, testOwner, testRepo)
 		assertTrackerErrorKind(t, err, domain.ErrTrackerTransport)
@@ -148,7 +148,7 @@ func TestRunPreflight(t *testing.T) {
 		ps := newPreflightServer(t)
 		ps.userStatus.Store(http.StatusServiceUnavailable)
 		ps.userSucceedFromCall.Store(2) // fails call 1, succeeds from call 2 onward
-		client := newGiteaClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGiteaClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		if err := runPreflight(context.Background(), client, testOwner, testRepo); err != nil {
 			t.Fatalf("runPreflight should recover after a transient failure: %v", err)
@@ -165,7 +165,7 @@ func TestRunPreflight(t *testing.T) {
 		// its retry) is covered at the httpkit.RetryWithBackoff level.
 		ps := newPreflightServer(t)
 		ps.userStatus.Store(http.StatusInternalServerError)
-		client := newGiteaClient(ps.srv.URL, "test-token", "sortie/test")
+		client := newGiteaClient(ps.srv.URL, "test-token", "agentdeck/test")
 
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()

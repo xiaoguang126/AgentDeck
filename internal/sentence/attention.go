@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
 )
 
 // AttentionItem is one thing that needs a person, worded and ready to serve.

@@ -17,9 +17,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 const spawnDetachedChildScenario = "spawn-detached-child"
@@ -336,8 +336,8 @@ func TestDefaultOutputDir(t *testing.T) {
 	if err != nil || !info.IsDir() {
 		t.Fatalf("defaultOutputDir() = %q, want an existing directory (stat error = %v)", dir, err)
 	}
-	if !strings.HasPrefix(filepath.Base(dir), "sortie-qualification-") {
-		t.Errorf("defaultOutputDir() base name = %q, want the sortie-qualification- prefix", filepath.Base(dir))
+	if !strings.HasPrefix(filepath.Base(dir), "agentdeck-qualification-") {
+		t.Errorf("defaultOutputDir() base name = %q, want the agentdeck-qualification- prefix", filepath.Base(dir))
 	}
 
 	root := mustRepositoryRoot(t)
@@ -357,7 +357,7 @@ func TestDefaultOutputDirRejectsRepositoryTreeTempDir(t *testing.T) {
 		return
 	}
 
-	scratchTMPDIR := filepath.Join(root, ".sortie-probe-unix-test-tmp")
+	scratchTMPDIR := filepath.Join(root, ".agentdeck-probe-unix-test-tmp")
 	if err := os.MkdirAll(scratchTMPDIR, 0o755); err != nil {
 		t.Fatalf("create a scratch TMPDIR under the repository tree: %v", err)
 	}

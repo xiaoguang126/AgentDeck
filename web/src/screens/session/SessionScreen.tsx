@@ -293,7 +293,7 @@ function SessionView({ identifier, dispatchId }: SessionViewProps) {
           session.kind === "no_such_session"
             ? "No such session."
             : session.kind === "unknown_issue"
-              ? `Sortie no longer knows ${identifier}.`
+              ? `AgentDeck no longer knows ${identifier}.`
               : session.kind === "history_down"
                 ? "Run history could not be read."
                 : undefined

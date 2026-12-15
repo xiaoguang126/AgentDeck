@@ -11,9 +11,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func mustCIProvider(t *testing.T, endpoint string, maxLogLines int) *GiteaCIProvider {
@@ -495,8 +495,8 @@ func TestGiteaCILogExcerpt(t *testing.T) {
 		if got.LogExcerpt != want {
 			t.Errorf("LogExcerpt = %q, want %q", got.LogExcerpt, want)
 		}
-		if strings.Contains(got.LogExcerpt, "[sortie]") {
-			t.Errorf("LogExcerpt = %q, want no Sortie line", got.LogExcerpt)
+		if strings.Contains(got.LogExcerpt, "[agentdeck]") {
+			t.Errorf("LogExcerpt = %q, want no AgentDeck line", got.LogExcerpt)
 		}
 	})
 
@@ -526,7 +526,7 @@ func TestGiteaCILogExcerpt(t *testing.T) {
 		if err != nil {
 			t.Fatalf("FetchCIStatus: unexpected error: %v", err)
 		}
-		want := strings.Repeat("a", 4096) + " [sortie: line cut]"
+		want := strings.Repeat("a", 4096) + " [agentdeck: line cut]"
 		if got.LogExcerpt != want {
 			t.Errorf("LogExcerpt has %d bytes, want the first 4096 bytes plus the cut marker (%d bytes)", len(got.LogExcerpt), len(want))
 		}

@@ -12,7 +12,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // TestStdoutReader_StreamDeliversEachLineOnceInOrder asserts that every

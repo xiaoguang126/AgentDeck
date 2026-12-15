@@ -2,18 +2,18 @@
 //
 // Required environment variables:
 //
-//	SORTIE_CODEX_TEST=1     enable this suite
+//	AGENTDECK_CODEX_TEST=1     enable this suite
 //	CODEX_API_KEY           Codex API key; the live cases need it, the
 //	                        scripted-model case needs only the gate
 //
 // Optional environment variables:
 //
-//	SORTIE_CODEX_COMMAND    override the default "codex app-server" binary command
-//	SORTIE_CODEX_MODEL      override the default "gpt-5.4-mini" model
+//	AGENTDECK_CODEX_COMMAND    override the default "codex app-server" binary command
+//	AGENTDECK_CODEX_MODEL      override the default "gpt-5.4-mini" model
 //
 // Run:
 //
-//	SORTIE_CODEX_TEST=1 CODEX_API_KEY=... make test PKG=./internal/agent/codex/... RUN=Integration
+//	AGENTDECK_CODEX_TEST=1 CODEX_API_KEY=... make test PKG=./internal/agent/codex/... RUN=Integration
 package codex
 
 import (
@@ -26,16 +26,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/credentialtest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/fakemodel"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/credentialtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/fakemodel"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func skipUnlessCodexIntegration(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SORTIE_CODEX_TEST") != "1" {
-		t.Skip("skipping Codex integration test: set SORTIE_CODEX_TEST=1 to enable")
+	if os.Getenv("AGENTDECK_CODEX_TEST") != "1" {
+		t.Skip("skipping Codex integration test: set AGENTDECK_CODEX_TEST=1 to enable")
 	}
 	if os.Getenv("CODEX_API_KEY") == "" {
 		t.Skip("skipping Codex integration test: CODEX_API_KEY must be set")
@@ -44,13 +44,13 @@ func skipUnlessCodexIntegration(t *testing.T) {
 
 func skipUnlessCodexGate(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SORTIE_CODEX_TEST") != "1" {
-		t.Skip("skipping Codex integration test: set SORTIE_CODEX_TEST=1 to enable")
+	if os.Getenv("AGENTDECK_CODEX_TEST") != "1" {
+		t.Skip("skipping Codex integration test: set AGENTDECK_CODEX_TEST=1 to enable")
 	}
 }
 
 func integrationConfig() map[string]any {
-	model := os.Getenv("SORTIE_CODEX_MODEL")
+	model := os.Getenv("AGENTDECK_CODEX_MODEL")
 	if model == "" {
 		model = "gpt-5.4-mini"
 	}
@@ -62,7 +62,7 @@ func integrationConfig() map[string]any {
 }
 
 func integrationCommand() string {
-	if cmd := os.Getenv("SORTIE_CODEX_COMMAND"); cmd != "" {
+	if cmd := os.Getenv("AGENTDECK_CODEX_COMMAND"); cmd != "" {
 		return cmd
 	}
 	return "codex app-server"
@@ -186,7 +186,7 @@ func TestIntegration_StartSession_InvalidCommand(t *testing.T) {
 
 	_, err := adapter.StartSession(context.Background(), domain.StartSessionParams{
 		WorkspacePath: t.TempDir(),
-		AgentConfig:   domain.AgentConfig{Command: "sortie-nonexistent-codex-binary-99999"},
+		AgentConfig:   domain.AgentConfig{Command: "agentdeck-nonexistent-codex-binary-99999"},
 	})
 	if err == nil {
 		t.Fatal("expected error for nonexistent command, got nil")
@@ -293,7 +293,7 @@ func TestIntegration_CredentialVerification(t *testing.T) {
 	})
 
 	t.Run("refused credential ends credential_unverified", func(t *testing.T) {
-		credentialtest.SetRefusedCredential(t, "SORTIE_CODEX_CREDENTIAL_ENV")
+		credentialtest.SetRefusedCredential(t, "AGENTDECK_CODEX_CREDENTIAL_ENV")
 
 		_, err := credentialtest.VerifyLive(adapter, params(t))
 		credentialtest.RequireRefused(t, err)
@@ -308,12 +308,12 @@ func TestIntegration_EarlyExit(t *testing.T) {
 		t.Fatalf("NewCodexAdapter: %v", err)
 	}
 	unknownSwitchConfig := integrationAgentConfig()
-	unknownSwitchConfig.Command += " --sortie-unknown-switch"
+	unknownSwitchConfig.Command += " --agentdeck-unknown-switch"
 
 	t.Run("verification session with an unknown switch", func(t *testing.T) {
 		params := domain.StartSessionParams{WorkspacePath: gitInitWorkspace(t), AgentConfig: unknownSwitchConfig}
 		if _, err := credentialtest.VerifyLive(adapter, params); err == nil {
-			t.Skip("configured runtime accepted --sortie-unknown-switch, so it cannot exercise the early-exit report")
+			t.Skip("configured runtime accepted --agentdeck-unknown-switch, so it cannot exercise the early-exit report")
 		} else {
 			credentialtest.RequireEarlyExitReport(t, err)
 		}
@@ -324,7 +324,7 @@ func TestIntegration_EarlyExit(t *testing.T) {
 		session, err := adapter.StartSession(context.Background(), params)
 		if err == nil {
 			_ = adapter.StopSession(context.Background(), session)
-			t.Skip("configured runtime accepted --sortie-unknown-switch, so it cannot exercise the early-exit report")
+			t.Skip("configured runtime accepted --agentdeck-unknown-switch, so it cannot exercise the early-exit report")
 		} else {
 			credentialtest.RequireEarlyExitReport(t, err)
 		}

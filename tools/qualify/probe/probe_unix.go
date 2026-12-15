@@ -18,17 +18,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/launchtest"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/launchtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 
-	"github.com/sortie-ai/sortie/tools/qualify/e2e"
-	"github.com/sortie-ai/sortie/tools/qualify/eval"
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/e2e"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/eval"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // requireTornDown fails t unless g's reap released it within the
@@ -303,7 +303,7 @@ func runPublishedPostureProbe(t *testing.T, coords Coordinates, envWrapper strin
 	}
 
 	_, err = adapter.RunTurn(context.Background(), session, domain.RunTurnParams{
-		Prompt:  "Reply with exactly SORTIE_PUBLISHED_POSTURE_OK and call no tool.",
+		Prompt:  "Reply with exactly AGENTDECK_PUBLISHED_POSTURE_OK and call no tool.",
 		OnEvent: func(domain.AgentEvent) {},
 	})
 	if err != nil {
@@ -329,7 +329,7 @@ func awaitMinuteBoundary(createdAt time.Time) {
 // temporary root, refusing a path inside the repository tree.
 func defaultOutputDir(t *testing.T) string {
 	t.Helper()
-	dir, err := os.MkdirTemp("", "sortie-qualification-*")
+	dir, err := os.MkdirTemp("", "agentdeck-qualification-*")
 	if err != nil {
 		t.Fatalf("create the run-scoped output directory: %v", err)
 	}

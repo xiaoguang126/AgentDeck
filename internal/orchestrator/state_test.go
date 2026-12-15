@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 func TestNewState(t *testing.T) {
@@ -2040,8 +2040,8 @@ func TestBuildLabelReviewReactionConfig(t *testing.T) {
 
 	cfg := config.LabelCommandsConfig{
 		Provider:       "github",
-		ReviewLabel:    "sortie:review",
-		FixLabel:       "sortie:fix",
+		ReviewLabel:    "agentdeck:review",
+		FixLabel:       "agentdeck:fix",
 		PollIntervalMS: 45000,
 	}
 
@@ -2049,7 +2049,7 @@ func TestBuildLabelReviewReactionConfig(t *testing.T) {
 
 	want := LabelReviewReactionConfig{
 		Provider:       "github",
-		ReviewLabel:    "sortie:review",
+		ReviewLabel:    "agentdeck:review",
 		PollIntervalMS: 45000,
 	}
 	if got != want {
@@ -2248,8 +2248,8 @@ func TestBuildLabelFixReactionConfig(t *testing.T) {
 
 	cfg := config.LabelCommandsConfig{
 		Provider:       "github",
-		ReviewLabel:    "sortie:review",
-		FixLabel:       "sortie:fix",
+		ReviewLabel:    "agentdeck:review",
+		FixLabel:       "agentdeck:fix",
 		PollIntervalMS: 45000,
 	}
 
@@ -2257,7 +2257,7 @@ func TestBuildLabelFixReactionConfig(t *testing.T) {
 
 	want := LabelFixReactionConfig{
 		Provider:       "github",
-		FixLabel:       "sortie:fix",
+		FixLabel:       "agentdeck:fix",
 		PollIntervalMS: 45000,
 	}
 	if got != want {

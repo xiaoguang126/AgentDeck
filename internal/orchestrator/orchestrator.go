@@ -12,14 +12,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/logging"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/workflow"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/workflow"
 )
 
 // WorkflowManager provides the current workflow config and prompt template.
@@ -168,7 +168,7 @@ type OrchestratorParams struct {
 	// DBPath is the absolute SQLite database path, passed to the MCP server.
 	DBPath string
 
-	// MCPServerBinary is the absolute path to the sortie binary the runtime
+	// MCPServerBinary is the absolute path to the agentdeck binary the runtime
 	// spawns as the tool server. Empty resolves to the running executable,
 	// correct when the runtime shares the orchestrator's host and
 	// deployment. A caller running the orchestrator inside another program
@@ -1408,7 +1408,7 @@ func (o *Orchestrator) handleTick(ctx context.Context) {
 		}
 		// A park released on this tick reaches the dispatch with no refresh
 		// in between, so a person's answer to a standing escalation is
-		// recognized here, before the claim makes the issue Sortie's own.
+		// recognized here, before the claim makes the issue AgentDeck's own.
 		endOutsideHandoff(ctx, o.state, o.store, o.trackerAdapter, issue.ID, issue.State, cfg.Tracker.HandoffState, cfg.Tracker.TerminalStates, o.logger)
 		DispatchIssue(dispatchCtx, o.state, issue, nil, host, o.makeWorkerFn(resumeSessionID, host, resolution.AgentKind, resolution.TemplateID, "", adapter, attemptSettings))
 		o.once.drop(issue.ID)

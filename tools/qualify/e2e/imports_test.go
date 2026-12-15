@@ -10,31 +10,31 @@ import (
 	"testing"
 )
 
-// importManifest freezes the harness's github.com/sortie-ai/sortie
+// importManifest freezes the harness's github.com/xiaoguang126/agentdeck
 // dependency set; the prefix covers both root-module packages and this
 // module's own tool-module siblings.
 var importManifest = map[string]string{
-	"github.com/sortie-ai/sortie/internal/workspace":                  "computing the isolated git workspace root the fixture tracker uses",
-	"github.com/sortie-ai/sortie/internal/agent/usage":                "declaring the live usage source the fixture agent kind registers",
-	"github.com/sortie-ai/sortie/internal/agent/procutil":             "starting the fake agent's process group and signaling it",
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/launchtest": "binding the held launch record of the adapter observer's session",
-	"github.com/sortie-ai/sortie/internal/config":                     "assembling the ServiceConfig the harness's orchestrator runs",
-	"github.com/sortie-ai/sortie/internal/domain":                     "the AgentAdapter interface and the session/turn types the fake agent implements",
-	"github.com/sortie-ai/sortie/internal/orchestrator":               "the real orchestrator the harness drives end to end",
-	"github.com/sortie-ai/sortie/internal/storage/sqlite":             "opening and migrating the store the orchestrator runs against",
-	"github.com/sortie-ai/sortie/internal/pricing":                    "the rates type the harness's workflow manager double returns",
-	"github.com/sortie-ai/sortie/internal/prompt":                     "parsing the fixture's workflow prompt template",
-	"github.com/sortie-ai/sortie/internal/registry":                   "registering the fixture agent kind the orchestrator's preflight resolves",
-	"github.com/sortie-ai/sortie/internal/storage":                    "the run-history row type the harness reads back through the store",
-	"github.com/sortie-ai/sortie/internal/tracker/file":               "the file tracker adapter the harness's fixture drives",
-	"github.com/sortie-ai/sortie/internal/waittest":                   "the bounded waits on the harness's run history, ceiling stop and shutdown",
-	"github.com/sortie-ai/sortie/internal/workflow":                   "the load-status type the harness's workflow manager double returns",
+	"github.com/xiaoguang126/agentdeck/internal/workspace":                  "computing the isolated git workspace root the fixture tracker uses",
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage":                "declaring the live usage source the fixture agent kind registers",
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil":             "starting the fake agent's process group and signaling it",
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/launchtest": "binding the held launch record of the adapter observer's session",
+	"github.com/xiaoguang126/agentdeck/internal/config":                     "assembling the ServiceConfig the harness's orchestrator runs",
+	"github.com/xiaoguang126/agentdeck/internal/domain":                     "the AgentAdapter interface and the session/turn types the fake agent implements",
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator":               "the real orchestrator the harness drives end to end",
+	"github.com/xiaoguang126/agentdeck/internal/storage/sqlite":             "opening and migrating the store the orchestrator runs against",
+	"github.com/xiaoguang126/agentdeck/internal/pricing":                    "the rates type the harness's workflow manager double returns",
+	"github.com/xiaoguang126/agentdeck/internal/prompt":                     "parsing the fixture's workflow prompt template",
+	"github.com/xiaoguang126/agentdeck/internal/registry":                   "registering the fixture agent kind the orchestrator's preflight resolves",
+	"github.com/xiaoguang126/agentdeck/internal/storage":                    "the run-history row type the harness reads back through the store",
+	"github.com/xiaoguang126/agentdeck/internal/tracker/file":               "the file tracker adapter the harness's fixture drives",
+	"github.com/xiaoguang126/agentdeck/internal/waittest":                   "the bounded waits on the harness's run history, ceiling stop and shutdown",
+	"github.com/xiaoguang126/agentdeck/internal/workflow":                   "the load-status type the harness's workflow manager double returns",
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence":     "the record vocabulary the harness's terminal-condition record uses",
-	"github.com/sortie-ai/sortie/tools/qualify/evidencetest": "the synthetic fixture timestamp the harness's terminal-condition record carries",
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence":     "the record vocabulary the harness's terminal-condition record uses",
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidencetest": "the synthetic fixture timestamp the harness's terminal-condition record carries",
 }
 
-const sortieImportPrefix = "github.com/sortie-ai/sortie/"
+const agentdeckImportPrefix = "github.com/xiaoguang126/agentdeck/"
 
 type harnessImportsReporter interface {
 	Errorf(format string, args ...any)
@@ -64,7 +64,7 @@ func checkHarnessImportsNamed(r harnessImportsReporter, fset *token.FileSet, fil
 			if err != nil {
 				continue
 			}
-			if !strings.HasPrefix(path, sortieImportPrefix) {
+			if !strings.HasPrefix(path, agentdeckImportPrefix) {
 				continue
 			}
 			if _, ok := manifest[path]; !ok {
@@ -181,7 +181,7 @@ func TestHarnessImportManifestGuardCatchesRealBreaks(t *testing.T) {
 		fset := token.NewFileSet()
 		pf := mustParseHarnessSrc(t, fset, "fixture.go", `package e2e
 
-import "github.com/sortie-ai/sortie/internal/agent/mock"
+import "github.com/xiaoguang126/agentdeck/internal/agent/mock"
 
 var _ = mock.New
 `)
@@ -200,7 +200,7 @@ var _ = mock.New
 		fset := token.NewFileSet()
 		pf := mustParseHarnessSrc(t, fset, "fixture.go", `package e2e
 
-import "github.com/sortie-ai/sortie/tools/qualify/eval"
+import "github.com/xiaoguang126/agentdeck/tools/qualify/eval"
 
 var _ = eval.Input{}
 `)
@@ -219,13 +219,13 @@ var _ = eval.Input{}
 		fset := token.NewFileSet()
 		pf := mustParseHarnessSrc(t, fset, "fixture.go", `package e2e
 
-import "github.com/sortie-ai/sortie/internal/domain"
+import "github.com/xiaoguang126/agentdeck/internal/domain"
 
 var _ = domain.Issue{}
 `)
 		manifest := map[string]string{
-			"github.com/sortie-ai/sortie/internal/domain":       "used by the fixture file above",
-			"github.com/sortie-ai/sortie/internal/orchestrator": "not imported by any fixture file, deliberately stale",
+			"github.com/xiaoguang126/agentdeck/internal/domain":       "used by the fixture file above",
+			"github.com/xiaoguang126/agentdeck/internal/orchestrator": "not imported by any fixture file, deliberately stale",
 		}
 
 		reporter := &harnessImportsFakeReporter{}

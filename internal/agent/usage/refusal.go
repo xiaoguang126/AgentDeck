@@ -3,7 +3,7 @@ package usage
 import (
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // RefusalReset returns the instant a usage-limit refusal that carries no reset

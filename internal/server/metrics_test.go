@@ -152,13 +152,13 @@ func TestNewPromMetrics(t *testing.T) {
 
 	families := gatherFamilies(t, m)
 
-	for _, name := range knownSortieMetrics {
+	for _, name := range knownAgentDeckMetrics {
 		if _, ok := families[name]; !ok {
 			t.Errorf("expected metric family %q not found", name)
 		}
 	}
 
-	modelLabelled := map[string]bool{"sortie_tokens_total": true, "sortie_agent_runtime_seconds_total": true, "sortie_worker_exits_total": true}
+	modelLabelled := map[string]bool{"agentdeck_tokens_total": true, "agentdeck_agent_runtime_seconds_total": true, "agentdeck_worker_exits_total": true}
 	for name, family := range families {
 		for _, metric := range family.GetMetric() {
 			for _, label := range metric.GetLabel() {
@@ -199,21 +199,21 @@ func TestPromMetricsGauges(t *testing.T) {
 	}{
 		{
 			name:   "sessions running",
-			metric: "sortie_sessions_running",
+			metric: "agentdeck_sessions_running",
 			set:    func(m *PromMetrics, v int) { m.SetRunningSessions(v) },
 			first:  5,
 			second: 12,
 		},
 		{
 			name:   "sessions retrying",
-			metric: "sortie_sessions_retrying",
+			metric: "agentdeck_sessions_retrying",
 			set:    func(m *PromMetrics, v int) { m.SetRetryingSessions(v) },
 			first:  3,
 			second: 0,
 		},
 		{
 			name:   "slots available",
-			metric: "sortie_slots_available",
+			metric: "agentdeck_slots_available",
 			set:    func(m *PromMetrics, v int) { m.SetAvailableSlots(v) },
 			first:  10,
 			second: 7,
@@ -247,14 +247,14 @@ func TestPromMetricsGauges(t *testing.T) {
 		m.SetActiveSessionsElapsed(123.45)
 
 		families := gatherFamilies(t, m)
-		if got := gaugeValue(t, families, "sortie_active_sessions_elapsed_seconds"); got != 123.45 {
-			t.Errorf("sortie_active_sessions_elapsed_seconds = %v, want 123.45", got)
+		if got := gaugeValue(t, families, "agentdeck_active_sessions_elapsed_seconds"); got != 123.45 {
+			t.Errorf("agentdeck_active_sessions_elapsed_seconds = %v, want 123.45", got)
 		}
 
 		m.SetActiveSessionsElapsed(0)
 		families = gatherFamilies(t, m)
-		if got := gaugeValue(t, families, "sortie_active_sessions_elapsed_seconds"); got != 0 {
-			t.Errorf("sortie_active_sessions_elapsed_seconds after Set(0) = %v, want 0", got)
+		if got := gaugeValue(t, families, "agentdeck_active_sessions_elapsed_seconds"); got != 0 {
+			t.Errorf("agentdeck_active_sessions_elapsed_seconds after Set(0) = %v, want 0", got)
 		}
 	})
 }
@@ -269,20 +269,20 @@ func TestPromMetricsCounters(t *testing.T) {
 		m.IncDispatches("success")
 
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_dispatches_total", map[string]string{"outcome": "success"}); got != 1 {
-			t.Errorf("sortie_dispatches_total{outcome=success} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_dispatches_total", map[string]string{"outcome": "success"}); got != 1 {
+			t.Errorf("agentdeck_dispatches_total{outcome=success} = %v, want 1", got)
 		}
 
 		m.IncDispatches("success")
 		families = gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_dispatches_total", map[string]string{"outcome": "success"}); got != 2 {
-			t.Errorf("sortie_dispatches_total{outcome=success} = %v, want 2", got)
+		if got := counterValue(t, families, "agentdeck_dispatches_total", map[string]string{"outcome": "success"}); got != 2 {
+			t.Errorf("agentdeck_dispatches_total{outcome=success} = %v, want 2", got)
 		}
 
 		m.IncDispatches("error")
 		families = gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_dispatches_total", map[string]string{"outcome": "error"}); got != 1 {
-			t.Errorf("sortie_dispatches_total{outcome=error} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_dispatches_total", map[string]string{"outcome": "error"}); got != 1 {
+			t.Errorf("agentdeck_dispatches_total{outcome=error} = %v, want 1", got)
 		}
 	})
 
@@ -297,8 +297,8 @@ func TestPromMetricsCounters(t *testing.T) {
 
 		families := gatherFamilies(t, m)
 		for _, exitType := range []string{"normal", "error", "cancelled", "soft_stop"} {
-			if got := counterValue(t, families, "sortie_worker_exits_total", map[string]string{"exit_type": exitType, "model": "m"}); got != 1 {
-				t.Errorf("sortie_worker_exits_total{exit_type=%s,model=m} = %v, want 1", exitType, got)
+			if got := counterValue(t, families, "agentdeck_worker_exits_total", map[string]string{"exit_type": exitType, "model": "m"}); got != 1 {
+				t.Errorf("agentdeck_worker_exits_total{exit_type=%s,model=m} = %v, want 1", exitType, got)
 			}
 		}
 	})
@@ -312,11 +312,11 @@ func TestPromMetricsCounters(t *testing.T) {
 		m.IncRetries("continuation")
 
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_retries_total", map[string]string{"trigger": "error"}); got != 2 {
-			t.Errorf("sortie_retries_total{trigger=error} = %v, want 2", got)
+		if got := counterValue(t, families, "agentdeck_retries_total", map[string]string{"trigger": "error"}); got != 2 {
+			t.Errorf("agentdeck_retries_total{trigger=error} = %v, want 2", got)
 		}
-		if got := counterValue(t, families, "sortie_retries_total", map[string]string{"trigger": "continuation"}); got != 1 {
-			t.Errorf("sortie_retries_total{trigger=continuation} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_retries_total", map[string]string{"trigger": "continuation"}); got != 1 {
+			t.Errorf("agentdeck_retries_total{trigger=continuation} = %v, want 1", got)
 		}
 	})
 
@@ -330,8 +330,8 @@ func TestPromMetricsCounters(t *testing.T) {
 
 		families := gatherFamilies(t, m)
 		for _, action := range []string{"stop", "cleanup", "keep"} {
-			if got := counterValue(t, families, "sortie_reconciliation_actions_total", map[string]string{"action": action}); got != 1 {
-				t.Errorf("sortie_reconciliation_actions_total{action=%s} = %v, want 1", action, got)
+			if got := counterValue(t, families, "agentdeck_reconciliation_actions_total", map[string]string{"action": action}); got != 1 {
+				t.Errorf("agentdeck_reconciliation_actions_total{action=%s} = %v, want 1", action, got)
 			}
 		}
 	})
@@ -345,11 +345,11 @@ func TestPromMetricsCounters(t *testing.T) {
 		m.IncPollCycles("error")
 
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_poll_cycles_total", map[string]string{"result": "success"}); got != 2 {
-			t.Errorf("sortie_poll_cycles_total{result=success} = %v, want 2", got)
+		if got := counterValue(t, families, "agentdeck_poll_cycles_total", map[string]string{"result": "success"}); got != 2 {
+			t.Errorf("agentdeck_poll_cycles_total{result=success} = %v, want 2", got)
 		}
-		if got := counterValue(t, families, "sortie_poll_cycles_total", map[string]string{"result": "error"}); got != 1 {
-			t.Errorf("sortie_poll_cycles_total{result=error} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_poll_cycles_total", map[string]string{"result": "error"}); got != 1 {
+			t.Errorf("agentdeck_poll_cycles_total{result=error} = %v, want 1", got)
 		}
 	})
 
@@ -361,11 +361,11 @@ func TestPromMetricsCounters(t *testing.T) {
 		m.IncTrackerRequests("fetch_issue", "error")
 
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_tracker_requests_total", map[string]string{"operation": "fetch_candidates", "result": "success"}); got != 1 {
-			t.Errorf("sortie_tracker_requests_total{operation=fetch_candidates,result=success} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_tracker_requests_total", map[string]string{"operation": "fetch_candidates", "result": "success"}); got != 1 {
+			t.Errorf("agentdeck_tracker_requests_total{operation=fetch_candidates,result=success} = %v, want 1", got)
 		}
-		if got := counterValue(t, families, "sortie_tracker_requests_total", map[string]string{"operation": "fetch_issue", "result": "error"}); got != 1 {
-			t.Errorf("sortie_tracker_requests_total{operation=fetch_issue,result=error} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_tracker_requests_total", map[string]string{"operation": "fetch_issue", "result": "error"}); got != 1 {
+			t.Errorf("agentdeck_tracker_requests_total{operation=fetch_issue,result=error} = %v, want 1", got)
 		}
 	})
 
@@ -379,14 +379,14 @@ func TestPromMetricsCounters(t *testing.T) {
 		m.IncHandoffTransitions("withheld")
 
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_handoff_transitions_total", map[string]string{"result": "success"}); got != 2 {
-			t.Errorf("sortie_handoff_transitions_total{result=success} = %v, want 2", got)
+		if got := counterValue(t, families, "agentdeck_handoff_transitions_total", map[string]string{"result": "success"}); got != 2 {
+			t.Errorf("agentdeck_handoff_transitions_total{result=success} = %v, want 2", got)
 		}
-		if got := counterValue(t, families, "sortie_handoff_transitions_total", map[string]string{"result": "skipped"}); got != 1 {
-			t.Errorf("sortie_handoff_transitions_total{result=skipped} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_handoff_transitions_total", map[string]string{"result": "skipped"}); got != 1 {
+			t.Errorf("agentdeck_handoff_transitions_total{result=skipped} = %v, want 1", got)
 		}
-		if got := counterValue(t, families, "sortie_handoff_transitions_total", map[string]string{"result": "withheld"}); got != 1 {
-			t.Errorf("sortie_handoff_transitions_total{result=withheld} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_handoff_transitions_total", map[string]string{"result": "withheld"}); got != 1 {
+			t.Errorf("agentdeck_handoff_transitions_total{result=withheld} = %v, want 1", got)
 		}
 	})
 
@@ -399,11 +399,11 @@ func TestPromMetricsCounters(t *testing.T) {
 		m.IncDispatchTransitions("error")
 
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_dispatch_transitions_total", map[string]string{"result": "success"}); got != 2 {
-			t.Errorf("sortie_dispatch_transitions_total{result=success} = %v, want 2", got)
+		if got := counterValue(t, families, "agentdeck_dispatch_transitions_total", map[string]string{"result": "success"}); got != 2 {
+			t.Errorf("agentdeck_dispatch_transitions_total{result=success} = %v, want 2", got)
 		}
-		if got := counterValue(t, families, "sortie_dispatch_transitions_total", map[string]string{"result": "error"}); got != 1 {
-			t.Errorf("sortie_dispatch_transitions_total{result=error} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_dispatch_transitions_total", map[string]string{"result": "error"}); got != 1 {
+			t.Errorf("agentdeck_dispatch_transitions_total{result=error} = %v, want 1", got)
 		}
 	})
 
@@ -417,14 +417,14 @@ func TestPromMetricsCounters(t *testing.T) {
 		m.IncToolCalls("Read", "success")
 
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_tool_calls_total", map[string]string{"tool": "Bash", "result": "success"}); got != 2 {
-			t.Errorf("sortie_tool_calls_total{tool=Bash,result=success} = %v, want 2", got)
+		if got := counterValue(t, families, "agentdeck_tool_calls_total", map[string]string{"tool": "Bash", "result": "success"}); got != 2 {
+			t.Errorf("agentdeck_tool_calls_total{tool=Bash,result=success} = %v, want 2", got)
 		}
-		if got := counterValue(t, families, "sortie_tool_calls_total", map[string]string{"tool": "Bash", "result": "error"}); got != 1 {
-			t.Errorf("sortie_tool_calls_total{tool=Bash,result=error} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_tool_calls_total", map[string]string{"tool": "Bash", "result": "error"}); got != 1 {
+			t.Errorf("agentdeck_tool_calls_total{tool=Bash,result=error} = %v, want 1", got)
 		}
-		if got := counterValue(t, families, "sortie_tool_calls_total", map[string]string{"tool": "Read", "result": "success"}); got != 1 {
-			t.Errorf("sortie_tool_calls_total{tool=Read,result=success} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_tool_calls_total", map[string]string{"tool": "Read", "result": "success"}); got != 1 {
+			t.Errorf("agentdeck_tool_calls_total{tool=Read,result=success} = %v, want 1", got)
 		}
 	})
 
@@ -448,18 +448,18 @@ func TestPromMetricsCounters(t *testing.T) {
 			{"input", "<none>", 7},
 		}
 		for _, tt := range tests {
-			assertCounter(t, m, "sortie_tokens_total", map[string]string{"type": tt.tokenType, "model": tt.model}, tt.want)
+			assertCounter(t, m, "agentdeck_tokens_total", map[string]string{"type": tt.tokenType, "model": tt.model}, tt.want)
 		}
 	})
 
-	t.Run("no AddTokens call exposes no sortie_tokens_total series without PrepareModel", func(t *testing.T) {
+	t.Run("no AddTokens call exposes no agentdeck_tokens_total series without PrepareModel", func(t *testing.T) {
 		t.Parallel()
 
 		m := newTestMetrics(t)
 
 		families := gatherFamilies(t, m)
-		if _, ok := families["sortie_tokens_total"]; ok {
-			t.Error("sortie_tokens_total family present before any AddTokens call, want absent (no series, not a zero-valued one)")
+		if _, ok := families["agentdeck_tokens_total"]; ok {
+			t.Error("agentdeck_tokens_total family present before any AddTokens call, want absent (no series, not a zero-valued one)")
 		}
 	})
 
@@ -471,8 +471,8 @@ func TestPromMetricsCounters(t *testing.T) {
 		m.AddTokens("output", "m", -5)
 
 		families := gatherFamilies(t, m)
-		if _, ok := families["sortie_tokens_total"]; ok {
-			t.Error("sortie_tokens_total family present after a zero/negative AddTokens call, want absent")
+		if _, ok := families["agentdeck_tokens_total"]; ok {
+			t.Error("agentdeck_tokens_total family present after a zero/negative AddTokens call, want absent")
 		}
 	})
 
@@ -484,7 +484,7 @@ func TestPromMetricsCounters(t *testing.T) {
 		m.AddAgentRuntime("m", -1.0)
 		m.AddAgentRuntime("m", 0)
 
-		assertCounter(t, m, "sortie_agent_runtime_seconds_total", map[string]string{"model": "m"}, 60.5)
+		assertCounter(t, m, "agentdeck_agent_runtime_seconds_total", map[string]string{"model": "m"}, 60.5)
 	})
 
 	t.Run("PrepareModel exports zero series and keeps existing values", func(t *testing.T) {
@@ -496,18 +496,18 @@ func TestPromMetricsCounters(t *testing.T) {
 
 		for _, model := range []string{"m", "<none>"} {
 			for _, tokenType := range []string{"input", "output", "cache_read", "cache_write"} {
-				assertCounter(t, m, "sortie_tokens_total", map[string]string{"type": tokenType, "model": model}, 0)
+				assertCounter(t, m, "agentdeck_tokens_total", map[string]string{"type": tokenType, "model": model}, 0)
 			}
 			for _, exitType := range []string{"normal", "error", "cancelled", "soft_stop"} {
-				assertCounter(t, m, "sortie_worker_exits_total", map[string]string{"exit_type": exitType, "model": model}, 0)
+				assertCounter(t, m, "agentdeck_worker_exits_total", map[string]string{"exit_type": exitType, "model": model}, 0)
 			}
-			assertCounter(t, m, "sortie_agent_runtime_seconds_total", map[string]string{"model": model}, 0)
+			assertCounter(t, m, "agentdeck_agent_runtime_seconds_total", map[string]string{"model": model}, 0)
 		}
 
 		m.AddTokens("input", "m", 5)
 		m.PrepareModel("m")
 
-		assertCounter(t, m, "sortie_tokens_total", map[string]string{"type": "input", "model": "m"}, 5)
+		assertCounter(t, m, "agentdeck_tokens_total", map[string]string{"type": "input", "model": "m"}, 5)
 	})
 }
 
@@ -523,12 +523,12 @@ func TestPromMetricsHistograms(t *testing.T) {
 		m.ObservePollDuration(2.0)
 
 		families := gatherFamilies(t, m)
-		count, sum := histogramStats(t, families, "sortie_poll_duration_seconds", nil)
+		count, sum := histogramStats(t, families, "agentdeck_poll_duration_seconds", nil)
 		if count != 3 {
-			t.Errorf("sortie_poll_duration_seconds sample_count = %d, want 3", count)
+			t.Errorf("agentdeck_poll_duration_seconds sample_count = %d, want 3", count)
 		}
 		if sum != 3.5 {
-			t.Errorf("sortie_poll_duration_seconds sample_sum = %v, want 3.5", sum)
+			t.Errorf("agentdeck_poll_duration_seconds sample_sum = %v, want 3.5", sum)
 		}
 	})
 
@@ -542,20 +542,20 @@ func TestPromMetricsHistograms(t *testing.T) {
 
 		families := gatherFamilies(t, m)
 
-		normalCount, normalSum := histogramStats(t, families, "sortie_worker_duration_seconds", map[string]string{"exit_type": "normal"})
+		normalCount, normalSum := histogramStats(t, families, "agentdeck_worker_duration_seconds", map[string]string{"exit_type": "normal"})
 		if normalCount != 2 {
-			t.Errorf("sortie_worker_duration_seconds{exit_type=normal} sample_count = %d, want 2", normalCount)
+			t.Errorf("agentdeck_worker_duration_seconds{exit_type=normal} sample_count = %d, want 2", normalCount)
 		}
 		if normalSum != 420.0 {
-			t.Errorf("sortie_worker_duration_seconds{exit_type=normal} sample_sum = %v, want 420", normalSum)
+			t.Errorf("agentdeck_worker_duration_seconds{exit_type=normal} sample_sum = %v, want 420", normalSum)
 		}
 
-		errorCount, errorSum := histogramStats(t, families, "sortie_worker_duration_seconds", map[string]string{"exit_type": "error"})
+		errorCount, errorSum := histogramStats(t, families, "agentdeck_worker_duration_seconds", map[string]string{"exit_type": "error"})
 		if errorCount != 1 {
-			t.Errorf("sortie_worker_duration_seconds{exit_type=error} sample_count = %d, want 1", errorCount)
+			t.Errorf("agentdeck_worker_duration_seconds{exit_type=error} sample_count = %d, want 1", errorCount)
 		}
 		if errorSum != 45.0 {
-			t.Errorf("sortie_worker_duration_seconds{exit_type=error} sample_sum = %v, want 45", errorSum)
+			t.Errorf("agentdeck_worker_duration_seconds{exit_type=error} sample_sum = %v, want 45", errorSum)
 		}
 	})
 }
@@ -565,20 +565,20 @@ func TestPromMetricsBuildInfo(t *testing.T) {
 
 	m := NewPromMetrics("1.2.3", "go1.26.1")
 	families := gatherFamilies(t, m)
-	f := requireFamily(t, families, "sortie_build_info")
+	f := requireFamily(t, families, "agentdeck_build_info")
 
 	if got := f.GetType(); got != dto.MetricType_GAUGE {
-		t.Errorf("sortie_build_info type = %v, want GAUGE", got)
+		t.Errorf("agentdeck_build_info type = %v, want GAUGE", got)
 	}
 
 	metrics := f.GetMetric()
 	if len(metrics) != 1 {
-		t.Fatalf("sortie_build_info metric count = %d, want 1", len(metrics))
+		t.Fatalf("agentdeck_build_info metric count = %d, want 1", len(metrics))
 	}
 
 	metric := metrics[0]
 	if got := metric.GetGauge().GetValue(); got != 1.0 {
-		t.Errorf("sortie_build_info value = %v, want 1", got)
+		t.Errorf("agentdeck_build_info value = %v, want 1", got)
 	}
 
 	labels := make(map[string]string)
@@ -586,10 +586,10 @@ func TestPromMetricsBuildInfo(t *testing.T) {
 		labels[lp.GetName()] = lp.GetValue()
 	}
 	if got := labels["version"]; got != "1.2.3" {
-		t.Errorf("sortie_build_info version label = %q, want %q", got, "1.2.3")
+		t.Errorf("agentdeck_build_info version label = %q, want %q", got, "1.2.3")
 	}
 	if got := labels["go_version"]; got != "go1.26.1" {
-		t.Errorf("sortie_build_info go_version label = %q, want %q", got, "go1.26.1")
+		t.Errorf("agentdeck_build_info go_version label = %q, want %q", got, "go1.26.1")
 	}
 }
 
@@ -598,22 +598,22 @@ func TestPromMetricsBuildInfoDefaultVersion(t *testing.T) {
 
 	m := NewPromMetrics("", "go1.26.1")
 	families := gatherFamilies(t, m)
-	f := requireFamily(t, families, "sortie_build_info")
+	f := requireFamily(t, families, "agentdeck_build_info")
 
 	metrics := f.GetMetric()
 	if len(metrics) != 1 {
-		t.Fatalf("sortie_build_info metric count = %d, want 1", len(metrics))
+		t.Fatalf("agentdeck_build_info metric count = %d, want 1", len(metrics))
 	}
 
 	for _, lp := range metrics[0].GetLabel() {
 		if lp.GetName() == "version" {
 			if got := lp.GetValue(); got != "dev" {
-				t.Errorf("sortie_build_info version label = %q, want %q", got, "dev")
+				t.Errorf("agentdeck_build_info version label = %q, want %q", got, "dev")
 			}
 			return
 		}
 	}
-	t.Fatal("sortie_build_info: version label not found")
+	t.Fatal("agentdeck_build_info: version label not found")
 }
 
 func TestPromMetricsDedicatedRegistry(t *testing.T) {
@@ -621,20 +621,20 @@ func TestPromMetricsDedicatedRegistry(t *testing.T) {
 
 	m := newTestMetrics(t)
 
-	// Sortie metrics present on the dedicated registry.
+	// AgentDeck metrics present on the dedicated registry.
 	families := gatherFamilies(t, m)
-	if _, ok := families["sortie_sessions_running"]; !ok {
-		t.Error("sortie_sessions_running not found on dedicated registry")
+	if _, ok := families["agentdeck_sessions_running"]; !ok {
+		t.Error("agentdeck_sessions_running not found on dedicated registry")
 	}
 
-	// Global registry must NOT contain sortie_* metrics.
+	// Global registry must NOT contain agentdeck_* metrics.
 	globalFamilies, err := prometheus.DefaultGatherer.Gather()
 	if err != nil {
 		t.Fatalf("DefaultGatherer.Gather() error: %v", err)
 	}
 	for _, f := range globalFamilies {
-		if strings.HasPrefix(f.GetName(), "sortie_") {
-			t.Errorf("sortie metric %q found on global default registry; expected isolation", f.GetName())
+		if strings.HasPrefix(f.GetName(), "agentdeck_") {
+			t.Errorf("agentdeck metric %q found on global default registry; expected isolation", f.GetName())
 		}
 	}
 }
@@ -647,9 +647,9 @@ func TestPromMetrics_CICounters(t *testing.T) {
 		m := newTestMetrics(t)
 		m.IncCIStatusChecks("passing")
 		families := gatherFamilies(t, m)
-		got := counterValue(t, families, "sortie_ci_status_checks_total", map[string]string{"result": "passing"})
+		got := counterValue(t, families, "agentdeck_ci_status_checks_total", map[string]string{"result": "passing"})
 		if got != 1 {
-			t.Errorf("sortie_ci_status_checks_total{result=passing} = %v, want 1", got)
+			t.Errorf("agentdeck_ci_status_checks_total{result=passing} = %v, want 1", got)
 		}
 	})
 
@@ -659,9 +659,9 @@ func TestPromMetrics_CICounters(t *testing.T) {
 		m.IncCIStatusChecks("failing")
 		m.IncCIStatusChecks("failing")
 		families := gatherFamilies(t, m)
-		got := counterValue(t, families, "sortie_ci_status_checks_total", map[string]string{"result": "failing"})
+		got := counterValue(t, families, "agentdeck_ci_status_checks_total", map[string]string{"result": "failing"})
 		if got != 2 {
-			t.Errorf("sortie_ci_status_checks_total{result=failing} = %v, want 2", got)
+			t.Errorf("agentdeck_ci_status_checks_total{result=failing} = %v, want 2", got)
 		}
 	})
 
@@ -673,9 +673,9 @@ func TestPromMetrics_CICounters(t *testing.T) {
 		m.IncCIStatusChecks("error")
 		families := gatherFamilies(t, m)
 		for _, result := range []string{"passing", "pending", "error"} {
-			got := counterValue(t, families, "sortie_ci_status_checks_total", map[string]string{"result": result})
+			got := counterValue(t, families, "agentdeck_ci_status_checks_total", map[string]string{"result": result})
 			if got != 1 {
-				t.Errorf("sortie_ci_status_checks_total{result=%s} = %v, want 1", result, got)
+				t.Errorf("agentdeck_ci_status_checks_total{result=%s} = %v, want 1", result, got)
 			}
 		}
 	})
@@ -685,9 +685,9 @@ func TestPromMetrics_CICounters(t *testing.T) {
 		m := newTestMetrics(t)
 		m.IncCIEscalations("label")
 		families := gatherFamilies(t, m)
-		got := counterValue(t, families, "sortie_ci_escalations_total", map[string]string{"action": "label"})
+		got := counterValue(t, families, "agentdeck_ci_escalations_total", map[string]string{"action": "label"})
 		if got != 1 {
-			t.Errorf("sortie_ci_escalations_total{action=label} = %v, want 1", got)
+			t.Errorf("agentdeck_ci_escalations_total{action=label} = %v, want 1", got)
 		}
 	})
 
@@ -696,9 +696,9 @@ func TestPromMetrics_CICounters(t *testing.T) {
 		m := newTestMetrics(t)
 		m.IncCIEscalations("comment")
 		families := gatherFamilies(t, m)
-		got := counterValue(t, families, "sortie_ci_escalations_total", map[string]string{"action": "comment"})
+		got := counterValue(t, families, "agentdeck_ci_escalations_total", map[string]string{"action": "comment"})
 		if got != 1 {
-			t.Errorf("sortie_ci_escalations_total{action=comment} = %v, want 1", got)
+			t.Errorf("agentdeck_ci_escalations_total{action=comment} = %v, want 1", got)
 		}
 	})
 
@@ -709,11 +709,11 @@ func TestPromMetrics_CICounters(t *testing.T) {
 		m.IncCIEscalations("label")
 		m.IncCIEscalations("comment")
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_ci_escalations_total", map[string]string{"action": "label"}); got != 2 {
-			t.Errorf("sortie_ci_escalations_total{action=label} = %v, want 2", got)
+		if got := counterValue(t, families, "agentdeck_ci_escalations_total", map[string]string{"action": "label"}); got != 2 {
+			t.Errorf("agentdeck_ci_escalations_total{action=label} = %v, want 2", got)
 		}
-		if got := counterValue(t, families, "sortie_ci_escalations_total", map[string]string{"action": "comment"}); got != 1 {
-			t.Errorf("sortie_ci_escalations_total{action=comment} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_ci_escalations_total", map[string]string{"action": "comment"}); got != 1 {
+			t.Errorf("agentdeck_ci_escalations_total{action=comment} = %v, want 1", got)
 		}
 	})
 }
@@ -766,7 +766,7 @@ func TestIncDispatchRuleMatch(t *testing.T) {
 			}
 
 			families := gatherFamilies(t, m)
-			got := counterValue(t, families, "sortie_dispatch_rule_match_total",
+			got := counterValue(t, families, "agentdeck_dispatch_rule_match_total",
 				map[string]string{"layer": tt.wantLabel.layer, "rule": tt.wantLabel.rule})
 			if got != tt.wantCount {
 				t.Errorf("IncDispatchRuleMatch(%q, %q) counter = %v, want %v",
@@ -787,9 +787,9 @@ func TestIncDispatchRuleMatch_CardinalityBounded(t *testing.T) {
 	m.IncDispatchRuleMatch("fallback", "<none>")
 
 	families := gatherFamilies(t, m)
-	f, ok := families["sortie_dispatch_rule_match_total"]
+	f, ok := families["agentdeck_dispatch_rule_match_total"]
 	if !ok {
-		t.Fatal("sortie_dispatch_rule_match_total not found")
+		t.Fatal("agentdeck_dispatch_rule_match_total not found")
 	}
 
 	if len(f.GetMetric()) != 3 {
@@ -802,11 +802,11 @@ func TestIncDispatchRuleMatch_CardinalityBounded(t *testing.T) {
 	m.IncDispatchRuleMatch("fallback", "<none>")
 	m.IncDispatchRuleMatch("fallback", "")
 	families = gatherFamilies(t, m)
-	f = families["sortie_dispatch_rule_match_total"]
+	f = families["agentdeck_dispatch_rule_match_total"]
 	if len(f.GetMetric()) != 3 {
 		t.Errorf("empty-rule fold grew cardinality to %d, want 3", len(f.GetMetric()))
 	}
-	got := counterValue(t, families, "sortie_dispatch_rule_match_total",
+	got := counterValue(t, families, "agentdeck_dispatch_rule_match_total",
 		map[string]string{"layer": "fallback", "rule": "<none>"})
 	if got != 3 {
 		t.Errorf("fallback/<none> counter = %v, want 3", got)
@@ -821,9 +821,9 @@ func TestPromMetrics_AutoMergeCounter(t *testing.T) {
 		m := newTestMetrics(t)
 		m.IncAutoMergeReactions("merged")
 		families := gatherFamilies(t, m)
-		got := counterValue(t, families, "sortie_reactions_auto_merge_total", map[string]string{"result": "merged"})
+		got := counterValue(t, families, "agentdeck_reactions_auto_merge_total", map[string]string{"result": "merged"})
 		if got != 1 {
-			t.Errorf("sortie_reactions_auto_merge_total{result=merged} = %v, want 1", got)
+			t.Errorf("agentdeck_reactions_auto_merge_total{result=merged} = %v, want 1", got)
 		}
 	})
 
@@ -833,9 +833,9 @@ func TestPromMetrics_AutoMergeCounter(t *testing.T) {
 		m.IncAutoMergeReactions("error")
 		m.IncAutoMergeReactions("error")
 		families := gatherFamilies(t, m)
-		got := counterValue(t, families, "sortie_reactions_auto_merge_total", map[string]string{"result": "error"})
+		got := counterValue(t, families, "agentdeck_reactions_auto_merge_total", map[string]string{"result": "error"})
 		if got != 2 {
-			t.Errorf("sortie_reactions_auto_merge_total{result=error} = %v, want 2", got)
+			t.Errorf("agentdeck_reactions_auto_merge_total{result=error} = %v, want 2", got)
 		}
 	})
 
@@ -844,9 +844,9 @@ func TestPromMetrics_AutoMergeCounter(t *testing.T) {
 		m := newTestMetrics(t)
 		m.IncAutoMergeReactions("escalated")
 		families := gatherFamilies(t, m)
-		got := counterValue(t, families, "sortie_reactions_auto_merge_total", map[string]string{"result": "escalated"})
+		got := counterValue(t, families, "agentdeck_reactions_auto_merge_total", map[string]string{"result": "escalated"})
 		if got != 1 {
-			t.Errorf("sortie_reactions_auto_merge_total{result=escalated} = %v, want 1", got)
+			t.Errorf("agentdeck_reactions_auto_merge_total{result=escalated} = %v, want 1", got)
 		}
 	})
 
@@ -858,14 +858,14 @@ func TestPromMetrics_AutoMergeCounter(t *testing.T) {
 		m.IncAutoMergeReactions("error")
 		m.IncAutoMergeReactions("escalated")
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_reactions_auto_merge_total", map[string]string{"result": "merged"}); got != 2 {
-			t.Errorf("sortie_reactions_auto_merge_total{result=merged} = %v, want 2", got)
+		if got := counterValue(t, families, "agentdeck_reactions_auto_merge_total", map[string]string{"result": "merged"}); got != 2 {
+			t.Errorf("agentdeck_reactions_auto_merge_total{result=merged} = %v, want 2", got)
 		}
-		if got := counterValue(t, families, "sortie_reactions_auto_merge_total", map[string]string{"result": "error"}); got != 1 {
-			t.Errorf("sortie_reactions_auto_merge_total{result=error} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_reactions_auto_merge_total", map[string]string{"result": "error"}); got != 1 {
+			t.Errorf("agentdeck_reactions_auto_merge_total{result=error} = %v, want 1", got)
 		}
-		if got := counterValue(t, families, "sortie_reactions_auto_merge_total", map[string]string{"result": "escalated"}); got != 1 {
-			t.Errorf("sortie_reactions_auto_merge_total{result=escalated} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_reactions_auto_merge_total", map[string]string{"result": "escalated"}); got != 1 {
+			t.Errorf("agentdeck_reactions_auto_merge_total{result=escalated} = %v, want 1", got)
 		}
 	})
 }
@@ -878,9 +878,9 @@ func TestPromMetrics_BotReviewCounters(t *testing.T) {
 		m := newTestMetrics(t)
 		m.IncBotReviewChecks("dispatched")
 		families := gatherFamilies(t, m)
-		got := counterValue(t, families, "sortie_bot_review_checks_total", map[string]string{"result": "dispatched"})
+		got := counterValue(t, families, "agentdeck_bot_review_checks_total", map[string]string{"result": "dispatched"})
 		if got != 1 {
-			t.Errorf("sortie_bot_review_checks_total{result=dispatched} = %v, want 1", got)
+			t.Errorf("agentdeck_bot_review_checks_total{result=dispatched} = %v, want 1", got)
 		}
 	})
 
@@ -890,9 +890,9 @@ func TestPromMetrics_BotReviewCounters(t *testing.T) {
 		m.IncBotReviewChecks("error")
 		m.IncBotReviewChecks("error")
 		families := gatherFamilies(t, m)
-		got := counterValue(t, families, "sortie_bot_review_checks_total", map[string]string{"result": "error"})
+		got := counterValue(t, families, "agentdeck_bot_review_checks_total", map[string]string{"result": "error"})
 		if got != 2 {
-			t.Errorf("sortie_bot_review_checks_total{result=error} = %v, want 2", got)
+			t.Errorf("agentdeck_bot_review_checks_total{result=error} = %v, want 2", got)
 		}
 	})
 
@@ -903,11 +903,11 @@ func TestPromMetrics_BotReviewCounters(t *testing.T) {
 		m.IncBotReviewChecks("dispatched")
 		m.IncBotReviewChecks("error")
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_bot_review_checks_total", map[string]string{"result": "dispatched"}); got != 2 {
-			t.Errorf("sortie_bot_review_checks_total{result=dispatched} = %v, want 2", got)
+		if got := counterValue(t, families, "agentdeck_bot_review_checks_total", map[string]string{"result": "dispatched"}); got != 2 {
+			t.Errorf("agentdeck_bot_review_checks_total{result=dispatched} = %v, want 2", got)
 		}
-		if got := counterValue(t, families, "sortie_bot_review_checks_total", map[string]string{"result": "error"}); got != 1 {
-			t.Errorf("sortie_bot_review_checks_total{result=error} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_bot_review_checks_total", map[string]string{"result": "error"}); got != 1 {
+			t.Errorf("agentdeck_bot_review_checks_total{result=error} = %v, want 1", got)
 		}
 	})
 
@@ -916,9 +916,9 @@ func TestPromMetrics_BotReviewCounters(t *testing.T) {
 		m := newTestMetrics(t)
 		m.IncBotReviewEscalations("label")
 		families := gatherFamilies(t, m)
-		got := counterValue(t, families, "sortie_bot_review_escalations_total", map[string]string{"action": "label"})
+		got := counterValue(t, families, "agentdeck_bot_review_escalations_total", map[string]string{"action": "label"})
 		if got != 1 {
-			t.Errorf("sortie_bot_review_escalations_total{action=label} = %v, want 1", got)
+			t.Errorf("agentdeck_bot_review_escalations_total{action=label} = %v, want 1", got)
 		}
 	})
 
@@ -929,11 +929,11 @@ func TestPromMetrics_BotReviewCounters(t *testing.T) {
 		m.IncBotReviewEscalations("error")
 		m.IncBotReviewEscalations("error")
 		families := gatherFamilies(t, m)
-		if got := counterValue(t, families, "sortie_bot_review_escalations_total", map[string]string{"action": "comment"}); got != 1 {
-			t.Errorf("sortie_bot_review_escalations_total{action=comment} = %v, want 1", got)
+		if got := counterValue(t, families, "agentdeck_bot_review_escalations_total", map[string]string{"action": "comment"}); got != 1 {
+			t.Errorf("agentdeck_bot_review_escalations_total{action=comment} = %v, want 1", got)
 		}
-		if got := counterValue(t, families, "sortie_bot_review_escalations_total", map[string]string{"action": "error"}); got != 2 {
-			t.Errorf("sortie_bot_review_escalations_total{action=error} = %v, want 2", got)
+		if got := counterValue(t, families, "agentdeck_bot_review_escalations_total", map[string]string{"action": "error"}); got != 2 {
+			t.Errorf("agentdeck_bot_review_escalations_total{action=error} = %v, want 2", got)
 		}
 	})
 }
@@ -960,9 +960,9 @@ func TestPromMetrics_MergeConflictCounters(t *testing.T) {
 			"clear":      1,
 		}
 		for result, wantCount := range want {
-			got := counterValue(t, families, "sortie_merge_conflict_checks_total", map[string]string{"result": result})
+			got := counterValue(t, families, "agentdeck_merge_conflict_checks_total", map[string]string{"result": result})
 			if got != wantCount {
-				t.Errorf("sortie_merge_conflict_checks_total{result=%s} = %v, want %v", result, got, wantCount)
+				t.Errorf("agentdeck_merge_conflict_checks_total{result=%s} = %v, want %v", result, got, wantCount)
 			}
 		}
 	})
@@ -984,9 +984,9 @@ func TestPromMetrics_MergeConflictCounters(t *testing.T) {
 			"error":   3,
 		}
 		for action, wantCount := range want {
-			got := counterValue(t, families, "sortie_merge_conflict_escalations_total", map[string]string{"action": action})
+			got := counterValue(t, families, "agentdeck_merge_conflict_escalations_total", map[string]string{"action": action})
 			if got != wantCount {
-				t.Errorf("sortie_merge_conflict_escalations_total{action=%s} = %v, want %v", action, got, wantCount)
+				t.Errorf("agentdeck_merge_conflict_escalations_total{action=%s} = %v, want %v", action, got, wantCount)
 			}
 		}
 	})

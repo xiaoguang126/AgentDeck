@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func assertTrackerErrorKind(t *testing.T, err error, want domain.TrackerErrorKind) {

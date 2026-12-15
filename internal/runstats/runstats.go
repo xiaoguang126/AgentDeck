@@ -12,10 +12,10 @@ package runstats
 import (
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
-// Report is the "sortie stats --format json" envelope. Every slice
+// Report is the "agentdeck stats --format json" envelope. Every slice
 // field, by_trigger, by_origin, by_provenance, and chain_funnels included, is
 // never nil; every pointer field is null when the figure it carries is
 // unavailable. Spend is present on every report.

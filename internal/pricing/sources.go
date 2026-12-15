@@ -5,12 +5,12 @@ import (
 	"slices"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/config"
 )
 
 const (
 	fetchSettingPath = "price_table.fetch"
-	fetchEnvVar      = "SORTIE_PRICE_TABLE_FETCH"
+	fetchEnvVar      = "AGENTDECK_PRICE_TABLE_FETCH"
 )
 
 // TableStatus is the state of one price table source.
@@ -39,7 +39,7 @@ type TableSource struct {
 	// [Rates].
 	InForce bool
 
-	// OffBy names what turned a fetched table off: "SORTIE_PRICE_TABLE_FETCH"
+	// OffBy names what turned a fetched table off: "AGENTDECK_PRICE_TABLE_FETCH"
 	// or "price_table.fetch". It is empty unless Status is [TableOff].
 	OffBy string
 

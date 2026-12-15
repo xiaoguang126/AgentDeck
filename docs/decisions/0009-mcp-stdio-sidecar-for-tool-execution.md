@@ -16,7 +16,7 @@ The `AgentTool` interface and `ToolRegistry` exist (Section 10.4.2–10.4.3) but
 2. **Single-binary constraint.** The solution MUST NOT introduce additional binaries, shared libraries, or runtime dependencies. Per ADR-0001, the output is one statically-linked Go binary.
 3. **Session isolation.** Each agent session MUST have its own execution channel instance scoped to the session's issue, workspace, and credentials. Tool calls from one session MUST NOT leak state to another.
 4. **Lifecycle simplicity.** The execution channel's lifecycle MUST be tied to the agent process, with no orphan processes or stuck goroutines. The worker MUST NOT manage the MCP server process directly.
-5. **Consistency with architecture.** The channel MUST integrate with the existing `ToolRegistry` for tool discovery and dispatch, and coexist with the file-based `.sortie/status` advisory channel (Section 10.4.6) without interference.
+5. **Consistency with architecture.** The channel MUST integrate with the existing `ToolRegistry` for tool discovery and dispatch, and coexist with the file-based `.agentdeck/status` advisory channel (Section 10.4.6) without interference.
 
 ## Considered Options
 
@@ -28,67 +28,67 @@ The `AgentTool` interface and `ToolRegistry` exist (Section 10.4.2–10.4.3) but
 
 Chosen option: **MCP stdio sidecar launched by the agent runtime via config file**, because it satisfies all five drivers with the lowest implementation and operational complexity.
 
-The worker generates a temporary `.sortie/mcp.json` in the workspace directory and passes its path to the agent via the `--mcp-config` flag (Claude Code) or `--additional-mcp-config` (Copilot CLI). The agent runtime reads this configuration and spawns `sortie mcp-server` as its own child process — the worker does not manage the MCP server lifecycle directly. This is the standard MCP stdio transport model: the agent runtime owns the server process.
+The worker generates a temporary `.agentdeck/mcp.json` in the workspace directory and passes its path to the agent via the `--mcp-config` flag (Claude Code) or `--additional-mcp-config` (Copilot CLI). The agent runtime reads this configuration and spawns `agentdeck mcp-server` as its own child process — the worker does not manage the MCP server lifecycle directly. This is the standard MCP stdio transport model: the agent runtime owns the server process.
 
 The MCP server communicates with the agent over stdio using JSON-RPC per the Model Context Protocol specification. It handles `tools/list` (returns registered tools from the `ToolRegistry`) and `tools/call` (delegates to the matching `AgentTool.Execute` implementation with session context).
 
 The MCP server receives configuration through two channels, split by kind:
 
-- **Per-session context and credentials** (issue ID, workspace path, database path, session ID, and `SORTIE_*`-prefixed process variables including tracker credentials) reach the server through the `env` field in `.sortie/mcp.json`. The worker collects all `SORTIE_*`-prefixed variables from `os.Environ()` and writes them, together with per-session variables, into the `env` block. Per-session variables take precedence over same-named keys from the process environment. The agent runtime reads this field and sets these variables on the MCP server child process at spawn time.
+- **Per-session context and credentials** (issue ID, workspace path, database path, session ID, and `AGENTDECK_*`-prefixed process variables including tracker credentials) reach the server through the `env` field in `.agentdeck/mcp.json`. The worker collects all `AGENTDECK_*`-prefixed variables from `os.Environ()` and writes them, together with per-session variables, into the `env` block. Per-session variables take precedence over same-named keys from the process environment. The agent runtime reads this field and sets these variables on the MCP server child process at spawn time.
 - **Tracker configuration** (kind, endpoint, project, state mappings, query filter) reaches the server through the `--workflow` CLI argument. The subcommand parses the WORKFLOW.md file to extract tracker config and construct the `TrackerAdapter` — see "TrackerAdapter bootstrapping in the MCP server" below.
 
 The MCP server expects the following environment variables:
 
 | Variable | Purpose | Channel | Required |
 |---|---|---|---|
-| `SORTIE_ISSUE_ID` | Scopes tool calls to the current issue | Config `env` field | Yes |
-| `SORTIE_ISSUE_IDENTIFIER` | Human-readable issue key (e.g., `PROJ-42`); available as session context for Tier 1 queries and future tools | Config `env` field | Yes |
-| `SORTIE_WORKSPACE` | Workspace root path for file-relative operations | Config `env` field | Yes |
-| `SORTIE_DB_PATH` | SQLite database path (read-only access for Tier 1 tools) | Config `env` field | Yes |
-| `SORTIE_SESSION_ID` | Session identifier for Tier 1 run-history queries | Config `env` field | Yes |
-| Tracker credentials | Adapter-specific (e.g., GitHub token, Jira API key) | Config `env` field | Tier 2 tools only. Worker propagates all `SORTIE_*` process variables into the config env block. |
+| `AGENTDECK_ISSUE_ID` | Scopes tool calls to the current issue | Config `env` field | Yes |
+| `AGENTDECK_ISSUE_IDENTIFIER` | Human-readable issue key (e.g., `PROJ-42`); available as session context for Tier 1 queries and future tools | Config `env` field | Yes |
+| `AGENTDECK_WORKSPACE` | Workspace root path for file-relative operations | Config `env` field | Yes |
+| `AGENTDECK_DB_PATH` | SQLite database path (read-only access for Tier 1 tools) | Config `env` field | Yes |
+| `AGENTDECK_SESSION_ID` | Session identifier for Tier 1 run-history queries | Config `env` field | Yes |
+| Tracker credentials | Adapter-specific (e.g., GitHub token, Jira API key) | Config `env` field | Tier 2 tools only. Worker propagates all `AGENTDECK_*` process variables into the config env block. |
 
-`SORTIE_ISSUE_ID`, `SORTIE_ISSUE_IDENTIFIER`, and `SORTIE_WORKSPACE` are existing hook environment variables (Section 5.3.4). `SORTIE_DB_PATH` is an existing top-level env override for `db_path` (documented in the workflow reference); the worker propagates it into the config `env` field so the MCP server can locate the database without re-resolving the workflow. `SORTIE_SESSION_ID` is the only new variable introduced by this ADR — the hook environment does not need it because hooks do not correlate with agent sessions. The MCP server needs `SORTIE_DB_PATH` to open a read-only SQLite connection for Tier 1 tools, and `SORTIE_SESSION_ID` to scope run-history queries to the current session.
+`AGENTDECK_ISSUE_ID`, `AGENTDECK_ISSUE_IDENTIFIER`, and `AGENTDECK_WORKSPACE` are existing hook environment variables (Section 5.3.4). `AGENTDECK_DB_PATH` is an existing top-level env override for `db_path` (documented in the workflow reference); the worker propagates it into the config `env` field so the MCP server can locate the database without re-resolving the workflow. `AGENTDECK_SESSION_ID` is the only new variable introduced by this ADR — the hook environment does not need it because hooks do not correlate with agent sessions. The MCP server needs `AGENTDECK_DB_PATH` to open a read-only SQLite connection for Tier 1 tools, and `AGENTDECK_SESSION_ID` to scope run-history queries to the current session.
 
-Per-session variables (the first five rows) are computed by the worker at config generation time and written into the `env` field of `.sortie/mcp.json`. They do not exist in the orchestrator's process environment — multiple workers run concurrently with different values for each session. The config file `env` field is the correct delivery mechanism: the agent runtime reads it and sets these variables on the MCP server child process at spawn time.
+Per-session variables (the first five rows) are computed by the worker at config generation time and written into the `env` field of `.agentdeck/mcp.json`. They do not exist in the orchestrator's process environment — multiple workers run concurrently with different values for each session. The config file `env` field is the correct delivery mechanism: the agent runtime reads it and sets these variables on the MCP server child process at spawn time.
 
-Tracker credentials are `SORTIE_*`-prefixed variables that the configured `TrackerAdapter` requires (e.g., `SORTIE_TRACKER_API_KEY`). Only variables with the `SORTIE_` prefix are propagated — the worker scans `os.Environ()` for all `SORTIE_*`-prefixed variables and writes them into the `env` block of `.sortie/mcp.json`. The agent runtime reads this field and sets these variables on the MCP server child process at spawn time. When the operator uses `--env-file`, the CLI entry point exports the resolved absolute path as `SORTIE_ENV_FILE` into the process environment, so the MCP server can locate and load the `.env` file through its own `applyEnvOverrides` mechanism.
+Tracker credentials are `AGENTDECK_*`-prefixed variables that the configured `TrackerAdapter` requires (e.g., `AGENTDECK_TRACKER_API_KEY`). Only variables with the `AGENTDECK_` prefix are propagated — the worker scans `os.Environ()` for all `AGENTDECK_*`-prefixed variables and writes them into the `env` block of `.agentdeck/mcp.json`. The agent runtime reads this field and sets these variables on the MCP server child process at spawn time. When the operator uses `--env-file`, the CLI entry point exports the resolved absolute path as `AGENTDECK_ENV_FILE` into the process environment, so the MCP server can locate and load the `.env` file through its own `applyEnvOverrides` mechanism.
 
 Tracker configuration is workflow-level and stable across sessions — it belongs in the WORKFLOW.md file, not in the config `env` field. This two-channel separation keeps each channel appropriately scoped: session metadata and credentials in the config `env` field, tracker structure in the workflow file.
 
-The `.sortie/mcp.json` file written to disk uses the standard MCP configuration format:
+The `.agentdeck/mcp.json` file written to disk uses the standard MCP configuration format:
 
 ```json
 {
   "mcpServers": {
-    "sortie-tools": {
+    "agentdeck-tools": {
       "type": "stdio",
-      "command": "/usr/local/bin/sortie",
+      "command": "/usr/local/bin/agentdeck",
       "args": ["mcp-server", "--workflow", "/absolute/path/to/WORKFLOW.md"],
       "env": {
-        "SORTIE_ISSUE_ID": "abc-123",
-        "SORTIE_ISSUE_IDENTIFIER": "PROJ-42",
-        "SORTIE_WORKSPACE": "/tmp/sortie_workspaces/PROJ-42",
-        "SORTIE_DB_PATH": "/var/lib/sortie/sortie.db",
-        "SORTIE_SESSION_ID": "sess-7f3a"
+        "AGENTDECK_ISSUE_ID": "abc-123",
+        "AGENTDECK_ISSUE_IDENTIFIER": "PROJ-42",
+        "AGENTDECK_WORKSPACE": "/tmp/agentdeck_workspaces/PROJ-42",
+        "AGENTDECK_DB_PATH": "/var/lib/agentdeck/agentdeck.db",
+        "AGENTDECK_SESSION_ID": "sess-7f3a"
       }
     }
   }
 }
 ```
 
-The `command` field MUST contain the absolute path to the running `sortie` binary, resolved via `os.Executable()` at config generation time. This eliminates a PATH dependency — the agent runtime spawns the MCP server as a child process using this path directly, without requiring `sortie` to be on the agent's PATH.
+The `command` field MUST contain the absolute path to the running `agentdeck` binary, resolved via `os.Executable()` at config generation time. This eliminates a PATH dependency — the agent runtime spawns the MCP server as a child process using this path directly, without requiring `agentdeck` to be on the agent's PATH.
 
 The `--workflow` argument MUST contain the absolute path to the resolved WORKFLOW.md file. The worker already resolves this path at startup (Section 5.1); it passes the same resolved path to the `args` array. Relative paths are prohibited because the agent runtime sets the MCP server's working directory to the workspace root, which may differ from the orchestrator's cwd.
 
-The `env` field contains per-session context variables and all `SORTIE_*`-prefixed variables from the orchestrator's process environment, including credential variables such as `SORTIE_TRACKER_API_KEY`. The file is written with `0o600` permissions (owner read/write only) and resides within the workspace directory under the orchestrator's control.
+The `env` field contains per-session context variables and all `AGENTDECK_*`-prefixed variables from the orchestrator's process environment, including credential variables such as `AGENTDECK_TRACKER_API_KEY`. The file is written with `0o600` permissions (owner read/write only) and resides within the workspace directory under the orchestrator's control.
 
 This is safe for four reasons:
 
 1. The file has `0o600` permissions — only the workspace owner can read it.
 2. The agent runtime already has the credential in its own inherited environment (`cmd.Env = os.Environ()`). Writing it to the config file does not expand the agent's access.
 3. The credential is already on disk in the `.env` file (if used) with equivalent or weaker permissions.
-4. The `SORTIE_*` prefix is a bounded operator-controlled namespace — no non-Sortie secrets leak.
+4. The `AGENTDECK_*` prefix is a bounded operator-controlled namespace — no non-AgentDeck secrets leak.
 
 ### MCP config merging with operator-provided servers
 
@@ -97,11 +97,11 @@ Operators MAY declare custom MCP servers via the `mcp_config` passthrough field 
 The worker MUST merge both configurations into a single file:
 
 1. If the operator's `mcp_config` is set, the worker reads and parses the referenced JSON file. If the file is unreadable or contains invalid JSON, the worker fails the attempt with a validation error.
-2. The worker adds the `sortie-tools` server entry to the parsed `mcpServers` object.
-3. If the operator's config already contains a server named `sortie-tools`, the worker fails the attempt with a validation error — name collisions indicate a misconfiguration that must be resolved by the operator.
-4. The worker writes the merged config to `.sortie/mcp.json` in the workspace directory and passes its path to the agent via the adapter's MCP config flag.
+2. The worker adds the `agentdeck-tools` server entry to the parsed `mcpServers` object.
+3. If the operator's config already contains a server named `agentdeck-tools`, the worker fails the attempt with a validation error — name collisions indicate a misconfiguration that must be resolved by the operator.
+4. The worker writes the merged config to `.agentdeck/mcp.json` in the workspace directory and passes its path to the agent via the adapter's MCP config flag.
 
-When the operator does not specify `mcp_config`, the worker writes a file containing only the `sortie-tools` entry, as shown in the JSON example above.
+When the operator does not specify `mcp_config`, the worker writes a file containing only the `agentdeck-tools` entry, as shown in the JSON example above.
 
 The merge operates at the `mcpServers` object level only. The worker does not interpret, validate, or modify the operator's server entries — it preserves them verbatim. This keeps the merge logic minimal and avoids the worker needing knowledge of arbitrary MCP server configurations.
 
@@ -113,7 +113,7 @@ The MCP server is a separate process — it does not inherit Go objects from the
 
 1. Parse the WORKFLOW.md file specified by `--workflow` to extract `config.TrackerConfig`.
 2. Resolve the tracker constructor from the adapter registry (`registry.Trackers.Get(kind)`).
-3. Build the config map and construct the `TrackerAdapter`. Credentials resolve from the `env` block in `.sortie/mcp.json`, which the worker populates with all `SORTIE_*` variables from the orchestrator's process environment. The `config.EnvOverride` mechanism reads these variables from the MCP server's own environment at startup — the agent runtime sets them from the config `env` field when it spawns the MCP server process.
+3. Build the config map and construct the `TrackerAdapter`. Credentials resolve from the `env` block in `.agentdeck/mcp.json`, which the worker populates with all `AGENTDECK_*` variables from the orchestrator's process environment. The `config.EnvOverride` mechanism reads these variables from the MCP server's own environment at startup — the agent runtime sets them from the config `env` field when it spawns the MCP server process.
 4. Register `trackerapi.New(adapter, project)` in a local `ToolRegistry` only if `project` is non-empty — the same guard the main process uses.
 
 The tool registration decision is identical to the main process:
@@ -127,11 +127,11 @@ The tool registration decision is identical to the main process:
 
 No new flags or environment variables control tool registration. The subcommand derives the decision entirely from the WORKFLOW.md configuration and inherited environment — the same inputs the main process uses. This guarantees that `tools/list` in the MCP server returns the same tool set the main process advertises in prompts.
 
-The subcommand reuses the `config`, `registry`, and adapter packages. No tracker-specific logic exists in the MCP server implementation (`internal/tool/mcpserver/`) itself — it receives a populated `ToolRegistry` from the `cmd/sortie/` wiring layer, just as the main process wires the orchestrator's `WorkerDeps.ToolRegistry`.
+The subcommand reuses the `config`, `registry`, and adapter packages. No tracker-specific logic exists in the MCP server implementation (`internal/tool/mcpserver/`) itself — it receives a populated `ToolRegistry` from the `cmd/agentdeck/` wiring layer, just as the main process wires the orchestrator's `WorkerDeps.ToolRegistry`.
 
 If `--workflow` is omitted, the subcommand exits with a usage error. The worker always provides this flag — omission indicates a manual invocation outside the intended lifecycle.
 
-Entry point: `sortie mcp-server` subcommand in the existing binary, maintaining the single-binary constraint per ADR-0001. The subcommand handler lives in `cmd/sortie/` (wiring only). The MCP server implementation — JSON-RPC stdio transport, `tools/list`, and `tools/call` dispatch — lives in `internal/tool/mcpserver/`. This separates the transport layer from tool implementations (`internal/tool/trackerapi/` and future tool packages) while keeping the entire tool subsystem under the `internal/tool/` tree per Section 10.4.
+Entry point: `agentdeck mcp-server` subcommand in the existing binary, maintaining the single-binary constraint per ADR-0001. The subcommand handler lives in `cmd/agentdeck/` (wiring only). The MCP server implementation — JSON-RPC stdio transport, `tools/list`, and `tools/call` dispatch — lives in `internal/tool/mcpserver/`. This separates the transport layer from tool implementations (`internal/tool/trackerapi/` and future tool packages) while keeping the entire tool subsystem under the `internal/tool/` tree per Section 10.4.
 
 ### Relationship to prompt-time tool advertisement
 
@@ -144,7 +144,7 @@ Both channels draw from the same `ToolRegistry`, so the tool set is always consi
 
 ### Graceful degradation: MCP server crash
 
-If `sortie mcp-server` crashes or exits unexpectedly mid-session, the agent runtime detects the broken stdio pipe and returns a JSON-RPC error for any subsequent `tools/call` request. The worker does not detect or handle this event directly — it has no visibility into the MCP server process, which is the agent runtime's child.
+If `agentdeck mcp-server` crashes or exits unexpectedly mid-session, the agent runtime detects the broken stdio pipe and returns a JSON-RPC error for any subsequent `tools/call` request. The worker does not detect or handle this event directly — it has no visibility into the MCP server process, which is the agent runtime's child.
 
 This is by design, for three reasons:
 
@@ -152,7 +152,7 @@ This is by design, for three reasons:
 
 2. **Existing error paths handle the outcome.** The agent sees tool call failures and decides how to proceed — retry, work around the missing tool, or exit with a failure code. If the agent exits non-zero, the worker maps the exit code to an error category per Section 10.5, and the orchestrator retries the attempt per its retry policy (Section 10.6 step 5). No MCP-specific error category is needed.
 
-3. **Defense in depth provides resilience.** Per Section 10.4.6, the tool channel and file channel are independent. If the MCP execution channel becomes unavailable, the agent still has prompt-time tool documentation and the `.sortie/status` advisory file channel. Neither channel is a single point of failure for the other.
+3. **Defense in depth provides resilience.** Per Section 10.4.6, the tool channel and file channel are independent. If the MCP execution channel becomes unavailable, the agent still has prompt-time tool documentation and the `.agentdeck/status` advisory file channel. Neither channel is a single point of failure for the other.
 
 Adding MCP-server-specific crash detection to the worker would violate the agent-agnostic principle: the worker would need knowledge of the MCP server's process identity and failure semantics, coupling it to the sidecar transport choice.
 
@@ -186,7 +186,7 @@ Beyond the agent-agnostic violation, two further problems apply:
 
 - Any MCP-compatible agent works without adapter-specific tool integration code.
 - Process isolation: a tool crash or timeout does not affect the orchestrator process.
-- The `.sortie/mcp.json` file is a standard MCP artifact; agents that support `--mcp-config` require zero custom wiring.
+- The `.agentdeck/mcp.json` file is a standard MCP artifact; agents that support `--mcp-config` require zero custom wiring.
 - Stdio transport eliminates lifecycle management complexity — no port allocation, no explicit shutdown, no orphan cleanup.
 
 ### Negative
@@ -196,4 +196,4 @@ Beyond the agent-agnostic violation, two further problems apply:
 
 ### SSH remote execution
 
-The stdio sidecar applies where the agent and the MCP server run on the same host as the orchestrator. A stdio declaration is never sent to a remote host, because the server needs inputs that exist only on the orchestrator host (the workflow file, the read-only database and the tracker credentials in the `SORTIE_*` env block), and the credentials must not leave that host. On an SSH launch the tool server stays on the orchestrator host and serves Streamable HTTP on a loopback port. The SSH connection carries an `ssh -R` reverse forward, and the remote runtime reaches the server at a loopback URL on the remote side of that forward. Each session has its own bearer token, and the server rejects any request that lacks it. The token reaches the remote runtime only through the SSH environment carrier, and the runtime's declaration references it by name. Tracker credentials stay in the environment of the server process on the orchestrator host. One shared mechanism serves every process-launching agent kind. Stdio delivery to a remote host remains a declared gap: a session whose runtime does not reach the server opens without the tools, and its prompt advertises none. A local protocol runtime that accepts only HTTP tool servers reaches the same HTTP server directly on loopback, with its own per-session bearer and no forward.
+The stdio sidecar applies where the agent and the MCP server run on the same host as the orchestrator. A stdio declaration is never sent to a remote host, because the server needs inputs that exist only on the orchestrator host (the workflow file, the read-only database and the tracker credentials in the `AGENTDECK_*` env block), and the credentials must not leave that host. On an SSH launch the tool server stays on the orchestrator host and serves Streamable HTTP on a loopback port. The SSH connection carries an `ssh -R` reverse forward, and the remote runtime reaches the server at a loopback URL on the remote side of that forward. Each session has its own bearer token, and the server rejects any request that lacks it. The token reaches the remote runtime only through the SSH environment carrier, and the runtime's declaration references it by name. Tracker credentials stay in the environment of the server process on the orchestrator host. One shared mechanism serves every process-launching agent kind. Stdio delivery to a remote host remains a declared gap: a session whose runtime does not reach the server opens without the tools, and its prompt advertises none. A local protocol runtime that accepts only HTTP tool servers reaches the same HTTP server directly on loopback, with its own per-session bearer and no forward.

@@ -18,7 +18,7 @@ function clause(n: number, nouns: readonly [string, string], rest: string): Segm
   return [{ text: plural(n, nouns[0], nouns[1]), emphasis: "strong" }, { text: ` ${rest}` }];
 }
 
-/** Counts what runs without a person in as few words as it takes, so the headline keeps to one line; while Sortie is degraded it leaves out the issues between stages and the acknowledged items. */
+/** Counts what runs without a person in as few words as it takes, so the headline keeps to one line; while AgentDeck is degraded it leaves out the issues between stages and the acknowledged items. */
 function handledClauses(
   state: StateResponse,
   acknowledged: number,
@@ -91,7 +91,7 @@ export function buildHeadline(state: StateResponse, isFirstRun: boolean): Headli
     !isDegraded
   ) {
     return {
-      heading: [{ text: "Sortie is picking up its first issues." }],
+      heading: [{ text: "AgentDeck is picking up its first issues." }],
       lede: [{ text: firstRunLede(state) }],
     };
   }
@@ -100,7 +100,7 @@ export function buildHeadline(state: StateResponse, isFirstRun: boolean): Headli
     const more = pluralVerb(others, ["item", "items"], ["needs", "need"]);
     return {
       heading: [
-        { text: "Sortie is degraded", emphasis: "critical" },
+        { text: "AgentDeck is degraded", emphasis: "critical" },
         ...(others > 0
           ? [{ text: `, and ${more.count} more ${more.noun} ${more.verb} attention.` }]
           : [{ text: ", and nothing else needs attention." }]),

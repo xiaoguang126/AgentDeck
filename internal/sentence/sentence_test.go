@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
 )
 
 const (
@@ -56,7 +56,7 @@ func TestFor(t *testing.T) {
 		return Entry{BudgetHold: &h}
 	}
 	parked := func(reason string) Entry {
-		return Entry{Parked: &orchestrator.SnapshotParkedEntry{Identifier: key, Reason: reason, Label: "sortie-parked"}}
+		return Entry{Parked: &orchestrator.SnapshotParkedEntry{Identifier: key, Reason: reason, Label: "agentdeck-parked"}}
 	}
 	finished := func(f Finished) Entry {
 		f.Identifier = key

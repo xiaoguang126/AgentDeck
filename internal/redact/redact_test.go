@@ -304,7 +304,7 @@ func TestMask_UnregisteredValueUnchanged(t *testing.T) {
 	t.Parallel()
 
 	value := randomSecret(t)
-	text := "SORTIE_WORKSPACE=/tmp/" + value
+	text := "AGENTDECK_WORKSPACE=/tmp/" + value
 	if got := Mask(text); got != text {
 		t.Errorf("Mask(%q) = %q, want unchanged for a value never registered", text, got)
 	}

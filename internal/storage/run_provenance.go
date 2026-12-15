@@ -52,7 +52,7 @@ type IssueSpendProvenance struct {
 	// UnmeasuredUnits is empty unless UnmeasuredCause is [UnmeasuredAmountsOnly].
 	UnmeasuredUnits []string
 
-	// VendorAmounts sums, per unit other than [github.com/sortie-ai/sortie/internal/domain.UnitUSD], the amounts the
+	// VendorAmounts sums, per unit other than [github.com/xiaoguang126/agentdeck/internal/domain.UnitUSD], the amounts the
 	// issue's runs reported, ascending by unit.
 	VendorAmounts []UnitAmount
 

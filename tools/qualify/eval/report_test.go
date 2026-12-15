@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // TestQualifyReport defaults to the tracked gemini-cli capture and profile

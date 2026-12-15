@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // captureWriter records every Write call under a mutex so a test can
@@ -339,7 +339,7 @@ func TestConn_RespondError_WritesExactBytes(t *testing.T) {
 	conn := jsonrpc.NewConn(&w, strings.NewReader(""), discardSink())
 	t.Cleanup(conn.Close)
 
-	err := conn.RespondError(jsonrpc.NumberID(7), -32001, "sortie refuses requests that only a person could answer")
+	err := conn.RespondError(jsonrpc.NumberID(7), -32001, "agentdeck refuses requests that only a person could answer")
 
 	if err != nil {
 		t.Fatalf("RespondError(7, -32001, ...) error = %v", err)
@@ -347,7 +347,7 @@ func TestConn_RespondError_WritesExactBytes(t *testing.T) {
 	if err := conn.Flush(context.Background()); err != nil {
 		t.Fatalf("Flush() error = %v", err)
 	}
-	const want = `{"id":7,"error":{"code":-32001,"message":"sortie refuses requests that only a person could answer"}}` + "\n"
+	const want = `{"id":7,"error":{"code":-32001,"message":"agentdeck refuses requests that only a person could answer"}}` + "\n"
 	got := w.String()
 	if got != want {
 		t.Errorf("RespondError(7, -32001, ...) wrote %q, want %q", got, want)

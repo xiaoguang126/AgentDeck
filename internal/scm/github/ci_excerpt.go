@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/scm/cilog"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/scm/cilog"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
 )
 
 const (

@@ -1,8 +1,8 @@
 package server
 
 import (
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
 )
 
 // configResponse is the JSON wire format of the config member of

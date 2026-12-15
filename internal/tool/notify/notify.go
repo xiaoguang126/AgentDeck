@@ -10,8 +10,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/tool/toolresult"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/tool/toolresult"
 )
 
 var _ domain.AgentTool = (*NotifyTool)(nil)
@@ -73,7 +73,7 @@ type NotificationEnvelopeContext struct {
 	// Identifier is the human-readable issue key.
 	Identifier string
 
-	// DispatchID is empty outside a Sortie dispatch.
+	// DispatchID is empty outside a AgentDeck dispatch.
 	DispatchID string
 
 	// Attempt is the retry or continuation attempt; nil on the first run.
@@ -82,7 +82,7 @@ type NotificationEnvelopeContext struct {
 	// Agent is the dispatch-frozen agent kind; may be empty.
 	Agent string
 
-	// Source identifies the Sortie instance. When empty, the tool
+	// Source identifies the AgentDeck instance. When empty, the tool
 	// defaults it to the hostname at send time.
 	Source string
 }

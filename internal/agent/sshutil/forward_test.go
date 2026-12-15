@@ -8,7 +8,7 @@ import (
 	"testing/iotest"
 	"testing/synctest"
 
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func forwardedLaunch() SSHLaunch {
@@ -23,7 +23,7 @@ func TestWatchStderr_ResolvesOutcomeAndDropsOnlyTheMarker(t *testing.T) {
 	const (
 		alloc   = "Allocated port 40000 for remote forward to 127.0.0.1:4242\n"
 		refused = "Warning: remote port forwarding failed for listen port 0\n"
-		marker  = "sortie: remote shell ready\n"
+		marker  = "agentdeck: remote shell ready\n"
 	)
 	allocated := ForwardOutcome{Status: ForwardAllocated, RemotePort: 40000}
 	refusedOutcome := ForwardOutcome{Status: ForwardRefused}
@@ -37,7 +37,7 @@ func TestWatchStderr_ResolvesOutcomeAndDropsOnlyTheMarker(t *testing.T) {
 		{"allocation before the marker", "noise\n" + alloc + marker + "agent\n", "noise\n" + alloc + "agent\n", allocated},
 		{"refusal before the marker", refused + marker + "agent\n", refused + "agent\n", refusedOutcome},
 		{"marker alone", marker + "agent\n", "agent\n", unconfirmed},
-		{"carriage returns", "noise\r\n" + strings.Replace(alloc, "\n", "\r\n", 1) + "sortie: remote shell ready\r\nagent\r\n", "noise\r\n" + strings.Replace(alloc, "\n", "\r\n", 1) + "agent\r\n", allocated},
+		{"carriage returns", "noise\r\n" + strings.Replace(alloc, "\n", "\r\n", 1) + "agentdeck: remote shell ready\r\nagent\r\n", "noise\r\n" + strings.Replace(alloc, "\n", "\r\n", 1) + "agent\r\n", allocated},
 		{"first match wins", refused + alloc + marker, refused + alloc, refusedOutcome},
 		{"allocation for another host port", "Allocated port 40000 for remote forward to 127.0.0.1:4243\n" + marker, "Allocated port 40000 for remote forward to 127.0.0.1:4243\n", unconfirmed},
 		{"allocated port out of range", "Allocated port 65536 for remote forward to 127.0.0.1:4242\n" + marker, "Allocated port 65536 for remote forward to 127.0.0.1:4242\n", unconfirmed},
@@ -105,7 +105,7 @@ func TestPrefixStdin_ForwardedWritesNothingBeforeTheOutcomeLine(t *testing.T) {
 		}
 
 		got := string(bytes.Join(stdin.recordedWrites(), nil))
-		if !strings.HasPrefix(got, "unset _sortie_env") || !strings.HasSuffix(got, "agent bytes") {
+		if !strings.HasPrefix(got, "unset _agentdeck_env") || !strings.HasSuffix(got, "agent bytes") {
 			t.Errorf("stdin after the outcome line = %q, want the preamble then %q", got, "agent bytes")
 		}
 		stderrW.Close() //nolint:errcheck // PipeWriter.Close always returns nil

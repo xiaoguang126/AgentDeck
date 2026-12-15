@@ -4,12 +4,12 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // validateConfig checks Jira-specific configuration constraints and
-// returns diagnostics for the sortie validate pipeline. It does not
+// returns diagnostics for the agentdeck validate pipeline. It does not
 // construct an adapter instance or make network calls, and it never
 // places the api_key value in a diagnostic message.
 func validateConfig(fields registry.TrackerConfigFields) []registry.ValidationDiag {

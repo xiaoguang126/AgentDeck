@@ -14,7 +14,7 @@ polling:
   interval_ms: 30000
 
 workspace:
-  root: /tmp/sortie-test-workspaces
+  root: /tmp/agentdeck-test-workspaces
 
 agent:
   kind: mock

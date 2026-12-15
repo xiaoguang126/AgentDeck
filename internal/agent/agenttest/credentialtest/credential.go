@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // CredentialVerificationWant names the outcome a
@@ -201,7 +201,7 @@ func SetRefusedCredential(t *testing.T, envVar string) {
 		t.Skipf("skipping refused-credential case: set %s to a comma-separated list of names the suite sets to an invalid value", envVar)
 	}
 	for _, name := range CredentialNames(envVar) {
-		t.Setenv(name, "sortie-invalid-credential")
+		t.Setenv(name, "agentdeck-invalid-credential")
 	}
 
 	emptyRoot := t.TempDir()

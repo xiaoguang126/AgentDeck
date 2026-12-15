@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // verificationWindow is how long a proof of one agent setup keeps the next

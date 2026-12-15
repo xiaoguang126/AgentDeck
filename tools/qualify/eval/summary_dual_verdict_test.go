@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/evidencetest"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidencetest"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // publishedSummary walks the collection's whole path and returns the summary
@@ -186,7 +186,7 @@ func TestCompensationLiftsBothVerdictsInThePublishedSummary(t *testing.T) {
 	fixture := evidencetest.NewFixture(evidencetest.FixtureQualified)
 	fixture.SetTokenCorroborationOnly(evidence.SurfaceProtocol)
 	fixture.Finalize()
-	fixture.SetTokenCompensated("sortie/session/turn/usage")
+	fixture.SetTokenCompensated("agentdeck/session/turn/usage")
 
 	summary := publishedSummary(t, fixture.Records, summaryProfile(fixture))
 
@@ -194,7 +194,7 @@ func TestCompensationLiftsBothVerdictsInThePublishedSummary(t *testing.T) {
 		t.Errorf("published transport verdict = %q, want %q: a usable compensating record lifts the comparison", got, evidence.VerdictQualified)
 	}
 	if got := summaryValue(t, summary, "Product conformance: "); got != string(evidence.VerdictQualified) {
-		t.Errorf("published product verdict = %q, want %q: the figure reaches Sortie and the default ceiling-stop record grades usable", got, evidence.VerdictQualified)
+		t.Errorf("published product verdict = %q, want %q: the figure reaches AgentDeck and the default ceiling-stop record grades usable", got, evidence.VerdictQualified)
 	}
 	if product := summarySection(t, summary, "Conformance-blocking rows:"); len(product) != 1 || product[0] != "none" {
 		t.Errorf("product blocking rows = %v, want [none]", product)

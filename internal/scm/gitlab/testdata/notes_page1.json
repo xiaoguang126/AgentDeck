@@ -15,7 +15,7 @@
     "id": 502,
     "type": null,
     "body": "changed the description",
-    "author": {"id": 99, "username": "sortie-bot", "name": "Sortie Bot"},
+    "author": {"id": 99, "username": "agentdeck-bot", "name": "AgentDeck Bot"},
     "created_at": "2026-01-10T09:05:00.000Z",
     "updated_at": "2026-01-10T09:05:00.000Z",
     "system": true,

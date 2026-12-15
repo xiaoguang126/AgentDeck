@@ -8,7 +8,7 @@
 #
 # Both tokens are minted in-job against a loopback container, so no repository
 # secret is needed. A local run leaves a multi-gigabyte container resident:
-#   docker rm -f sortie-gitlab-integration
+#   docker rm -f agentdeck-gitlab-integration
 #
 # Coordinates go to $GITHUB_ENV when writable and to stdout as exports, so
 #   eval "$(scripts/gitlab-integration-provision.sh)"
@@ -28,7 +28,7 @@ SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 
 IMAGE="${1:-gitlab/gitlab-ce:19.2.1-ce.0}"
 
-CONTAINER_NAME="sortie-gitlab-integration"
+CONTAINER_NAME="agentdeck-gitlab-integration"
 HOST_PORT=8929
 ENDPOINT="http://localhost:${HOST_PORT}"
 
@@ -38,7 +38,7 @@ PULL_RETRY_DELAY_SECONDS=10
 AUTHORIZATION_TIMEOUT_SECONDS=120
 AUTHORIZATION_POLL_INTERVAL_SECONDS=2
 
-GROUP_NAME="sortie-gitlab-integration"
+GROUP_NAME="agentdeck-gitlab-integration"
 PRIMARY_PROJECT_NAME="primary"
 SIBLING_PROJECT_NAME="sibling"
 
@@ -115,14 +115,14 @@ log "minting bootstrap administrator token"
 bootstrap_runner_script='
 user = User.find_by(username: "root")
 expiry = Date.today + 1
-token = user.personal_access_tokens.create!(name: "sortie-integration-bootstrap", scopes: ["api"], expires_at: expiry)
-puts "SORTIE_EXPIRY=#{expiry.iso8601}"
-puts "SORTIE_BOOTSTRAP_TOKEN=#{token.token}"
+token = user.personal_access_tokens.create!(name: "agentdeck-integration-bootstrap", scopes: ["api"], expires_at: expiry)
+puts "AGENTDECK_EXPIRY=#{expiry.iso8601}"
+puts "AGENTDECK_BOOTSTRAP_TOKEN=#{token.token}"
 '
 runner_output=$(docker exec "$CONTAINER_NAME" gitlab-rails runner "$bootstrap_runner_script")
 
-EXPIRY=$(printf '%s\n' "$runner_output" | sed -n 's/^SORTIE_EXPIRY=//p')
-BOOTSTRAP_TOKEN=$(printf '%s\n' "$runner_output" | sed -n 's/^SORTIE_BOOTSTRAP_TOKEN=//p')
+EXPIRY=$(printf '%s\n' "$runner_output" | sed -n 's/^AGENTDECK_EXPIRY=//p')
+BOOTSTRAP_TOKEN=$(printf '%s\n' "$runner_output" | sed -n 's/^AGENTDECK_BOOTSTRAP_TOKEN=//p')
 if [ -z "$EXPIRY" ] || [ -z "$BOOTSTRAP_TOKEN" ]; then
 	log "bootstrap token minting produced unparseable output"
 	exit 1
@@ -173,7 +173,7 @@ jq -nc '{title: "Sibling seed issue 2"}' |
 	gitlab_call POST "/projects/${SIBLING_ID}/issues" "$BOOTSTRAP_TOKEN" >/dev/null
 
 log "creating published project access token"
-published_response=$(jq -nc --arg name "sortie-integration-published" --arg expires_at "$EXPIRY" \
+published_response=$(jq -nc --arg name "agentdeck-integration-published" --arg expires_at "$EXPIRY" \
 	'{name: $name, scopes: ["api"], access_level: 30, expires_at: $expires_at}' |
 	gitlab_call POST "/projects/${PRIMARY_ID}/access_tokens" "$BOOTSTRAP_TOKEN")
 PUBLISHED_TOKEN=$(printf '%s' "$published_response" | jq -er '.token')
@@ -317,7 +317,7 @@ open_mr() {
 # non-bot human to review, approve, and author a comment the bot
 # predicate must reject.
 log "creating bot project access token"
-bot_response=$(jq -nc --arg name "sortie-integration-bot" --arg expires_at "$EXPIRY" \
+bot_response=$(jq -nc --arg name "agentdeck-integration-bot" --arg expires_at "$EXPIRY" \
 	'{name: $name, scopes: ["api"], access_level: 30, expires_at: $expires_at}' |
 	gitlab_call POST "/projects/${PRIMARY_ID}/access_tokens" "$BOOTSTRAP_TOKEN")
 BOT_TOKEN=$(printf '%s' "$bot_response" | jq -er '.token')
@@ -335,8 +335,8 @@ log "bot token authorized after ${WAITED_SECONDS}s"
 # force_random_password plus skip_confirmation means no password literal
 # ever enters this script.
 log "creating human user"
-HUMAN_USERNAME="sortie-human-$(date +%s)"
-human_response=$(jq -nc --arg email "${HUMAN_USERNAME}@example.com" --arg username "$HUMAN_USERNAME" --arg name "Sortie Human" \
+HUMAN_USERNAME="agentdeck-human-$(date +%s)"
+human_response=$(jq -nc --arg email "${HUMAN_USERNAME}@example.com" --arg username "$HUMAN_USERNAME" --arg name "AgentDeck Human" \
 	'{email: $email, username: $username, name: $name, force_random_password: true, skip_confirmation: true}' |
 	gitlab_call POST "/users" "$BOOTSTRAP_TOKEN")
 HUMAN_ID=$(printf '%s' "$human_response" | jq -er '.id')
@@ -344,7 +344,7 @@ HUMAN_ID=$(printf '%s' "$human_response" | jq -er '.id')
 jq -nc --argjson user_id "$HUMAN_ID" '{user_id: $user_id, access_level: 30}' |
 	gitlab_call POST "/projects/${PRIMARY_ID}/members" "$BOOTSTRAP_TOKEN" >/dev/null
 
-human_token_response=$(jq -nc --arg name "sortie-integration-human" --arg expires_at "$EXPIRY" \
+human_token_response=$(jq -nc --arg name "agentdeck-integration-human" --arg expires_at "$EXPIRY" \
 	'{name: $name, scopes: ["api"], expires_at: $expires_at}' |
 	gitlab_call POST "/users/${HUMAN_ID}/personal_access_tokens" "$BOOTSTRAP_TOKEN")
 HUMAN_TOKEN=$(printf '%s' "$human_token_response" | jq -er '.token')
@@ -487,19 +487,19 @@ await_fixture_settled
 mask_secret "$PUBLISHED_TOKEN"
 
 log "provisioning complete; publishing coordinates"
-emit SORTIE_GITLAB_ENDPOINT "$ENDPOINT"
-emit SORTIE_GITLAB_TOKEN "$PUBLISHED_TOKEN"
-emit SORTIE_GITLAB_PROJECT "$PRIMARY_PATH"
-emit SORTIE_GITLAB_MANY_NOTES_IID "$issue_bulk"
-emit SORTIE_GITLAB_SYSTEM_NOTES_IID "$issue_linktarget"
-emit SORTIE_GITLAB_TASK_IID "$issue_task"
-emit SORTIE_GITLAB_FOREIGN_PROJECT "$SIBLING_PATH"
-emit SORTIE_GITLAB_MR_IID "$MR_IID"
-emit SORTIE_GITLAB_LABEL_MR_IID "$LABEL_IID"
-emit SORTIE_GITLAB_DRAFT_MR_IID "$DRAFT_IID"
-emit SORTIE_GITLAB_CONFLICT_MR_IID "$CONFLICT_IID"
-emit SORTIE_GITLAB_BOT_USERNAME "$BOT_LOGIN"
-emit SORTIE_GITLAB_HUMAN_USERNAME "$HUMAN_USERNAME"
-emit SORTIE_GITLAB_MANY_STATUS_SHA "$PROBE_SHA"
-emit SORTIE_GITLAB_PROTECTED_BRANCH "protected-base"
+emit AGENTDECK_GITLAB_ENDPOINT "$ENDPOINT"
+emit AGENTDECK_GITLAB_TOKEN "$PUBLISHED_TOKEN"
+emit AGENTDECK_GITLAB_PROJECT "$PRIMARY_PATH"
+emit AGENTDECK_GITLAB_MANY_NOTES_IID "$issue_bulk"
+emit AGENTDECK_GITLAB_SYSTEM_NOTES_IID "$issue_linktarget"
+emit AGENTDECK_GITLAB_TASK_IID "$issue_task"
+emit AGENTDECK_GITLAB_FOREIGN_PROJECT "$SIBLING_PATH"
+emit AGENTDECK_GITLAB_MR_IID "$MR_IID"
+emit AGENTDECK_GITLAB_LABEL_MR_IID "$LABEL_IID"
+emit AGENTDECK_GITLAB_DRAFT_MR_IID "$DRAFT_IID"
+emit AGENTDECK_GITLAB_CONFLICT_MR_IID "$CONFLICT_IID"
+emit AGENTDECK_GITLAB_BOT_USERNAME "$BOT_LOGIN"
+emit AGENTDECK_GITLAB_HUMAN_USERNAME "$HUMAN_USERNAME"
+emit AGENTDECK_GITLAB_MANY_STATUS_SHA "$PROBE_SHA"
+emit AGENTDECK_GITLAB_PROTECTED_BRANCH "protected-base"
 emit GITLAB_IMAGE "$IMAGE"

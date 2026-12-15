@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // mustTriageWorkspace creates a workspace root containing a directory for
@@ -67,9 +67,9 @@ func sameDir(t *testing.T, a, b string) bool {
 // falling back to a defaulted disposition through a syntax mismatch.
 func triageVerdictScript(disposition string) string {
 	if runtime.GOOS == "windows" {
-		return fmt.Sprintf(`echo {"disposition":"%s"} > "%%SORTIE_REACTION_RESULT%%"`, disposition)
+		return fmt.Sprintf(`echo {"disposition":"%s"} > "%%AGENTDECK_REACTION_RESULT%%"`, disposition)
 	}
-	return fmt.Sprintf(`echo '{"disposition":"%s"}' > "$SORTIE_REACTION_RESULT"`, disposition)
+	return fmt.Sprintf(`echo '{"disposition":"%s"}' > "$AGENTDECK_REACTION_RESULT"`, disposition)
 }
 
 // triageSleepScript returns a hook script that blocks for roughly
@@ -99,9 +99,9 @@ func triageChain(steps ...string) string {
 // workspace directory the hook runs in.
 func triageCopyInputScript(name string) string {
 	if runtime.GOOS == "windows" {
-		return fmt.Sprintf(`copy "%%SORTIE_REACTION_INPUT%%" "%%CD%%\%s"`, name)
+		return fmt.Sprintf(`copy "%%AGENTDECK_REACTION_INPUT%%" "%%CD%%\%s"`, name)
 	}
-	return fmt.Sprintf(`cp "$SORTIE_REACTION_INPUT" "$PWD/%s"`, name)
+	return fmt.Sprintf(`cp "$AGENTDECK_REACTION_INPUT" "$PWD/%s"`, name)
 }
 
 // triageDumpEnvScript returns the platform command for dumping the
@@ -115,7 +115,7 @@ func triageDumpEnvScript(name string) string {
 }
 
 // triageCopyResultScript returns the platform command for copying the
-// fixture at path into the file named by SORTIE_REACTION_RESULT. Tests
+// fixture at path into the file named by AGENTDECK_REACTION_RESULT. Tests
 // driving an oversized result use this instead of a shell loop: cmd.exe
 // applies batch-file percent-doubling rules ("%%i", not "%i") to a FOR
 // loop variable once the script is a file on disk rather than a
@@ -124,9 +124,9 @@ func triageDumpEnvScript(name string) string {
 // non-zero instead of producing the file.
 func triageCopyResultScript(path string) string {
 	if runtime.GOOS == "windows" {
-		return fmt.Sprintf(`copy "%s" "%%SORTIE_REACTION_RESULT%%"`, path)
+		return fmt.Sprintf(`copy "%s" "%%AGENTDECK_REACTION_RESULT%%"`, path)
 	}
-	return fmt.Sprintf(`cp "%s" "$SORTIE_REACTION_RESULT"`, path)
+	return fmt.Sprintf(`cp "%s" "$AGENTDECK_REACTION_RESULT"`, path)
 }
 
 // mustOversizedResultFixture creates a file larger than
@@ -155,7 +155,7 @@ var handledScript = triageVerdictScript("handled")
 // windows argv escaping backslash-escapes any embedded double quote
 // before re-quoting the whole argument; cmd.exe's own escape
 // character is "^", not "\", so a script built by triageVerdictScript
-// (which redirects into a quoted %SORTIE_REACTION_RESULT%) is
+// (which redirects into a quoted %AGENTDECK_REACTION_RESULT%) is
 // corrupted before cmd.exe ever sees it. Writing body verbatim to a
 // .cmd file under t.TempDir() and returning that path instead sends a
 // bare path through argv escaping - no quote, space, or tab, since
@@ -349,8 +349,8 @@ func TestRunReactionTriage(t *testing.T) {
 			},
 			{
 				name:            "malformed result",
-				script:          `printf 'not json' > "$SORTIE_REACTION_RESULT"`,
-				winScript:       `echo not json > "%SORTIE_REACTION_RESULT%"`,
+				script:          `printf 'not json' > "$AGENTDECK_REACTION_RESULT"`,
+				winScript:       `echo not json > "%AGENTDECK_REACTION_RESULT%"`,
 				wantDisposition: TriageDispatchAgent,
 				wantFallback:    triageFallbackMalformedResult,
 			},
@@ -544,7 +544,7 @@ func TestRunReactionTriage_InputDocumentShape(t *testing.T) {
 		MaxAttempts:   1,
 		Subject: map[string]any{
 			"pr_number": 128,
-			"branch":    "sortie/MT-649",
+			"branch":    "agentdeck/MT-649",
 			"head_sha":  "abc123",
 			"base":      "main",
 		},

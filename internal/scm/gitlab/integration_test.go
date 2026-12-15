@@ -12,17 +12,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
-// skipUnlessIntegration skips the current test when SORTIE_GITLAB_TEST is
+// skipUnlessIntegration skips the current test when AGENTDECK_GITLAB_TEST is
 // not "1", so disabled integration tests report as skipped rather than
 // passing silently or hitting the network.
 func skipUnlessIntegration(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SORTIE_GITLAB_TEST") != "1" {
-		t.Skip("skipping GitLab integration test: set SORTIE_GITLAB_TEST=1 to enable")
+	if os.Getenv("AGENTDECK_GITLAB_TEST") != "1" {
+		t.Skip("skipping GitLab integration test: set AGENTDECK_GITLAB_TEST=1 to enable")
 	}
 }
 
@@ -32,8 +32,8 @@ func skipUnlessIntegration(t *testing.T) {
 const gitlabComRequestInterval = 700 * time.Millisecond
 
 func TestMain(m *testing.M) {
-	endpoint, err := url.Parse(os.Getenv("SORTIE_GITLAB_ENDPOINT"))
-	if os.Getenv("SORTIE_GITLAB_TEST") == "1" && err == nil && endpoint.Hostname() == "gitlab.com" {
+	endpoint, err := url.Parse(os.Getenv("AGENTDECK_GITLAB_ENDPOINT"))
+	if os.Getenv("AGENTDECK_GITLAB_TEST") == "1" && err == nil && endpoint.Hostname() == "gitlab.com" {
 		// The limit counts every request of the user, so the merge
 		// fixture's raw client must share the adapter's pace.
 		http.DefaultTransport = &pacedTransport{base: http.DefaultTransport, interval: gitlabComRequestInterval}
@@ -69,7 +69,7 @@ func requireEnv(t *testing.T, key string) string {
 
 // optionalEnv reads an environment variable and skips the test when empty,
 // naming the variable and the fixture it gates. It is a precondition helper,
-// not a second integration gate: it never reads SORTIE_GITLAB_TEST.
+// not a second integration gate: it never reads AGENTDECK_GITLAB_TEST.
 func optionalEnv(t *testing.T, key string) string {
 	t.Helper()
 	v := os.Getenv(key)
@@ -79,21 +79,21 @@ func optionalEnv(t *testing.T, key string) string {
 	return v
 }
 
-// activeStates returns the SORTIE_GITLAB_ACTIVE_STATES override when set,
+// activeStates returns the AGENTDECK_GITLAB_ACTIVE_STATES override when set,
 // else the labels the integration project is seeded with.
 func activeStates(t *testing.T) []string {
 	t.Helper()
-	if raw := os.Getenv("SORTIE_GITLAB_ACTIVE_STATES"); raw != "" {
+	if raw := os.Getenv("AGENTDECK_GITLAB_ACTIVE_STATES"); raw != "" {
 		return splitStates(raw)
 	}
 	return []string{"backlog", "in-progress", "review"}
 }
 
-// terminalStates returns the SORTIE_GITLAB_TERMINAL_STATES override when
+// terminalStates returns the AGENTDECK_GITLAB_TERMINAL_STATES override when
 // set, else the labels the integration project is seeded with.
 func terminalStates(t *testing.T) []string {
 	t.Helper()
-	if raw := os.Getenv("SORTIE_GITLAB_TERMINAL_STATES"); raw != "" {
+	if raw := os.Getenv("AGENTDECK_GITLAB_TERMINAL_STATES"); raw != "" {
 		return splitStates(raw)
 	}
 	return []string{"done", "wontfix"}
@@ -117,9 +117,9 @@ func splitStates(raw string) []string {
 func integrationConfig(t *testing.T) map[string]any {
 	t.Helper()
 	return map[string]any{
-		"api_key":         requireEnv(t, "SORTIE_GITLAB_TOKEN"),
-		"project":         requireEnv(t, "SORTIE_GITLAB_PROJECT"),
-		"endpoint":        requireEnv(t, "SORTIE_GITLAB_ENDPOINT"),
+		"api_key":         requireEnv(t, "AGENTDECK_GITLAB_TOKEN"),
+		"project":         requireEnv(t, "AGENTDECK_GITLAB_PROJECT"),
+		"endpoint":        requireEnv(t, "AGENTDECK_GITLAB_ENDPOINT"),
 		"active_states":   activeStates(t),
 		"terminal_states": terminalStates(t),
 	}
@@ -284,7 +284,7 @@ func TestIntegration_FetchIssueByID_NotFound(t *testing.T) {
 func TestIntegration_FetchIssueByID_WorkItem(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	taskIID := optionalEnv(t, "SORTIE_GITLAB_TASK_IID")
+	taskIID := optionalEnv(t, "AGENTDECK_GITLAB_TASK_IID")
 
 	adapter := newIntegrationAdapter(t)
 
@@ -527,7 +527,7 @@ func TestIntegration_FetchIssueComments(t *testing.T) {
 func TestIntegration_FetchIssueComments_SystemNotesExcluded(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	systemIID := optionalEnv(t, "SORTIE_GITLAB_SYSTEM_NOTES_IID")
+	systemIID := optionalEnv(t, "AGENTDECK_GITLAB_SYSTEM_NOTES_IID")
 
 	adapter := newIntegrationAdapter(t)
 
@@ -549,7 +549,7 @@ func TestIntegration_FetchIssueComments_SystemNotesExcluded(t *testing.T) {
 func TestIntegration_FetchIssueComments_Paginated(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	manyIID := optionalEnv(t, "SORTIE_GITLAB_MANY_NOTES_IID")
+	manyIID := optionalEnv(t, "AGENTDECK_GITLAB_MANY_NOTES_IID")
 
 	adapter := newIntegrationAdapter(t)
 
@@ -773,7 +773,7 @@ func TestIntegration_CommentIssue(t *testing.T) {
 
 	candidate := firstCandidate(t, ctx, adapter)
 
-	body := "sortie write-path integration test comment at " + time.Now().UTC().Format(time.RFC3339)
+	body := "agentdeck write-path integration test comment at " + time.Now().UTC().Format(time.RFC3339)
 	id, err := adapter.CommentIssue(ctx, candidate.ID, body)
 	if err != nil {
 		t.Fatalf("CommentIssue(%s): %v", candidate.Identifier, err)
@@ -819,7 +819,7 @@ func TestIntegration_AddLabel(t *testing.T) {
 func TestIntegration_NewGitLabAdapter_ForeignProject(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	foreign := optionalEnv(t, "SORTIE_GITLAB_FOREIGN_PROJECT")
+	foreign := optionalEnv(t, "AGENTDECK_GITLAB_FOREIGN_PROJECT")
 
 	cfg := integrationConfig(t)
 	cfg["project"] = foreign
@@ -886,7 +886,7 @@ func TestIntegration_LabelRoundTrip(t *testing.T) {
 	defer cancel()
 
 	issue := firstCandidate(t, ctx, adapter)
-	const probe = "sortie-label-probe"
+	const probe = "agentdeck-label-probe"
 
 	if err := adapter.AddLabel(ctx, issue.ID, probe); err != nil {
 		t.Fatalf("AddLabel(%s, %q): %v", issue.Identifier, probe, err)

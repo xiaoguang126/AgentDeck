@@ -8,7 +8,7 @@ decision-makers: Serghei Iakovlev
 
 ## Context and Problem Statement
 
-Sortie is a long-running orchestration service that polls an issue tracker, creates isolated per-issue workspaces, dispatches coding agent sessions, and monitors their execution through retries, reconciliation, and observability. The architecture is informed by [OpenAI Symphony](https://github.com/openai/symphony) and adapted for multi-agent, multi-tracker extensibility.
+AgentDeck is a long-running orchestration service that polls an issue tracker, creates isolated per-issue workspaces, dispatches coding agent sessions, and monitors their execution through retries, reconciliation, and observability. The architecture is informed by [OpenAI Symphony](https://github.com/openai/symphony) and adapted for multi-agent, multi-tracker extensibility.
 
 The core runtime must support concurrent subprocess management, context-driven cancellation, predictable memory behavior under sustained load, and zero-dependency deployment to developer machines, CI environments, and remote SSH hosts.
 

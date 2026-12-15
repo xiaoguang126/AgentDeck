@@ -1,8 +1,8 @@
 [
   {
-    "url": "https://api.github.com/repos/sortie-ai/sortie/issues/comments/9101",
-    "html_url": "https://github.com/sortie-ai/sortie/issues/42#issuecomment-9101",
-    "issue_url": "https://api.github.com/repos/sortie-ai/sortie/issues/42",
+    "url": "https://api.github.com/repos/xiaoguang126/agentdeck/issues/comments/9101",
+    "html_url": "https://github.com/xiaoguang126/agentdeck/issues/42#issuecomment-9101",
+    "issue_url": "https://api.github.com/repos/xiaoguang126/agentdeck/issues/42",
     "id": 9101,
     "node_id": "IC_kwDOPz9101",
     "user": { "login": "carol", "id": 1003, "type": "User", "site_admin": false },

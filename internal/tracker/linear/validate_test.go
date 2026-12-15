@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // hasDiagCheck reports whether any diag in the slice has the given check name.
@@ -213,7 +213,7 @@ func TestValidateConfig_ValidEndpointOmittedKeepsOtherDiagnostics(t *testing.T) 
 }
 
 func TestValidateAPIKeyHint(t *testing.T) {
-	// No t.Parallel(): subtests use t.Setenv to control SORTIE_LINEAR_API_KEY.
+	// No t.Parallel(): subtests use t.Setenv to control AGENTDECK_LINEAR_API_KEY.
 
 	t.Run("non-empty lin_api_ prefixed key – no diagnostics", func(t *testing.T) {
 		got := validateAPIKeyHint("lin_api_testtoken")
@@ -223,17 +223,17 @@ func TestValidateAPIKeyHint(t *testing.T) {
 		}
 	})
 
-	t.Run("empty key with SORTIE_LINEAR_API_KEY set – hint warning", func(t *testing.T) {
+	t.Run("empty key with AGENTDECK_LINEAR_API_KEY set – hint warning", func(t *testing.T) {
 		const envVal = "lin_api_fromenv"
-		t.Setenv("SORTIE_LINEAR_API_KEY", envVal)
+		t.Setenv("AGENTDECK_LINEAR_API_KEY", envVal)
 
 		got := validateAPIKeyHint("")
 
 		if len(got) != 1 {
-			t.Fatalf("validateAPIKeyHint(\"\") with SORTIE_LINEAR_API_KEY set = %d diags, want 1; diags: %v", len(got), got)
+			t.Fatalf("validateAPIKeyHint(\"\") with AGENTDECK_LINEAR_API_KEY set = %d diags, want 1; diags: %v", len(got), got)
 		}
-		if got[0].Check != "tracker.api_key.sortie_linear_api_key_hint" {
-			t.Errorf("validateAPIKeyHint(\"\") diag[0].Check = %q, want %q", got[0].Check, "tracker.api_key.sortie_linear_api_key_hint")
+		if got[0].Check != "tracker.api_key.agentdeck_linear_api_key_hint" {
+			t.Errorf("validateAPIKeyHint(\"\") diag[0].Check = %q, want %q", got[0].Check, "tracker.api_key.agentdeck_linear_api_key_hint")
 		}
 		if got[0].Severity != "warning" {
 			t.Errorf("validateAPIKeyHint(\"\") diag[0].Severity = %q, want %q", got[0].Severity, "warning")
@@ -244,16 +244,16 @@ func TestValidateAPIKeyHint(t *testing.T) {
 		}
 	})
 
-	t.Run("empty key with SORTIE_LINEAR_API_KEY unset – missing warning", func(t *testing.T) {
-		t.Setenv("SORTIE_LINEAR_API_KEY", "")
+	t.Run("empty key with AGENTDECK_LINEAR_API_KEY unset – missing warning", func(t *testing.T) {
+		t.Setenv("AGENTDECK_LINEAR_API_KEY", "")
 
 		got := validateAPIKeyHint("")
 
 		if len(got) != 1 {
-			t.Fatalf("validateAPIKeyHint(\"\") with SORTIE_LINEAR_API_KEY unset = %d diags, want 1; diags: %v", len(got), got)
+			t.Fatalf("validateAPIKeyHint(\"\") with AGENTDECK_LINEAR_API_KEY unset = %d diags, want 1; diags: %v", len(got), got)
 		}
-		if got[0].Check != "tracker.api_key.sortie_linear_api_key_missing" {
-			t.Errorf("validateAPIKeyHint(\"\") diag[0].Check = %q, want %q", got[0].Check, "tracker.api_key.sortie_linear_api_key_missing")
+		if got[0].Check != "tracker.api_key.agentdeck_linear_api_key_missing" {
+			t.Errorf("validateAPIKeyHint(\"\") diag[0].Check = %q, want %q", got[0].Check, "tracker.api_key.agentdeck_linear_api_key_missing")
 		}
 		if got[0].Severity != "warning" {
 			t.Errorf("validateAPIKeyHint(\"\") diag[0].Severity = %q, want %q", got[0].Severity, "warning")
@@ -298,16 +298,16 @@ func TestValidateAPIKeyHint(t *testing.T) {
 		}
 	})
 
-	t.Run("whitespace-only key treated as empty – SORTIE_LINEAR_API_KEY set – hint warning", func(t *testing.T) {
-		t.Setenv("SORTIE_LINEAR_API_KEY", "lin_api_fromenv")
+	t.Run("whitespace-only key treated as empty – AGENTDECK_LINEAR_API_KEY set – hint warning", func(t *testing.T) {
+		t.Setenv("AGENTDECK_LINEAR_API_KEY", "lin_api_fromenv")
 
 		got := validateAPIKeyHint("   ")
 
 		if len(got) != 1 {
-			t.Fatalf("validateAPIKeyHint(whitespace-only) with SORTIE_LINEAR_API_KEY set = %d diags, want 1; diags: %v", len(got), got)
+			t.Fatalf("validateAPIKeyHint(whitespace-only) with AGENTDECK_LINEAR_API_KEY set = %d diags, want 1; diags: %v", len(got), got)
 		}
-		if got[0].Check != "tracker.api_key.sortie_linear_api_key_hint" {
-			t.Errorf("validateAPIKeyHint(whitespace-only) diag[0].Check = %q, want %q", got[0].Check, "tracker.api_key.sortie_linear_api_key_hint")
+		if got[0].Check != "tracker.api_key.agentdeck_linear_api_key_hint" {
+			t.Errorf("validateAPIKeyHint(whitespace-only) diag[0].Check = %q, want %q", got[0].Check, "tracker.api_key.agentdeck_linear_api_key_hint")
 		}
 	})
 }
@@ -433,13 +433,13 @@ func TestValidateConfig(t *testing.T) {
 }
 
 // TestValidateConfigEnvGated covers the API-key paths that depend on
-// SORTIE_LINEAR_API_KEY. These subtests use t.Setenv so the parent must not
+// AGENTDECK_LINEAR_API_KEY. These subtests use t.Setenv so the parent must not
 // call t.Parallel().
 func TestValidateConfigEnvGated(t *testing.T) {
 	// No t.Parallel(): subtests use t.Setenv.
 
-	t.Run("empty api_key with SORTIE_LINEAR_API_KEY set – hint warning", func(t *testing.T) {
-		t.Setenv("SORTIE_LINEAR_API_KEY", "lin_api_fromenv")
+	t.Run("empty api_key with AGENTDECK_LINEAR_API_KEY set – hint warning", func(t *testing.T) {
+		t.Setenv("AGENTDECK_LINEAR_API_KEY", "lin_api_fromenv")
 
 		fields := registry.TrackerConfigFields{
 			Kind:    "linear",
@@ -449,14 +449,14 @@ func TestValidateConfigEnvGated(t *testing.T) {
 
 		got := validateConfig(fields)
 
-		// validateAPIKeyHint emits tracker.api_key.sortie_linear_api_key_hint.
-		if !hasDiagCheck(got, "tracker.api_key.sortie_linear_api_key_hint") {
-			t.Errorf("validateConfig(empty key, env set) = %v, want check tracker.api_key.sortie_linear_api_key_hint", got)
+		// validateAPIKeyHint emits tracker.api_key.agentdeck_linear_api_key_hint.
+		if !hasDiagCheck(got, "tracker.api_key.agentdeck_linear_api_key_hint") {
+			t.Errorf("validateConfig(empty key, env set) = %v, want check tracker.api_key.agentdeck_linear_api_key_hint", got)
 		}
 	})
 
-	t.Run("empty api_key with SORTIE_LINEAR_API_KEY unset – missing warning", func(t *testing.T) {
-		t.Setenv("SORTIE_LINEAR_API_KEY", "")
+	t.Run("empty api_key with AGENTDECK_LINEAR_API_KEY unset – missing warning", func(t *testing.T) {
+		t.Setenv("AGENTDECK_LINEAR_API_KEY", "")
 
 		fields := registry.TrackerConfigFields{
 			Kind:    "linear",
@@ -466,9 +466,9 @@ func TestValidateConfigEnvGated(t *testing.T) {
 
 		got := validateConfig(fields)
 
-		// validateAPIKeyHint emits tracker.api_key.sortie_linear_api_key_missing.
-		if !hasDiagCheck(got, "tracker.api_key.sortie_linear_api_key_missing") {
-			t.Errorf("validateConfig(empty key, env unset) = %v, want check tracker.api_key.sortie_linear_api_key_missing", got)
+		// validateAPIKeyHint emits tracker.api_key.agentdeck_linear_api_key_missing.
+		if !hasDiagCheck(got, "tracker.api_key.agentdeck_linear_api_key_missing") {
+			t.Errorf("validateConfig(empty key, env unset) = %v, want check tracker.api_key.agentdeck_linear_api_key_missing", got)
 		}
 	})
 }

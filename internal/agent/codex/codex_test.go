@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/dispositiontest"
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/dispositiontest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 var _ domain.AgentAdapter = (*CodexAdapter)(nil)
@@ -203,7 +203,7 @@ func TestStartSession_BinaryNotFound(t *testing.T) {
 	adapter, _ := NewCodexAdapter()
 	_, err := adapter.StartSession(context.Background(), domain.StartSessionParams{
 		WorkspacePath: t.TempDir(),
-		AgentConfig:   domain.AgentConfig{Command: "sortie-nonexistent-codex-binary-99999"},
+		AgentConfig:   domain.AgentConfig{Command: "agentdeck-nonexistent-codex-binary-99999"},
 	})
 	requireAgentError(t, err, domain.ErrAgentNotFound)
 }
@@ -1289,7 +1289,7 @@ func TestStartSession_HandshakeBurstDoesNotLoseAwaitedNotification(t *testing.T)
 }
 
 func TestStartSession_LocalLaunchIgnoresSSHEnvNames(t *testing.T) {
-	const varName = "SORTIE_CODEX_STARTSESSION_LOCAL_INVARIANCE"
+	const varName = "AGENTDECK_CODEX_STARTSESSION_LOCAL_INVARIANCE"
 	t.Setenv(varName, "should-never-reach-a-local-launch")
 
 	for _, tc := range []struct {

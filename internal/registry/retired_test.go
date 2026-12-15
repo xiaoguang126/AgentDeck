@@ -3,7 +3,7 @@ package registry_test
 import (
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 const (

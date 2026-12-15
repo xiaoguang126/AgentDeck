@@ -22,16 +22,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 //go:embed testdata/sshlab
 var sshLabFiles embed.FS
 
 const (
-	sshLabUser       = "sortie"
-	sshLabHost       = "sortie-lab"
-	sshLabRefusedKey = "sortie-lab-refused"
+	sshLabUser       = "agentdeck"
+	sshLabHost       = "agentdeck-lab"
+	sshLabRefusedKey = "agentdeck-lab-refused"
 
 	// sshLabBuildBound covers a cold image build.
 	sshLabBuildBound = 20 * time.Minute
@@ -164,7 +164,7 @@ func StartSSHLab(t testing.TB, p SSHLabParams) SSHLab {
 	image := buildSSHLabImage(t, p.Install)
 	keyPath, publicKey := newLabKey(t)
 	port, refusedPort := freeLoopbackPort(t), freeLoopbackPort(t)
-	name := "sortie-sshlab-" + randomLabID(t)
+	name := "agentdeck-sshlab-" + randomLabID(t)
 
 	runLabContainer(t, name, image, labContainerEnv{
 		publicKey:   publicKey,
@@ -210,7 +210,7 @@ func buildSSHLabImage(t testing.TB, install string) string {
 		sum.Write([]byte(name))
 		sum.Write(files[name])
 	}
-	image := "sortie-agenttest-sshlab:" + hex.EncodeToString(sum.Sum(nil))[:16]
+	image := "agentdeck-agenttest-sshlab:" + hex.EncodeToString(sum.Sum(nil))[:16]
 
 	dir := t.TempDir()
 	for name, data := range files {
@@ -235,7 +235,7 @@ func newLabKey(t testing.TB) (path, public string) {
 	t.Helper()
 
 	path = filepath.Join(t.TempDir(), "id_ed25519")
-	if out, err := exec.CommandContext(waittest.Context(t), "ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "sortie-sshlab", "-f", path).CombinedOutput(); err != nil { //nolint:gosec // G204: the key path is under t.TempDir.
+	if out, err := exec.CommandContext(waittest.Context(t), "ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "agentdeck-sshlab", "-f", path).CombinedOutput(); err != nil { //nolint:gosec // G204: the key path is under t.TempDir.
 		t.Fatalf("ssh-keygen: %v\n%s", err, out)
 	}
 	data, err := os.ReadFile(path + ".pub") //nolint:gosec // G304: the key was just written under t.TempDir.
@@ -281,10 +281,10 @@ func runLabContainer(t testing.TB, name, image string, env labContainerEnv) {
 		"Server listening on 127.0.0.1 port " + strconv.Itoa(env.refusedPort) + ".",
 	}}
 	cmd := exec.CommandContext(context.Background(), "docker", "run", "--rm", "--init", "--network", "host", "--name", name, //nolint:gosec // G204: the arguments are the lab's own.
-		"-e", "SORTIE_LAB_AUTHORIZED_KEY="+env.publicKey,
-		"-e", "SORTIE_LAB_DIRS="+strings.Join(env.dirs, "\n"),
-		"-e", "SORTIE_LAB_PORT="+strconv.Itoa(env.port),
-		"-e", "SORTIE_LAB_REFUSED_PORT="+strconv.Itoa(env.refusedPort),
+		"-e", "AGENTDECK_LAB_AUTHORIZED_KEY="+env.publicKey,
+		"-e", "AGENTDECK_LAB_DIRS="+strings.Join(env.dirs, "\n"),
+		"-e", "AGENTDECK_LAB_PORT="+strconv.Itoa(env.port),
+		"-e", "AGENTDECK_LAB_REFUSED_PORT="+strconv.Itoa(env.refusedPort),
 		image)
 	cmd.Env = dockerEnv()
 	cmd.Stdout, cmd.Stderr = logs, logs

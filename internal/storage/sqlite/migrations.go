@@ -228,7 +228,7 @@ var migrations = []Migration{
 	{Version: 48, Description: "usage-limit holds and the usage-limit notice flag on retry entries", SQL: migration048SQL},
 	{Version: 49, Description: "drop the resume columns from run history", SQL: migration049SQL},
 	{Version: 50, Description: "usage provenance and completeness on run history and the amounts a run reported", SQL: migration050SQL},
-	{Version: 51, Description: "identities of the tracker comments Sortie posts", SQL: migration051SQL},
+	{Version: 51, Description: "identities of the tracker comments AgentDeck posts", SQL: migration051SQL},
 	{Version: 52, Description: "comments each agent conversation was given", SQL: migration052SQL},
 	{Version: 53, Description: "moment a run began its last turn, on run history and parks", SQL: migration053SQL},
 	{Version: 54, Description: "turn records of a run and their per-model tokens", SQL: migration054SQL},

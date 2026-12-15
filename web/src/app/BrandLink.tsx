@@ -9,7 +9,7 @@ export function BrandLink() {
     >
       <BrandMark />
       <span className="text-body-md">
-        <span className="font-heading text-h7 leading-none font-semibold">Sortie</span>
+        <span className="font-heading text-h7 leading-none font-semibold">AgentDeck</span>
       </span>
     </Link>
   );

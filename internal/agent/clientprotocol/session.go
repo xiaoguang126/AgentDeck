@@ -15,15 +15,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol/usagesource"
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/usagesource"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 // clientProtocolMaxLineBytes raises the connection's line bound from the shared
@@ -358,7 +358,7 @@ func startSession(ctx context.Context, a *ClientProtocolAdapter, params domain.S
 		opts.Forward = tools.Forward(nil)
 		launch = sshutil.BuildSSHLaunch(target.SSHHost, target.WorkspacePath, target.RemoteCommand, nil, opts)
 		cmd = exec.CommandContext(ctx, target.Command, launch.Args...) //nolint:gosec // args are constructed programmatically with shell quoting
-		// The local ssh process gets Sortie's environment only: the configured
+		// The local ssh process gets AgentDeck's environment only: the configured
 		// and verification values travel on the standard-input preamble.
 		cmd.Env = os.Environ()
 	} else {
@@ -672,7 +672,7 @@ func additionInEffect(state *sessionState, addition usagesource.LaunchAddition) 
 }
 
 // settleToolDelivery returns the tool servers for the session-creation
-// request: Sortie's server reaches a runtime advertising HTTP support through
+// request: AgentDeck's server reaches a runtime advertising HTTP support through
 // the local relay, or on a remote launch through the forward whose outcome it
 // waits for. A runtime without HTTP support gets no HTTP server.
 func settleToolDelivery(ctx context.Context, state *sessionState, allowHTTP bool) ([]mcpServer, *domain.AgentError) {

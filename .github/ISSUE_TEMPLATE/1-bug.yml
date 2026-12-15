@@ -1,16 +1,16 @@
 name: Bug report
-description: Sortie behaves differently from its documentation or from what you expected.
+description: AgentDeck behaves differently from its documentation or from what you expected.
 type: Bug
 body:
   - type: markdown
     attributes:
       value: |
-        One problem per issue. If you are not sure it is a bug, ask in [Q&A](https://github.com/sortie-ai/sortie/discussions/categories/q-a) first. Remove tokens, hostnames and private repository names from everything you paste.
+        One problem per issue. If you are not sure it is a bug, ask in [Q&A](https://github.com/xiaoguang126/agentdeck/discussions/categories/q-a) first. Remove tokens, hostnames and private repository names from everything you paste.
   - type: textarea
     id: summary
     attributes:
       label: Summary
-      description: One paragraph. What Sortie does, and how that differs from what you expected or what the docs say.
+      description: One paragraph. What AgentDeck does, and how that differs from what you expected or what the docs say.
     validations:
       required: true
   - type: textarea
@@ -25,14 +25,14 @@ body:
              kind: github
            ```
         2. Move an issue to ...
-        3. Sortie ...
+        3. AgentDeck ...
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
       label: Actual behavior
-      description: What happened. Exact error messages, numbers and the comments Sortie posted help most.
+      description: What happened. Exact error messages, numbers and the comments AgentDeck posted help most.
     validations:
       required: true
   - type: textarea
@@ -61,8 +61,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Sortie version
-      description: Output of `sortie version`. Say so if you also reproduced it on `main`.
+      label: AgentDeck version
+      description: Output of `agentdeck version`. Say so if you also reproduced it on `main`.
       placeholder: "1.25.0"
     validations:
       required: true

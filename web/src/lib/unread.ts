@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-const STORAGE_KEY = "sortie.read";
+const STORAGE_KEY = "agentdeck.read";
 const STORAGE_VERSION = 1;
 
 const listeners = new Set<() => void>();

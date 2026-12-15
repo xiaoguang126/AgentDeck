@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/config"
 )
 
 const (

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 type toolPolicyRule struct {
@@ -63,16 +63,16 @@ func TestQualifiedToolName(t *testing.T) {
 		{
 			name:           "the runtime's own placeholder order is honored",
 			toolNameFormat: "mcp_{server}_{tool}",
-			server:         "sortie-probe-tools",
-			tool:           "sortie_probe_tool",
-			want:           "mcp_sortie-probe-tools_sortie_probe_tool",
+			server:         "agentdeck-probe-tools",
+			tool:           "agentdeck_probe_tool",
+			want:           "mcp_agentdeck-probe-tools_agentdeck_probe_tool",
 		},
 		{
 			name:           "a different format produces a different qualified name from the same inputs",
 			toolNameFormat: "{tool}@{server}",
-			server:         "sortie-probe-tools",
-			tool:           "sortie_probe_tool",
-			want:           "sortie_probe_tool@sortie-probe-tools",
+			server:         "agentdeck-probe-tools",
+			tool:           "agentdeck_probe_tool",
+			want:           "agentdeck_probe_tool@agentdeck-probe-tools",
 		},
 	}
 

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestLinearClientExecute(t *testing.T) {
@@ -35,7 +35,7 @@ func TestLinearClientExecute(t *testing.T) {
 		}))
 		defer srv.Close()
 
-		client := newLinearClient(srv.URL, "lin_api_secret_token", "sortie/test")
+		client := newLinearClient(srv.URL, "lin_api_secret_token", "agentdeck/test")
 
 		body, headers, err := client.Execute(context.Background(), "query Me { viewer { id } }", map[string]any{"k": "v"})
 		if err != nil {
@@ -48,8 +48,8 @@ func TestLinearClientExecute(t *testing.T) {
 		if gotContentType != "application/json" {
 			t.Errorf("Content-Type = %q, want %q", gotContentType, "application/json")
 		}
-		if gotUserAgent != "sortie/test" {
-			t.Errorf("User-Agent = %q, want %q", gotUserAgent, "sortie/test")
+		if gotUserAgent != "agentdeck/test" {
+			t.Errorf("User-Agent = %q, want %q", gotUserAgent, "agentdeck/test")
 		}
 		if gotBody.Query != "query Me { viewer { id } }" {
 			t.Errorf("request query = %q, want the verbatim document", gotBody.Query)
@@ -119,7 +119,7 @@ func TestLinearClientExecute(t *testing.T) {
 				}))
 				defer srv.Close()
 
-				client := newLinearClient(srv.URL, "key", "sortie/test")
+				client := newLinearClient(srv.URL, "key", "agentdeck/test")
 
 				_, _, err := client.Execute(context.Background(), "query Me { viewer { id } }", nil)
 
@@ -131,7 +131,7 @@ func TestLinearClientExecute(t *testing.T) {
 	t.Run("transport failure maps to transport error", func(t *testing.T) {
 		t.Parallel()
 
-		client := newLinearClient("http://127.0.0.1:0", "key", "sortie/test")
+		client := newLinearClient("http://127.0.0.1:0", "key", "agentdeck/test")
 
 		_, _, err := client.Execute(context.Background(), "query Me { viewer { id } }", nil)
 
@@ -150,7 +150,7 @@ func TestLinearClientExecute(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
 
-		client := newLinearClient(srv.URL, "key", "sortie/test")
+		client := newLinearClient(srv.URL, "key", "agentdeck/test")
 
 		_, _, err := client.Execute(ctx, "query Me { viewer { id } }", nil)
 		if err == nil {
@@ -177,7 +177,7 @@ func TestAPIKeyNeverLogged(t *testing.T) {
 	var buf strings.Builder
 	log := newTextLogger(&buf)
 
-	client := newLinearClient(srv.URL, secret, "sortie/test")
+	client := newLinearClient(srv.URL, secret, "agentdeck/test")
 	body, headers, err := client.Execute(context.Background(), queryCandidateIssues, map[string]any{
 		"teamKey": "SOR", "states": []string{"Todo"}, "first": topLevelPageSize,
 	})

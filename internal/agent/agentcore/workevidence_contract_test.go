@@ -409,7 +409,7 @@ func TestCheckWorkEvidenceConstantsFile_DetectsViolations(t *testing.T) {
 
 	const preamble = `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 var _ = agentcore.TerminalSuccess
 `
@@ -490,7 +490,7 @@ func TestCheckWorkEvidenceObserverWiring_DetectsViolations(t *testing.T) {
 			name: "a correctly wired declaration of both fields is accepted",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 func run(state *sessionState) {
 	state.work = agentcore.NewWorkObserver(agentcore.WorkSignals{AssistantOutput: true, ToolActivity: true})
@@ -509,7 +509,7 @@ type sessionState struct {
 			name: "an Observe call on an unrelated receiver does not satisfy a declared field",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 func run(state *sessionState, audit *auditLog) {
 	state.work = agentcore.NewWorkObserver(agentcore.WorkSignals{AssistantOutput: true, ToolActivity: true})
@@ -542,7 +542,7 @@ type sessionState struct {
 			name: "naming ExitObserved with two NewWorkObserver calls is rejected",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 func run() {
 	_ = agentcore.NewWorkObserver(agentcore.WorkSignals{AssistantOutput: true})
@@ -559,7 +559,7 @@ type sessionState struct {
 			name: "a WorkSignals literal setting no field true is rejected",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 func run() {
 	_ = agentcore.NewWorkObserver(agentcore.WorkSignals{AssistantOutput: false})
@@ -575,7 +575,7 @@ type sessionState struct {
 			name: "a declared field with no matching Observe call is rejected",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 func run(state *sessionState) {
 	state.work = agentcore.NewWorkObserver(agentcore.WorkSignals{AssistantOutput: true, ToolActivity: true})
@@ -593,7 +593,7 @@ type sessionState struct {
 			name: "an Observe call for an undeclared field is rejected",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 func run(state *sessionState) {
 	state.work = agentcore.NewWorkObserver(agentcore.WorkSignals{AssistantOutput: true})
@@ -620,7 +620,7 @@ func run() {}
 			name: "not naming ExitObserved but calling NewWorkObserver is rejected",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/agent/agentcore"
+import "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 
 func run() {
 	_ = agentcore.NewWorkObserver(agentcore.WorkSignals{AssistantOutput: true})

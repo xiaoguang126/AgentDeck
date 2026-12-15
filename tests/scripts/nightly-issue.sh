@@ -13,7 +13,7 @@ fail() {
 	exit 1
 }
 
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/sortie-nightly-issue-test.XXXXXX")
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/agentdeck-nightly-issue-test.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 mkdir "$tmp/bin"
@@ -77,12 +77,12 @@ run_revision() {
 	: >"$tmp/summary"
 	rm -f "$tmp/report/summary.md" "$tmp/report/decision.json"
 	PATH="$tmp/bin:$PATH" \
-		GH_TOKEN=test RUN_HISTORY_TOKEN=test GH_REPO=sortie-ai/sortie \
+		GH_TOKEN=test RUN_HISTORY_TOKEN=test GH_REPO=xiaoguang126/agentdeck \
 		NITE_BIN="$tmp/bin/nite" \
 		NITE_REPORT_DIR="$tmp/report" \
 		ADAPTER=example ADAPTER_NAME=Example KIND=agent SOURCE=test ADAPTER_VERSION=1.0 \
 		TEST_ISSUE_TYPE_ID=IT_test JOB_NAME='Integration: Example' OUTCOME=success DEFAULT_BRANCH=main \
-		GITHUB_REPOSITORY=sortie-ai/sortie GITHUB_RUN_ID=42 GITHUB_SERVER_URL=https://github.com \
+		GITHUB_REPOSITORY=xiaoguang126/agentdeck GITHUB_RUN_ID=42 GITHUB_SERVER_URL=https://github.com \
 		GITHUB_SHA=deadbeef GITHUB_STEP_SUMMARY="$tmp/summary" \
 		GH_ARGV_LOG="$_gh_log" GH_BODIES_LOG="$_bodies_log" \
 		GH_ISSUES_JSON="$ISSUES_JSON" \

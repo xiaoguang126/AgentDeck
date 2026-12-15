@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func stubGroupKill(t *testing.T, fn func(pid int, sig syscall.Signal) error) {

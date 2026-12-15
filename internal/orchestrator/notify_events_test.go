@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/render"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/workspace"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/render"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
 )
 
 type notifierSpy struct {
@@ -868,8 +868,8 @@ func TestNotifyEvents_OrchestratorEventsCreateNoSlotFiles(t *testing.T) {
 
 	const issueID = "SLOT-1"
 	workspaceDir := t.TempDir()
-	if err := os.Mkdir(filepath.Join(workspaceDir, ".sortie"), 0o755); err != nil {
-		t.Fatalf("Mkdir(.sortie): %v", err)
+	if err := os.Mkdir(filepath.Join(workspaceDir, ".agentdeck"), 0o755); err != nil {
+		t.Fatalf("Mkdir(.agentdeck): %v", err)
 	}
 	slack := &notifierSpy{}
 	router := mustRouter(t, nil, spyLookup(slack), route.Inputs{Entries: []config.NotificationBackend{
@@ -892,8 +892,8 @@ func TestNotifyEvents_OrchestratorEventsCreateNoSlotFiles(t *testing.T) {
 	if len(slack.notifications()) != 1 {
 		t.Fatalf("notifications = %d, want the exit event delivered", len(slack.notifications()))
 	}
-	if _, err := os.Stat(filepath.Join(workspaceDir, ".sortie", "notification_slots")); !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("Stat(.sortie/notification_slots) error = %v, want not-exist", err)
+	if _, err := os.Stat(filepath.Join(workspaceDir, ".agentdeck", "notification_slots")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("Stat(.agentdeck/notification_slots) error = %v, want not-exist", err)
 	}
 }
 

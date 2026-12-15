@@ -6,7 +6,7 @@ Last updated: 2026-11-01
 
 ## Shape of the package
 
-One package registers three kinds under the name `github`: the tracker, the SCM adapter, and the CI status provider. The `internal/scm/` boundary rules apply unchanged: no cross-adapter imports, no importing the orchestrator, and every external response normalized to a domain type before it leaves the package. The orchestrator and `cmd/sortie` reach all three through `internal/registry` and never call into this package directly.
+One package registers three kinds under the name `github`: the tracker, the SCM adapter, and the CI status provider. The `internal/scm/` boundary rules apply unchanged: no cross-adapter imports, no importing the orchestrator, and every external response normalized to a domain type before it leaves the package. The orchestrator and `cmd/agentdeck` reach all three through `internal/registry` and never call into this package directly.
 
 There is no GitHub client library in the dependency set and there should not be one; the zero-runtime-dependency model is the reason. Transport, the link-header paginator, and the page-number paginator come from `internal/httpkit`; label-state derivation and normalization from `internal/issuekit`; and the decisions every SCM adapter shares (tracker-to-SCM error conversion, merge-conflict promotion, the already-merged marker, bot classification, sortable event ids, the CI aggregate and the merge gate) from `internal/scm/scmcore`.
 
@@ -24,9 +24,9 @@ One consequence: the pull request payload under the current pin carries no merge
 
 ## Where GitHub's model does not match ours
 
-**No workflow states.** A GitHub issue is open or closed. The adapter derives workflow state from repository labels and couples that to the native flag: a terminal target closes the issue, an active target on a closed issue reopens it. An open issue with no state label is in no state and is never dispatched: labeling an issue is how an operator hands it to Sortie. A closed issue reads terminal whatever its labels, as the terminal label it carries or else as the first configured terminal state, so a workflow names at least one terminal state. This is the same convention the Gitea adapter uses, deliberately, so operator configuration is uniform across the open/closed trackers.
+**No workflow states.** A GitHub issue is open or closed. The adapter derives workflow state from repository labels and couples that to the native flag: a terminal target closes the issue, an active target on a closed issue reopens it. An open issue with no state label is in no state and is never dispatched: labeling an issue is how an operator hands it to AgentDeck. A closed issue reads terminal whatever its labels, as the terminal label it carries or else as the first configured terminal state, so a workflow names at least one terminal state. This is the same convention the Gitea adapter uses, deliberately, so operator configuration is uniform across the open/closed trackers.
 
-**The adapter creates no labels.** The repository is expected to carry the state labels before Sortie starts. Creating them would need broader permissions and would write into a namespace the repository's own conventions own. This is the opposite of the Gitea adapter's choice, and the difference is not arbitrary: GitHub's label-add route fails loudly on a name it will not accept, so an operator sees the failure. Gitea's does not, which is why that adapter creates on demand instead.
+**The adapter creates no labels.** The repository is expected to carry the state labels before AgentDeck starts. Creating them would need broader permissions and would write into a namespace the repository's own conventions own. This is the opposite of the Gitea adapter's choice, and the difference is not arbitrary: GitHub's label-add route fails loudly on a name it will not accept, so an operator sees the failure. Gitea's does not, which is why that adapter creates on demand instead.
 
 **No priority field.** Priority labels reach the domain through the label list like any other label; the numeric priority field stays unset, which the domain reads as "no numeric priority".
 
@@ -34,7 +34,7 @@ One consequence: the pull request payload under the current pin carries no merge
 
 **Issues are addressed by repository-scoped number, not by the global id.** Both the domain ID and the domain identifier are that number; the global id is never read. `DisplayID` is qualified to `owner/repo#N` so a bare number is never ambiguous across repositories, and the qualifier does not overwrite a value already present.
 
-**A comment's identity is its decimal `id`, never its `node_id`.** A comment carries a numeric `id` and a `node_id` in the create response and in every read. `CommentIssue` returns the decimal `id`, and every read reports the same value as the comment's identity, because Sortie recognizes its own comments by exact match with the identity it recorded when it posted them.
+**A comment's identity is its decimal `id`, never its `node_id`.** A comment carries a numeric `id` and a `node_id` in the create response and in every read. `CommentIssue` returns the decimal `id`, and every read reports the same value as the comment's identity, because AgentDeck recognizes its own comments by exact match with the identity it recorded when it posted them.
 
 **A comment's author kind is only as precise as the account type.** A personal access token posts as its owner, whose type is `User`, so the kind cannot tell automation running on a personal token from the person. An app acting for a person posts as that person's `User` account with the app attached to the comment, and reads as `app`. An app's own account has type `Bot` and reads as `bot` whether or not the comment names an app. A comment with no user, or a user of any other type such as `Organization`, reads as unknown.
 
@@ -158,9 +158,9 @@ The endpoint defaults to the public API host when unset. A non-empty value must 
 
 - All three constructors share the one resolver, so an unbracketed IPv6 literal (exactly the form a self-hosted address takes in `ip addr` output) is a configuration fault at startup rather than a transport error on the first request.
 - The parser's own error text quotes the whole raw URL, which for an endpoint carrying embedded credentials would republish them. The message carries the redacted form instead.
-- The offline `sortie validate` hook calls the same resolver, so the offline verdict cannot drift from the startup verdict. But the CI provider and the SCM adapter read the endpoint from the `github` extensions block first and fall back to the tracker endpoint only when the reaction provider matches the tracker kind. Validate inspects the tracker endpoint alone. That is why the guard lives in each constructor and not in the validate hook.
+- The offline `agentdeck validate` hook calls the same resolver, so the offline verdict cannot drift from the startup verdict. But the CI provider and the SCM adapter read the endpoint from the `github` extensions block first and fall back to the tracker endpoint only when the reaction provider matches the tracker kind. Validate inspects the tracker endpoint alone. That is why the guard lives in each constructor and not in the validate hook.
 
-The project value is `owner/repo` and is rejected if either half is empty or the second half carries another slash. The user agent is not an operator key; `cmd/sortie` sets it and the constructor has a fallback.
+The project value is `owner/repo` and is rejected if either half is empty or the second half carries another slash. The user agent is not an operator key; `cmd/agentdeck` sets it and the constructor has a fallback.
 
 **The constructor runs no credential or repository preflight.** A bad token or an inaccessible repository surfaces on the first read, not at startup. This is the opposite of the Gitea adapter's choice and worth knowing when you are debugging a deployment that starts cleanly and then fails on its first poll.
 

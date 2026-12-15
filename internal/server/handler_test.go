@@ -17,12 +17,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/sentence"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/sentence"
 )
 
 func fixedSnapshot(snap orchestrator.RuntimeSnapshotResult) SnapshotFunc {
@@ -101,17 +101,17 @@ const wantPendingReactionsJSON = `[
   {"issue_id": "mno345", "issue_identifier": "MT-653", "issue_title": "Add the export button",
    "issue_url": "https://tracker.example.com/browse/MT-653", "kind": "ci", "config_key": "ci_failure",
    "pull_request": {"number": 931, "repository": "acme/web", "url": "https://github.com/acme/web/pull/931",
-                    "branch": "sortie/MT-653", "head_sha": "4f1c2a9e8b7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b"},
+                    "branch": "agentdeck/MT-653", "head_sha": "4f1c2a9e8b7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b"},
    "created_at": "2026-02-24T20:09:30Z", "dispatched_at": "2026-02-24T20:05:00Z", "next_poll_at": "2026-02-24T20:17:40Z", "wait": "poll_interval", "stage_position": null,
    "used_attempts": 2, "max_attempts": 2, "escalated_at": "2026-02-24T20:12:40Z", "escalation_trigger": "budget_exhausted", "watch_ends_at": null,
    "last_check": {"observed_at": "2026-02-24T20:12:40Z", "head_sha": "9b7e3d1c0a2f4e6b8d0c1a3e5f7b9d2c4e6a8f0b",
                   "status": "failing", "failing_checks": ["Test"], "failing": 1, "pending": 0, "passing": 4},
    "status_text": "CI escalated on #931",
-   "status_text_full": "Sortie escalated failing CI on PR #931; it keeps watching the pull request. CI fixes used: 2 of 2."},
+   "status_text_full": "AgentDeck escalated failing CI on PR #931; it keeps watching the pull request. CI fixes used: 2 of 2."},
   {"issue_id": "mno345", "issue_identifier": "MT-653", "issue_title": "Add the export button",
    "issue_url": "https://tracker.example.com/browse/MT-653", "kind": "review", "config_key": "review_comments",
    "pull_request": {"number": 931, "repository": "acme/web", "url": "https://github.com/acme/web/pull/931",
-                    "branch": "sortie/MT-653", "head_sha": "4f1c2a9e8b7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b"},
+                    "branch": "agentdeck/MT-653", "head_sha": "4f1c2a9e8b7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b"},
    "created_at": "2026-02-24T20:09:30Z", "dispatched_at": null, "next_poll_at": "2026-02-24T20:16:05Z", "wait": "debounce", "stage_position": null,
    "used_attempts": 1, "max_attempts": 3, "escalated_at": null, "watch_ends_at": null,
    "last_check": {"observed_at": "2026-02-24T20:15:10Z", "actionable_comments": 3, "new_comments": 1},
@@ -125,7 +125,7 @@ func pendingReactionRows() []orchestrator.SnapshotPendingReaction {
 		IssueTitle: "Add the export button", IssueURL: "https://tracker.example.com/browse/MT-653",
 		PullRequest: orchestrator.SnapshotPullRequest{
 			Number: 931, Repository: "acme/web", URL: "https://github.com/acme/web/pull/931",
-			Branch: "sortie/MT-653", HeadSHA: "4f1c2a9e8b7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b",
+			Branch: "agentdeck/MT-653", HeadSHA: "4f1c2a9e8b7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b",
 		},
 	}
 
@@ -1546,7 +1546,7 @@ func TestToStateResponse(t *testing.T) {
 			"between_stages": json.RawMessage(`[{"issue_id": "id-1", "issue_identifier": "MT-1", "source_rule": "specify",
 				"target_rule": "implement", "target_label": "stage:implement", "hopped_at": null, "dispatched_at": null, "stage_position": null, "hold": null,
 				"status_text": "Between stages: specify to implement",
-				"status_text_full": "Moved from stage specify to stage implement, and Sortie added \u0060stage:implement\u0060; implement starts when a poll tick reads that label on the issue."}]`),
+				"status_text_full": "Moved from stage specify to stage implement, and AgentDeck added \u0060stage:implement\u0060; implement starts when a poll tick reads that label on the issue."}]`),
 		})
 	})
 
@@ -2587,7 +2587,7 @@ func TestHandleIssueDetail_StatusSentence(t *testing.T) {
 			history:   &fakeRunHistory{},
 			path:      "MT-1",
 			wantShort: "Between stages: specify to implement",
-			wantFull:  "Moved from stage specify to stage implement, and Sortie added `stage:implement`; implement starts when a poll tick reads that label on the issue.",
+			wantFull:  "Moved from stage specify to stage implement, and AgentDeck added `stage:implement`; implement starts when a poll tick reads that label on the issue.",
 		},
 		{
 			name:      "escalated pending reaction decides when it is not first",
@@ -2595,7 +2595,7 @@ func TestHandleIssueDetail_StatusSentence(t *testing.T) {
 			history:   &fakeRunHistory{},
 			path:      "MT-653",
 			wantShort: "CI escalated on #931",
-			wantFull:  "Sortie escalated failing CI on PR #931; it keeps watching the pull request. CI fixes used: 2 of 2.",
+			wantFull:  "AgentDeck escalated failing CI on PR #931; it keeps watching the pull request. CI fixes used: 2 of 2.",
 		},
 		{
 			name: "history only, merged by auto-merge",
@@ -2619,7 +2619,7 @@ func TestHandleIssueDetail_StatusSentence(t *testing.T) {
 			wantShort:        "Handed off to In Review; stage implement not reached",
 			wantFull:         "Handed off to In Review because the hop to stage implement was not made: the issue reached its limit of consecutive stage moves (`dispatch.max_consecutive_hops`).",
 			wantOutcomeShort: "Handed off to In Review",
-			wantOutcomeFull:  "Handed off: Sortie moved the issue to In Review.",
+			wantOutcomeFull:  "Handed off: AgentDeck moved the issue to In Review.",
 		},
 	}
 
@@ -2697,7 +2697,7 @@ func TestHandleIssueDetail_NextOutcomes(t *testing.T) {
 		fakeRunHistory: &fakeRunHistory{rows: []RunHistoryEntry{{ID: 3, IssueID: "id-1", Identifier: "MT-1", Status: "succeeded"}}},
 		totals:         IssueRunTotals{Usage: orchestrator.SnapshotIssueUsage{Sessions: 2}},
 	}
-	held := "Sortie holds the issue at its session budget (3 of 3 sessions used)."
+	held := "AgentDeck holds the issue at its session budget (3 of 3 sessions used)."
 
 	tests := []struct {
 		name          string
@@ -2979,7 +2979,7 @@ func TestHandleRefresh(t *testing.T) {
 		{
 			name: "rejected during drain even when refreshFn accepts", refreshFn: acceptingRefresh(), draining: true,
 			wantStatus: http.StatusConflict,
-			wantText:   "Nothing queued: Sortie is shutting down.",
+			wantText:   "Nothing queued: AgentDeck is shutting down.",
 		},
 	}
 

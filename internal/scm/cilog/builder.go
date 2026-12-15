@@ -5,16 +5,16 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
 )
 
 const (
 	maxLabelRunes = 200
 
-	locatedNote    = "[sortie] Output of the failing step \"%s\"; output from the rest of the job is left out."
-	concurrentNote = "[sortie] Output of the failing step \"%s\", mixed with output from steps that ran at the same time; output from the rest of the job is left out."
-	tailNote       = "[sortie] The failing step could not be located, so these are the last lines of the job log."
-	partialNote    = "[sortie] The failing step could not be located and the job log was not read to its end, so these are the last lines that were read."
+	locatedNote    = "[agentdeck] Output of the failing step \"%s\"; output from the rest of the job is left out."
+	concurrentNote = "[agentdeck] Output of the failing step \"%s\", mixed with output from steps that ran at the same time; output from the rest of the job is left out."
+	tailNote       = "[agentdeck] The failing step could not be located, so these are the last lines of the job log."
+	partialNote    = "[agentdeck] The failing step could not be located and the job log was not read to its end, so these are the last lines that were read."
 )
 
 // LineKind is the role a recorded line plays in the failing step.
@@ -215,9 +215,9 @@ func (b *Builder) stepBody(end endPoint) []string {
 
 func omission(count int) string {
 	if count == 1 {
-		return "[sortie] 1 line omitted."
+		return "[agentdeck] 1 line omitted."
 	}
-	return "[sortie] " + strconv.Itoa(count) + " lines omitted."
+	return "[agentdeck] " + strconv.Itoa(count) + " lines omitted."
 }
 
 func sanitizeLabel(label string) string {

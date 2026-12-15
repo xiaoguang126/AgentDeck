@@ -3,7 +3,7 @@
 protocolpin compares the pinned Agent Client Protocol schema against the
 publisher's GitHub releases and decides whether a report issue should open,
 update, reopen, close, or stay as it is. It is built only for CI tooling and
-is not included in the Sortie binary.
+is not included in the AgentDeck binary.
 
 `protocolpin locate -repo-root DIR` reads the recorded pin from a repository
 checkout and prints its repository, tag, and the report's title as one JSON

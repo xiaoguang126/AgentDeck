@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/config"
 )
 
 // HostPool manages SSH host allocation for dispatch. Not safe for
@@ -223,7 +223,7 @@ type WorkerConfig struct {
 
 	// Warnings contains structured validation diagnostics produced
 	// during parsing, as worker advisories: Check and Text are always
-	// empty, since sortie validate never reports them. Empty when all
+	// empty, since agentdeck validate never reports them. Empty when all
 	// values are valid or absent. The caller reports these through
 	// [LogAdvisories].
 	Warnings []config.Advisory
@@ -369,7 +369,7 @@ func dropReservedNames(names []string) ([]string, []config.Advisory) {
 	for _, name := range names {
 		if sshutil.IsReservedEnvName(name) {
 			warnings = append(warnings, config.Advisory{
-				Message: "ssh_pass_env variable is reserved by Sortie, not carrying it",
+				Message: "ssh_pass_env variable is reserved by AgentDeck, not carrying it",
 				Attrs:   []slog.Attr{slog.String("variable", name)},
 			})
 			continue

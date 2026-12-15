@@ -1,4 +1,4 @@
-FROM ghcr.io/sortie-ai/sortie:latest AS sortie
+FROM ghcr.io/xiaoguang126/agentdeck:latest AS agentdeck
 
 FROM node:24-slim
 
@@ -10,15 +10,15 @@ RUN npm install -g @github/copilot@latest && npm cache clean --force
 
 # node:24-slim ships a "node" user at UID 1000.
 RUN userdel -r node 2>/dev/null; \
-    useradd --create-home --shell /bin/bash --uid 1000 sortie
+    useradd --create-home --shell /bin/bash --uid 1000 agentdeck
 
-COPY --from=sortie /usr/bin/sortie /usr/bin/sortie
+COPY --from=agentdeck /usr/bin/agentdeck /usr/bin/agentdeck
 
-USER sortie
-WORKDIR /home/sortie
+USER agentdeck
+WORKDIR /home/agentdeck
 
 # Wins over workspace.root, so workspaces land on the mounted volume.
-ENV SORTIE_WORKSPACE_ROOT=/home/sortie/workspaces
+ENV AGENTDECK_WORKSPACE_ROOT=/home/agentdeck/workspaces
 
 EXPOSE 7678
 
@@ -26,4 +26,4 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
     CMD wget -qO /dev/null http://localhost:7678/readyz || exit 1
 
 # --port wins over server.port, so the server listens where the health check probes.
-ENTRYPOINT ["/usr/bin/sortie", "--host", "0.0.0.0", "--port", "7678", "--log-format", "json"]
+ENTRYPOINT ["/usr/bin/agentdeck", "--host", "0.0.0.0", "--port", "7678", "--log-format", "json"]

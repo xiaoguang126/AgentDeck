@@ -17,8 +17,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
 )
 
 func TestNewServiceConfig(t *testing.T) {
@@ -30,8 +30,8 @@ func TestNewServiceConfig(t *testing.T) {
 		}
 
 		assertIntEqual(t, "Polling.IntervalMS", 30000, cfg.Polling.IntervalMS)
-		if !strings.HasSuffix(cfg.Workspace.Root, "sortie_workspaces") {
-			t.Errorf("Workspace.Root = %q, want suffix sortie_workspaces", cfg.Workspace.Root)
+		if !strings.HasSuffix(cfg.Workspace.Root, "agentdeck_workspaces") {
+			t.Errorf("Workspace.Root = %q, want suffix agentdeck_workspaces", cfg.Workspace.Root)
 		}
 		assertIntEqual(t, "Hooks.TimeoutMS", 60000, cfg.Hooks.TimeoutMS)
 		assertStringEqual(t, "Agent.Kind", "claude-code", cfg.Agent.Kind)
@@ -98,7 +98,7 @@ func TestNewServiceConfig(t *testing.T) {
 				"max_retry_backoff_ms":           600000,
 				"max_concurrent_agents_by_state": map[string]any{"In Progress": 3, "Review": 1},
 			},
-			"db_path": "/data/sortie.db",
+			"db_path": "/data/agentdeck.db",
 		}
 
 		cfg, err := NewServiceConfig(raw)
@@ -133,7 +133,7 @@ func TestNewServiceConfig(t *testing.T) {
 		assertIntEqual(t, "ByState[in progress]", 3, cfg.Agent.MaxConcurrentByState["in progress"])
 		assertIntEqual(t, "ByState[review]", 1, cfg.Agent.MaxConcurrentByState["review"])
 
-		assertStringEqual(t, "DBPath", "/data/sortie.db", cfg.DBPath)
+		assertStringEqual(t, "DBPath", "/data/agentdeck.db", cfg.DBPath)
 	})
 
 	t.Run("EnvResolution/DollarVar", func(t *testing.T) {
@@ -194,7 +194,7 @@ func TestNewServiceConfig(t *testing.T) {
 
 	t.Run("EnvResolution/UnsetVar", func(t *testing.T) {
 		cfg, err := NewServiceConfig(map[string]any{
-			"tracker": map[string]any{"api_key": "$UNSET_VAR_XYZ_SORTIE_TEST"},
+			"tracker": map[string]any{"api_key": "$UNSET_VAR_XYZ_AGENTDECK_TEST"},
 		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -234,9 +234,9 @@ func TestNewServiceConfig(t *testing.T) {
 		if err != nil {
 			t.Skip("cannot determine home directory")
 		}
-		t.Setenv("SORTIE_TEST_ENV", "staging")
+		t.Setenv("AGENTDECK_TEST_ENV", "staging")
 		cfg, err := NewServiceConfig(map[string]any{
-			"workspace": map[string]any{"root": "~/workspaces/$SORTIE_TEST_ENV"},
+			"workspace": map[string]any{"root": "~/workspaces/$AGENTDECK_TEST_ENV"},
 		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -631,12 +631,12 @@ func TestNewServiceConfig(t *testing.T) {
 	t.Run("DBPath/AbsolutePath", func(t *testing.T) {
 		t.Parallel()
 		cfg, err := NewServiceConfig(map[string]any{
-			"db_path": "/data/sortie.db",
+			"db_path": "/data/agentdeck.db",
 		})
 		if err != nil {
-			t.Fatalf("NewServiceConfig(db_path=/data/sortie.db) unexpected error: %v", err)
+			t.Fatalf("NewServiceConfig(db_path=/data/agentdeck.db) unexpected error: %v", err)
 		}
-		assertStringEqual(t, "DBPath", "/data/sortie.db", cfg.DBPath)
+		assertStringEqual(t, "DBPath", "/data/agentdeck.db", cfg.DBPath)
 	})
 
 	t.Run("DBPath/RelativePath", func(t *testing.T) {
@@ -658,22 +658,22 @@ func TestNewServiceConfig(t *testing.T) {
 			t.Skip("cannot determine home directory")
 		}
 		cfg, err := NewServiceConfig(map[string]any{
-			"db_path": "~/sortie.db",
+			"db_path": "~/agentdeck.db",
 		})
 		if err != nil {
-			t.Fatalf("NewServiceConfig(db_path=~/sortie.db) unexpected error: %v", err)
+			t.Fatalf("NewServiceConfig(db_path=~/agentdeck.db) unexpected error: %v", err)
 		}
-		want := filepath.Join(home, "sortie.db")
+		want := filepath.Join(home, "agentdeck.db")
 		assertStringEqual(t, "DBPath", want, cfg.DBPath)
 	})
 
 	t.Run("DBPath/EnvVar", func(t *testing.T) {
-		t.Setenv("SORTIE_TEST_DB_PATH", "/tmp/test.db")
+		t.Setenv("AGENTDECK_TEST_DB_PATH", "/tmp/test.db")
 		cfg, err := NewServiceConfig(map[string]any{
-			"db_path": "$SORTIE_TEST_DB_PATH",
+			"db_path": "$AGENTDECK_TEST_DB_PATH",
 		})
 		if err != nil {
-			t.Fatalf("NewServiceConfig(db_path=$SORTIE_TEST_DB_PATH) unexpected error: %v", err)
+			t.Fatalf("NewServiceConfig(db_path=$AGENTDECK_TEST_DB_PATH) unexpected error: %v", err)
 		}
 		assertStringEqual(t, "DBPath", "/tmp/test.db", cfg.DBPath)
 	})
@@ -683,7 +683,7 @@ func TestNewServiceConfig(t *testing.T) {
 		// produce a ConfigError; silent fallback to the default
 		// path would surprise the operator.
 		_, err := NewServiceConfig(map[string]any{
-			"db_path": "$SORTIE_UNSET_VAR_XYZ",
+			"db_path": "$AGENTDECK_UNSET_VAR_XYZ",
 		})
 		assertConfigErrorField(t, err, "db_path")
 	})
@@ -699,10 +699,10 @@ func TestNewServiceConfig(t *testing.T) {
 	t.Run("DBPath/NotInExtensions", func(t *testing.T) {
 		t.Parallel()
 		cfg, err := NewServiceConfig(map[string]any{
-			"db_path": "/data/sortie.db",
+			"db_path": "/data/agentdeck.db",
 		})
 		if err != nil {
-			t.Fatalf("NewServiceConfig(db_path=/data/sortie.db) unexpected error: %v", err)
+			t.Fatalf("NewServiceConfig(db_path=/data/agentdeck.db) unexpected error: %v", err)
 		}
 		if _, ok := cfg.extensions["db_path"]; ok {
 			t.Error("db_path should not appear in Extensions")
@@ -779,7 +779,7 @@ func TestNewServiceConfig(t *testing.T) {
 		t.Parallel()
 		_, err := NewServiceConfig(map[string]any{
 			"tracker": map[string]any{
-				"handoff_state": "$SORTIE_UNSET_VAR_XYZ",
+				"handoff_state": "$AGENTDECK_UNSET_VAR_XYZ",
 			},
 		})
 		assertConfigErrorField(t, err, "tracker.handoff_state")
@@ -877,7 +877,7 @@ func TestNewServiceConfig(t *testing.T) {
 		t.Parallel()
 		_, err := NewServiceConfig(map[string]any{
 			"tracker": map[string]any{
-				"no_change_state": "$SORTIE_UNSET_VAR_NOCHANGE_XYZ",
+				"no_change_state": "$AGENTDECK_UNSET_VAR_NOCHANGE_XYZ",
 			},
 		})
 		assertConfigErrorField(t, err, "tracker.no_change_state")
@@ -1356,7 +1356,7 @@ func TestNewServiceConfig(t *testing.T) {
 		t.Parallel()
 		_, err := NewServiceConfig(map[string]any{
 			"tracker": map[string]any{
-				"in_progress_state": "$SORTIE_UNSET_VAR_XYZ",
+				"in_progress_state": "$AGENTDECK_UNSET_VAR_XYZ",
 			},
 		})
 		assertConfigErrorField(t, err, "tracker.in_progress_state")
@@ -1968,8 +1968,8 @@ func TestBuildLabelCommandsConfig_Defaults(t *testing.T) {
 		}
 		want := LabelCommandsConfig{
 			Provider:       "github",
-			ReviewLabel:    "sortie:review",
-			FixLabel:       "sortie:fix",
+			ReviewLabel:    "agentdeck:review",
+			FixLabel:       "agentdeck:fix",
 			PollIntervalMS: 60000,
 		}
 		if got != want {
@@ -2003,7 +2003,7 @@ func TestBuildLabelCommandsConfig_ReviewLabelDisabled(t *testing.T) {
 	got, _, err := buildLabelCommandsConfig(map[string]any{
 		"provider":     "github",
 		"review_label": "",
-		"fix_label":    "sortie:fix",
+		"fix_label":    "agentdeck:fix",
 	})
 	if err != nil {
 		t.Fatalf("buildLabelCommandsConfig: unexpected error: %v", err)
@@ -2011,8 +2011,8 @@ func TestBuildLabelCommandsConfig_ReviewLabelDisabled(t *testing.T) {
 	if got.ReviewLabel != "" {
 		t.Errorf("ReviewLabel = %q, want empty (explicit disable)", got.ReviewLabel)
 	}
-	if got.FixLabel != "sortie:fix" {
-		t.Errorf("FixLabel = %q, want %q", got.FixLabel, "sortie:fix")
+	if got.FixLabel != "agentdeck:fix" {
+		t.Errorf("FixLabel = %q, want %q", got.FixLabel, "agentdeck:fix")
 	}
 }
 
@@ -2025,9 +2025,9 @@ func TestBuildLabelCommandsConfig_FixLabelParsedNotWired(t *testing.T) {
 		want string
 	}{
 		{
-			name: "absent defaults to sortie:fix",
+			name: "absent defaults to agentdeck:fix",
 			m:    map[string]any{"provider": "github"},
-			want: "sortie:fix",
+			want: "agentdeck:fix",
 		},
 		{
 			name: "explicit custom value parsed verbatim",
@@ -2160,7 +2160,7 @@ func TestNewServiceConfig_LabelCommandsExcludedFromReactionsMap(t *testing.T) {
 		"reactions": map[string]any{
 			"label_commands": map[string]any{
 				"provider":     "github",
-				"review_label": "sortie:review",
+				"review_label": "agentdeck:review",
 			},
 		},
 	})
@@ -2171,8 +2171,8 @@ func TestNewServiceConfig_LabelCommandsExcludedFromReactionsMap(t *testing.T) {
 	if cfg.LabelCommands.Provider != "github" {
 		t.Errorf("LabelCommands.Provider = %q, want %q", cfg.LabelCommands.Provider, "github")
 	}
-	if cfg.LabelCommands.ReviewLabel != "sortie:review" {
-		t.Errorf("LabelCommands.ReviewLabel = %q, want %q", cfg.LabelCommands.ReviewLabel, "sortie:review")
+	if cfg.LabelCommands.ReviewLabel != "agentdeck:review" {
+		t.Errorf("LabelCommands.ReviewLabel = %q, want %q", cfg.LabelCommands.ReviewLabel, "agentdeck:review")
 	}
 	if _, ok := cfg.Reactions["label_commands"]; ok {
 		t.Error(`Reactions["label_commands"] present, want absent (parses through its own dedicated path)`)
@@ -2477,11 +2477,11 @@ func setDotEnvPathForTest(t *testing.T, path string) {
 // through the full NewServiceConfig pipeline. Each subtest uses t.Setenv for
 // isolation; none calls t.Parallel() to avoid races on dotenvPathOverride.
 func TestNewServiceConfigEnvOverrides(t *testing.T) {
-	// Ensure the dotenv path is clean so SORTIE_ENV_FILE subtests work.
+	// Ensure the dotenv path is clean so AGENTDECK_ENV_FILE subtests work.
 	setDotEnvPathForTest(t, "")
 
 	t.Run("TrackerKindOverridesYAML", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_KIND", "file")
+		t.Setenv("AGENTDECK_TRACKER_KIND", "file")
 		cfg, err := NewServiceConfig(map[string]any{
 			"tracker": map[string]any{"kind": "jira"},
 		})
@@ -2492,7 +2492,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("YAMLLeftIntactWhenEnvAbsent", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_KIND", "") // explicitly absent
+		t.Setenv("AGENTDECK_TRACKER_KIND", "") // explicitly absent
 		cfg, err := NewServiceConfig(map[string]any{
 			"tracker": map[string]any{"kind": "jira"},
 		})
@@ -2506,7 +2506,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 		// A dollar + numeric prefix would be truncated by os.ExpandEnv
 		// (e.g. "tok$5abc" -> "tok" if $5 is treated as a variable reference).
 		// The env override layer must preserve literal dollar signs.
-		t.Setenv("SORTIE_TRACKER_API_KEY", "tok$5abc")
+		t.Setenv("AGENTDECK_TRACKER_API_KEY", "tok$5abc")
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
 			t.Fatalf("NewServiceConfig: %v", err)
@@ -2515,14 +2515,14 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("DBPathDollarNotExpanded", func(t *testing.T) {
-		// Without the envKeys guard, os.ExpandEnv would expand $SORTIE_NOTSET_UNIQUE_XYZ
-		// to "" producing "/data//sortie.db".
-		t.Setenv("SORTIE_DB_PATH", "/data/$SORTIE_NOTSET_UNIQUE_XYZ/sortie.db")
+		// Without the envKeys guard, os.ExpandEnv would expand $AGENTDECK_NOTSET_UNIQUE_XYZ
+		// to "" producing "/data//agentdeck.db".
+		t.Setenv("AGENTDECK_DB_PATH", "/data/$AGENTDECK_NOTSET_UNIQUE_XYZ/agentdeck.db")
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
 			t.Fatalf("NewServiceConfig: %v", err)
 		}
-		assertStringEqual(t, "DBPath", "/data/$SORTIE_NOTSET_UNIQUE_XYZ/sortie.db", cfg.DBPath)
+		assertStringEqual(t, "DBPath", "/data/$AGENTDECK_NOTSET_UNIQUE_XYZ/agentdeck.db", cfg.DBPath)
 	})
 
 	t.Run("WorkspaceRootTildeExpands", func(t *testing.T) {
@@ -2530,7 +2530,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 		if err != nil {
 			t.Skip("cannot determine home directory")
 		}
-		t.Setenv("SORTIE_WORKSPACE_ROOT", "~/ws_ovr_test")
+		t.Setenv("AGENTDECK_WORKSPACE_ROOT", "~/ws_ovr_test")
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
 			t.Fatalf("NewServiceConfig: %v", err)
@@ -2540,7 +2540,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("PollingIntervalValid", func(t *testing.T) {
-		t.Setenv("SORTIE_POLLING_INTERVAL_MS", "5000")
+		t.Setenv("AGENTDECK_POLLING_INTERVAL_MS", "5000")
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
 			t.Fatalf("NewServiceConfig: %v", err)
@@ -2549,17 +2549,17 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("PollingIntervalInvalidError", func(t *testing.T) {
-		t.Setenv("SORTIE_POLLING_INTERVAL_MS", "abc")
+		t.Setenv("AGENTDECK_POLLING_INTERVAL_MS", "abc")
 		_, err := NewServiceConfig(map[string]any{})
 		assertConfigErrorField(t, err, "polling.interval_ms")
 		var ce *ConfigError
-		if errors.As(err, &ce) && !strings.Contains(ce.Message, "SORTIE_POLLING_INTERVAL_MS") {
+		if errors.As(err, &ce) && !strings.Contains(ce.Message, "AGENTDECK_POLLING_INTERVAL_MS") {
 			t.Errorf("ConfigError.Message = %q, want it to contain env var name", ce.Message)
 		}
 	})
 
 	t.Run("ActiveStatesCSV", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_ACTIVE_STATES", "To Do,In Progress")
+		t.Setenv("AGENTDECK_TRACKER_ACTIVE_STATES", "To Do,In Progress")
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
 			t.Fatalf("NewServiceConfig: %v", err)
@@ -2569,7 +2569,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("CommentsOnDispatchOverride", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_COMMENTS_ON_DISPATCH", "true")
+		t.Setenv("AGENTDECK_TRACKER_COMMENTS_ON_DISPATCH", "true")
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
 			t.Fatalf("NewServiceConfig: %v", err)
@@ -2581,7 +2581,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 
 	t.Run("CommentsOnCompletionOverrideFalse", func(t *testing.T) {
 		// Override an existing YAML true -> false via env.
-		t.Setenv("SORTIE_TRACKER_COMMENTS_ON_COMPLETION", "false")
+		t.Setenv("AGENTDECK_TRACKER_COMMENTS_ON_COMPLETION", "false")
 		cfg, err := NewServiceConfig(map[string]any{
 			"tracker": map[string]any{
 				"comments": map[string]any{"on_completion": true},
@@ -2596,7 +2596,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("NonMapTrackerSectionWithOverrideNoPanic", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_KIND", "file")
+		t.Setenv("AGENTDECK_TRACKER_KIND", "file")
 		cfg, err := NewServiceConfig(map[string]any{
 			"tracker": "not-a-map", // invalid YAML type
 		})
@@ -2608,7 +2608,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("NilRawMapWithOverride", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_KIND", "file")
+		t.Setenv("AGENTDECK_TRACKER_KIND", "file")
 		cfg, err := NewServiceConfig(nil)
 		if err != nil {
 			t.Fatalf("NewServiceConfig(nil): %v", err)
@@ -2617,8 +2617,8 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("DynamicReload", func(t *testing.T) {
-		// First call with SORTIE_TRACKER_KIND=file.
-		t.Setenv("SORTIE_TRACKER_KIND", "file")
+		// First call with AGENTDECK_TRACKER_KIND=file.
+		t.Setenv("AGENTDECK_TRACKER_KIND", "file")
 		cfg1, err := NewServiceConfig(map[string]any{})
 		if err != nil {
 			t.Fatalf("first NewServiceConfig: %v", err)
@@ -2626,7 +2626,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 		assertStringEqual(t, "Tracker.Kind (1st)", "file", cfg1.Tracker.Kind)
 
 		// Simulate dynamic reload by changing the env var.
-		t.Setenv("SORTIE_TRACKER_KIND", "jira")
+		t.Setenv("AGENTDECK_TRACKER_KIND", "jira")
 		cfg2, err := NewServiceConfig(map[string]any{})
 		if err != nil {
 			t.Fatalf("second NewServiceConfig: %v", err)
@@ -2636,11 +2636,11 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 
 	t.Run("DotEnvFileIntegration", func(t *testing.T) {
 		dotenvFile := writeDotEnvFile(t,
-			"SORTIE_TRACKER_KIND=file\nSORTIE_TRACKER_PROJECT=dot-env-project\n")
-		t.Setenv("SORTIE_ENV_FILE", dotenvFile)
+			"AGENTDECK_TRACKER_KIND=file\nAGENTDECK_TRACKER_PROJECT=dot-env-project\n")
+		t.Setenv("AGENTDECK_ENV_FILE", dotenvFile)
 		// Real env absent; dotenv values should apply.
-		t.Setenv("SORTIE_TRACKER_KIND", "")
-		t.Setenv("SORTIE_TRACKER_PROJECT", "")
+		t.Setenv("AGENTDECK_TRACKER_KIND", "")
+		t.Setenv("AGENTDECK_TRACKER_PROJECT", "")
 
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
@@ -2651,8 +2651,8 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("DotEnvParseErrorFailsStartup", func(t *testing.T) {
-		malformed := writeDotEnvFile(t, "SORTIE_KEY_NO_EQUALS\n")
-		t.Setenv("SORTIE_ENV_FILE", malformed)
+		malformed := writeDotEnvFile(t, "AGENTDECK_KEY_NO_EQUALS\n")
+		t.Setenv("AGENTDECK_ENV_FILE", malformed)
 
 		_, err := NewServiceConfig(map[string]any{})
 		if err == nil {
@@ -2664,15 +2664,15 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("AllAgentIntOverrides", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_TURN_TIMEOUT_MS", "9000000")
-		t.Setenv("SORTIE_AGENT_READ_TIMEOUT_MS", "9001")
-		t.Setenv("SORTIE_AGENT_STALL_TIMEOUT_MS", "99000")
-		t.Setenv("SORTIE_AGENT_MAX_CONCURRENT_AGENTS", "7")
-		t.Setenv("SORTIE_AGENT_MAX_TURNS", "15")
-		t.Setenv("SORTIE_AGENT_MAX_RETRY_BACKOFF_MS", "99999")
-		t.Setenv("SORTIE_AGENT_MAX_SESSIONS", "3")
-		t.Setenv("SORTIE_AGENT_MAX_TOKENS", "750000")
-		t.Setenv("SORTIE_AGENT_TOKEN_WARNING_PERCENT", "80")
+		t.Setenv("AGENTDECK_AGENT_TURN_TIMEOUT_MS", "9000000")
+		t.Setenv("AGENTDECK_AGENT_READ_TIMEOUT_MS", "9001")
+		t.Setenv("AGENTDECK_AGENT_STALL_TIMEOUT_MS", "99000")
+		t.Setenv("AGENTDECK_AGENT_MAX_CONCURRENT_AGENTS", "7")
+		t.Setenv("AGENTDECK_AGENT_MAX_TURNS", "15")
+		t.Setenv("AGENTDECK_AGENT_MAX_RETRY_BACKOFF_MS", "99999")
+		t.Setenv("AGENTDECK_AGENT_MAX_SESSIONS", "3")
+		t.Setenv("AGENTDECK_AGENT_MAX_TOKENS", "750000")
+		t.Setenv("AGENTDECK_AGENT_TOKEN_WARNING_PERCENT", "80")
 
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
@@ -2690,7 +2690,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("MaxTokensOverrideBeatsFrontMatter", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_MAX_TOKENS", "200000")
+		t.Setenv("AGENTDECK_AGENT_MAX_TOKENS", "200000")
 		cfg, err := NewServiceConfig(map[string]any{
 			"agent": map[string]any{"max_tokens": 100000},
 		})
@@ -2701,7 +2701,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("TokenWarningPercentOverrideBeatsFrontMatter", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_TOKEN_WARNING_PERCENT", "90")
+		t.Setenv("AGENTDECK_AGENT_TOKEN_WARNING_PERCENT", "90")
 		cfg, err := NewServiceConfig(map[string]any{
 			"agent": map[string]any{"token_warning_percent": 50},
 		})
@@ -2712,7 +2712,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("TokenWarningPercentOverrideOutOfRangeFailsConfigConstruction", func(t *testing.T) {
-		t.Setenv("SORTIE_AGENT_TOKEN_WARNING_PERCENT", "100")
+		t.Setenv("AGENTDECK_AGENT_TOKEN_WARNING_PERCENT", "100")
 		_, err := NewServiceConfig(map[string]any{})
 		assertEnvOverrideError(t, err, "agent.token_warning_percent", "must be between 0 and 99")
 	})
@@ -2738,7 +2738,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 		assertIntEqual(t, "Agent.MaxTokens (2nd)", 250000, cfg2.Agent.MaxTokens)
 
 		// An env override set between reloads applies on the next re-parse.
-		t.Setenv("SORTIE_AGENT_MAX_TOKENS", "300000")
+		t.Setenv("AGENTDECK_AGENT_MAX_TOKENS", "300000")
 		cfg3, err := NewServiceConfig(map[string]any{
 			"agent": map[string]any{"max_tokens": 250000},
 		})
@@ -2749,9 +2749,9 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("TrackerStringOverridesAllFields", func(t *testing.T) {
-		t.Setenv("SORTIE_TRACKER_ENDPOINT", "https://override.example.com")
-		t.Setenv("SORTIE_TRACKER_PROJECT", "OVRD")
-		t.Setenv("SORTIE_TRACKER_QUERY_FILTER", "project=OVRD AND status!=Done")
+		t.Setenv("AGENTDECK_TRACKER_ENDPOINT", "https://override.example.com")
+		t.Setenv("AGENTDECK_TRACKER_PROJECT", "OVRD")
+		t.Setenv("AGENTDECK_TRACKER_QUERY_FILTER", "project=OVRD AND status!=Done")
 
 		cfg, err := NewServiceConfig(map[string]any{
 			"tracker": map[string]any{
@@ -2770,7 +2770,7 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 
 	t.Run("TrackerActiveStatesOverrideCSVPreservesCase", func(t *testing.T) {
 		// States stored with original casing.
-		t.Setenv("SORTIE_TRACKER_ACTIVE_STATES", "To Do,In Progress,In Review")
+		t.Setenv("AGENTDECK_TRACKER_ACTIVE_STATES", "To Do,In Progress,In Review")
 		cfg, err := NewServiceConfig(map[string]any{})
 		if err != nil {
 			t.Fatalf("NewServiceConfig: %v", err)
@@ -2780,8 +2780,8 @@ func TestNewServiceConfigEnvOverrides(t *testing.T) {
 	})
 
 	t.Run("YAMLDollarVarStillExpandedWhenEnvAbsent", func(t *testing.T) {
-		// When the SORTIE_* override is absent, existing $VAR resolution must still work.
-		t.Setenv("SORTIE_TRACKER_API_KEY", "") // not set
+		// When the AGENTDECK_* override is absent, existing $VAR resolution must still work.
+		t.Setenv("AGENTDECK_TRACKER_API_KEY", "") // not set
 		t.Setenv("MY_REAL_TOKEN", "secret_tok_xyz")
 		cfg, err := NewServiceConfig(map[string]any{
 			"tracker": map[string]any{"api_key": "$MY_REAL_TOKEN"},
@@ -3063,13 +3063,13 @@ func TestNewServiceConfig_CommentFeed(t *testing.T) {
 				"enabled":         true,
 				"authors":         "all",
 				"include_authors": []any{"alice"},
-				"exclude_authors": []any{"sortie-bot", "bob"},
+				"exclude_authors": []any{"agentdeck-bot", "bob"},
 			}},
 			want: CommentFeedConfig{
 				Enabled:        true,
 				Authors:        CommentFeedAuthorsAll,
 				IncludeAuthors: []string{"alice"},
-				ExcludeAuthors: []string{"sortie-bot", "bob"},
+				ExcludeAuthors: []string{"agentdeck-bot", "bob"},
 			},
 		},
 		{name: "block is not a map", raw: map[string]any{"comment_feed": []any{"enabled"}}, wantField: "comment_feed"},
@@ -3646,9 +3646,9 @@ func TestExtensionEnvRefPaths(t *testing.T) {
 
 	cfg := ServiceConfig{
 		extensionsPreResolution: map[string]string{
-			"worker.ssh_pass_env[1]": "$SORTIE_TEST_ENV_REF_PATHS",
-			"worker.nested.field":    "${SORTIE_TEST_ENV_REF_PATHS}",
-			"other.key":              "$SORTIE_TEST_ENV_REF_PATHS",
+			"worker.ssh_pass_env[1]": "$AGENTDECK_TEST_ENV_REF_PATHS",
+			"worker.nested.field":    "${AGENTDECK_TEST_ENV_REF_PATHS}",
+			"other.key":              "$AGENTDECK_TEST_ENV_REF_PATHS",
 		},
 	}
 
@@ -3681,11 +3681,11 @@ func TestResolveExtensionEnvRefs(t *testing.T) {
 	})
 
 	t.Run("NestedMap", func(t *testing.T) {
-		t.Setenv("SORTIE_TEST_512_NESTED_A", "tok-abc")
+		t.Setenv("AGENTDECK_TEST_512_NESTED_A", "tok-abc")
 
 		ext := map[string]any{
 			"myext": map[string]any{
-				"api_key": "$SORTIE_TEST_512_NESTED_A",
+				"api_key": "$AGENTDECK_TEST_512_NESTED_A",
 				"host":    "literal-host",
 			},
 		}
@@ -3710,11 +3710,11 @@ func TestResolveExtensionEnvRefs(t *testing.T) {
 	})
 
 	t.Run("SliceOfStrings", func(t *testing.T) {
-		t.Setenv("SORTIE_TEST_512_HOST", "deploy.example.com")
+		t.Setenv("AGENTDECK_TEST_512_HOST", "deploy.example.com")
 
 		ext := map[string]any{
 			"worker": map[string]any{
-				"ssh_hosts": []any{"$SORTIE_TEST_512_HOST", "literal-host"},
+				"ssh_hosts": []any{"$AGENTDECK_TEST_512_HOST", "literal-host"},
 			},
 		}
 		snapshot := resolveExtensionEnvRefs(ext)
@@ -3736,12 +3736,12 @@ func TestResolveExtensionEnvRefs(t *testing.T) {
 	})
 
 	t.Run("SliceOfMaps", func(t *testing.T) {
-		t.Setenv("SORTIE_TEST_512_SMAP_KEY", "nested-value")
+		t.Setenv("AGENTDECK_TEST_512_SMAP_KEY", "nested-value")
 
 		ext := map[string]any{
 			"myext": map[string]any{
 				"servers": []any{
-					map[string]any{"key": "$SORTIE_TEST_512_SMAP_KEY"},
+					map[string]any{"key": "$AGENTDECK_TEST_512_SMAP_KEY"},
 					map[string]any{"key": "plain"},
 				},
 			},
@@ -3822,10 +3822,10 @@ func TestResolveExtensionEnvRefs(t *testing.T) {
 	})
 
 	t.Run("BracedForm", func(t *testing.T) {
-		t.Setenv("SORTIE_TEST_512_BRACE", "braced-value")
+		t.Setenv("AGENTDECK_TEST_512_BRACE", "braced-value")
 
 		ext := map[string]any{
-			"myext": map[string]any{"key": "${SORTIE_TEST_512_BRACE}"},
+			"myext": map[string]any{"key": "${AGENTDECK_TEST_512_BRACE}"},
 		}
 		snapshot := resolveExtensionEnvRefs(ext)
 
@@ -3853,27 +3853,27 @@ func TestResolveExtensionEnvRefs(t *testing.T) {
 }
 
 // TestNewServiceConfigExtensions covers extension-walker integration through
-// NewServiceConfig: SORTIE_* precedence, unknown leaf types, and slice-of-strings.
+// NewServiceConfig: AGENTDECK_* precedence, unknown leaf types, and slice-of-strings.
 func TestNewServiceConfigExtensions(t *testing.T) {
-	t.Run("SortiePrecedence", func(t *testing.T) {
-		// SORTIE_TRACKER_API_KEY overrides the YAML value for the core field;
+	t.Run("AgentDeckPrecedence", func(t *testing.T) {
+		// AGENTDECK_TRACKER_API_KEY overrides the YAML value for the core field;
 		// a sibling extension $VAR is resolved against the same environment.
-		t.Setenv("SORTIE_TRACKER_API_KEY", "from-env-override")
-		t.Setenv("SORTIE_TEST_512_EXT_KEY", "ext-resolved-value")
+		t.Setenv("AGENTDECK_TRACKER_API_KEY", "from-env-override")
+		t.Setenv("AGENTDECK_TEST_512_EXT_KEY", "ext-resolved-value")
 
 		cfg, err := NewServiceConfig(map[string]any{
 			"tracker": map[string]any{
 				"kind":    "file",
-				"api_key": "$SORTIE_TEST_512_EXT_KEY",
+				"api_key": "$AGENTDECK_TEST_512_EXT_KEY",
 			},
 			"myext": map[string]any{
-				"api_key": "$SORTIE_TEST_512_EXT_KEY",
+				"api_key": "$AGENTDECK_TEST_512_EXT_KEY",
 			},
 		})
 		if err != nil {
 			t.Fatalf("NewServiceConfig: %v", err)
 		}
-		// Core field: the SORTIE_* override wins.
+		// Core field: the AGENTDECK_* override wins.
 		assertStringEqual(t, "Tracker.APIKey", "from-env-override", cfg.Tracker.APIKey)
 		// Extension field: $VAR resolved against process environment.
 		extMap, ok := cfg.extensions["myext"].(map[string]any)
@@ -3884,11 +3884,11 @@ func TestNewServiceConfigExtensions(t *testing.T) {
 	})
 
 	t.Run("NestedSliceOfStrings", func(t *testing.T) {
-		t.Setenv("SORTIE_TEST_512_DEPLOY", "prod.example.com")
+		t.Setenv("AGENTDECK_TEST_512_DEPLOY", "prod.example.com")
 
 		cfg, err := NewServiceConfig(map[string]any{
 			"worker": map[string]any{
-				"ssh_hosts": []any{"$SORTIE_TEST_512_DEPLOY", "literal-host"},
+				"ssh_hosts": []any{"$AGENTDECK_TEST_512_DEPLOY", "literal-host"},
 			},
 		})
 		if err != nil {
@@ -4380,7 +4380,7 @@ func TestResolveAgentSettings_IndependentAllocationAcrossCalls(t *testing.T) {
 
 // MergeAdapterExtensions tests.
 //
-// These cases re-home the coverage cmd/sortie's now-deleted
+// These cases re-home the coverage cmd/agentdeck's now-deleted
 // TestMergeExtensions gave the duplicate mergeExtensions helper before
 // it was removed in favor of this primitive: nil maps, non-overwrite of
 // an existing key, and the claude-code extension merge.
@@ -4713,10 +4713,10 @@ func TestNewServiceConfig_RegistersTrackerAPIKeyFromFrontMatter(t *testing.T) {
 func TestNewServiceConfig_RegistersTrackerAPIKeyFromDollarVarReference(t *testing.T) {
 	// Not parallel: mutates the process environment via t.Setenv.
 	value := randomConfigSecret(t)
-	t.Setenv("SORTIE_CONFIG_TEST_TRACKER_KEY", value)
+	t.Setenv("AGENTDECK_CONFIG_TEST_TRACKER_KEY", value)
 
 	if _, err := NewServiceConfig(map[string]any{
-		"tracker": map[string]any{"api_key": "$SORTIE_CONFIG_TEST_TRACKER_KEY"},
+		"tracker": map[string]any{"api_key": "$AGENTDECK_CONFIG_TEST_TRACKER_KEY"},
 	}); err != nil {
 		t.Fatalf("NewServiceConfig() error = %v", err)
 	}
@@ -4726,7 +4726,7 @@ func TestNewServiceConfig_RegistersTrackerAPIKeyFromDollarVarReference(t *testin
 func TestNewServiceConfig_RegistersTrackerAPIKeyFromEnvOverride(t *testing.T) {
 	// Not parallel: mutates the process environment via t.Setenv.
 	value := randomConfigSecret(t)
-	t.Setenv("SORTIE_TRACKER_API_KEY", value)
+	t.Setenv("AGENTDECK_TRACKER_API_KEY", value)
 
 	if _, err := NewServiceConfig(map[string]any{}); err != nil {
 		t.Fatalf("NewServiceConfig() error = %v", err)
@@ -4955,7 +4955,7 @@ func TestAgentAdapterConfig_SeedsTheLocalCommandForm(t *testing.T) {
 
 func TestNewServiceConfigEnvOverrides_AgentCommandReplacesAList(t *testing.T) {
 	setDotEnvPathForTest(t, "")
-	t.Setenv("SORTIE_AGENT_COMMAND", "env-agent --flag")
+	t.Setenv("AGENTDECK_AGENT_COMMAND", "env-agent --flag")
 
 	cfg, err := NewServiceConfig(map[string]any{"agent": map[string]any{"command": []any{"file-agent", "a b"}}})
 	if err != nil {
@@ -4966,7 +4966,7 @@ func TestNewServiceConfigEnvOverrides_AgentCommandReplacesAList(t *testing.T) {
 		t.Errorf("Agent.Command = %q, want %q", cfg.Agent.Command, "env-agent --flag")
 	}
 	if cfg.Agent.CommandArgv != nil {
-		t.Errorf("Agent.CommandArgv = %q, want nil once SORTIE_AGENT_COMMAND replaced the list", cfg.Agent.CommandArgv)
+		t.Errorf("Agent.CommandArgv = %q, want nil once AGENTDECK_AGENT_COMMAND replaced the list", cfg.Agent.CommandArgv)
 	}
 }
 
@@ -5158,12 +5158,12 @@ func ruleBlockRaw(t *testing.T, doc string) map[string]any {
 
 func TestNewServiceConfig_ResolvesDollarVarInRuleBlockOncePerAlias(t *testing.T) {
 	secret := randomConfigSecret(t)
-	t.Setenv("SORTIE_TEST_1191_MODEL", "x$SORTIE_TEST_1191_NESTED")
-	t.Setenv("SORTIE_TEST_1191_NESTED", "expanded-twice")
-	t.Setenv("SORTIE_TEST_1191_SECRET", secret)
+	t.Setenv("AGENTDECK_TEST_1191_MODEL", "x$AGENTDECK_TEST_1191_NESTED")
+	t.Setenv("AGENTDECK_TEST_1191_NESTED", "expanded-twice")
+	t.Setenv("AGENTDECK_TEST_1191_SECRET", secret)
 	raw := ruleBlockRaw(t, `
 agent: {kind: opencode}
-opencode: &oc {model: "$SORTIE_TEST_1191_MODEL", env: {OPENAI_API_KEY: "$SORTIE_TEST_1191_SECRET"}}
+opencode: &oc {model: "$AGENTDECK_TEST_1191_MODEL", env: {OPENAI_API_KEY: "$AGENTDECK_TEST_1191_SECRET"}}
 dispatch:
   rules:
     - {name: r, match: {labels: [x]}, opencode: *oc}
@@ -5178,12 +5178,12 @@ dispatch:
 		t.Fatalf("BuildDispatchConfig() error = %v", err)
 	}
 
-	const want = "x$SORTIE_TEST_1191_NESTED"
+	const want = "x$AGENTDECK_TEST_1191_NESTED"
 	if top, rule := cfg.ExtensionSection("opencode")["model"], dispatch.Rules[0].Settings["model"]; top != want || rule != want {
 		t.Errorf("model in the top-level block, rule block = %v, %v, want %q in both (one resolution per alias)", top, rule, want)
 	}
-	if got := cfg.extensionsPreResolution["dispatch.rules[0].opencode.model"]; got != "$SORTIE_TEST_1191_MODEL" {
-		t.Errorf("pre-resolution literal at dispatch.rules[0].opencode.model = %q, want %q", got, "$SORTIE_TEST_1191_MODEL")
+	if got := cfg.extensionsPreResolution["dispatch.rules[0].opencode.model"]; got != "$AGENTDECK_TEST_1191_MODEL" {
+		t.Errorf("pre-resolution literal at dispatch.rules[0].opencode.model = %q, want %q", got, "$AGENTDECK_TEST_1191_MODEL")
 	}
 	requireConfigMasked(t, secret)
 }

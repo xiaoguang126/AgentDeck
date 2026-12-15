@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 )
 
 // ClaimVerification returns the registered addition that claims target, with

@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 func assertReserveRefusedNoSlot(t *testing.T, workspacePath, target string) {
@@ -202,19 +202,19 @@ func TestReserveNotificationSlot_PlantedLinkAndPipeEntries(t *testing.T) {
 	runPlantedEntryCases(t, tests)
 }
 
-func TestReserveNotificationSlot_DotSortieIsSymlink(t *testing.T) {
+func TestReserveNotificationSlot_DotAgentDeckIsSymlink(t *testing.T) {
 	t.Parallel()
 
 	t.Run("target inside workspace", func(t *testing.T) {
 		t.Parallel()
 
 		ws := t.TempDir()
-		target := filepath.Join(ws, "real-sortie")
+		target := filepath.Join(ws, "real-agentdeck")
 		if err := os.Mkdir(target, 0o750); err != nil {
 			t.Fatalf("Mkdir(target): %v", err)
 		}
-		if err := os.Symlink(target, filepath.Join(ws, workspacekit.SortieDir)); err != nil {
-			t.Fatalf("Symlink(.sortie): %v", err)
+		if err := os.Symlink(target, filepath.Join(ws, workspacekit.AgentDeckDir)); err != nil {
+			t.Fatalf("Symlink(.agentdeck): %v", err)
 		}
 
 		assertReserveRefusedNoSlot(t, ws, target)
@@ -225,8 +225,8 @@ func TestReserveNotificationSlot_DotSortieIsSymlink(t *testing.T) {
 
 		ws := t.TempDir()
 		target := t.TempDir()
-		if err := os.Symlink(target, filepath.Join(ws, workspacekit.SortieDir)); err != nil {
-			t.Fatalf("Symlink(.sortie): %v", err)
+		if err := os.Symlink(target, filepath.Join(ws, workspacekit.AgentDeckDir)); err != nil {
+			t.Fatalf("Symlink(.agentdeck): %v", err)
 		}
 
 		assertReserveRefusedNoSlot(t, ws, target)
@@ -240,12 +240,12 @@ func TestReserveNotificationSlot_NotificationSlotsIsSymlink(t *testing.T) {
 		t.Parallel()
 
 		ws := t.TempDir()
-		createSortieDir(t, ws)
+		createAgentDeckDir(t, ws)
 		target := filepath.Join(ws, "real-notification-slots")
 		if err := os.Mkdir(target, 0o750); err != nil {
 			t.Fatalf("Mkdir(target): %v", err)
 		}
-		if err := os.Symlink(target, filepath.Join(ws, workspacekit.SortieDir, notificationSlotsDir)); err != nil {
+		if err := os.Symlink(target, filepath.Join(ws, workspacekit.AgentDeckDir, notificationSlotsDir)); err != nil {
 			t.Fatalf("Symlink(notification_slots): %v", err)
 		}
 
@@ -256,9 +256,9 @@ func TestReserveNotificationSlot_NotificationSlotsIsSymlink(t *testing.T) {
 		t.Parallel()
 
 		ws := t.TempDir()
-		createSortieDir(t, ws)
+		createAgentDeckDir(t, ws)
 		target := t.TempDir()
-		if err := os.Symlink(target, filepath.Join(ws, workspacekit.SortieDir, notificationSlotsDir)); err != nil {
+		if err := os.Symlink(target, filepath.Join(ws, workspacekit.AgentDeckDir, notificationSlotsDir)); err != nil {
 			t.Fatalf("Symlink(notification_slots): %v", err)
 		}
 

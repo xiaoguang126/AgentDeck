@@ -26,9 +26,9 @@ export interface ScreenEntry {
 const OVERVIEW_PATH = "/";
 
 const EXTERNAL_LINKS: { label: string; href: string }[] = [
-  { label: "Home", href: "https://sortie-ai.com" },
-  { label: "Docs", href: "https://docs.sortie-ai.com" },
-  { label: "GitHub", href: "https://github.com/sortie-ai/sortie" },
+  { label: "Home", href: "https://github.com/xiaoguang126/agentdeck" },
+  { label: "Docs", href: "https://github.com/xiaoguang126/agentdeck/tree/main/docs" },
+  { label: "GitHub", href: "https://github.com/xiaoguang126/agentdeck" },
 ];
 
 function hasCriticalItem(state: StateResponse): boolean {
@@ -82,7 +82,7 @@ export function Rail({ screens }: RailProps) {
 
   return (
     <aside
-      aria-label="Sortie navigation"
+      aria-label="AgentDeck navigation"
       className="sticky top-0 hidden h-screen flex-col border-r border-line bg-surface px-sm pb-lg text-ink [--ghost-hover:var(--color-item-hover-panel)] [--ghost-pressed:var(--color-item-selected-panel)] md:flex"
     >
       {/* The brand row is as tall as the header and the project row as tall as the band over a screen's title; the name and version share the search field's baseline. */}

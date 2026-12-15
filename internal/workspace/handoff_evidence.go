@@ -13,8 +13,8 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 // ErrNotGitWorkspace identifies a workspace that cannot provide a Git
@@ -23,8 +23,8 @@ import (
 var ErrNotGitWorkspace = errors.New("workspace is not a Git work tree")
 
 // HandoffEvidenceBaseline captures the durable Git state immediately before
-// the agent session starts. The working-tree fingerprint excludes Sortie's
-// .sortie control directory; pushed commit and pull-request metadata from that
+// the agent session starts. The working-tree fingerprint excludes AgentDeck's
+// .agentdeck control directory; pushed commit and pull-request metadata from that
 // directory is evaluated separately as a positive signal.
 type HandoffEvidenceBaseline struct {
 	Commit              string
@@ -145,14 +145,14 @@ func inspectHandoffEvidenceState(ctx context.Context, workspacePath string) (str
 
 func handoffEvidencePathspecs(relWorkspace string) []string {
 	relWorkspace = filepath.ToSlash(filepath.Clean(relWorkspace))
-	dotSortie := workspacekit.SortieDir
+	dotAgentDeck := workspacekit.AgentDeckDir
 	if relWorkspace != "." {
-		dotSortie = relWorkspace + "/" + workspacekit.SortieDir
+		dotAgentDeck = relWorkspace + "/" + workspacekit.AgentDeckDir
 	}
 	return []string{
 		".",
-		":(top,exclude)" + dotSortie,
-		":(top,exclude)" + dotSortie + "/**",
+		":(top,exclude)" + dotAgentDeck,
+		":(top,exclude)" + dotAgentDeck + "/**",
 	}
 }
 

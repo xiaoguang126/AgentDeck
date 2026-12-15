@@ -2,7 +2,7 @@
   {
     "id": 3585411603,
     "node_id": "PRRC_kwDORpXKYc7VtQoT",
-    "url": "https://api.github.com/repos/sortie-ai/sortie/pulls/comments/3585411603",
+    "url": "https://api.github.com/repos/xiaoguang126/agentdeck/pulls/comments/3585411603",
     "pull_request_review_id": 4702010051,
     "diff_hunk": "@@ -143,15 +144,183 @@ func NewGiteaAdapter(config map[string]any) (domain.TrackerAdapter, error) {\n \t\treturn nil, err\n \t}\n \n-\treturn &GiteaAdapter{\n+\traw, _ := config[\"query_filter\"].(string)\n+\tfilter, err := parseGiteaQueryFilter(raw)\n+\tif err != nil {\n+\t\treturn nil, err\n+\t}",
     "path": "internal/scm/gitea/gitea.go",
@@ -33,23 +33,23 @@
     "body": "`query_filter` is read with a bare type assertion (`raw, _ := ....(string)`), so a mis-typed config value (e.g. YAML map/number via templating or env indirection mistakes) is silently treated as \"unset\" instead of failing fast like other config keys. This can widen candidate polling unexpectedly.",
     "created_at": "2026-07-15T07:47:51Z",
     "updated_at": "2026-07-15T07:47:53Z",
-    "html_url": "https://github.com/sortie-ai/sortie/pull/649#discussion_r3585411603",
-    "pull_request_url": "https://api.github.com/repos/sortie-ai/sortie/pulls/649",
+    "html_url": "https://github.com/xiaoguang126/agentdeck/pull/649#discussion_r3585411603",
+    "pull_request_url": "https://api.github.com/repos/xiaoguang126/agentdeck/pulls/649",
     "author_association": "NONE",
     "_links": {
       "self": {
-        "href": "https://api.github.com/repos/sortie-ai/sortie/pulls/comments/3585411603"
+        "href": "https://api.github.com/repos/xiaoguang126/agentdeck/pulls/comments/3585411603"
       },
       "html": {
-        "href": "https://github.com/sortie-ai/sortie/pull/649#discussion_r3585411603"
+        "href": "https://github.com/xiaoguang126/agentdeck/pull/649#discussion_r3585411603"
       },
       "pull_request": {
-        "href": "https://api.github.com/repos/sortie-ai/sortie/pulls/649"
+        "href": "https://api.github.com/repos/xiaoguang126/agentdeck/pulls/649"
       }
     },
     "original_commit_id": "772b6ff7812d03b02dae5ded0fc2d456342d201f",
     "reactions": {
-      "url": "https://api.github.com/repos/sortie-ai/sortie/pulls/comments/3585411603/reactions",
+      "url": "https://api.github.com/repos/xiaoguang126/agentdeck/pulls/comments/3585411603/reactions",
       "total_count": 0,
       "+1": 0,
       "-1": 0,
@@ -64,7 +64,7 @@
   {
     "id": 3585411671,
     "node_id": "PRRC_kwDORpXKYc7VtQpX",
-    "url": "https://api.github.com/repos/sortie-ai/sortie/pulls/comments/3585411671",
+    "url": "https://api.github.com/repos/xiaoguang126/agentdeck/pulls/comments/3585411671",
     "pull_request_review_id": 4702010051,
     "diff_hunk": "@@ -539,6 +674,149 @@ func TestFetchCandidateIssues(t *testing.T) {\n \t\t_, err := a.FetchCandidateIssues(context.Background())\n \t\tassertTrackerErrorKind(t, err, domain.ErrTrackerAuth)\n \t})\n+\n+\tt.Run(\"operator query_filter merges into the request params\", func(t *testing.T) {\n+\t\tt.Parallel()\n+\n+\t\tmux := newPreflightMux(t)\n+\t\tvar gotQuery url.Values\n+\t\tmux.HandleFunc(\"GET /api/v1/repos/\"+testOwner+\"/\"+testRepo+\"/issues\", func(w http.ResponseWriter, r *http.Request) {\n+\t\t\tgotQuery = r.URL.Query()\n+\t\t\tw.WriteHeader(http.StatusOK)\n+\t\t\tw.Write(loadFixture(t, \"issues_candidates_page2.json\")) //nolint:errcheck // test helper\n+\t\t})\n+\t\tsrv := httptest.NewServer(mux)\n+\t\tdefer srv.Close()\n+\n+\t\tcfg := validConfig(srv.URL)\n+\t\tcfg[\"query_filter\"] = \"assigned_by=hermes-bot\"\n+\t\tadapter, err := NewGiteaAdapter(cfg)\n+\t\tif err != nil {\n+\t\t\tt.Fatalf(\"NewGiteaAdapter: %v\", err)\n+\t\t}\n+\n+\t\tissues, err := adapter.(*GiteaAdapter).FetchCandidateIssues(context.Background())\n+\t\tif err != nil {\n+\t\t\tt.Fatalf(\"FetchCandidateIssues: %v\", err)\n+\t\t}\n+\n+\t\tassertQueryParams(t, \"candidate\", gotQuery, map[string]string{",
     "path": "internal/scm/gitea/gitea_test.go",
@@ -95,23 +95,23 @@
     "body": "`gotQuery` is written by the httptest server goroutine and read later by the test goroutine without synchronization, which can trip `-race`. Use a channel (or mutex) to synchronize passing the captured query back to the test goroutine.",
     "created_at": "2026-07-15T07:47:52Z",
     "updated_at": "2026-07-15T07:47:53Z",
-    "html_url": "https://github.com/sortie-ai/sortie/pull/649#discussion_r3585411671",
-    "pull_request_url": "https://api.github.com/repos/sortie-ai/sortie/pulls/649",
+    "html_url": "https://github.com/xiaoguang126/agentdeck/pull/649#discussion_r3585411671",
+    "pull_request_url": "https://api.github.com/repos/xiaoguang126/agentdeck/pulls/649",
     "author_association": "NONE",
     "_links": {
       "self": {
-        "href": "https://api.github.com/repos/sortie-ai/sortie/pulls/comments/3585411671"
+        "href": "https://api.github.com/repos/xiaoguang126/agentdeck/pulls/comments/3585411671"
       },
       "html": {
-        "href": "https://github.com/sortie-ai/sortie/pull/649#discussion_r3585411671"
+        "href": "https://github.com/xiaoguang126/agentdeck/pull/649#discussion_r3585411671"
       },
       "pull_request": {
-        "href": "https://api.github.com/repos/sortie-ai/sortie/pulls/649"
+        "href": "https://api.github.com/repos/xiaoguang126/agentdeck/pulls/649"
       }
     },
     "original_commit_id": "772b6ff7812d03b02dae5ded0fc2d456342d201f",
     "reactions": {
-      "url": "https://api.github.com/repos/sortie-ai/sortie/pulls/comments/3585411671/reactions",
+      "url": "https://api.github.com/repos/xiaoguang126/agentdeck/pulls/comments/3585411671/reactions",
       "total_count": 0,
       "+1": 0,
       "-1": 0,

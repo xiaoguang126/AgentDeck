@@ -9,7 +9,7 @@
 # builds) every target passes through untouched.
 #
 # Usage: swap-signed.sh <path-to-binary> <os>_<arch>
-# Input (environment): SIGNED_WINDOWS_DIR holds <os>_<arch>/sortie.exe
+# Input (environment): SIGNED_WINDOWS_DIR holds <os>_<arch>/agentdeck.exe
 
 set -eu
 
@@ -29,7 +29,7 @@ if [ -z "${SIGNED_WINDOWS_DIR:-}" ]; then
 	exit 0
 fi
 
-signed="${SIGNED_WINDOWS_DIR}/${target}/sortie.exe"
+signed="${SIGNED_WINDOWS_DIR}/${target}/agentdeck.exe"
 if [ ! -f "$signed" ]; then
 	log "signed binary not found: ${signed}"
 	exit 1

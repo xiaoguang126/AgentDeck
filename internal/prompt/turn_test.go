@@ -17,7 +17,7 @@ determine that the requested outcome already held and you changed nothing, signa
 the orchestrator by running the following, replacing STATUS with exactly one of
 the three values below:
 
-    mkdir -p .sortie && echo "STATUS" > .sortie/status
+    mkdir -p .agentdeck && echo "STATUS" > .agentdeck/status
 
 Use "blocked" when you cannot proceed. Use "needs-human-review" when your work is
 complete and awaiting review. Use "no-change-needed" when the requested outcome
@@ -52,7 +52,7 @@ func TestRuntimeStatusSuffixContent(t *testing.T) {
 
 	var writeExamples []string
 	for line := range strings.SplitSeq(RuntimeStatusSuffix, "\n") {
-		if strings.Contains(line, ".sortie/status") {
+		if strings.Contains(line, ".agentdeck/status") {
 			writeExamples = append(writeExamples, strings.TrimSpace(line))
 		}
 	}

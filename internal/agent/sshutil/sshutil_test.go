@@ -16,7 +16,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func TestConnectionFailed(t *testing.T) {
@@ -377,7 +377,7 @@ func TestBuildSSHLaunch_NonEmptyEnv_ExactLiterals(t *testing.T) {
 		Env: []EnvVar{{Name: "A", Value: "x"}, {Name: "B", Value: "y z"}},
 	})
 
-	const wantPreamble = "unset _sortie_env && export A='x' B='y z' && _sortie_complete=1"
+	const wantPreamble = "unset _agentdeck_env && export A='x' B='y z' && _agentdeck_complete=1"
 	if len(wantPreamble) != 63 {
 		t.Fatalf("test fixture error: wantPreamble length = %d, want 63", len(wantPreamble))
 	}
@@ -387,7 +387,7 @@ func TestBuildSSHLaunch_NonEmptyEnv_ExactLiterals(t *testing.T) {
 		t.Errorf("preamble = %q, want %q", string(gotPreamble), wantPreamble)
 	}
 
-	const wantFinal = `cd -- '/w' && { command -v dd >/dev/null 2>&1 || { echo 'sortie: dd is required on the remote host to receive environment variables' >&2; exit 1; }; } && unset _sortie_complete && _sortie_env=$(dd bs=1 count=63 2>/dev/null) && eval "$_sortie_env" && [ "${_sortie_complete-}" = 1 ] && { run --acp 'a'` + "\n}"
+	const wantFinal = `cd -- '/w' && { command -v dd >/dev/null 2>&1 || { echo 'agentdeck: dd is required on the remote host to receive environment variables' >&2; exit 1; }; } && unset _agentdeck_complete && _agentdeck_env=$(dd bs=1 count=63 2>/dev/null) && eval "$_agentdeck_env" && [ "${_agentdeck_complete-}" = 1 ] && { run --acp 'a'` + "\n}"
 	gotFinal := withoutSupervisor(t, launch.Args[len(launch.Args)-1])
 	if gotFinal != wantFinal {
 		t.Errorf("final element = %q, want %q", gotFinal, wantFinal)
@@ -566,7 +566,7 @@ func TestBuildSSHLaunch_PanicsOnReservedEnvName(t *testing.T) {
 		if !strings.Contains(msg, "1") {
 			t.Errorf("panic message = %q, want it to name index 1", msg)
 		}
-		if strings.Contains(msg, "_sortie_complete") {
+		if strings.Contains(msg, "_agentdeck_complete") {
 			t.Errorf("panic message = %q, contains the reserved name", msg)
 		}
 		if strings.Contains(msg, secretValue) {
@@ -577,7 +577,7 @@ func TestBuildSSHLaunch_PanicsOnReservedEnvName(t *testing.T) {
 	BuildSSHLaunch("h", "/w", "cmd", nil, SSHOptions{
 		Env: []EnvVar{
 			{Name: "A", Value: "a"},
-			{Name: "_sortie_complete", Value: secretValue},
+			{Name: "_agentdeck_complete", Value: secretValue},
 		},
 	})
 }
@@ -585,8 +585,8 @@ func TestBuildSSHLaunch_PanicsOnReservedEnvName(t *testing.T) {
 func TestBuildSSHLaunch_Unset(t *testing.T) {
 	t.Parallel()
 
-	const carriedPreamble = "unset _sortie_env && export A='x' && _sortie_complete=1"
-	carriedImport := fmt.Sprintf(`cd -- '/w' && { command -v dd >/dev/null 2>&1 || { echo 'sortie: dd is required on the remote host to receive environment variables' >&2; exit 1; }; } && unset _sortie_complete && _sortie_env=$(dd bs=1 count=%d 2>/dev/null) && eval "$_sortie_env" && [ "${_sortie_complete-}" = 1 ] && `, len(carriedPreamble))
+	const carriedPreamble = "unset _agentdeck_env && export A='x' && _agentdeck_complete=1"
+	carriedImport := fmt.Sprintf(`cd -- '/w' && { command -v dd >/dev/null 2>&1 || { echo 'agentdeck: dd is required on the remote host to receive environment variables' >&2; exit 1; }; } && unset _agentdeck_complete && _agentdeck_env=$(dd bs=1 count=%d 2>/dev/null) && eval "$_agentdeck_env" && [ "${_agentdeck_complete-}" = 1 ] && `, len(carriedPreamble))
 
 	tests := []struct {
 		name         string
@@ -643,7 +643,7 @@ func TestBuildSSHLaunch_Unset(t *testing.T) {
 func TestBuildSSHLaunch_UnsetRemovesTheVariableBeforeTheAgentRuns(t *testing.T) {
 	sh := requirePOSIXShell(t)
 
-	const name = "SORTIE_TEST_WITHHELD"
+	const name = "AGENTDECK_TEST_WITHHELD"
 
 	tests := []struct {
 		name  string
@@ -682,9 +682,9 @@ func TestBuildSSHLaunch_PanicsOnInvalidOrReservedUnsetName(t *testing.T) {
 		leak  string
 	}{
 		{name: "invalid name without Env", unset: []string{"OK", "1BAD"}, leak: "1BAD"},
-		{name: "reserved name without Env", unset: []string{"OK", "_sortie_complete"}, leak: "_sortie_complete"},
+		{name: "reserved name without Env", unset: []string{"OK", "_agentdeck_complete"}, leak: "_agentdeck_complete"},
 		{name: "invalid name with Env", unset: []string{"OK", "1BAD"}, opts: SSHOptions{Env: []EnvVar{{Name: "A", Value: "x"}}}, leak: "1BAD"},
-		{name: "reserved name with Env", unset: []string{"OK", "_sortie_complete"}, opts: SSHOptions{Env: []EnvVar{{Name: "A", Value: "x"}}}, leak: "_sortie_complete"},
+		{name: "reserved name with Env", unset: []string{"OK", "_agentdeck_complete"}, opts: SSHOptions{Env: []EnvVar{{Name: "A", Value: "x"}}}, leak: "_agentdeck_complete"},
 	}
 
 	for _, tt := range tests {
@@ -950,7 +950,7 @@ func TestBuildSSHLaunch_ForwardRendersLateArgsOnlyForTheOutcome(t *testing.T) {
 	const tail = "agent stdin\n"
 	url := func(port int) string { return "http://127.0.0.1:" + strconv.Itoa(port) + "/mcp" }
 	allocated := func(port int) string {
-		return fmt.Sprintf("Allocated port %d for remote forward to 127.0.0.1:4242\nsortie: remote shell ready\n", port)
+		return fmt.Sprintf("Allocated port %d for remote forward to 127.0.0.1:4242\nagentdeck: remote shell ready\n", port)
 	}
 	tests := []struct {
 		name   string
@@ -959,8 +959,8 @@ func TestBuildSSHLaunch_ForwardRendersLateArgsOnlyForTheOutcome(t *testing.T) {
 	}{
 		{"allocated one-digit port", allocated(7), []string{url(7), "--url", url(7), "it's $HOME", tail}},
 		{"allocated five-digit port", allocated(54321), []string{url(54321), "--url", url(54321), "it's $HOME", tail}},
-		{"refused", "Warning: remote port forwarding failed for listen port 0\nsortie: remote shell ready\n", []string{"unset", tail}},
-		{"unconfirmed", "sortie: remote shell ready\n", []string{"unset", tail}},
+		{"refused", "Warning: remote port forwarding failed for listen port 0\nagentdeck: remote shell ready\n", []string{"unset", tail}},
+		{"unconfirmed", "agentdeck: remote shell ready\n", []string{"unset", tail}},
 	}
 
 	for _, tt := range tests {
@@ -1002,8 +1002,8 @@ func TestBuildSSHLaunch_ForwardRendersLateArgsOnlyForTheOutcome(t *testing.T) {
 func withoutSupervisor(t *testing.T, final string) string {
 	t.Helper()
 
-	head, rest, _ := strings.Cut(final, "{\n"+supervisor+"sortie_agent() {\n")
-	agent, _, _ := strings.Cut(rest, "\n}\nsortie_start_agent")
+	head, rest, _ := strings.Cut(final, "{\n"+supervisor+"agentdeck_agent() {\n")
+	agent, _, _ := strings.Cut(rest, "\n}\nagentdeck_start_agent")
 	if head+supervisedAgent(agent, 0, "") != final {
 		t.Fatalf("final element = %q, want the agent command inside the supervisor", final)
 	}

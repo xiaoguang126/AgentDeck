@@ -25,13 +25,13 @@ jobs:
     timeout-minutes: 30
 
     env: &integration-env
-      SORTIE_JIRA_ENDPOINT: ${{ secrets.SORTIE_JIRA_ENDPOINT }}
-      SORTIE_JIRA_API_KEY: ${{ secrets.SORTIE_JIRA_API_KEY }}
-      SORTIE_JIRA_PROJECT: ${{ secrets.SORTIE_JIRA_PROJECT }}
-      SORTIE_LINEAR_API_KEY: ${{ secrets.SORTIE_LINEAR_API_KEY }}
-      SORTIE_LINEAR_TEAM_KEY: ${{ vars.SORTIE_LINEAR_TEAM_KEY }}
-      SORTIE_GITHUB_TOKEN: ${{ secrets.SORTIE_GITHUB_TOKEN }}
-      SORTIE_GITHUB_PROJECT: sortie-ai/sortie-test
+      AGENTDECK_JIRA_ENDPOINT: ${{ secrets.AGENTDECK_JIRA_ENDPOINT }}
+      AGENTDECK_JIRA_API_KEY: ${{ secrets.AGENTDECK_JIRA_API_KEY }}
+      AGENTDECK_JIRA_PROJECT: ${{ secrets.AGENTDECK_JIRA_PROJECT }}
+      AGENTDECK_LINEAR_API_KEY: ${{ secrets.AGENTDECK_LINEAR_API_KEY }}
+      AGENTDECK_LINEAR_TEAM_KEY: ${{ vars.AGENTDECK_LINEAR_TEAM_KEY }}
+      AGENTDECK_GITHUB_TOKEN: ${{ secrets.AGENTDECK_GITHUB_TOKEN }}
+      AGENTDECK_GITHUB_PROJECT: xiaoguang126/agentdeck-test
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       CODEX_API_KEY: ${{ secrets.CODEX_API_KEY }}
       KIRO_API_KEY: ${{ secrets.KIRO_API_KEY }}
@@ -45,7 +45,7 @@ jobs:
           - name: Claude Code
             adapter: claude
             kind: agent
-            guard: SORTIE_CLAUDE_TEST
+            guard: AGENTDECK_CLAUDE_TEST
             run_filter: ^TestIntegration_ScriptedModel$
             test_path: ./internal/agent/claude/...
             timeout: 900s
@@ -57,7 +57,7 @@ jobs:
           - name: OpenAI Codex
             adapter: codex
             kind: agent
-            guard: SORTIE_CODEX_TEST
+            guard: AGENTDECK_CODEX_TEST
             run_filter: ^TestIntegration_ScriptedModel$
             test_path: ./internal/agent/codex/...
             timeout: 900s
@@ -69,7 +69,7 @@ jobs:
           - name: GitHub Copilot CLI
             adapter: copilot
             kind: agent
-            guard: SORTIE_COPILOT_TEST
+            guard: AGENTDECK_COPILOT_TEST
             run_filter: ^TestIntegration_ScriptedModel$
             test_path: ./internal/agent/copilot/...
             timeout: 900s
@@ -81,7 +81,7 @@ jobs:
           - name: Gemini - ACP
             adapter: acp-gemini
             kind: agent
-            guard: SORTIE_CLIENTPROTOCOL_TEST
+            guard: AGENTDECK_CLIENTPROTOCOL_TEST
             credential_env: GEMINI_API_KEY
             run_filter: ^TestIntegration_ScriptedModel$
             test_path: ./internal/agent/clientprotocol/...
@@ -103,7 +103,7 @@ jobs:
           - name: GitHub Copilot CLI - ACP
             adapter: acp-copilot
             kind: agent
-            guard: SORTIE_CLIENTPROTOCOL_TEST
+            guard: AGENTDECK_CLIENTPROTOCOL_TEST
             credential_env: COPILOT_PROVIDER_API_KEY
             run_filter: '^TestIntegration_ScriptedModel$'
             test_path: ./internal/agent/clientprotocol/...
@@ -127,7 +127,7 @@ jobs:
           - name: GitHub Copilot CLI - ACP (default declaration)
             adapter: acp-copilot-default
             kind: agent
-            guard: SORTIE_CLIENTPROTOCOL_TEST
+            guard: AGENTDECK_CLIENTPROTOCOL_TEST
             credential_env: COPILOT_PROVIDER_API_KEY
             run_filter: '^TestIntegration_ScriptedModel$'
             test_path: ./internal/agent/clientprotocol/...
@@ -149,7 +149,7 @@ jobs:
           - name: OpenCode - ACP
             adapter: acp-opencode
             kind: agent
-            guard: SORTIE_CLIENTPROTOCOL_TEST
+            guard: AGENTDECK_CLIENTPROTOCOL_TEST
             credential_env: GOOGLE_GENERATIVE_AI_API_KEY
             run_filter: ^TestIntegration_ScriptedModel$
             test_path: ./internal/agent/clientprotocol/...
@@ -167,14 +167,14 @@ jobs:
             clientprotocol_profile: tools/qualify/profiles/opencode.json
             clientprotocol_spend_declaration: OpenCode
             clientprotocol_reported_model_prefix: scripted/
-            clientprotocol_status_call: '{"name":"execute","arguments":{"code":"return await tools[\"sortie-tools\"].sortie_status()"}}'
+            clientprotocol_status_call: '{"name":"execute","arguments":{"code":"return await tools[\"agentdeck-tools\"].agentdeck_status()"}}'
             clientprotocol_usage_limit_answer: testdata/usage_limit/opencode_free_limit_answer.json
             clientprotocol_effort: high
 
           - name: Kiro CLI - ACP (scripted)
             adapter: acp-kiro
             kind: agent
-            guard: SORTIE_CLIENTPROTOCOL_TEST
+            guard: AGENTDECK_CLIENTPROTOCOL_TEST
             credential_env: KIRO_API_KEY
             run_filter: ^TestIntegration_ScriptedModel$
             test_path: ./internal/agent/clientprotocol/...
@@ -199,7 +199,7 @@ jobs:
           - name: Jira
             adapter: jira
             kind: tracker
-            guard: SORTIE_JIRA_TEST
+            guard: AGENTDECK_JIRA_TEST
             run_filter: Integration
             test_path: ./internal/tracker/jira/...
             timeout: ""
@@ -211,7 +211,7 @@ jobs:
           - name: Linear
             adapter: linear
             kind: tracker
-            guard: SORTIE_LINEAR_TEST
+            guard: AGENTDECK_LINEAR_TEST
             run_filter: Integration
             test_path: ./internal/tracker/linear/...
             timeout: ""
@@ -223,7 +223,7 @@ jobs:
           - name: Gitea
             adapter: gitea
             kind: tracker
-            guard: SORTIE_GITEA_TEST
+            guard: AGENTDECK_GITEA_TEST
             run_filter: Integration
             test_path: ./internal/scm/gitea/...
             timeout: ""
@@ -237,7 +237,7 @@ jobs:
           - name: GitLab
             adapter: gitlab
             kind: tracker
-            guard: SORTIE_GITLAB_TEST
+            guard: AGENTDECK_GITLAB_TEST
             run_filter: Integration
             test_path: ./internal/scm/gitlab/...
             timeout: ""
@@ -251,7 +251,7 @@ jobs:
           - name: GitLab.com
             adapter: gitlab-saas
             kind: tracker
-            guard: SORTIE_GITLAB_TEST
+            guard: AGENTDECK_GITLAB_TEST
             run_filter: Integration
             test_path: ./internal/scm/gitlab/...
             timeout: ""
@@ -264,7 +264,7 @@ jobs:
           - name: GitHub
             adapter: github
             kind: SCM
-            guard: SORTIE_GITHUB_TEST
+            guard: AGENTDECK_GITHUB_TEST
             run_filter: Integration
             test_path: ./internal/scm/github/...
             timeout: ""
@@ -276,7 +276,7 @@ jobs:
           - name: GitHub orchestrator E2E
             adapter: github-e2e
             kind: orchestrator E2E
-            guard: SORTIE_GITHUB_E2E
+            guard: AGENTDECK_GITHUB_E2E
             run_filter: TestGitHubIntegration
             test_path: ./internal/orchestrator/...
             timeout: 120s
@@ -308,18 +308,18 @@ jobs:
       - name: Publish GitLab coordinates
         if: ${{ matrix.hosted }}
         env:
-          HOSTED_TOKEN: ${{ secrets.SORTIE_GITLAB_TOKEN }}
-          HOSTED_ENDPOINT: ${{ vars.SORTIE_GITLAB_ENDPOINT }}
-          HOSTED_PROJECT: ${{ vars.SORTIE_GITLAB_PROJECT }}
+          HOSTED_TOKEN: ${{ secrets.AGENTDECK_GITLAB_TOKEN }}
+          HOSTED_ENDPOINT: ${{ vars.AGENTDECK_GITLAB_ENDPOINT }}
+          HOSTED_PROJECT: ${{ vars.AGENTDECK_GITLAB_PROJECT }}
         run: |
           if [ -z "${HOSTED_TOKEN}" ]; then
-            echo "::warning::SORTIE_GITLAB_TOKEN secret is not configured"
+            echo "::warning::AGENTDECK_GITLAB_TOKEN secret is not configured"
           fi
           if [ -z "${HOSTED_ENDPOINT}" ]; then
-            echo "::warning::SORTIE_GITLAB_ENDPOINT variable is not configured"
+            echo "::warning::AGENTDECK_GITLAB_ENDPOINT variable is not configured"
           fi
           if [ -z "${HOSTED_PROJECT}" ]; then
-            echo "::warning::SORTIE_GITLAB_PROJECT variable is not configured"
+            echo "::warning::AGENTDECK_GITLAB_PROJECT variable is not configured"
           fi
 
           if [ -n "${HOSTED_TOKEN}" ]; then
@@ -327,9 +327,9 @@ jobs:
           fi
 
           {
-            echo "SORTIE_GITLAB_ENDPOINT=${HOSTED_ENDPOINT}"
-            echo "SORTIE_GITLAB_TOKEN=${HOSTED_TOKEN}"
-            echo "SORTIE_GITLAB_PROJECT=${HOSTED_PROJECT}"
+            echo "AGENTDECK_GITLAB_ENDPOINT=${HOSTED_ENDPOINT}"
+            echo "AGENTDECK_GITLAB_TOKEN=${HOSTED_TOKEN}"
+            echo "AGENTDECK_GITLAB_PROJECT=${HOSTED_PROJECT}"
           } >> "$GITHUB_ENV"
 
           exit 0
@@ -355,24 +355,24 @@ jobs:
           TIER: ${{ matrix.tier }}
           TEST_PATH: ${{ matrix.test_path }}
           TIMEOUT: ${{ matrix.timeout }}
-          SORTIE_CLIENTPROTOCOL_COMMAND: ${{ matrix.clientprotocol_command }}
-          SORTIE_CLIENTPROTOCOL_ASKING_COMMAND: ${{ matrix.clientprotocol_asking_command }}
-          SORTIE_CLIENTPROTOCOL_PROFILE: ${{ matrix.clientprotocol_profile }}
-          SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: ${{ matrix.clientprotocol_model_base_url_env }}
-          SORTIE_CLIENTPROTOCOL_USER_INSTRUCTIONS: ${{ matrix.clientprotocol_user_instructions }}
-          SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT: ${{ matrix.clientprotocol_model_document }}
-          SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH: ${{ matrix.clientprotocol_model_document_path }}
-          SORTIE_CLIENTPROTOCOL_SPEND_DECLARATION: ${{ matrix.clientprotocol_spend_declaration }}
-          SORTIE_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX: ${{ matrix.clientprotocol_reported_model_prefix }}
-          SORTIE_CLIENTPROTOCOL_STATUS_CALL: ${{ matrix.clientprotocol_status_call }}
-          SORTIE_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER: ${{ matrix.clientprotocol_usage_limit_answer }}
-          SORTIE_CLIENTPROTOCOL_EFFORT: ${{ matrix.clientprotocol_effort }}
-          SORTIE_CLIENTPROTOCOL_CONFIG_OPTION: ${{ matrix.clientprotocol_config_option }}
-          SORTIE_CLIENTPROTOCOL_SSH_COMMAND: ${{ matrix.clientprotocol_ssh_command }}
-          SORTIE_CLIENTPROTOCOL_SSH_INSTALL: ${{ matrix.clientprotocol_ssh_install }}
-          SORTIE_CLIENTPROTOCOL_HTTP_TOOLS: ${{ matrix.clientprotocol_http_tools }}
+          AGENTDECK_CLIENTPROTOCOL_COMMAND: ${{ matrix.clientprotocol_command }}
+          AGENTDECK_CLIENTPROTOCOL_ASKING_COMMAND: ${{ matrix.clientprotocol_asking_command }}
+          AGENTDECK_CLIENTPROTOCOL_PROFILE: ${{ matrix.clientprotocol_profile }}
+          AGENTDECK_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: ${{ matrix.clientprotocol_model_base_url_env }}
+          AGENTDECK_CLIENTPROTOCOL_USER_INSTRUCTIONS: ${{ matrix.clientprotocol_user_instructions }}
+          AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT: ${{ matrix.clientprotocol_model_document }}
+          AGENTDECK_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH: ${{ matrix.clientprotocol_model_document_path }}
+          AGENTDECK_CLIENTPROTOCOL_SPEND_DECLARATION: ${{ matrix.clientprotocol_spend_declaration }}
+          AGENTDECK_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX: ${{ matrix.clientprotocol_reported_model_prefix }}
+          AGENTDECK_CLIENTPROTOCOL_STATUS_CALL: ${{ matrix.clientprotocol_status_call }}
+          AGENTDECK_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER: ${{ matrix.clientprotocol_usage_limit_answer }}
+          AGENTDECK_CLIENTPROTOCOL_EFFORT: ${{ matrix.clientprotocol_effort }}
+          AGENTDECK_CLIENTPROTOCOL_CONFIG_OPTION: ${{ matrix.clientprotocol_config_option }}
+          AGENTDECK_CLIENTPROTOCOL_SSH_COMMAND: ${{ matrix.clientprotocol_ssh_command }}
+          AGENTDECK_CLIENTPROTOCOL_SSH_INSTALL: ${{ matrix.clientprotocol_ssh_install }}
+          AGENTDECK_CLIENTPROTOCOL_HTTP_TOOLS: ${{ matrix.clientprotocol_http_tools }}
           RUNTIME_ENV: ${{ matrix.runtime_env }}
-          GH_TOKEN: ${{ secrets.SORTIE_COPILOT_TOKEN }}
+          GH_TOKEN: ${{ secrets.AGENTDECK_COPILOT_TOKEN }}
         run: |
           # The runner's default bash uses -e; disable it so a failing test is
           # captured and reported instead of aborting the step.
@@ -398,7 +398,7 @@ jobs:
           fi
           echo "ADAPTER_VERSION=${VER}" >> "$GITHUB_ENV"
 
-          # Inherited rather than assigned in the command, so Sortie still
+          # Inherited rather than assigned in the command, so AgentDeck still
           # merges its own settings into the runtime's variable.
           if [ -n "${RUNTIME_ENV}" ]; then export "${RUNTIME_ENV}"; fi
 
@@ -458,7 +458,7 @@ jobs:
           ADAPTER_NAME: ${{ matrix.name }}
           KIND: ${{ matrix.kind }}
           SOURCE: ${{ matrix.source }}
-          # See  `gh api orgs/sortie-ai/issue-types`
+          # See  `gh api orgs/xiaoguang126/issue-types`
           TEST_ISSUE_TYPE_ID: IT_kwDOEAsIKM4B7Iak
           JOB_NAME: "Integration: ${{ matrix.name }}"
           TEST_REPORT_PATH: gotest.json
@@ -498,7 +498,7 @@ jobs:
           - name: Claude Code (live)
             adapter: claude
             kind: agent
-            guard: SORTIE_CLAUDE_TEST
+            guard: AGENTDECK_CLAUDE_TEST
             credential_env: ANTHROPIC_API_KEY
             run_filter: Integration
             skip_filter: ^TestIntegration_ScriptedModel$
@@ -513,7 +513,7 @@ jobs:
           - name: OpenAI Codex (live)
             adapter: codex
             kind: agent
-            guard: SORTIE_CODEX_TEST
+            guard: AGENTDECK_CODEX_TEST
             credential_env: CODEX_API_KEY
             run_filter: Integration
             skip_filter: ^TestIntegration_ScriptedModel$
@@ -528,7 +528,7 @@ jobs:
           - name: GitHub Copilot CLI (live)
             adapter: copilot
             kind: agent
-            guard: SORTIE_COPILOT_TEST
+            guard: AGENTDECK_COPILOT_TEST
             credential_env: GH_TOKEN
             run_filter: Integration
             skip_filter: ^TestIntegration_ScriptedModel$
@@ -543,7 +543,7 @@ jobs:
           - name: Gemini - ACP (live)
             adapter: acp-gemini
             kind: agent
-            guard: SORTIE_CLIENTPROTOCOL_TEST
+            guard: AGENTDECK_CLIENTPROTOCOL_TEST
             credential_env: GEMINI_API_KEY
             run_filter: Integration
             skip_filter: ^TestIntegration_ScriptedModel$
@@ -560,7 +560,7 @@ jobs:
           - name: GitHub Copilot CLI - ACP (live)
             adapter: acp-copilot
             kind: agent
-            guard: SORTIE_CLIENTPROTOCOL_TEST
+            guard: AGENTDECK_CLIENTPROTOCOL_TEST
             credential_env: GH_TOKEN
             run_filter: Integration
             skip_filter: ^TestIntegration_ScriptedModel$
@@ -577,7 +577,7 @@ jobs:
           - name: Kiro - ACP (live)
             adapter: acp-kiro
             kind: agent
-            guard: SORTIE_CLIENTPROTOCOL_TEST
+            guard: AGENTDECK_CLIENTPROTOCOL_TEST
             credential_env: KIRO_API_KEY
             run_filter: Integration
             skip_filter: ^TestIntegration_ScriptedModel$
@@ -594,7 +594,7 @@ jobs:
           - name: OpenCode - ACP (live)
             adapter: acp-opencode
             kind: agent
-            guard: SORTIE_CLIENTPROTOCOL_TEST
+            guard: AGENTDECK_CLIENTPROTOCOL_TEST
             credential_env: OPENROUTER_API_KEY
             run_filter: Integration
             skip_filter: ^TestIntegration_ScriptedModel$
@@ -629,7 +629,7 @@ jobs:
 
       - name: Run hook stress
         env:
-          SORTIE_HOOKSTRESS_TEST: "1"
+          AGENTDECK_HOOKSTRESS_TEST: "1"
         run: go test -v -count=1 -timeout 15m ./internal/workspace/...
 
   notify:

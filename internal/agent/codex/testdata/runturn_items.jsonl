@@ -10,7 +10,7 @@
 {"method":"item/completed","params":{"item":{"id":"item-004","type":"fileChange","status":"completed"}}}
 {"method":"item/started","params":{"item":{"id":"item-005","type":"fileChange","changes":[{"path":"a.go","kind":{"type":"update"},"diff":"@@ -1 +1 @@"},{"path":"b.go","kind":{"type":"add"},"diff":"+package b"}],"status":"inProgress"}}}
 {"method":"item/completed","params":{"item":{"id":"item-005","type":"fileChange","status":"completed"}}}
-{"method":"item/started","params":{"item":{"id":"item-006","type":"dynamicToolCall","namespace":"sortie","tool":"status"}}}
+{"method":"item/started","params":{"item":{"id":"item-006","type":"dynamicToolCall","namespace":"agentdeck","tool":"status"}}}
 {"method":"item/completed","params":{"item":{"id":"item-006","type":"dynamicToolCall","status":"completed"}}}
 {"method":"item/started","params":{"item":{"id":"item-007","type":"dynamicToolCall","tool":"lookup"}}}
 {"method":"item/completed","params":{"item":{"id":"item-007","type":"dynamicToolCall","status":"completed"}}}

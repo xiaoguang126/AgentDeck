@@ -17,24 +17,24 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/launchtest"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/storage/sqlite"
-	"github.com/sortie-ai/sortie/internal/tracker/file"
-	"github.com/sortie-ai/sortie/internal/waittest"
-	"github.com/sortie-ai/sortie/internal/workflow"
-	"github.com/sortie-ai/sortie/internal/workspace"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/launchtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage/sqlite"
+	"github.com/xiaoguang126/agentdeck/internal/tracker/file"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/workflow"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/evidencetest"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidencetest"
 )
 
 // fixtureAgentKind is the agent kind the deterministic harness configures;
@@ -59,8 +59,8 @@ func init() {
 const (
 	activeState     = "todo"
 	handoffState    = "done"
-	issueID         = "sortie-e2e-1"
-	issueIdentifier = "SORTIE-E2E-1"
+	issueID         = "agentdeck-e2e-1"
+	issueIdentifier = "AGENTDECK-E2E-1"
 )
 
 // The live ceiling step's fixed bounds: a one-token ceiling low enough that
@@ -82,7 +82,7 @@ const (
 // instead of exercising the orchestrator's handoff plumbing.
 const fixturePrompt = `The workspace for {{ .issue.identifier }} is intentionally empty: it holds only a git directory and an empty state directory, and no fixture task lives anywhere in it. The requested outcome already holds, so do not search for a task or make any change. Signal completion immediately by running:
 
-    mkdir -p .sortie && echo "no-change-needed" > .sortie/status`
+    mkdir -p .agentdeck && echo "no-change-needed" > .agentdeck/status`
 
 // effectiveSample carries the only effective sample fields the isolated harness
 // extracts. Nothing else from a sample contract crosses into the harness.
@@ -395,15 +395,15 @@ func (o *AdapterObserver) FigureTurn() int {
 	return o.figureTurn
 }
 
-// toolServerBinary builds the sortie binary once per test process and returns
+// toolServerBinary builds the agentdeck binary once per test process and returns
 // its path: the test binary speaks no MCP, so a runtime handed that path
 // blocks until timeout. Later harnesses in the process share the binary.
 var toolServerBinary = sync.OnceValues(func() (string, error) {
-	dir, err := os.MkdirTemp("", "sortie-e2e-toolserver")
+	dir, err := os.MkdirTemp("", "agentdeck-e2e-toolserver")
 	if err != nil {
 		return "", fmt.Errorf("create the tool server build directory: %w", err)
 	}
-	binary := filepath.Join(dir, "sortie")
+	binary := filepath.Join(dir, "agentdeck")
 	root, err := filepath.Abs("../../../")
 	if err != nil {
 		return "", fmt.Errorf("resolve the repository root: %w", err)
@@ -413,7 +413,7 @@ var toolServerBinary = sync.OnceValues(func() (string, error) {
 	if _, err := exec.LookPath("go"); err != nil {
 		return "", fmt.Errorf("the Go toolchain is required to build the tool server binary: %w", err)
 	}
-	build := exec.CommandContext(context.Background(), "go", "build", "-o", binary, "./cmd/sortie") //nolint:gosec // every argument is a literal except the output path, which this function created under a temporary directory of its own
+	build := exec.CommandContext(context.Background(), "go", "build", "-o", binary, "./cmd/agentdeck") //nolint:gosec // every argument is a literal except the output path, which this function created under a temporary directory of its own
 	build.Dir = root
 	// The deployment model forbids a C toolchain, so the binary is built the
 	// way it ships.
@@ -480,7 +480,7 @@ func (b Budgets) withDefaults() Budgets {
 // kind.
 func NewHarness(t *testing.T) *Harness {
 	t.Helper()
-	return NewHarnessWithAgent(t, newFakeAgent(), "sortie-qualification-fake-agent --session-fixture", fixtureAgentKind, Budgets{})
+	return NewHarnessWithAgent(t, newFakeAgent(), "agentdeck-qualification-fake-agent --session-fixture", fixtureAgentKind, Budgets{})
 }
 
 // NewHarnessWithAgent assembles the harness under t.TempDir() with the given

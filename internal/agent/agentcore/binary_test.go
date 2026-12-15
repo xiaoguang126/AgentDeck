@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestResolveBinary(t *testing.T) {
@@ -35,9 +35,9 @@ func TestResolveBinary(t *testing.T) {
 	}{
 		{
 			name:     "binary not found",
-			command:  "sortie-no-such-binary-xyzzy",
+			command:  "agentdeck-no-such-binary-xyzzy",
 			wantKind: domain.ErrAgentNotFound,
-			wantMsg:  `agent command "sortie-no-such-binary-xyzzy" not found`,
+			wantMsg:  `agent command "agentdeck-no-such-binary-xyzzy" not found`,
 		},
 		{
 			name:     "multi-token command with space",

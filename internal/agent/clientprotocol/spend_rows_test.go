@@ -5,11 +5,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol/usagesource"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/usagesource"
 )
 
 const (
-	spendDeclarationEnv    = "SORTIE_CLIENTPROTOCOL_SPEND_DECLARATION"
+	spendDeclarationEnv    = "AGENTDECK_CLIENTPROTOCOL_SPEND_DECLARATION"
 	spendDeclarationColumn = "clientprotocol_spend_declaration"
 )
 

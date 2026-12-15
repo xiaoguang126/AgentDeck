@@ -36,7 +36,7 @@ type RetryEntry struct {
 	IssueTitle string
 	IssueURL   string
 
-	// Trigger is the sortie_retries_total label of the schedule that
+	// Trigger is the agentdeck_retries_total label of the schedule that
 	// created the retry; empty for legacy rows and for a schedule that
 	// records none.
 	Trigger string

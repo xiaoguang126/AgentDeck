@@ -9,11 +9,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/httpkit"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 func init() {
@@ -96,7 +96,7 @@ func NewGitHubSCMAdapter(adapterConfig map[string]any) (domain.SCMAdapter, error
 		return nil, &domain.SCMError{Kind: domain.ErrSCMPayload, Message: fault.Error()}
 	}
 	if userAgent == "" {
-		userAgent = "sortie/dev"
+		userAgent = "agentdeck/dev"
 	}
 
 	adapter := &GitHubSCMAdapter{

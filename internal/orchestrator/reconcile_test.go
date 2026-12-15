@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 type unsupportedReactionObservationStore struct {
@@ -2302,18 +2302,18 @@ func assertSweepPartitionIdentity(t *testing.T, rec sweepRecord) {
 	}
 }
 
-// writeSweepSCMMetadata writes a minimal .sortie/scm.json under
+// writeSweepSCMMetadata writes a minimal .agentdeck/scm.json under
 // workspacePath carrying pushedAt as the pushed_at field. Branch is set
 // to a fixed non-empty value because workspace.ReadSCMMetadata discards
 // the whole record when Branch is empty.
 func writeSweepSCMMetadata(t *testing.T, workspacePath, pushedAt string) {
 	t.Helper()
-	dotSortie := filepath.Join(workspacePath, ".sortie")
-	if err := os.MkdirAll(dotSortie, 0o755); err != nil {
-		t.Fatalf("os.MkdirAll(%q): %v", dotSortie, err)
+	dotAgentDeck := filepath.Join(workspacePath, ".agentdeck")
+	if err := os.MkdirAll(dotAgentDeck, 0o755); err != nil {
+		t.Fatalf("os.MkdirAll(%q): %v", dotAgentDeck, err)
 	}
 	meta := fmt.Sprintf(`{"branch":"feature/sweep-test","pushed_at":%q}`, pushedAt)
-	if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(meta), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(meta), 0o644); err != nil {
 		t.Fatalf("os.WriteFile(scm.json): %v", err)
 	}
 }
@@ -2579,7 +2579,7 @@ func TestSweepWorkspaces_AgeRemovalUsesIdentifierAndIssueIDAsKey(t *testing.T) {
 
 	markerDir := t.TempDir()
 	envFile := filepath.Join(markerDir, "env.txt")
-	script := `printf "%s\n%s" "$SORTIE_ISSUE_ID" "$SORTIE_ISSUE_IDENTIFIER" > "` + envFile + `"`
+	script := `printf "%s\n%s" "$AGENTDECK_ISSUE_ID" "$AGENTDECK_ISSUE_IDENTIFIER" > "` + envFile + `"`
 
 	tracker := &sweepTracker{statesByKey: map[string]string{}}
 	state := NewState(5000, 4, 0, nil, AgentTotals{})
@@ -2598,7 +2598,7 @@ func TestSweepWorkspaces_AgeRemovalUsesIdentifierAndIssueIDAsKey(t *testing.T) {
 	}
 	lines := strings.Split(string(data), "\n")
 	if len(lines) != 2 || lines[0] != key || lines[1] != key {
-		t.Errorf("before_remove hook env (SORTIE_ISSUE_ID, SORTIE_ISSUE_IDENTIFIER) = %v, want both %q", lines, key)
+		t.Errorf("before_remove hook env (AGENTDECK_ISSUE_ID, AGENTDECK_ISSUE_IDENTIFIER) = %v, want both %q", lines, key)
 	}
 }
 

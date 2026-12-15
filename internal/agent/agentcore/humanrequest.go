@@ -18,7 +18,7 @@ const (
 
 // HumanRequestAnswer reports whether the recognized request is still open
 // when the adapter observes it. Some runtimes answer such a request
-// themselves before Sortie sees it, which is a different situation from a
+// themselves before AgentDeck sees it, which is a different situation from a
 // request nobody has answered.
 type HumanRequestAnswer uint8
 

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 const (
@@ -377,11 +377,11 @@ func TestRetiredConversion_ReplacementBlock(t *testing.T) {
 }
 
 func TestRetiredConversion_ConvertSeesResolvedReferences(t *testing.T) {
-	t.Setenv("SORTIE_CONFIG_TEST_LEGACY_MODEL", "model-from-env")
+	t.Setenv("AGENTDECK_CONFIG_TEST_LEGACY_MODEL", "model-from-env")
 
 	cfg := loadConverted(t, map[string]any{
 		"agent":     map[string]any{"kind": retiredKind},
-		retiredKind: map[string]any{"model": "$SORTIE_CONFIG_TEST_LEGACY_MODEL"},
+		retiredKind: map[string]any{"model": "$AGENTDECK_CONFIG_TEST_LEGACY_MODEL"},
 	})
 
 	got, _ := cfg.ExtensionValue(replacementKind)
@@ -625,7 +625,7 @@ func TestRetiredConversion_Advisory(t *testing.T) {
 func TestRetiredConversion_AdvisoryNeverPrintsAgentCommand(t *testing.T) {
 	t.Parallel()
 
-	const commandText = "sortie-fixture-secret-command"
+	const commandText = "agentdeck-fixture-secret-command"
 	cfg := loadConverted(t, map[string]any{
 		"agent":     map[string]any{"kind": retiredKind, "command": commandText},
 		retiredKind: map[string]any{"model": "m1"},
@@ -640,7 +640,7 @@ func TestRetiredConversion_AdvisoryNeverPrintsAgentCommand(t *testing.T) {
 
 func TestRetiredConversion_AdvisoriesFollowEnvAndPrecedeTheRest(t *testing.T) {
 	setDotEnvPathForTest(t, "")
-	t.Setenv("SORTIE_ENV_FILE", t.TempDir()+"/absent.env")
+	t.Setenv("AGENTDECK_ENV_FILE", t.TempDir()+"/absent.env")
 
 	cfg := loadConverted(t, map[string]any{
 		"agent":     map[string]any{"kind": retiredKind},

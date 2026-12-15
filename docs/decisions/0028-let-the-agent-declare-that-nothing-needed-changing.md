@@ -8,7 +8,7 @@ decision-makers: Serghei Iakovlev
 
 ## Context and Problem Statement
 
-An agent had two things it could say about its own run through `.sortie/status`. `blocked` reported that further work was futile, which parks the issue. `needs-human-review` reported finished work awaiting a person, which takes the handoff path. Neither expressed a third conclusion an agent reaches regularly: the requested outcome already held and nothing needed changing.
+An agent had two things it could say about its own run through `.agentdeck/status`. `blocked` reported that further work was futile, which parks the issue. `needs-human-review` reported finished work awaiting a person, which takes the handoff path. Neither expressed a third conclusion an agent reaches regularly: the requested outcome already held and nothing needed changing.
 
 Such a run leaves no commit, no diff, no pushed branch. The handoff-evidence policy reads a run by that residue, so it classified the run as an absence of work: handoff withheld, failure recorded, session-failure comment written where those comments are enabled, retry scheduled, consecutive-absence count advanced toward the escalation label. Right by definition and wrong about the run, the verdict recurred on every later dispatch, so the sequence ran to the ceiling.
 
@@ -23,7 +23,7 @@ The disposition reads the status file. The agent's tracker tool also executes an
 3. **The absence guard may narrow and must not widen.** ADR-0020 withholds a handoff only on observed absence and lets later evidence reclassify only toward work observed. A declaration inherits that direction.
 4. **An observed tracker state names no author.** A terminal state read at exit may come from the agent, a hook, an automation, or a person, and is indistinguishable from an unrelated write.
 5. **Where a no-change run leaves the issue is a local judgment.** With no pull request and no diff, a handoff asks some boards for a review of nothing and gives others the wanted outcome.
-6. **Vocabulary is a cost paid in the injected instruction.** Sortie appends a fixed instruction on the first turn of every run, naming the recognized values and explaining each. It is compiled in, not adjustable by an operator.
+6. **Vocabulary is a cost paid in the injected instruction.** AgentDeck appends a fixed instruction on the first turn of every run, naming the recognized values and explaining each. It is compiled in, not adjustable by an operator.
 
 ## Considered Options
 
@@ -38,7 +38,7 @@ Chosen option: **a third recognized status-file value**, because the declaration
 
 ### The signal
 
-An agent writes `no-change-needed` to `.sortie/status` to state that the requested outcome already held and nothing needed changing. It is consumed like the two recognized values.
+An agent writes `no-change-needed` to `.agentdeck/status` to state that the requested outcome already held and nothing needed changing. It is consumed like the two recognized values.
 
 At the end of the turn loop the two values diverge: `blocked` ends the run, `needs-human-review` admits the run to the self-review phase. A declaration admits the phase too: the operator's verification commands are what can falsify a claim that nothing needed changing, so running them makes it checked evidence, not an assertion on trust. Where they fail, change was needed after all and the run continues on the ordinary path.
 

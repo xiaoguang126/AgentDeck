@@ -71,7 +71,7 @@ export const UNMEASURED_NO_USAGE =
 export const UNMEASURED_MIXED =
   "These runs have no token figure, for more than one reason. Each session says why.";
 export const PROVENANCE_UNKNOWN =
-  "Sortie recorded this run before it kept where a figure came from.";
+  "AgentDeck recorded this run before it kept where a figure came from.";
 export const RUN_TOKENS_LOWER_BOUND =
   "Some turns were not fully counted, so the real figure is higher. It will not be corrected later.";
 export const RUN_COST_LOWER_BOUND =

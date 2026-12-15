@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // joinedPart holds the run_model_usage columns of one result row, all NULL
@@ -75,7 +75,7 @@ const runStatsColumnsBase = `SELECT run_history.issue_id, run_history.status, ru
 // RunHistoryCapabilities returns a non-nil error, naming run_history, when
 // the table is absent or lacks any of the base columns status,
 // agent_adapter, started_at, or completed_at, so the caller can report that
-// the file is not a Sortie database without inspecting the error further.
+// the file is not a AgentDeck database without inspecting the error further.
 func (s *Store) RunHistoryCapabilities(ctx context.Context) (storage.RunHistoryCapabilities, error) {
 	rows, err := s.db.QueryContext(ctx, "PRAGMA table_info(run_history)")
 	if err != nil {

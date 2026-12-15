@@ -161,7 +161,7 @@ type RunHistory struct {
 	// write it and only [RunHistoryStore.LatestAgentRuns] reads it.
 	LastPromptAt string
 
-	// Trigger is the sortie_retries_total label of the schedule that
+	// Trigger is the agentdeck_retries_total label of the schedule that
 	// started the retry whose fire dispatched the run; empty for a poll-tick
 	// dispatch and for a retry a reaction other than the CI fix started. Nil
 	// reads and writes as absent: the retry never stored what started it, or

@@ -21,15 +21,15 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/logging"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 const defaultCommand = "codex app-server"
@@ -384,7 +384,7 @@ func answerable(id jsonrpc.ID) bool {
 	return id.Present() && !id.IsNull()
 }
 
-// answerElicitationRequest declines: sortie runs unattended, so no
+// answerElicitationRequest declines: agentdeck runs unattended, so no
 // person is present to supply the requested input.
 func answerElicitationRequest(state *sessionState, requestID jsonrpc.ID) {
 	state.conn.Respond(requestID, map[string]any{"action": "decline"}) //nolint:errcheck,gosec // best-effort refusal
@@ -696,7 +696,7 @@ func (a *CodexAdapter) StartSession(ctx context.Context, params domain.StartSess
 // whose response schema has no shape that could express a decline.
 const (
 	codexRefusalErrorCode = -32001
-	codexRefusalMessage   = "sortie refuses requests that only a person could answer"
+	codexRefusalMessage   = "agentdeck refuses requests that only a person could answer"
 )
 
 // detailAnswerToQuestion and detailWiderAccess name, for the operator,
@@ -923,7 +923,7 @@ func (a *CodexAdapter) RunTurn(ctx context.Context, session domain.Session, para
 				case tc.Turn.Status == "completed":
 					ev.Terminal = agentcore.TerminalSuccess
 				case tc.Turn.Status == "interrupted":
-					// An interrupt sortie did not request is a failure,
+					// An interrupt agentdeck did not request is a failure,
 					// not a cancellation, from the orchestrator's side:
 					// it must not release the claim in place of a retry.
 					ev.Terminal = agentcore.TerminalFailure

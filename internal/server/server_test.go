@@ -12,8 +12,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // Compile-time assertion: Server satisfies orchestrator.Observer.
@@ -232,8 +232,8 @@ func TestMetricsEndpoint(t *testing.T) {
 	}
 	bodyStr := string(body)
 
-	if !strings.Contains(bodyStr, "sortie_build_info") {
-		t.Error("response body missing sortie_build_info metric")
+	if !strings.Contains(bodyStr, "agentdeck_build_info") {
+		t.Error("response body missing agentdeck_build_info metric")
 	}
 	if !strings.Contains(bodyStr, "promhttp_metric_handler_requests_total") {
 		t.Error("response body missing promhttp_metric_handler_requests_total (self-instrumentation not on dedicated registry)")

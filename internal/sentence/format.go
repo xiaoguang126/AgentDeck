@@ -6,7 +6,7 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/sortie-ai/sortie/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
 )
 
 // funcs is the FuncMap every template in the table is parsed with.

@@ -10,9 +10,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // mustSCMAdapter constructs a *GiteaSCMAdapter against endpoint with a
@@ -144,7 +144,7 @@ func TestNewGiteaSCMAdapter(t *testing.T) {
 		a, err := NewGiteaSCMAdapter(map[string]any{
 			"endpoint":   srv.URL,
 			"api_key":    "test-token",
-			"user_agent": "sortie-test/1.0",
+			"user_agent": "agentdeck-test/1.0",
 		})
 		if err != nil {
 			t.Fatalf("NewGiteaSCMAdapter: %v", err)
@@ -156,12 +156,12 @@ func TestNewGiteaSCMAdapter(t *testing.T) {
 		if got := gotHeaders.Get("Authorization"); got != "token test-token" {
 			t.Errorf("Authorization = %q, want %q", got, "token test-token")
 		}
-		if got := gotHeaders.Get("User-Agent"); got != "sortie-test/1.0" {
-			t.Errorf("User-Agent = %q, want %q", got, "sortie-test/1.0")
+		if got := gotHeaders.Get("User-Agent"); got != "agentdeck-test/1.0" {
+			t.Errorf("User-Agent = %q, want %q", got, "agentdeck-test/1.0")
 		}
 	})
 
-	t.Run("defaults user-agent to sortie/dev", func(t *testing.T) {
+	t.Run("defaults user-agent to agentdeck/dev", func(t *testing.T) {
 		t.Parallel()
 
 		prFixture := loadFixture(t, "pr_clean.json")
@@ -177,8 +177,8 @@ func TestNewGiteaSCMAdapter(t *testing.T) {
 		if _, err := adapter.GetMergeability(context.Background(), 6, testOwner, testRepo); err != nil {
 			t.Fatalf("GetMergeability: unexpected error: %v", err)
 		}
-		if gotUserAgent != "sortie/dev" {
-			t.Errorf("User-Agent = %q, want %q", gotUserAgent, "sortie/dev")
+		if gotUserAgent != "agentdeck/dev" {
+			t.Errorf("User-Agent = %q, want %q", gotUserAgent, "agentdeck/dev")
 		}
 	})
 
@@ -315,7 +315,7 @@ func TestGiteaPaginateSCM(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
 
-		client := newGiteaClient(srv.URL, "test-token", "sortie/test")
+		client := newGiteaClient(srv.URL, "test-token", "agentdeck/test")
 		_, err := paginateSCM(ctx, client, "/items", func(body []byte) ([]int, error) {
 			var batch []int
 			return batch, json.Unmarshal(body, &batch)

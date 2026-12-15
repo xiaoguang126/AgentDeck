@@ -13,7 +13,7 @@ const supervisorPollInterval = time.Second
 // exitBarrierPrefix is the remote path an exit barrier lives at, less its
 // name. The directory is fixed because a carried TMPDIR would otherwise move
 // the barrier away from the path the waiter reads.
-const exitBarrierPrefix = "/tmp/sortie-exit-"
+const exitBarrierPrefix = "/tmp/agentdeck-exit-"
 
 // NewExitBarrier returns a fresh name for [SSHOptions.ExitBarrier].
 func NewExitBarrier() string {

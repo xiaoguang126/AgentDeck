@@ -17,15 +17,15 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol/usagesource"
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/logging"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/usagesource"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 const derivedConfigName = "copilot-mcp.json"
@@ -34,10 +34,10 @@ const derivedConfigName = "copilot-mcp.json"
 // --additional-mcp-config.
 func writeDerivedConfig(workspacePath string, tools *agentcore.ToolSession) (string, error) {
 	doc := tools.Delivery(sshutil.ForwardOutcome{}).Document
-	if err := workspacekit.WriteSortieFile(workspacePath, derivedConfigName, doc); err != nil {
+	if err := workspacekit.WriteAgentDeckFile(workspacePath, derivedConfigName, doc); err != nil {
 		return "", err
 	}
-	return filepath.Join(workspacePath, workspacekit.SortieDir, derivedConfigName), nil
+	return filepath.Join(workspacePath, workspacekit.AgentDeckDir, derivedConfigName), nil
 }
 
 // placeMCPConfig passes the delivery inline: a host path names nothing on the

@@ -5,15 +5,15 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestWriteAccessMapsMembershipToGrant(t *testing.T) {
 	t.Parallel()
 
 	const (
-		login     = "sortie-bot"
-		botSearch = `[{"id":3,"username":"sortie-bot"}]`
+		login     = "agentdeck-bot"
+		botSearch = `[{"id":3,"username":"agentdeck-bot"}]`
 	)
 
 	tests := []struct {
@@ -28,7 +28,7 @@ func TestWriteAccessMapsMembershipToGrant(t *testing.T) {
 		{name: "developer is granted", search: botSearch, membershipID: "3", membershipStatus: http.StatusOK, membershipBody: `{"access_level":30}`, want: true},
 		{name: "reporter is refused", search: botSearch, membershipID: "3", membershipStatus: http.StatusOK, membershipBody: `{"access_level":20}`},
 		{name: "non-member is refused", search: botSearch, membershipID: "3", membershipStatus: http.StatusNotFound, membershipBody: `{"message":"404 Not found"}`},
-		{name: "search holding only another username is refused without a membership request", search: `[{"id":9,"username":"sortie-bot-2"}]`},
+		{name: "search holding only another username is refused without a membership request", search: `[{"id":9,"username":"agentdeck-bot-2"}]`},
 		{name: "forbidden membership read is an auth error, not a refusal", search: botSearch, membershipID: "3", membershipStatus: http.StatusForbidden, membershipBody: `{"message":"403 Forbidden"}`, wantKind: domain.ErrTrackerAuth},
 		{name: "undecodable membership body is a payload error", search: botSearch, membershipID: "3", membershipStatus: http.StatusOK, membershipBody: `not json`, wantKind: domain.ErrTrackerPayload},
 	}

@@ -36,7 +36,7 @@ import type { RunsResponse } from "@/api/types.gen";
 const PAGE_COLUMN =
   "mx-auto w-full max-w-[calc(var(--container-wide)+2*var(--spacing-xl))] px-xl max-xl:px-lg max-md:px-md";
 
-const NO_ANSWER = "Sortie did not answer. Nothing changed.";
+const NO_ANSWER = "AgentDeck did not answer. Nothing changed.";
 
 function failureText(error: unknown): string {
   if (error instanceof ApiError && error.status !== 0 && error.serverMessage !== null) {
@@ -199,7 +199,7 @@ function ShellFrame({ screens }: ShellFrameProps) {
               <Outlet />
             ) : status === "error" ? (
               <p className="text-body-md text-ink-body">
-                Sortie is not answering. The dashboard keeps trying.
+                AgentDeck is not answering. The dashboard keeps trying.
               </p>
             ) : (
               <p className="text-body-md text-ink-body">Loading</p>

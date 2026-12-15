@@ -37,7 +37,7 @@ Loop body per `ReactionKindMergeConflict` entry in `state.PendingReactions`:
 3. Drop the entry when its age, counted from the entry's creation or its last retry-slot deferral and never from the last recorded head, exceeds the configured `reactions.merge_conflicts.watch_window_ms` (default `1800000`, thirty minutes; `0` removes the bound). The window never drops an entry whose escalation stands (§11E.5).
 4. Respect the `PendingRetryAt` poll throttle: if `now < PendingRetryAt`, re-enqueue and continue.
 5. If the entry holds a triage run that has not finished (Section 5.3.8), re-enqueue it ready for the next tick and continue. `GetMergeability` is not called and the pending-backoff counter is untouched.
-6. Call `GetMergeability`. On error, increment the pending-backoff counter, set `PendingRetryAt`, re-enqueue, count `sortie_merge_conflict_checks_total{result="error"}`, and continue.
+6. Call `GetMergeability`. On error, increment the pending-backoff counter, set `PendingRetryAt`, re-enqueue, count `agentdeck_merge_conflict_checks_total{result="error"}`, and continue.
 7. Switch on `status.Mergeability`:
    - `MergeabilityUnknown`: re-enqueue at `now + poll_interval`; count `"unknown"`; do not touch the fingerprint or the attempt counter.
    - `MergeabilityDirty`: apply the dirty-branch logic described in §11E.4 and §11E.5.
@@ -49,7 +49,7 @@ An entry whose escalation stands (§11E.5) runs steps 1 to 6 and the switch of s
 
 Before any dispatch, the dirty branch applies three precondition guards, in order. All three run before any counter increment, so a deferral never burns an attempt:
 
-- **Retry-slot guard**: consult the retry slot (Section 7.5) first, ahead of every other guard. A non-nil incumbent means the branch defers as a whole, re-enqueuing the pending entry with its watch window restarted, its creation time unchanged, and returning without touching the fingerprint, the counter, or `sortie_merge_conflict_checks_total`.
+- **Retry-slot guard**: consult the retry slot (Section 7.5) first, ahead of every other guard. A non-nil incumbent means the branch defers as a whole, re-enqueuing the pending entry with its watch window restarted, its creation time unchanged, and returning without touching the fingerprint, the counter, or `agentdeck_merge_conflict_checks_total`.
 - **D1a**: if `status.HeadSHA == ""`, defer at poll interval (no rebase anchor).
 - **D1b**: if `status.BaseBranch == ""`, defer at poll interval (no rebase target). This is defense-in-depth: every wired adapter always populates `BaseBranch` (§11E.1), so D1b is a safety net rather than a normal-operation path on any of them.
 
@@ -72,7 +72,7 @@ When the gate proceeds, or when no `triage` block is configured, the per-episode
 `escalateMergeConflictFailure` emits the `escalation.merge_conflicts` event (Section 10.4.7) under every posture and applies the configured escalation action, in a detached `TrackerOpsWg` goroutine with a 30-second timeout, then performs the escalation cleanup. Its action, metric label, and cleanup are the same whether the budget or a triage command reached it; only the log message and the event body differ, and a triage escalation states that the command asked for a person rather than claiming a budget was exhausted. The event body is a plain-text message naming the PR number and the number of attempts.
 
 - `escalation: label` (default): add `escalation_label` (default `needs-human`) to the tracker issue via `TrackerAdapter.AddLabel`, in its own detached goroutine. The event reaches only destinations that subscribe to `escalation.merge_conflicts`, so the issue receives no comment unless a `tracker_comment` entry lists it.
-- `escalation: comment` (deprecated): apply no label; the `tracker_comment` destination receives the event through a subscription Sortie synthesizes from this value. The comment keeps posting and a deprecation advisory names the replacement: `escalation: none` plus `escalation.merge_conflicts` in the events of a `tracker_comment` entry (Section 5.3.10).
+- `escalation: comment` (deprecated): apply no label; the `tracker_comment` destination receives the event through a subscription AgentDeck synthesizes from this value. The comment keeps posting and a deprecation advisory names the replacement: `escalation: none` plus `escalation.merge_conflicts` in the events of a `tracker_comment` entry (Section 5.3.10).
 - `escalation: none`: apply no label; the event reaches only destinations subscribed to it.
 
 Escalation cleanup is identical for every escalation posture. The escalation records on the entry its time, its trigger (`budget_exhausted` or `triage`), and its subject, the head fingerprint, and stores that record. After the action:
@@ -86,14 +86,14 @@ The entry stays pending and re-enqueues at `now + poll_interval`. The counter st
 While the escalation stands, the entry dispatches nothing, applies no action, appends no run-history row, starts no triage run, and is never dropped by the watch window. The orchestrator stores the escalation, so it survives a restart with its time, trigger, subject, and counter (Section 14.3). The escalation ends on any of these facts, and on no other:
 
 - A check that finds no conflict, the episode exit of §11E.3, which deletes the fingerprint row and the counter.
-- A conflicting head whose fingerprint differs from the subject. The pass then goes on as for an entry with no escalation, and a new head resets the counter only when no Sortie run made it, as without an escalation.
+- A conflicting head whose fingerprint differs from the subject. The pass then goes on as for an entry with no escalation, and a new head resets the counter only when no AgentDeck run made it, as without an escalation.
 - For a `budget_exhausted` escalation, a ceiling that no longer counts the stored rebases as spent: this kind counts a counter at or above `max_retries` as spent.
 - The pull request merges, closes, or is missing, or the tracker issue reaches a terminal state. Each ends the watch, so the pass drops the entry and its counter.
-- A person moves the issue out of `tracker.handoff_state`, or releases its park so Sortie runs the issue again, while Sortie does not drive it (Section 8.5 Part B). The reading drops the entry and its counter, so the next run starts the reaction with a fresh budget.
+- A person moves the issue out of `tracker.handoff_state`, or releases its park so AgentDeck runs the issue again, while AgentDeck does not drive it (Section 8.5 Part B). The reading drops the entry and its counter, so the next run starts the reaction with a fresh budget.
 
 The not-dirty exit and the removal of the entry leave the counter deleted, so a later independent conflict opens a fresh episode at `attempts = 1`.
 
-Cross-kind isolation: `escalateMergeConflictFailure` MUST scope all deletions to the `merge-conflict` kind only. It MUST NOT call `CancelRetry` or `DeleteRetryEntry`, MUST NOT clear any sibling kind's slot, and MUST NOT `delete state.Claimed[issue_id]`. A failed merge-conflict resolution MUST NOT invalidate parallel `ci`, `review`, `bot-review`, or `merge` reactions on the same issue. Escalation tracker-call failures are logged and counted (`sortie_merge_conflict_escalations_total{action="error"}`) but do not block the slot-scoped cleanup.
+Cross-kind isolation: `escalateMergeConflictFailure` MUST scope all deletions to the `merge-conflict` kind only. It MUST NOT call `CancelRetry` or `DeleteRetryEntry`, MUST NOT clear any sibling kind's slot, and MUST NOT `delete state.Claimed[issue_id]`. A failed merge-conflict resolution MUST NOT invalidate parallel `ci`, `review`, `bot-review`, or `merge` reactions on the same issue. Escalation tracker-call failures are logged and counted (`agentdeck_merge_conflict_escalations_total{action="error"}`) but do not block the slot-scoped cleanup.
 
 ### 11E.6 Continuation data
 
@@ -138,8 +138,8 @@ The `max_retries` default of 1 is lower than other reaction kinds (which default
 
 Two metrics counters:
 
-- `sortie_merge_conflict_checks_total{result}`: incremented once per counted reconcile-loop outcome for a due entry. Label values: `dispatched`, `error`, `unknown`, `clear`. Dirty-branch deferrals (empty head SHA, empty base branch, or the same-head dedup early-return) and the escalation path do not increment this counter.
-- `sortie_merge_conflict_escalations_total{action}`: incremented inside the escalation goroutine. Label values: `label`, `comment`, `none`, `error`. Under `comment` and `none`, the value is `comment` when the `tracker_comment` destination accepted the event, `error` when it failed, and `none` when it was not a destination of the event.
+- `agentdeck_merge_conflict_checks_total{result}`: incremented once per counted reconcile-loop outcome for a due entry. Label values: `dispatched`, `error`, `unknown`, `clear`. Dirty-branch deferrals (empty head SHA, empty base branch, or the same-head dedup early-return) and the escalation path do not increment this counter.
+- `agentdeck_merge_conflict_escalations_total{action}`: incremented inside the escalation goroutine. Label values: `label`, `comment`, `none`, `error`. Under `comment` and `none`, the value is `comment` when the `tracker_comment` destination accepted the event, `error` when it failed, and `none` when it was not a destination of the event.
 
 ### 11E.9 State machine
 
@@ -162,7 +162,7 @@ Per-issue `merge-conflict` reaction lifecycle (the `issue_id:merge-conflict` slo
 | escalated | Reconcile tick, `Mergeability != dirty` | pending | End the escalation; delete the fingerprint row and the per-episode counter; re-enqueue. Episode closes. |
 | escalated | Reconcile tick, `Mergeability == dirty`, head fingerprint differs from the subject | pending | End the escalation; the pass goes on as for a new head. |
 | escalated | Pull request merged, closed, or missing | (none) | Drop the entry and its per-episode counter. |
-| escalated | Issue leaves `tracker.handoff_state` while Sortie does not drive it | (none) | Drop the entry and its per-episode counter. |
+| escalated | Issue leaves `tracker.handoff_state` while AgentDeck does not drive it | (none) | Drop the entry and its per-episode counter. |
 | pending | Reconcile tick, entry with no standing escalation, age exceeds the configured `watch_window_ms` window | (none) | Delete the per-episode counter and log a WARN record. The fingerprint row, the claim, and the retry are left in place. |
 | pending | Issue reaches terminal state (tracker reconcile) | (none) | Drop the `merge-conflict` pending entry and its per-episode counter, cancel and delete the issue's retry, and release the claim; `reaction_fingerprints` is left intact. |
 

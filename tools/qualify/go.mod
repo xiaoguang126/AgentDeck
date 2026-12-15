@@ -1,9 +1,9 @@
-module github.com/sortie-ai/sortie/tools/qualify
+module github.com/xiaoguang126/agentdeck/tools/qualify
 
 go 1.26.2
 
 require (
-	github.com/sortie-ai/sortie v0.0.0
+	github.com/xiaoguang126/agentdeck v0.0.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
@@ -32,4 +32,4 @@ require (
 )
 
 // Binds the tool to the working tree rather than to a published version.
-replace github.com/sortie-ai/sortie => ../..
+replace github.com/xiaoguang126/agentdeck => ../..

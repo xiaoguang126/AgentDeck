@@ -20,9 +20,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 const (
@@ -1753,7 +1753,7 @@ func TestCommentIssue(t *testing.T) {
 
 		const markdown = "## Status update\n\n- retried the failing step\n- **no repro** locally\n"
 		const commentsPath = "/api/v1/repos/" + testOwner + "/" + testRepo + "/issues/42/comments"
-		const created = `{"id":7312450,"user":{"login":"sortie-bot"},"body":"status update","created_at":"2026-08-04T12:00:00Z"}`
+		const created = `{"id":7312450,"user":{"login":"agentdeck-bot"},"body":"status update","created_at":"2026-08-04T12:00:00Z"}`
 		const listed = `[{"id":9001,"user":{"login":"alice"},"body":"Looks good.","created_at":"2026-01-15T10:00:00Z"},` + created + `]`
 
 		mux := newPreflightMux(t)

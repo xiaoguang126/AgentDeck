@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/fakemodel"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/fakemodel"
 )
 
 func singleRequired(property, typ string) json.RawMessage {
@@ -169,7 +169,7 @@ func TestWriteFile(t *testing.T) {
 
 	const (
 		path        = "/workspace/nonce.txt"
-		content     = "hello from sortie"
+		content     = "hello from agentdeck"
 		wantMessage = "no declared tool requires exactly two string properties, one named file_path, filePath, path or absolute_path and one named content or file_text, or such a path property and a command offering create beside one content or file_text property"
 	)
 	write := func(first, second, secondType string) []fakemodel.Tool {

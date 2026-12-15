@@ -16,21 +16,21 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 const (
-	// ToolServerName is the generated entry that declares Sortie's own tool
+	// ToolServerName is the generated entry that declares AgentDeck's own tool
 	// server.
-	ToolServerName = "sortie-tools"
+	ToolServerName = "agentdeck-tools"
 
 	// HeaderEnvPrefix prefixes the variables that carry operator HTTP header
 	// values by reference.
-	HeaderEnvPrefix = "SORTIE_MCP_HEADER_"
+	HeaderEnvPrefix = "AGENTDECK_MCP_HEADER_"
 
-	// BearerEnv is the variable that carries the bearer of Sortie's HTTP tool
+	// BearerEnv is the variable that carries the bearer of AgentDeck's HTTP tool
 	// server by reference.
-	BearerEnv = "SORTIE_TOOL_SERVER_BEARER" //nolint:gosec // G101: an environment variable name, not a credential
+	BearerEnv = "AGENTDECK_TOOL_SERVER_BEARER" //nolint:gosec // G101: an environment variable name, not a credential
 )
 
 // Transport identifies how a server communicates with the agent
@@ -51,7 +51,7 @@ const (
 // configuration form its runtime parses.
 type Server struct {
 	// Name is the object key the entry was declared under, e.g.
-	// "sortie-tools".
+	// "agentdeck-tools".
 	Name string
 
 	// Transport reports whether Command or URL carries the server's
@@ -135,7 +135,7 @@ type StdioLaunch struct {
 	Env     map[string]string
 }
 
-// Endpoint is Sortie's HTTP tool server as a runtime reaches it.
+// Endpoint is AgentDeck's HTTP tool server as a runtime reaches it.
 type Endpoint struct {
 	URL    string
 	Bearer string
@@ -289,11 +289,11 @@ func Parse(path string) ([]Server, error) {
 	if path == "" {
 		return nil, &Error{Kind: ErrorUnreadable, Path: path, Err: fmt.Errorf("path is empty")}
 	}
-	if filepath.Base(filepath.Dir(path)) != workspacekit.SortieDir {
-		return nil, &Error{Kind: ErrorUnreadable, Path: path, Err: fmt.Errorf("path is not inside a %s directory", workspacekit.SortieDir)}
+	if filepath.Base(filepath.Dir(path)) != workspacekit.AgentDeckDir {
+		return nil, &Error{Kind: ErrorUnreadable, Path: path, Err: fmt.Errorf("path is not inside a %s directory", workspacekit.AgentDeckDir)}
 	}
 
-	f, err := workspacekit.OpenSortieFile(filepath.Dir(filepath.Dir(path)), filepath.Base(path))
+	f, err := workspacekit.OpenAgentDeckFile(filepath.Dir(filepath.Dir(path)), filepath.Base(path))
 	if err != nil {
 		return nil, &Error{Kind: ErrorUnreadable, Path: path, Err: err}
 	}

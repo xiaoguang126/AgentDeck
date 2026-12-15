@@ -18,7 +18,7 @@ export interface UnitsView {
 }
 
 const PARAM = "units";
-const STORAGE_KEY = "sortie.units";
+const STORAGE_KEY = "agentdeck.units";
 const DEFAULT_UNITS: Units = "cost";
 
 function unitsOf(value: string | null): Units | undefined {

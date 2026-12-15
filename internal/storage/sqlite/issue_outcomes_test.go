@@ -3,7 +3,7 @@ package sqlite
 import (
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 func TestRecordIssueOutcome_Rule(t *testing.T) {

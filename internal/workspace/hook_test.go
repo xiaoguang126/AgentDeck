@@ -17,9 +17,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // hookLogBuffer is a bytes.Buffer guarded by a mutex, for capturing
@@ -93,9 +93,9 @@ func TestRunHook(t *testing.T) {
 		t.Parallel()
 
 		result, err := RunHook(context.Background(), HookParams{
-			Script:    "echo $SORTIE_ISSUE_ID",
+			Script:    "echo $AGENTDECK_ISSUE_ID",
 			Dir:       t.TempDir(),
-			Env:       map[string]string{"SORTIE_ISSUE_ID": "PROJ-42"},
+			Env:       map[string]string{"AGENTDECK_ISSUE_ID": "PROJ-42"},
 			TimeoutMS: 5000,
 		})
 		if err != nil {
@@ -366,13 +366,13 @@ func TestRunHook(t *testing.T) {
 		}
 	})
 
-	t.Run("SORTIE_ATTEMPT as string", func(t *testing.T) {
+	t.Run("AGENTDECK_ATTEMPT as string", func(t *testing.T) {
 		t.Parallel()
 
 		result, err := RunHook(context.Background(), HookParams{
-			Script:    "echo $SORTIE_ATTEMPT",
+			Script:    "echo $AGENTDECK_ATTEMPT",
 			Dir:       t.TempDir(),
-			Env:       map[string]string{"SORTIE_ATTEMPT": "2"},
+			Env:       map[string]string{"AGENTDECK_ATTEMPT": "2"},
 			TimeoutMS: 5000,
 		})
 		if err != nil {
@@ -411,11 +411,11 @@ func TestRunHook_RestrictedEnv(t *testing.T) {
 		}
 	})
 
-	t.Run("includes SORTIE_ from parent", func(t *testing.T) {
-		t.Setenv("SORTIE_CUSTOM_VAR", "fromparent")
+	t.Run("includes AGENTDECK_ from parent", func(t *testing.T) {
+		t.Setenv("AGENTDECK_CUSTOM_VAR", "fromparent")
 
 		result, err := RunHook(context.Background(), HookParams{
-			Script:    "echo $SORTIE_CUSTOM_VAR",
+			Script:    "echo $AGENTDECK_CUSTOM_VAR",
 			Dir:       t.TempDir(),
 			Env:       map[string]string{},
 			TimeoutMS: 5000,
@@ -428,13 +428,13 @@ func TestRunHook_RestrictedEnv(t *testing.T) {
 		}
 	})
 
-	t.Run("params.Env overrides SORTIE_ from parent", func(t *testing.T) {
-		t.Setenv("SORTIE_ISSUE_ID", "parent_value")
+	t.Run("params.Env overrides AGENTDECK_ from parent", func(t *testing.T) {
+		t.Setenv("AGENTDECK_ISSUE_ID", "parent_value")
 
 		result, err := RunHook(context.Background(), HookParams{
-			Script:    "echo $SORTIE_ISSUE_ID",
+			Script:    "echo $AGENTDECK_ISSUE_ID",
 			Dir:       t.TempDir(),
-			Env:       map[string]string{"SORTIE_ISSUE_ID": "override_value"},
+			Env:       map[string]string{"AGENTDECK_ISSUE_ID": "override_value"},
 			TimeoutMS: 5000,
 		})
 		if err != nil {

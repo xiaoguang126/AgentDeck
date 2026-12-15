@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // pgidLeaderParams parameterizes the pgid-family scenarios: it names the
@@ -274,7 +274,7 @@ func writeStderrOnlyDescendantScript(t *testing.T, dir, pidFile string, escape b
 }
 
 // TestForkPerTurnSession_Arm5_ExternalSIGTERM verifies that a subprocess
-// killed by a signal Sortie itself never sent, and which wrote nothing
+// killed by a signal AgentDeck itself never sent, and which wrote nothing
 // readable before dying, is classified as the early-exit report rather
 // than a cancelled turn: today's turn_cancelled names an orchestrator
 // cancellation that never happened, so the report corrects it. The turn

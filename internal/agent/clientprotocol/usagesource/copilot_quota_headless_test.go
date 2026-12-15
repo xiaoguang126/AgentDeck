@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
 )
 
 func headlessReplies(t *testing.T) []string {

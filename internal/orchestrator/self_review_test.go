@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/workspace"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
 )
 
 func selfReviewTestSecret(t *testing.T) string {
@@ -116,12 +116,12 @@ func TestCappedWriter_MasksAValueSplitAcrossWrites(t *testing.T) {
 	}
 }
 
-// writeVerdictFile writes a ReviewVerdict as JSON to <wsPath>/.sortie/review_verdict.json.
+// writeVerdictFile writes a ReviewVerdict as JSON to <wsPath>/.agentdeck/review_verdict.json.
 func writeVerdictFile(t *testing.T, wsPath string, verdict domain.ReviewVerdict) {
 	t.Helper()
-	dir := filepath.Join(wsPath, ".sortie")
+	dir := filepath.Join(wsPath, ".agentdeck")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatalf("MkdirAll(.sortie): %v", err)
+		t.Fatalf("MkdirAll(.agentdeck): %v", err)
 	}
 	data, err := json.Marshal(verdict)
 	if err != nil {
@@ -215,7 +215,7 @@ func (v *verdictWriter) RunTurn(ctx context.Context, session domain.Session, par
 	v.callIdx++
 
 	if idx < len(v.verdicts) && v.verdicts[idx].Verdict != "" {
-		dir := filepath.Join(v.wsPath, ".sortie")
+		dir := filepath.Join(v.wsPath, ".agentdeck")
 		_ = os.MkdirAll(dir, 0o755)
 		data, _ := json.Marshal(v.verdicts[idx])
 		_ = os.WriteFile(filepath.Join(dir, "review_verdict.json"), data, 0o600)
@@ -243,7 +243,7 @@ func (f *failOnFirstAdapter) RunTurn(_ context.Context, s domain.Session, _ doma
 	return domain.TurnResult{}, fmt.Errorf("simulated turn error")
 }
 
-// statusWriterAdapter writes a status file to .sortie/status during RunTurn.
+// statusWriterAdapter writes a status file to .agentdeck/status during RunTurn.
 type statusWriterAdapter struct {
 	wsPath string
 	status string
@@ -254,7 +254,7 @@ func (s *statusWriterAdapter) StartSession(_ context.Context, _ domain.StartSess
 }
 func (s *statusWriterAdapter) StopSession(_ context.Context, _ domain.Session) error { return nil }
 func (s *statusWriterAdapter) RunTurn(_ context.Context, sess domain.Session, _ domain.RunTurnParams) (domain.TurnResult, error) {
-	dir := filepath.Join(s.wsPath, ".sortie")
+	dir := filepath.Join(s.wsPath, ".agentdeck")
 	_ = os.MkdirAll(dir, 0o755)
 	_ = os.WriteFile(filepath.Join(dir, "status"), []byte(s.status), 0o600)
 	return domain.TurnResult{SessionID: sess.ID, ExitReason: domain.EventTurnCompleted}, nil
@@ -396,7 +396,7 @@ func TestReadReviewVerdict_Missing(t *testing.T) {
 	t.Parallel()
 
 	wsPath := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(wsPath, ".sortie"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(wsPath, ".agentdeck"), 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
 
@@ -410,7 +410,7 @@ func TestReadReviewVerdict_Missing(t *testing.T) {
 	}
 }
 
-func TestReadReviewVerdict_NoDotSortieDir(t *testing.T) {
+func TestReadReviewVerdict_NoDotAgentDeckDir(t *testing.T) {
 	t.Parallel()
 
 	wsPath := t.TempDir()
@@ -418,10 +418,10 @@ func TestReadReviewVerdict_NoDotSortieDir(t *testing.T) {
 	verdict, _, parseErr := readReviewVerdict(wsPath)
 
 	if verdict != nil {
-		t.Error("verdict should be nil when .sortie dir is absent")
+		t.Error("verdict should be nil when .agentdeck dir is absent")
 	}
 	if parseErr == "" {
-		t.Error("parseErr should be non-empty when .sortie dir is absent")
+		t.Error("parseErr should be non-empty when .agentdeck dir is absent")
 	}
 }
 
@@ -429,7 +429,7 @@ func TestReadReviewVerdict_MalformedJSON(t *testing.T) {
 	t.Parallel()
 
 	wsPath := t.TempDir()
-	dir := filepath.Join(wsPath, ".sortie")
+	dir := filepath.Join(wsPath, ".agentdeck")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
@@ -470,7 +470,7 @@ func TestReadReviewVerdict_OversizedFile(t *testing.T) {
 	t.Parallel()
 
 	wsPath := t.TempDir()
-	dir := filepath.Join(wsPath, ".sortie")
+	dir := filepath.Join(wsPath, ".agentdeck")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
@@ -492,17 +492,17 @@ func TestReadReviewVerdict_OversizedFile(t *testing.T) {
 	}
 }
 
-func TestReadReviewVerdict_LinkedSortieDirYieldsRefusalReasonNotAbsent(t *testing.T) {
+func TestReadReviewVerdict_LinkedAgentDeckDirYieldsRefusalReasonNotAbsent(t *testing.T) {
 	t.Parallel()
 
 	wsPath := t.TempDir()
 	target := t.TempDir()
-	mustSymlink(t, target, filepath.Join(wsPath, ".sortie"))
+	mustSymlink(t, target, filepath.Join(wsPath, ".agentdeck"))
 
 	verdict, _, parseErr := readReviewVerdict(wsPath)
 
 	if verdict != nil {
-		t.Error("verdict should be nil when .sortie is a symlink")
+		t.Error("verdict should be nil when .agentdeck is a symlink")
 	}
 	if !strings.HasPrefix(parseErr, "refusing to read verdict file:") {
 		t.Errorf("parseErr = %q, want prefix %q", parseErr, "refusing to read verdict file:")
@@ -517,7 +517,7 @@ func TestReadReviewVerdict_SymlinkRejection(t *testing.T) {
 
 	wsPath := t.TempDir()
 	target := t.TempDir()
-	symlinkPath := filepath.Join(wsPath, ".sortie")
+	symlinkPath := filepath.Join(wsPath, ".agentdeck")
 	if err := os.Symlink(target, symlinkPath); err != nil {
 		t.Fatalf("Symlink: %v", err)
 	}
@@ -525,7 +525,7 @@ func TestReadReviewVerdict_SymlinkRejection(t *testing.T) {
 	verdict, _, parseErr := readReviewVerdict(wsPath)
 
 	if verdict != nil {
-		t.Error("verdict should be nil when .sortie is a symlink")
+		t.Error("verdict should be nil when .agentdeck is a symlink")
 	}
 	if !strings.Contains(parseErr, "symbolic link") {
 		t.Errorf("parseErr = %q, want to contain %q", parseErr, "symbolic link")
@@ -536,7 +536,7 @@ func TestReadReviewVerdict_CaseNormalization(t *testing.T) {
 	t.Parallel()
 
 	wsPath := t.TempDir()
-	dir := filepath.Join(wsPath, ".sortie")
+	dir := filepath.Join(wsPath, ".agentdeck")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
@@ -636,7 +636,7 @@ func TestAssembleReviewPrompt_StatusFileInstruction(t *testing.T) {
 		label string
 		want  string
 	}{
-		{"verdict file over status file", "report your outcome through `.sortie/review_verdict.json`"},
+		{"verdict file over status file", "report your outcome through `.agentdeck/review_verdict.json`"},
 		{"status file does not end the phase", "does not end the phase and does not substitute for a verdict"},
 		{"blocked remains available", "`blocked` remains"},
 		{"blocked still ends the phase", "still ends the phase"},
@@ -696,8 +696,8 @@ func TestWriteReviewSummary_Pass(t *testing.T) {
 	t.Parallel()
 
 	wsPath := t.TempDir()
-	sortieDir := filepath.Join(wsPath, ".sortie")
-	if err := os.MkdirAll(sortieDir, 0o755); err != nil {
+	agentdeckDir := filepath.Join(wsPath, ".agentdeck")
+	if err := os.MkdirAll(agentdeckDir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
 
@@ -718,7 +718,7 @@ func TestWriteReviewSummary_Pass(t *testing.T) {
 
 	writeReviewSummary(wsPath, meta, discardLogger())
 
-	data, err := os.ReadFile(filepath.Join(sortieDir, "review_summary.md"))
+	data, err := os.ReadFile(filepath.Join(agentdeckDir, "review_summary.md"))
 	if err != nil {
 		t.Fatalf("reading review_summary.md: %v", err)
 	}
@@ -739,8 +739,8 @@ func TestWriteReviewSummary_CapReached(t *testing.T) {
 	t.Parallel()
 
 	wsPath := t.TempDir()
-	sortieDir := filepath.Join(wsPath, ".sortie")
-	if err := os.MkdirAll(sortieDir, 0o755); err != nil {
+	agentdeckDir := filepath.Join(wsPath, ".agentdeck")
+	if err := os.MkdirAll(agentdeckDir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
 
@@ -758,7 +758,7 @@ func TestWriteReviewSummary_CapReached(t *testing.T) {
 
 	writeReviewSummary(wsPath, meta, discardLogger())
 
-	data, err := os.ReadFile(filepath.Join(sortieDir, "review_summary.md"))
+	data, err := os.ReadFile(filepath.Join(agentdeckDir, "review_summary.md"))
 	if err != nil {
 		t.Fatalf("reading review_summary.md: %v", err)
 	}
@@ -772,7 +772,7 @@ func TestWriteReviewSummary_SymlinkRejected(t *testing.T) {
 
 	wsPath := t.TempDir()
 	target := t.TempDir()
-	symlinkPath := filepath.Join(wsPath, ".sortie")
+	symlinkPath := filepath.Join(wsPath, ".agentdeck")
 	if err := os.Symlink(target, symlinkPath); err != nil {
 		t.Fatalf("Symlink: %v", err)
 	}
@@ -792,9 +792,9 @@ func TestWriteReviewSummary_SymlinkAtDestinationReplacedNotFollowed(t *testing.T
 			t.Parallel()
 
 			wsPath := t.TempDir()
-			sortieDirPath := filepath.Join(wsPath, ".sortie")
-			if err := os.MkdirAll(sortieDirPath, 0o755); err != nil {
-				t.Fatalf("MkdirAll(.sortie): %v", err)
+			agentdeckDirPath := filepath.Join(wsPath, ".agentdeck")
+			if err := os.MkdirAll(agentdeckDirPath, 0o755); err != nil {
+				t.Fatalf("MkdirAll(.agentdeck): %v", err)
 			}
 
 			outsideDir := t.TempDir()
@@ -802,7 +802,7 @@ func TestWriteReviewSummary_SymlinkAtDestinationReplacedNotFollowed(t *testing.T
 			if err := os.WriteFile(targetPath, []byte("outside-content"), 0o600); err != nil {
 				t.Fatalf("WriteFile(target): %v", err)
 			}
-			linkPath := filepath.Join(sortieDirPath, name)
+			linkPath := filepath.Join(agentdeckDirPath, name)
 			mustSymlink(t, targetPath, linkPath)
 
 			meta := domain.ReviewMetadata{Enabled: true, FinalVerdict: "pass", TotalIterations: 1}
@@ -934,7 +934,7 @@ func TestRunVerification_CommandNotFound(t *testing.T) {
 
 	wsPath := t.TempDir()
 	// sh returns exit 127 when a command is not found.
-	result := runSingleVerification(context.Background(), "nonexistent_binary_xyz_abc_sortie_test", wsPath, 5000, discardLogger(), &domain.NoopMetrics{})
+	result := runSingleVerification(context.Background(), "nonexistent_binary_xyz_abc_agentdeck_test", wsPath, 5000, discardLogger(), &domain.NoopMetrics{})
 
 	if result.ExitCode == 0 {
 		t.Error("ExitCode = 0 for not-found binary, want non-zero")
@@ -1101,10 +1101,10 @@ func TestSelfReviewLoop_VerdictCleanupKeepsLinkedFileAndWarns(t *testing.T) {
 	if err := os.WriteFile(planted, []byte(`{"verdict":"pass","summary":"planted"}`), 0o600); err != nil {
 		t.Fatalf("WriteFile(planted): %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(wsPath, ".sortie"), 0o755); err != nil {
-		t.Fatalf("MkdirAll(.sortie): %v", err)
+	if err := os.MkdirAll(filepath.Join(wsPath, ".agentdeck"), 0o755); err != nil {
+		t.Fatalf("MkdirAll(.agentdeck): %v", err)
 	}
-	linkPath := filepath.Join(wsPath, ".sortie", "review_verdict.json")
+	linkPath := filepath.Join(wsPath, ".agentdeck", "review_verdict.json")
 	mustSymlink(t, planted, linkPath)
 
 	cfg := selfReviewCfg()
@@ -1579,7 +1579,7 @@ func TestSelfReviewLoop_ReviewSummaryWritten(t *testing.T) {
 		TurnsCompleted: &turns,
 	})
 
-	summaryPath := filepath.Join(wsPath, ".sortie", "review_summary.md")
+	summaryPath := filepath.Join(wsPath, ".agentdeck", "review_summary.md")
 	if _, err := os.Stat(summaryPath); os.IsNotExist(err) {
 		t.Error("review_summary.md was not written after loop completion")
 	}
@@ -1724,7 +1724,7 @@ func TestSelfReviewLoop_TerminalStatusSignal(t *testing.T) {
 				t.Errorf("runSelfReviewLoop(...) terminal signal = %q, want %q", signal.Signal, tt.wantSignal)
 			}
 
-			statusPath := filepath.Join(wsPath, ".sortie", "status")
+			statusPath := filepath.Join(wsPath, ".agentdeck", "status")
 			_, statErr := os.Stat(statusPath)
 			if tt.wantStatusFilePresent {
 				if statErr != nil {
@@ -1783,7 +1783,7 @@ func TestSelfReviewLoop_NeedsHumanReviewOnFixTurnContinues(t *testing.T) {
 	if turns != 3 {
 		t.Errorf("TurnsCompleted = %d, want 3 (review, fix, review)", turns)
 	}
-	if _, err := os.Stat(filepath.Join(wsPath, ".sortie", "status")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(wsPath, ".agentdeck", "status")); !os.IsNotExist(err) {
 		t.Error("status file still present after a fix-turn needs-human-review, want removed")
 	}
 }
@@ -1879,9 +1879,9 @@ func (a *fixTurnTimeoutAdapter) RunTurn(ctx context.Context, sess domain.Session
 		writeVerdictFile(a.t, a.wsPath, *a.verdict)
 	}
 	if a.rawVerdict != "" {
-		dir := filepath.Join(a.wsPath, ".sortie")
+		dir := filepath.Join(a.wsPath, ".agentdeck")
 		if err := os.MkdirAll(dir, 0o755); err != nil {
-			a.t.Fatalf("MkdirAll(.sortie): %v", err)
+			a.t.Fatalf("MkdirAll(.agentdeck): %v", err)
 		}
 		path := filepath.Join(dir, "review_verdict.json")
 		if err := os.WriteFile(path, []byte(a.rawVerdict), 0o600); err != nil {

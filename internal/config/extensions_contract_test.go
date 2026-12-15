@@ -14,7 +14,7 @@ import (
 // extensionsConfigImportPath is the import path the checker resolves
 // the "config" package qualifier from, per file, so a call to
 // ResolveAgentSettings is caught regardless of the local import alias.
-const extensionsConfigImportPath = "github.com/sortie-ai/sortie/internal/config"
+const extensionsConfigImportPath = "github.com/xiaoguang126/agentdeck/internal/config"
 
 // extensionsIndexAllowlist names the internal/config functions permitted
 // to index the extensions field or an identifier named extensions.
@@ -297,7 +297,7 @@ func readSection(cfg ServiceConfig, name string) map[string]any {
 			name: "ResolveAgentSettings called with a selector ending in Agent.Kind",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/config"
+import "github.com/xiaoguang126/agentdeck/internal/config"
 
 func resolve(cfg ServiceConfig, dir string) config.AgentSettings {
 	return config.ResolveAgentSettings(cfg, config.SettingsSelection{Kind: cfg.Agent.Kind}, dir)
@@ -309,7 +309,7 @@ func resolve(cfg ServiceConfig, dir string) config.AgentSettings {
 			name: "parentheses do not hide any of the three shapes",
 			src: `package fixture
 
-import "github.com/sortie-ai/sortie/internal/config"
+import "github.com/xiaoguang126/agentdeck/internal/config"
 
 func leakExtensions(cfg ServiceConfig) any {
 	return (cfg.extensions)["worker"]

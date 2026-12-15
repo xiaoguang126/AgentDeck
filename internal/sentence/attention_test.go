@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
 )
 
 var attentionAt = time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
@@ -298,13 +298,13 @@ func TestAttentionTexts(t *testing.T) {
 	}{
 		{"agent_blocked park with the label seen, parked in a state", parkedInput(func(r *orchestrator.SnapshotParkedEntry) { r.ParkedState = "In Progress" }), nil, texts{
 			"Parked: the agent needs a person",
-			"The agent stopped because it cannot go on without a person, so Sortie parked the issue under the label `needs-human`.",
+			"The agent stopped because it cannot go on without a person, so AgentDeck parked the issue under the label `needs-human`.",
 			"Clears when a poll tick finds `needs-human` removed from the issue, or the issue moved out of In Progress.",
 		}},
 		{"handoff_absence park with the label unseen", parkedInput(func(r *orchestrator.SnapshotParkedEntry) { r.Reason, r.LabelApplied = "handoff_absence", false }), nil, texts{
 			"Parked: no evidence of work",
-			"The issue's runs ended without evidence of work as many times in a row as `agent.max_consecutive_absences` allows, so Sortie parked it under the label `needs-human` (not yet seen on the issue).",
-			"Clears when a poll tick finds `needs-human` removed from the issue after Sortie has seen it there.",
+			"The issue's runs ended without evidence of work as many times in a row as `agent.max_consecutive_absences` allows, so AgentDeck parked it under the label `needs-human` (not yet seen on the issue).",
+			"Clears when a poll tick finds `needs-human` removed from the issue after AgentDeck has seen it there.",
 		}},
 		{"token hold with a lower-bound spend", budgetInput(func(r *orchestrator.SnapshotBudgetEntry) {
 			r.IssueID, r.Reason, r.UsedTokens, r.BudgetTokens = "id-651", "token_budget", new(int64(2_020_000)), 2_000_000
@@ -325,7 +325,7 @@ func TestAttentionTexts(t *testing.T) {
 		{"workflow reload failure", healthInput(failingHealth(attentionAt, time.Time{}, false)), nil, texts{
 			"WORKFLOW.md failed to load",
 			"WORKFLOW.md failed to load (config: agent.turn_timeout_ms: must be greater than 0), so poll ticks dispatch nothing until it loads, and the configuration that last loaded stays in effect.",
-			"Clears when WORKFLOW.md loads again, which Sortie tries each time the file is saved and on every poll tick.",
+			"Clears when WORKFLOW.md loads again, which AgentDeck tries each time the file is saved and on every poll tick.",
 		}},
 		{"preflight failure drops the lead", healthInput(failingHealth(time.Time{}, attentionAt, false)), nil, texts{
 			"Dispatch preflight failed",
@@ -334,67 +334,67 @@ func TestAttentionTexts(t *testing.T) {
 		}},
 		{"ci budget escalation naming the failing check", escalatedInput("ci", budget, ciCheck(orchestrator.CICheck{Status: "failing", FailingChecks: []string{"Test"}, Failing: 1})), shape, texts{
 			"CI escalated on #931",
-			"Sortie escalated failing CI on PR #931 after 2 of 2 CI fixes; the latest check found Test failing.",
+			"AgentDeck escalated failing CI on PR #931 after 2 of 2 CI fixes; the latest check found Test failing.",
 			"Clears when a check of PR #931 passes, a new commit lands on it, it merges or closes, `reactions.ci_failure.max_retries` rises above 2, " + handoffTail,
 		}},
 		{"ci budget escalation counting unnamed failing checks", escalatedInput("ci", budget, ciCheck(orchestrator.CICheck{Status: "failing", Failing: 3})), shape, texts{
-			why: "Sortie escalated failing CI on PR #931 after 2 of 2 CI fixes; the latest check found 3 failing checks.",
+			why: "AgentDeck escalated failing CI on PR #931 after 2 of 2 CI fixes; the latest check found 3 failing checks.",
 		}},
 		{"ci triage escalation with a pending latest check", escalatedInput("ci", triage, ciCheck(orchestrator.CICheck{Status: "pending", Pending: 1})), shape, texts{
-			why:    "Sortie escalated failing CI on PR #931 because the triage command asked for a person; the latest check found CI pending.",
+			why:    "AgentDeck escalated failing CI on PR #931 because the triage command asked for a person; the latest check found CI pending.",
 			clears: "Clears when a check of PR #931 passes, a new commit lands on it, it merges or closes, " + handoffTail,
 		}},
 		{"ci budget escalation with no max, no check, and no shape", escalatedInput("ci", budget, noMax), nil, texts{
-			why:    "Sortie escalated failing CI on PR #931 after 2 CI fixes.",
+			why:    "AgentDeck escalated failing CI on PR #931 after 2 CI fixes.",
 			clears: "Clears when a check of PR #931 passes, a new commit lands on it, it merges or closes, `reactions.ci_failure.max_retries` rises above 2, or the issue reaches a terminal tracker state.",
 		}},
 		{"review budget escalation", escalatedInput("review", budget, nil), shape, texts{
 			"Review comments escalated on #931",
-			"Sortie used 2 of 2 review fix runs on PR #931, and the pull request still holds review comments no Sortie run was given.",
-			"Clears when no review comment on PR #931 is left that no Sortie run was given, when the pull request merges or closes, when Sortie restarts with `reactions.review_comments.max_continuation_turns` above 2, or when the issue reaches a terminal tracker state or leaves In Review.",
+			"AgentDeck used 2 of 2 review fix runs on PR #931, and the pull request still holds review comments no AgentDeck run was given.",
+			"Clears when no review comment on PR #931 is left that no AgentDeck run was given, when the pull request merges or closes, when AgentDeck restarts with `reactions.review_comments.max_continuation_turns` above 2, or when the issue reaches a terminal tracker state or leaves In Review.",
 		}},
 		{"review triage escalation", escalatedInput("review", triage, func(r *orchestrator.SnapshotPendingReaction) { r.Identifier, r.PullRequest.Number = "MT-654", 940 }), shape, texts{
-			why:    "Sortie escalated review comments on PR #940 because the triage command asked for a person.",
+			why:    "AgentDeck escalated review comments on PR #940 because the triage command asked for a person.",
 			clears: "Clears when the review comments on PR #940 change, when the pull request merges or closes, or when the issue reaches a terminal tracker state or leaves In Review.",
 		}},
 		{"bot review budget escalation", escalatedInput("bot-review", budget, nil), shape, texts{
 			"Bot review escalated on #931",
-			"Sortie used 2 of 2 bot review fix runs on PR #931, and the pull request still holds bot review comments on its code that no Sortie run was given.",
-			"Clears when no bot review comment on the code of PR #931 is left that no Sortie run was given, when the pull request merges or closes, when Sortie restarts with `reactions.bot_review.max_continuation_turns` above 2, or when the issue reaches a terminal tracker state or leaves In Review.",
+			"AgentDeck used 2 of 2 bot review fix runs on PR #931, and the pull request still holds bot review comments on its code that no AgentDeck run was given.",
+			"Clears when no bot review comment on the code of PR #931 is left that no AgentDeck run was given, when the pull request merges or closes, when AgentDeck restarts with `reactions.bot_review.max_continuation_turns` above 2, or when the issue reaches a terminal tracker state or leaves In Review.",
 		}},
 		{"bot review triage escalation", escalatedInput("bot-review", triage, nil), shape, texts{
-			why:    "Sortie escalated bot review comments on PR #931 because the triage command asked for a person.",
+			why:    "AgentDeck escalated bot review comments on PR #931 because the triage command asked for a person.",
 			clears: "Clears when the bot review comments on PR #931 change, when the pull request merges or closes, or when the issue reaches a terminal tracker state or leaves In Review.",
 		}},
 		{"merge conflict budget escalation", escalatedInput("merge-conflict", budget, nil), shape, texts{
 			"Merge conflict escalated on #931",
-			"Sortie escalated the merge conflict on PR #931 after 2 of 2 rebase runs.",
-			"Clears when a check finds no merge conflict on PR #931, a new commit lands on it, it merges or closes, Sortie restarts with `reactions.merge_conflicts.max_retries` above 2, " + handoffTail,
+			"AgentDeck escalated the merge conflict on PR #931 after 2 of 2 rebase runs.",
+			"Clears when a check finds no merge conflict on PR #931, a new commit lands on it, it merges or closes, AgentDeck restarts with `reactions.merge_conflicts.max_retries` above 2, " + handoffTail,
 		}},
 		{"merge conflict triage escalation", escalatedInput("merge-conflict", triage, nil), shape, texts{
-			why:    "Sortie escalated the merge conflict on PR #931 because the triage command asked for a person.",
+			why:    "AgentDeck escalated the merge conflict on PR #931 because the triage command asked for a person.",
 			clears: "Clears when a check finds no merge conflict on PR #931, a new commit lands on it, it merges or closes, " + handoffTail,
 		}},
 		{"auto-merge budget escalation", escalatedInput("merge", budget, nil), shape, texts{
 			"Auto-merge escalated on #931",
-			"Sortie stopped auto-merging PR #931 after 2 of 2 merge calls did not merge it.",
-			"Clears when PR #931 merges or closes, Sortie restarts with `reactions.auto_merge.max_retries` above 2 or at `0`, " + handoffTail,
+			"AgentDeck stopped auto-merging PR #931 after 2 of 2 merge calls did not merge it.",
+			"Clears when PR #931 merges or closes, AgentDeck restarts with `reactions.auto_merge.max_retries` above 2 or at `0`, " + handoffTail,
 		}},
 		{"auto-merge refused escalation", escalatedInput("merge", refused, nil), shape, texts{
-			why:    "Sortie stopped auto-merging PR #931 because the forge refused the merge call.",
+			why:    "AgentDeck stopped auto-merging PR #931 because the forge refused the merge call.",
 			clears: "Clears when PR #931 merges or closes, " + handoffTail,
 		}},
 		{"merge completion budget escalation", escalatedInput("merge-completion", budget, nil), shape, texts{
 			"Merge completion escalated on #931",
-			"Sortie could not move the issue to Done after PR #931 merged: 2 tracker moves failed.",
+			"AgentDeck could not move the issue to Done after PR #931 merged: 2 tracker moves failed.",
 			"Clears when the issue reaches a terminal tracker state or leaves In Review.",
 		}},
 		{"merge completion refused escalation", escalatedInput("merge-completion", refused, func(r *orchestrator.SnapshotPendingReaction) { r.Identifier, r.PullRequest.Number = "MT-655", 950 }), shape, texts{
-			why:    "Sortie could not move the issue to Done after PR #950 merged, because the tracker refused the move.",
+			why:    "AgentDeck could not move the issue to Done after PR #950 merged, because the tracker refused the move.",
 			clears: "Clears when the issue reaches a terminal tracker state or leaves In Review.",
 		}},
 		{"merge completion escalation on a missing merge commit", escalatedInput("merge-completion", noCommit, nil), shape, texts{
-			why:    "PR #931 merged, but the forge reports no merge commit for it, so Sortie has not moved the issue to Done.",
+			why:    "PR #931 merged, but the forge reports no merge commit for it, so AgentDeck has not moved the issue to Done.",
 			clears: "Clears when the issue reaches a terminal tracker state or leaves In Review, or when the forge reports the merge commit of PR #931.",
 		}},
 	}

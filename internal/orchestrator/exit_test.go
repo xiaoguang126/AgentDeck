@@ -18,17 +18,17 @@ import (
 	"testing"
 	"time"
 
-	agentusage "github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/storage/sqlite"
-	"github.com/sortie-ai/sortie/internal/waittest"
-	"github.com/sortie-ai/sortie/internal/workspace"
+	agentusage "github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage/sqlite"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
 )
 
 type mockExitStore struct {
@@ -3749,12 +3749,12 @@ func TestHandleWorkerExit_SuppressedExitPostsCompletionCommentNotFailure(t *test
 			issueID:        "SUP-COMMENT-SOFT",
 			softStop:       true,
 			softStopReason: "needs-human-review",
-			wantHeadline:   "Sortie session completed (agent signaled: needs-human-review).",
+			wantHeadline:   "AgentDeck session completed (agent signaled: needs-human-review).",
 		},
 		{
 			name:         "ordinary completion",
 			issueID:      "SUP-COMMENT-COMPLETE",
-			wantHeadline: "Sortie session completed.",
+			wantHeadline: "AgentDeck session completed.",
 		},
 	}
 
@@ -3798,7 +3798,7 @@ func TestHandleWorkerExit_SuppressedExitPostsCompletionCommentNotFailure(t *test
 			if !strings.Contains(text, tt.wantHeadline) {
 				t.Errorf("comment = %q, want headline %q", text, tt.wantHeadline)
 			}
-			if strings.Contains(text, "Sortie session failed.") {
+			if strings.Contains(text, "AgentDeck session failed.") {
 				t.Errorf("comment contains the failure headline, want none:\n%s", text)
 			}
 			if strings.Contains(text, "Retry:") {
@@ -5442,7 +5442,7 @@ func TestHandleWorkerExit_CommentOnNormalExit(t *testing.T) {
 	if tracker.commentCalls[0].IssueID != "CMT-1" {
 		t.Errorf("CommentIssue IssueID = %q, want %q", tracker.commentCalls[0].IssueID, "CMT-1")
 	}
-	if !strings.Contains(tracker.commentCalls[0].Text, "Sortie session completed.") {
+	if !strings.Contains(tracker.commentCalls[0].Text, "AgentDeck session completed.") {
 		t.Errorf("completion comment missing headline\ngot: %q", tracker.commentCalls[0].Text)
 	}
 	if strings.Contains(tracker.commentCalls[0].Text, "ses-cmt1") || strings.Contains(tracker.commentCalls[0].Text, "Session") {
@@ -5512,7 +5512,7 @@ func TestHandleWorkerExit_CommentOnErrorExit(t *testing.T) {
 	if len(tracker.commentCalls) != 1 {
 		t.Fatalf("CommentIssue call count = %d, want 1", len(tracker.commentCalls))
 	}
-	if !strings.Contains(tracker.commentCalls[0].Text, "Sortie session failed.") {
+	if !strings.Contains(tracker.commentCalls[0].Text, "AgentDeck session failed.") {
 		t.Errorf("failure comment missing headline\ngot: %q", tracker.commentCalls[0].Text)
 	}
 	for _, forbidden := range []string{"ses-cmt3", "Session", "turn timed out", "Error:"} {
@@ -6456,25 +6456,25 @@ func TestHandleWorkerExitNeedsHumanReviewPerformsHandoffWithoutParking(t *testin
 
 func writeSCMMetadata(t *testing.T, wsPath, branch, sha string) {
 	t.Helper()
-	dotSortie := filepath.Join(wsPath, ".sortie")
-	if err := os.MkdirAll(dotSortie, 0o750); err != nil {
-		t.Fatalf("MkdirAll .sortie: %v", err)
+	dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+	if err := os.MkdirAll(dotAgentDeck, 0o750); err != nil {
+		t.Fatalf("MkdirAll .agentdeck: %v", err)
 	}
 	content := fmt.Sprintf(`{"branch":%q,"sha":%q}`, branch, sha)
-	if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(content), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(content), 0o600); err != nil {
 		t.Fatalf("WriteFile scm.json: %v", err)
 	}
 }
 
 func writePRSCMMetadata(t *testing.T, wsPath string, prNumber int, owner, repo, branch, sha string) {
 	t.Helper()
-	dotSortie := filepath.Join(wsPath, ".sortie")
-	if err := os.MkdirAll(dotSortie, 0o750); err != nil {
-		t.Fatalf("MkdirAll .sortie: %v", err)
+	dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+	if err := os.MkdirAll(dotAgentDeck, 0o750); err != nil {
+		t.Fatalf("MkdirAll .agentdeck: %v", err)
 	}
 	content := fmt.Sprintf(`{"pr_number":%d,"owner":%q,"repo":%q,"branch":%q,"sha":%q}`,
 		prNumber, owner, repo, branch, sha)
-	if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(content), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(content), 0o600); err != nil {
 		t.Fatalf("WriteFile scm.json: %v", err)
 	}
 }
@@ -6705,11 +6705,11 @@ func TestHandleWorkerExit_CIProvider_NoBranchInSCM_NoPendingReaction(t *testing.
 	t.Parallel()
 
 	wsPath := t.TempDir()
-	dotSortie := filepath.Join(wsPath, ".sortie")
-	if err := os.MkdirAll(dotSortie, 0o750); err != nil {
+	dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+	if err := os.MkdirAll(dotAgentDeck, 0o750); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(`{"branch":"","sha":"abc"}`), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(`{"branch":"","sha":"abc"}`), 0o600); err != nil {
 		t.Fatalf("WriteFile: %v", err)
 	}
 
@@ -7160,11 +7160,11 @@ func TestHandleWorkerExit_AutoMergeEnqueueRequiresPRMetadata(t *testing.T) {
 			t.Parallel()
 
 			wsPath := t.TempDir()
-			dotSortie := filepath.Join(wsPath, ".sortie")
-			if err := os.MkdirAll(dotSortie, 0o750); err != nil {
-				t.Fatalf("MkdirAll .sortie: %v", err)
+			dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+			if err := os.MkdirAll(dotAgentDeck, 0o750); err != nil {
+				t.Fatalf("MkdirAll .agentdeck: %v", err)
 			}
-			if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(tt.content), 0o600); err != nil {
+			if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(tt.content), 0o600); err != nil {
 				t.Fatalf("WriteFile scm.json: %v", err)
 			}
 
@@ -7412,11 +7412,11 @@ func TestHandleWorkerExit_BotReviewEnqueueRequiresPRMetadata(t *testing.T) {
 			t.Parallel()
 
 			wsPath := t.TempDir()
-			dotSortie := filepath.Join(wsPath, ".sortie")
-			if err := os.MkdirAll(dotSortie, 0o750); err != nil {
-				t.Fatalf("MkdirAll .sortie: %v", err)
+			dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+			if err := os.MkdirAll(dotAgentDeck, 0o750); err != nil {
+				t.Fatalf("MkdirAll .agentdeck: %v", err)
 			}
-			if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(tt.content), 0o600); err != nil {
+			if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(tt.content), 0o600); err != nil {
 				t.Fatalf("WriteFile scm.json: %v", err)
 			}
 
@@ -7692,11 +7692,11 @@ func TestHandleWorkerExit_MergeConflictEnqueueRequiresPRMetadata(t *testing.T) {
 			t.Parallel()
 
 			wsPath := t.TempDir()
-			dotSortie := filepath.Join(wsPath, ".sortie")
-			if err := os.MkdirAll(dotSortie, 0o750); err != nil {
-				t.Fatalf("MkdirAll .sortie: %v", err)
+			dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+			if err := os.MkdirAll(dotAgentDeck, 0o750); err != nil {
+				t.Fatalf("MkdirAll .agentdeck: %v", err)
 			}
-			if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(tt.content), 0o600); err != nil {
+			if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(tt.content), 0o600); err != nil {
 				t.Fatalf("WriteFile scm.json: %v", err)
 			}
 
@@ -7981,11 +7981,11 @@ func TestHandleWorkerExit_LabelReviewEnqueue(t *testing.T) {
 				t.Parallel()
 
 				wsPath := t.TempDir()
-				dotSortie := filepath.Join(wsPath, ".sortie")
-				if err := os.MkdirAll(dotSortie, 0o750); err != nil {
-					t.Fatalf("MkdirAll .sortie: %v", err)
+				dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+				if err := os.MkdirAll(dotAgentDeck, 0o750); err != nil {
+					t.Fatalf("MkdirAll .agentdeck: %v", err)
 				}
-				if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(tt.content), 0o600); err != nil {
+				if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(tt.content), 0o600); err != nil {
 					t.Fatalf("WriteFile scm.json: %v", err)
 				}
 
@@ -8224,12 +8224,12 @@ func TestHandleWorkerExit_LabelFixEnqueue(t *testing.T) {
 		t.Parallel()
 
 		wsPath := t.TempDir()
-		dotSortie := filepath.Join(wsPath, ".sortie")
-		if err := os.MkdirAll(dotSortie, 0o750); err != nil {
-			t.Fatalf("MkdirAll .sortie: %v", err)
+		dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+		if err := os.MkdirAll(dotAgentDeck, 0o750); err != nil {
+			t.Fatalf("MkdirAll .agentdeck: %v", err)
 		}
 		content := `{"pr_number":30,"owner":"corp","repo":"api"}`
-		if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(content), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(content), 0o600); err != nil {
 			t.Fatalf("WriteFile scm.json: %v", err)
 		}
 
@@ -8271,11 +8271,11 @@ func TestHandleWorkerExit_LabelFixEnqueue(t *testing.T) {
 				t.Parallel()
 
 				wsPath := t.TempDir()
-				dotSortie := filepath.Join(wsPath, ".sortie")
-				if err := os.MkdirAll(dotSortie, 0o750); err != nil {
-					t.Fatalf("MkdirAll .sortie: %v", err)
+				dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+				if err := os.MkdirAll(dotAgentDeck, 0o750); err != nil {
+					t.Fatalf("MkdirAll .agentdeck: %v", err)
 				}
-				if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(tt.content), 0o600); err != nil {
+				if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(tt.content), 0o600); err != nil {
 					t.Fatalf("WriteFile scm.json: %v", err)
 				}
 
@@ -8565,11 +8565,11 @@ func TestHandleWorkerExit_MergeCompletionEnqueue(t *testing.T) {
 				t.Parallel()
 
 				wsPath := t.TempDir()
-				dotSortie := filepath.Join(wsPath, ".sortie")
-				if err := os.MkdirAll(dotSortie, 0o750); err != nil {
-					t.Fatalf("MkdirAll .sortie: %v", err)
+				dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+				if err := os.MkdirAll(dotAgentDeck, 0o750); err != nil {
+					t.Fatalf("MkdirAll .agentdeck: %v", err)
 				}
-				if err := os.WriteFile(filepath.Join(dotSortie, "scm.json"), []byte(tt.content), 0o600); err != nil {
+				if err := os.WriteFile(filepath.Join(dotAgentDeck, "scm.json"), []byte(tt.content), 0o600); err != nil {
 					t.Fatalf("WriteFile scm.json: %v", err)
 				}
 
@@ -8744,8 +8744,8 @@ func TestHandleWorkerExit_ActiveIssueContinuationDeferral(t *testing.T) {
 	if len(tracker.commentCalls) != 1 {
 		t.Fatalf("CommentIssue call count = %d, want 1", len(tracker.commentCalls))
 	}
-	if !strings.HasPrefix(tracker.commentCalls[0].Text, "Sortie session completed (re-queuing).") {
-		t.Errorf("completion comment = %q, want prefix %q", tracker.commentCalls[0].Text, "Sortie session completed (re-queuing).")
+	if !strings.HasPrefix(tracker.commentCalls[0].Text, "AgentDeck session completed (re-queuing).") {
+		t.Errorf("completion comment = %q, want prefix %q", tracker.commentCalls[0].Text, "AgentDeck session completed (re-queuing).")
 	}
 }
 

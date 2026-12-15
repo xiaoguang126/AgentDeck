@@ -8,15 +8,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
-// writeSCMFile creates <wsPath>/.sortie/scm.json with the given content.
+// writeSCMFile creates <wsPath>/.agentdeck/scm.json with the given content.
 func writeSCMFile(t *testing.T, wsPath string, content []byte) {
 	t.Helper()
-	dir := filepath.Join(wsPath, ".sortie")
+	dir := filepath.Join(wsPath, ".agentdeck")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatalf("MkdirAll(.sortie): %v", err)
+		t.Fatalf("MkdirAll(.agentdeck): %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "scm.json"), content, 0o644); err != nil {
 		t.Fatalf("WriteFile(scm.json): %v", err)
@@ -119,7 +119,7 @@ func TestReadSCMMetadata_EmptyBranchField(t *testing.T) {
 	}
 }
 
-func TestReadSCMMetadata_SymlinkAtDotSortie(t *testing.T) {
+func TestReadSCMMetadata_SymlinkAtDotAgentDeck(t *testing.T) {
 	t.Parallel()
 
 	wsPath := t.TempDir()
@@ -130,16 +130,16 @@ func TestReadSCMMetadata_SymlinkAtDotSortie(t *testing.T) {
 		t.Fatalf("WriteFile: %v", err)
 	}
 
-	// Make .sortie a symlink to the real directory.
-	dotSortie := filepath.Join(wsPath, ".sortie")
-	if err := os.Symlink(realDir, dotSortie); err != nil {
-		t.Fatalf("Symlink(.sortie): %v", err)
+	// Make .agentdeck a symlink to the real directory.
+	dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+	if err := os.Symlink(realDir, dotAgentDeck); err != nil {
+		t.Fatalf("Symlink(.agentdeck): %v", err)
 	}
 
 	got := ReadSCMMetadata(wsPath, slog.Default())
 
 	if got != (domain.SCMMetadata{}) {
-		t.Errorf("ReadSCMMetadata(symlink at .sortie) = %+v, want zero value", got)
+		t.Errorf("ReadSCMMetadata(symlink at .agentdeck) = %+v, want zero value", got)
 	}
 }
 
@@ -148,10 +148,10 @@ func TestReadSCMMetadata_SymlinkAtSCMJSON(t *testing.T) {
 
 	wsPath := t.TempDir()
 
-	// Create .sortie directory normally.
-	dotSortie := filepath.Join(wsPath, ".sortie")
-	if err := os.MkdirAll(dotSortie, 0o755); err != nil {
-		t.Fatalf("MkdirAll(.sortie): %v", err)
+	// Create .agentdeck directory normally.
+	dotAgentDeck := filepath.Join(wsPath, ".agentdeck")
+	if err := os.MkdirAll(dotAgentDeck, 0o755); err != nil {
+		t.Fatalf("MkdirAll(.agentdeck): %v", err)
 	}
 
 	// Create a real file in a different location.
@@ -160,8 +160,8 @@ func TestReadSCMMetadata_SymlinkAtSCMJSON(t *testing.T) {
 		t.Fatalf("WriteFile(real_scm.json): %v", err)
 	}
 
-	// Make .sortie/scm.json a symlink to the real file.
-	scmPath := filepath.Join(dotSortie, "scm.json")
+	// Make .agentdeck/scm.json a symlink to the real file.
+	scmPath := filepath.Join(dotAgentDeck, "scm.json")
 	if err := os.Symlink(realFile, scmPath); err != nil {
 		t.Fatalf("Symlink(scm.json): %v", err)
 	}

@@ -13,12 +13,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/workspace"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 // selfReviewProgressMsg carries self-review loop progress from the
@@ -58,7 +58,7 @@ type RunSelfReviewParams struct {
 	TurnTimeoutMS int
 }
 
-// maxVerdictFileBytes is the cap on .sortie/review_verdict.json reads.
+// maxVerdictFileBytes is the cap on .agentdeck/review_verdict.json reads.
 const maxVerdictFileBytes = 65536
 
 // cappedWriter captures up to max bytes of written data, silently
@@ -275,7 +275,7 @@ func runSingleVerification(ctx context.Context, command, workspacePath string, t
 }
 
 func readReviewVerdict(workspacePath string) (*domain.ReviewVerdict, string, string) {
-	data, err := workspacekit.ReadSortieFile(workspacePath, "review_verdict.json", maxVerdictFileBytes)
+	data, err := workspacekit.ReadAgentDeckFile(workspacePath, "review_verdict.json", maxVerdictFileBytes)
 	if err != nil {
 		switch {
 		case errors.Is(err, fs.ErrNotExist):
@@ -310,7 +310,7 @@ func assembleReviewPrompt(issue domain.Issue, diff string, truncated bool, vresu
 
 	fmt.Fprintf(&sb, "## Self-Review: Iteration %d of %d\n\n", iteration, maxIterations)
 	sb.WriteString("You are reviewing your own changes. Analyze the diff and verification results below, then\n")
-	sb.WriteString("write your verdict to `.sortie/review_verdict.json`.\n\n")
+	sb.WriteString("write your verdict to `.agentdeck/review_verdict.json`.\n\n")
 
 	sb.WriteString("### Original Task\n\n")
 	sb.WriteString(issue.Title)
@@ -368,7 +368,7 @@ func assembleReviewPrompt(issue domain.Issue, diff string, truncated bool, vresu
 	sb.WriteString("1. Review the diff for correctness, style, and completeness relative to the original task.\n")
 	sb.WriteString("2. Check whether the verification commands passed. If any failed, identify the root cause.\n")
 	sb.WriteString("3. Write your verdict as a JSON file:\n\n")
-	sb.WriteString("Create or overwrite the file `.sortie/review_verdict.json` with the following JSON content:\n\n")
+	sb.WriteString("Create or overwrite the file `.agentdeck/review_verdict.json` with the following JSON content:\n\n")
 	sb.WriteString("```json\n")
 	sb.WriteString("{\n")
 	sb.WriteString("  \"verdict\": \"pass or iterate\",\n")
@@ -386,8 +386,8 @@ func assembleReviewPrompt(issue domain.Issue, diff string, truncated bool, vresu
 	sb.WriteString("Use \"pass\" when the changes are correct and verification passes. Use \"iterate\" when\n")
 	sb.WriteString("issues need to be fixed. On \"iterate\", the orchestrator will give you another turn to\n")
 	sb.WriteString("fix the identified issues.\n\n")
-	sb.WriteString("4. During this review phase, report your outcome through `.sortie/review_verdict.json`,\n")
-	sb.WriteString("not through `.sortie/status`. Writing \"needs-human-review\" to `.sortie/status` here\n")
+	sb.WriteString("4. During this review phase, report your outcome through `.agentdeck/review_verdict.json`,\n")
+	sb.WriteString("not through `.agentdeck/status`. Writing \"needs-human-review\" to `.agentdeck/status` here\n")
 	sb.WriteString("does not end the phase and does not substitute for a verdict. `blocked` remains\n")
 	sb.WriteString("available and still ends the phase — use it when you genuinely cannot carry this\n")
 	sb.WriteString("work further.\n")
@@ -404,7 +404,7 @@ func buildFixPrompt(verdict *domain.ReviewVerdict, parseErr string, iteration, m
 
 	if parseErr != "" {
 		sb.WriteString("The orchestrator could not parse your previous review verdict.\n")
-		sb.WriteString("Ensure `.sortie/review_verdict.json` is present and valid JSON with a `verdict` field set to `pass` or `iterate`.\n")
+		sb.WriteString("Ensure `.agentdeck/review_verdict.json` is present and valid JSON with a `verdict` field set to `pass` or `iterate`.\n")
 		fmt.Fprintf(&sb, "Parse error: %s\n\n", parseErr)
 	}
 
@@ -476,7 +476,7 @@ func writeReviewSummary(workspacePath string, meta domain.ReviewMetadata, logger
 		sb.WriteString("\n")
 	}
 
-	if err := workspacekit.WriteSortieFile(workspacePath, "review_summary.md", []byte(sb.String())); err != nil {
+	if err := workspacekit.WriteAgentDeckFile(workspacePath, "review_summary.md", []byte(sb.String())); err != nil {
 		logger.Warn("review summary write failed", slog.Any("error", err))
 	}
 }
@@ -541,7 +541,7 @@ func runSelfReviewLoop(ctx context.Context, params RunSelfReviewParams) (*domain
 
 		reviewPrompt := assembleReviewPrompt(params.Issue, diff, truncated, verificationResults, i, maxIter)
 
-		if removeErr := workspacekit.RemoveSortieFile(params.WorkspacePath, "review_verdict.json"); removeErr != nil && !errors.Is(removeErr, fs.ErrNotExist) {
+		if removeErr := workspacekit.RemoveAgentDeckFile(params.WorkspacePath, "review_verdict.json"); removeErr != nil && !errors.Is(removeErr, fs.ErrNotExist) {
 			logger.Warn("self-review verdict cleanup failed",
 				slog.Int("iteration", i),
 				slog.Any("error", removeErr),

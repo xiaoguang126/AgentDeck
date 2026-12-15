@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
 )
 
 const deprecatedMessage = "deprecated configuration in use"
@@ -300,9 +300,9 @@ func TestAdvisories(t *testing.T) {
 }
 
 func TestAdvisories_FlagsFromEnvironment(t *testing.T) {
-	t.Setenv("SORTIE_TRACKER_COMMENTS_ON_DISPATCH", "true")
-	t.Setenv("SORTIE_TRACKER_COMMENTS_ON_COMPLETION", "true")
-	t.Setenv("SORTIE_TRACKER_COMMENTS_ON_FAILURE", "true")
+	t.Setenv("AGENTDECK_TRACKER_COMMENTS_ON_DISPATCH", "true")
+	t.Setenv("AGENTDECK_TRACKER_COMMENTS_ON_COMPLETION", "true")
+	t.Setenv("AGENTDECK_TRACKER_COMMENTS_ON_FAILURE", "true")
 
 	got := route.Advisories(mustConfig(t, trackerRaw(nil)))
 

@@ -253,7 +253,7 @@ interface ReactionLineProps {
 function ReactionLine({ row, detail, state }: ReactionLineProps) {
   const actions = useIssueActions();
   const label = reactionLabel(row.config_key);
-  // The check reads the CI signal, not the fix Sortie makes, so the CI station's new name does not apply here.
+  // The check reads the CI signal, not the fix AgentDeck makes, so the CI station's new name does not apply here.
   const checked = row.config_key === "ci_failure" ? "CI" : label;
   const tries = triesText(row);
   const watch =

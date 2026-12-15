@@ -1,7 +1,7 @@
 package domain
 
 // SCMMetadata represents the workspace SCM metadata written by the
-// agent or hook to .sortie/scm.json. The orchestrator reads this to
+// agent or hook to .agentdeck/scm.json. The orchestrator reads this to
 // determine the git ref for CI status queries and other SCM-related
 // operations.
 //

@@ -11,8 +11,8 @@
 # The directory that contains this file, which is also the repository root.
 TOP := $(dir $(lastword $(MAKEFILE_LIST)))
 
-MODULE := github.com/sortie-ai/sortie
-BIN    := sortie
+MODULE := github.com/xiaoguang126/agentdeck
+BIN    := agentdeck
 
 .DEFAULT_GOAL := help
 

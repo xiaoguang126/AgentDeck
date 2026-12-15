@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 const (
@@ -61,7 +61,7 @@ type Conversation struct {
 
 // SourceRead is the result of one [Source] read.
 type SourceRead struct {
-	// Comments are the comments changed since the read point, Sortie's own
+	// Comments are the comments changed since the read point, AgentDeck's own
 	// removed, in read order.
 	Comments []domain.Comment
 

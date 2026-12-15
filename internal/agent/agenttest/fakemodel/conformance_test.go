@@ -16,17 +16,17 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/launchtest"
-	"github.com/sortie-ai/sortie/internal/agent/toolrelay"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/launchtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/toolrelay"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 const (
 	conformanceNonce         = "nonce-0123456789abcdef"
-	conformanceSentinel      = "sortie-scripted-credential-fixture"
+	conformanceSentinel      = "agentdeck-scripted-credential-fixture"
 	conformanceCallID        = "call-1"
 	conformanceToolName      = "read_file"
 	conformanceMessage       = "scripted model: request 2 (POST /v1/messages) is beyond the script"
@@ -35,7 +35,7 @@ const (
 	conformancePlainKind     = "conformance-scripted-plain"
 	conformanceDeclaredToken = "CONFORMANCE_DECLARED_TOKEN"
 	conformanceNotice        = "tool call refused by the session policy"
-	conformanceServerTool    = "sortie_status"
+	conformanceServerTool    = "agentdeck_status"
 	conformanceServerTurn    = "731948265"
 )
 
@@ -420,21 +420,21 @@ func TestServerToolChoice(t *testing.T) {
 		declared []Tool
 		want     FunctionCall
 	}{
-		{name: "bare name", declared: []Tool{{Name: "sortie_status"}}, want: FunctionCall{Name: "sortie_status"}},
-		{name: "server prefix", declared: []Tool{{Name: "mcp__sortie-tools__sortie_status"}}, want: FunctionCall{Name: "mcp__sortie-tools__sortie_status"}},
-		{name: "namespace member", declared: []Tool{{Name: "sortie_status", Namespace: "mcp__sortie_tools"}}, want: FunctionCall{Name: "sortie_status", Namespace: "mcp__sortie_tools"}},
-		{name: "suffix without a separator", declared: []Tool{{Name: "notsortie_status"}}},
-		{name: "name inside a longer one", declared: []Tool{{Name: "sortie_status_v2"}}},
+		{name: "bare name", declared: []Tool{{Name: "agentdeck_status"}}, want: FunctionCall{Name: "agentdeck_status"}},
+		{name: "server prefix", declared: []Tool{{Name: "mcp__agentdeck-tools__agentdeck_status"}}, want: FunctionCall{Name: "mcp__agentdeck-tools__agentdeck_status"}},
+		{name: "namespace member", declared: []Tool{{Name: "agentdeck_status", Namespace: "mcp__agentdeck_tools"}}, want: FunctionCall{Name: "agentdeck_status", Namespace: "mcp__agentdeck_tools"}},
+		{name: "suffix without a separator", declared: []Tool{{Name: "notagentdeck_status"}}},
+		{name: "name inside a longer one", declared: []Tool{{Name: "agentdeck_status_v2"}}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			got, err := serverTool("sortie_status")(tt.declared)
+			got, err := serverTool("agentdeck_status")(tt.declared)
 
 			if (err == nil) != (tt.want.Name != "") || got.Name != tt.want.Name || got.Namespace != tt.want.Namespace {
-				t.Errorf("serverTool(%q)(%+v) = %+v, %v, want %+v", "sortie_status", tt.declared, got, err, tt.want)
+				t.Errorf("serverTool(%q)(%+v) = %+v, %v, want %+v", "agentdeck_status", tt.declared, got, err, tt.want)
 			}
 		})
 	}

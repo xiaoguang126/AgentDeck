@@ -1,12 +1,12 @@
 package clientprotocol
 
 import (
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 // validateConfig checks this kind's own configuration constraints and
-// returns diagnostics for the sortie validate pipeline. It does not
+// returns diagnostics for the agentdeck validate pipeline. It does not
 // construct an adapter instance or launch a subprocess: it reports the
 // same fault a session start would raise, so the session-start refusal and
 // the offline verdict carry byte-identical text.

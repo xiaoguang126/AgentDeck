@@ -16,15 +16,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/toolrelay"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/toolrelay"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 
 	"gopkg.in/yaml.v3"
 )
 
-const capabilityDriftProfileEnv = "SORTIE_CLIENTPROTOCOL_PROFILE"
+const capabilityDriftProfileEnv = "AGENTDECK_CLIENTPROTOCOL_PROFILE"
 
-const capabilityDriftCommandEnv = "SORTIE_CLIENTPROTOCOL_COMMAND"
+const capabilityDriftCommandEnv = "AGENTDECK_CLIENTPROTOCOL_COMMAND"
 
 var capabilityGapLabelSet = []string{
 	toolrelay.ToolServersLabel, capabilityLabelTokenCounts,

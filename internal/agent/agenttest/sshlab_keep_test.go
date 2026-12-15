@@ -9,14 +9,14 @@ import (
 )
 
 func TestSSHLabKeep(t *testing.T) {
-	if os.Getenv("SORTIE_SSHLAB_KEEP") != "1" {
-		t.Skip("skipping manual SSH lab: set SORTIE_SSHLAB_KEEP=1 to enable")
+	if os.Getenv("AGENTDECK_SSHLAB_KEEP") != "1" {
+		t.Skip("skipping manual SSH lab: set AGENTDECK_SSHLAB_KEEP=1 to enable")
 	}
 	if reason := SSHLabSkipReason(); reason != "" {
 		t.Skip(reason)
 	}
 
-	lab := StartSSHLab(t, SSHLabParams{Install: os.Getenv("SORTIE_SSHLAB_INSTALL")})
+	lab := StartSSHLab(t, SSHLabParams{Install: os.Getenv("AGENTDECK_SSHLAB_INSTALL")})
 
 	ssh, err := exec.LookPath("ssh")
 	if err != nil {

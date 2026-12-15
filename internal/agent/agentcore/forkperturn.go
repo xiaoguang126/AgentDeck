@@ -13,11 +13,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
 )
 
 // ForkPerTurnHooks provides the adapter-specific behavior points plugged into
@@ -91,7 +91,7 @@ type ForkPerTurnHooks struct {
 	// has not already classified as a cancellation, an [EndTurn] signal,
 	// a first-event timeout, a stdout scan error, an ssh connection
 	// failure, or exit code 127, so a non-zero exit
-	// code, including one from a signal Sortie did not send, reaches it.
+	// code, including one from a signal AgentDeck did not send, reaches it.
 	//
 	// emit is the per-turn event callback passed to RunTurn. OnFinalize
 	// MUST use this to emit the terminal event (EventTurnCompleted or
@@ -138,14 +138,14 @@ type ForkPerTurnHooks struct {
 
 	// SettleUsage runs once per started turn, on RunTurn's goroutine after
 	// the process is reaped and its stderr drained, on every ending but an
-	// [EndTurn] one. On a remote launch Sortie stopped, it also runs after
+	// [EndTurn] one. On a remote launch AgentDeck stopped, it also runs after
 	// the remote agent tree has exited or the supervisor's own bound for
 	// ending it has passed, so a host command it starts never overlaps the
 	// runtime's shutdown. ctx is detached from the turn's cancellation, so the
 	// adapter bounds its own work. Events it emits reach the turn's
 	// consumer ahead of the terminal event, and GetUsage reflects what it
 	// settled. exitedClean is true only when the process exited with
-	// status zero and no stop Sortie began reached it. Nil disables it.
+	// status zero and no stop AgentDeck began reached it. Nil disables it.
 	SettleUsage func(ctx context.Context, emit func(domain.AgentEvent), spend *TurnSpend, exitedClean bool)
 
 	// PullWindows runs once per started turn, on RunTurn's goroutine, after

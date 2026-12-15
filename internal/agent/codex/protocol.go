@@ -11,9 +11,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
 )
 
 // errConnectionLost marks a startup handshake error, for errors.Is, when
@@ -61,8 +61,8 @@ func initializeHandshake(ctx context.Context, state *sessionState) error {
 
 	params := initParams{
 		ClientInfo: clientInfo{
-			Name:    "sortie_orchestrator",
-			Title:   "Sortie Orchestrator",
+			Name:    "agentdeck_orchestrator",
+			Title:   "AgentDeck Orchestrator",
 			Version: "0.1.0",
 		},
 		Capabilities: capabilities{

@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/maputil"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/maputil"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // PreflightFailedPrefix leads the text of a failed [PreflightResult].
@@ -269,11 +269,11 @@ func ValidateDispatchConfig(params PreflightParams) PreflightResult {
 		}
 
 		// A kind that delivers no tool channel can neither call nor be told
-		// about Sortie's tools.
+		// about AgentDeck's tools.
 		if registered && !agentMeta.MCPDialect.DeliversTools() {
 			warns = append(warns, PreflightWarning{
 				Check:   "agent.kind.no_tool_channel",
-				Message: "agent kind " + strconv.Quote(ref.Kind) + " has no tool execution channel: Sortie's tools are neither advertised nor callable for it",
+				Message: "agent kind " + strconv.Quote(ref.Kind) + " has no tool execution channel: AgentDeck's tools are neither advertised nor callable for it",
 			})
 		}
 
@@ -449,7 +449,7 @@ func stageCollisions(cfg config.ServiceConfig) []PreflightError {
 				Check: "dispatch.stage.collision",
 				Message: "dispatch rule " + strconv.Quote(rule.Name) + " (dispatch.rules[" + strconv.Itoa(i) + "].stage): stage label " +
 					strconv.Quote(rule.Stage) + " collides with " + source.rendering +
-					"; a stage label must not equal a tracker state or a label Sortie applies to issues",
+					"; a stage label must not equal a tracker state or a label AgentDeck applies to issues",
 			})
 		}
 	}
@@ -457,7 +457,7 @@ func stageCollisions(cfg config.ServiceConfig) []PreflightError {
 }
 
 // stageCollisionSources lists every value a stage label must not equal:
-// the tracker states as written, then the labels Sortie applies to issues.
+// the tracker states as written, then the labels AgentDeck applies to issues.
 func stageCollisionSources(cfg config.ServiceConfig) []stageCollisionSource {
 	tc := cfg.Tracker
 	var sources []stageCollisionSource
@@ -611,7 +611,7 @@ func checkWorkspaceRootWritable(root string) error {
 		return err
 	}
 
-	tmpFile, err := os.CreateTemp(absRoot, ".sortie-preflight-*")
+	tmpFile, err := os.CreateTemp(absRoot, ".agentdeck-preflight-*")
 	if err != nil {
 		return err
 	}

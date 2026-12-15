@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 func slogCapture() (*slog.Logger, func() string) {
@@ -29,19 +29,19 @@ func mustSymlink(t *testing.T, target, link string) {
 	}
 }
 
-func createSortieDir(t *testing.T, ws string) {
+func createAgentDeckDir(t *testing.T, ws string) {
 	t.Helper()
-	if err := os.Mkdir(filepath.Join(ws, workspacekit.SortieDir), 0o750); err != nil {
-		t.Fatalf("Mkdir(.sortie): %v", err)
+	if err := os.Mkdir(filepath.Join(ws, workspacekit.AgentDeckDir), 0o750); err != nil {
+		t.Fatalf("Mkdir(.agentdeck): %v", err)
 	}
 }
 
-// Bypasses WriteSortieFile to create invalid dispatch-record fixtures.
+// Bypasses WriteAgentDeckFile to create invalid dispatch-record fixtures.
 func writeRawDispatchRecord(t *testing.T, ws string, data []byte) {
 	t.Helper()
-	dir := filepath.Join(ws, workspacekit.SortieDir)
+	dir := filepath.Join(ws, workspacekit.AgentDeckDir)
 	if err := os.MkdirAll(dir, 0o750); err != nil {
-		t.Fatalf("MkdirAll(.sortie): %v", err)
+		t.Fatalf("MkdirAll(.agentdeck): %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, dispatchIdentityFile), data, 0o600); err != nil {
 		t.Fatalf("WriteFile(dispatch.json): %v", err)
@@ -52,8 +52,8 @@ func TestWriteDispatchIdentity_RoundTrip(t *testing.T) {
 	t.Parallel()
 
 	ws := t.TempDir()
-	if err := os.Mkdir(filepath.Join(ws, workspacekit.SortieDir), 0o750); err != nil {
-		t.Fatalf("Mkdir(.sortie): %v", err)
+	if err := os.Mkdir(filepath.Join(ws, workspacekit.AgentDeckDir), 0o750); err != nil {
+		t.Fatalf("Mkdir(.agentdeck): %v", err)
 	}
 
 	want := DispatchIdentity{DispatchID: "dispatch-abc", SessionID: "sess-xyz"}
@@ -61,7 +61,7 @@ func TestWriteDispatchIdentity_RoundTrip(t *testing.T) {
 		t.Fatalf("WriteDispatchIdentity: %v", err)
 	}
 
-	data, err := os.ReadFile(filepath.Join(ws, workspacekit.SortieDir, dispatchIdentityFile))
+	data, err := os.ReadFile(filepath.Join(ws, workspacekit.AgentDeckDir, dispatchIdentityFile))
 	if err != nil {
 		t.Fatalf("ReadFile(dispatch.json): %v", err)
 	}
@@ -78,7 +78,7 @@ func TestReadDispatchSessionID_ExactMatch(t *testing.T) {
 	t.Parallel()
 
 	ws := t.TempDir()
-	createSortieDir(t, ws)
+	createAgentDeckDir(t, ws)
 	if err := WriteDispatchIdentity(ws, DispatchIdentity{DispatchID: "D1", SessionID: "S1"}); err != nil {
 		t.Fatalf("WriteDispatchIdentity: %v", err)
 	}
@@ -99,7 +99,7 @@ func TestReadDispatchSessionID_SilentEmptyCases(t *testing.T) {
 	t.Run("empty dispatchID", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		createSortieDir(t, ws)
+		createAgentDeckDir(t, ws)
 		if err := WriteDispatchIdentity(ws, DispatchIdentity{DispatchID: "D1", SessionID: "S1"}); err != nil {
 			t.Fatalf("WriteDispatchIdentity: %v", err)
 		}
@@ -128,8 +128,8 @@ func TestReadDispatchSessionID_SilentEmptyCases(t *testing.T) {
 	t.Run("absent record", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		if err := os.Mkdir(filepath.Join(ws, workspacekit.SortieDir), 0o750); err != nil {
-			t.Fatalf("Mkdir(.sortie): %v", err)
+		if err := os.Mkdir(filepath.Join(ws, workspacekit.AgentDeckDir), 0o750); err != nil {
+			t.Fatalf("Mkdir(.agentdeck): %v", err)
 		}
 		logger, getLog := slogCapture()
 		got := ReadDispatchSessionID(ws, "D1", logger)
@@ -141,23 +141,23 @@ func TestReadDispatchSessionID_SilentEmptyCases(t *testing.T) {
 		}
 	})
 
-	t.Run("absent .sortie", func(t *testing.T) {
+	t.Run("absent .agentdeck", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
 		logger, getLog := slogCapture()
 		got := ReadDispatchSessionID(ws, "D1", logger)
 		if got != "" {
-			t.Errorf("ReadDispatchSessionID(absent .sortie) = %q, want empty", got)
+			t.Errorf("ReadDispatchSessionID(absent .agentdeck) = %q, want empty", got)
 		}
 		if getLog() != "" {
-			t.Errorf("ReadDispatchSessionID(absent .sortie) logged %q, want nothing", getLog())
+			t.Errorf("ReadDispatchSessionID(absent .agentdeck) logged %q, want nothing", getLog())
 		}
 	})
 
 	t.Run("mismatched dispatch id", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		createSortieDir(t, ws)
+		createAgentDeckDir(t, ws)
 		if err := WriteDispatchIdentity(ws, DispatchIdentity{DispatchID: "D1", SessionID: "S1"}); err != nil {
 			t.Fatalf("WriteDispatchIdentity: %v", err)
 		}
@@ -174,7 +174,7 @@ func TestReadDispatchSessionID_SilentEmptyCases(t *testing.T) {
 	t.Run("empty record dispatch id", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		createSortieDir(t, ws)
+		createAgentDeckDir(t, ws)
 		if err := WriteDispatchIdentity(ws, DispatchIdentity{DispatchID: "", SessionID: "S1"}); err != nil {
 			t.Fatalf("WriteDispatchIdentity: %v", err)
 		}
@@ -193,7 +193,7 @@ func TestReadDispatchSessionID_RejectsMismatchedDispatchID(t *testing.T) {
 	t.Parallel()
 
 	ws := t.TempDir()
-	createSortieDir(t, ws)
+	createAgentDeckDir(t, ws)
 	if err := WriteDispatchIdentity(ws, DispatchIdentity{DispatchID: "D1", SessionID: "S1"}); err != nil {
 		t.Fatalf("WriteDispatchIdentity: %v", err)
 	}
@@ -207,16 +207,16 @@ func TestReadDispatchSessionID_RejectsMismatchedDispatchID(t *testing.T) {
 func TestReadDispatchSessionID_RejectedCasesWarn(t *testing.T) {
 	t.Parallel()
 
-	t.Run("symlink at .sortie", func(t *testing.T) {
+	t.Run("symlink at .agentdeck", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
 		target := t.TempDir()
-		mustSymlink(t, target, filepath.Join(ws, workspacekit.SortieDir))
+		mustSymlink(t, target, filepath.Join(ws, workspacekit.AgentDeckDir))
 
 		logger, getLog := slogCapture()
 		got := ReadDispatchSessionID(ws, "D1", logger)
 		if got != "" {
-			t.Errorf("ReadDispatchSessionID(.sortie symlink) = %q, want empty", got)
+			t.Errorf("ReadDispatchSessionID(.agentdeck symlink) = %q, want empty", got)
 		}
 		assertWarnReason(t, getLog(), "symlink")
 	})
@@ -224,14 +224,14 @@ func TestReadDispatchSessionID_RejectedCasesWarn(t *testing.T) {
 	t.Run("symlink at record", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		if err := os.Mkdir(filepath.Join(ws, workspacekit.SortieDir), 0o750); err != nil {
-			t.Fatalf("Mkdir(.sortie): %v", err)
+		if err := os.Mkdir(filepath.Join(ws, workspacekit.AgentDeckDir), 0o750); err != nil {
+			t.Fatalf("Mkdir(.agentdeck): %v", err)
 		}
 		target := filepath.Join(t.TempDir(), "elsewhere.json")
 		if err := os.WriteFile(target, []byte(`{"dispatch_id":"D1","session_id":"S1"}`), 0o600); err != nil {
 			t.Fatalf("WriteFile(target): %v", err)
 		}
-		mustSymlink(t, target, filepath.Join(ws, workspacekit.SortieDir, dispatchIdentityFile))
+		mustSymlink(t, target, filepath.Join(ws, workspacekit.AgentDeckDir, dispatchIdentityFile))
 
 		logger, getLog := slogCapture()
 		got := ReadDispatchSessionID(ws, "D1", logger)
@@ -244,7 +244,7 @@ func TestReadDispatchSessionID_RejectedCasesWarn(t *testing.T) {
 	t.Run("directory at record path", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		if err := os.MkdirAll(filepath.Join(ws, workspacekit.SortieDir, dispatchIdentityFile), 0o750); err != nil {
+		if err := os.MkdirAll(filepath.Join(ws, workspacekit.AgentDeckDir, dispatchIdentityFile), 0o750); err != nil {
 			t.Fatalf("MkdirAll(record as directory): %v", err)
 		}
 
@@ -287,16 +287,16 @@ func TestReadDispatchSessionID_RejectedCasesWarn(t *testing.T) {
 		assertWarnReason(t, getLog(), "malformed")
 	})
 
-	t.Run("not directory at .sortie handled via regular file case above", func(t *testing.T) {
+	t.Run("not directory at .agentdeck handled via regular file case above", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		if err := os.WriteFile(filepath.Join(ws, workspacekit.SortieDir), []byte("x"), 0o600); err != nil {
-			t.Fatalf("WriteFile(.sortie as file): %v", err)
+		if err := os.WriteFile(filepath.Join(ws, workspacekit.AgentDeckDir), []byte("x"), 0o600); err != nil {
+			t.Fatalf("WriteFile(.agentdeck as file): %v", err)
 		}
 		logger, getLog := slogCapture()
 		got := ReadDispatchSessionID(ws, "D1", logger)
 		if got != "" {
-			t.Errorf("ReadDispatchSessionID(.sortie is a regular file) = %q, want empty", got)
+			t.Errorf("ReadDispatchSessionID(.agentdeck is a regular file) = %q, want empty", got)
 		}
 		assertWarnReason(t, getLog(), "not_directory")
 	})
@@ -329,7 +329,7 @@ func TestReadDispatchSessionID_NilLoggerDoesNotPanic(t *testing.T) {
 
 	ws := t.TempDir()
 	target := t.TempDir()
-	mustSymlink(t, target, filepath.Join(ws, workspacekit.SortieDir))
+	mustSymlink(t, target, filepath.Join(ws, workspacekit.AgentDeckDir))
 
 	got := ReadDispatchSessionID(ws, "D1", nil)
 	if got != "" {

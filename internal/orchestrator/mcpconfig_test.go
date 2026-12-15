@@ -12,25 +12,25 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
 )
 
 // mcpParams returns a valid MCPConfigParams with the given workspace path.
 func mcpParams(workspacePath string) MCPConfigParams {
 	return MCPConfigParams{
-		BinaryPath:    "/usr/local/bin/sortie",
+		BinaryPath:    "/usr/local/bin/agentdeck",
 		WorkflowPath:  "/srv/workflow/WORKFLOW.md",
 		WorkspacePath: workspacePath,
 		IssueID:       "issue-42",
 		Identifier:    "PROJ-42",
-		DBPath:        "/var/db/sortie.sqlite",
+		DBPath:        "/var/db/agentdeck.sqlite",
 	}
 }
 
 // readMCPConfig reads and parses the mcp.json from the workspace dir.
 func readMCPConfig(t *testing.T, workspacePath string) map[string]any {
 	t.Helper()
-	path := filepath.Join(workspacePath, ".sortie", "mcp.json")
+	path := filepath.Join(workspacePath, ".agentdeck", "mcp.json")
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("ReadFile(%q): %v", path, err)
@@ -42,16 +42,16 @@ func readMCPConfig(t *testing.T, workspacePath string) map[string]any {
 	return m
 }
 
-// sortieEntry extracts the "sortie-tools" entry from a parsed mcp.json.
-func sortieEntry(t *testing.T, m map[string]any) map[string]any {
+// agentdeckEntry extracts the "agentdeck-tools" entry from a parsed mcp.json.
+func agentdeckEntry(t *testing.T, m map[string]any) map[string]any {
 	t.Helper()
 	servers, ok := m["mcpServers"].(map[string]any)
 	if !ok {
 		t.Fatalf("mcpServers is not an object: %v", m["mcpServers"])
 	}
-	entry, ok := servers["sortie-tools"].(map[string]any)
+	entry, ok := servers["agentdeck-tools"].(map[string]any)
 	if !ok {
-		t.Fatalf("sortie-tools entry is not an object: %v", servers["sortie-tools"])
+		t.Fatalf("agentdeck-tools entry is not an object: %v", servers["agentdeck-tools"])
 	}
 	return entry
 }
@@ -66,13 +66,13 @@ func TestGenerateMCPConfig(t *testing.T) {
 		if err != nil {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
-		want := filepath.Join(dir, ".sortie", "mcp.json")
+		want := filepath.Join(dir, ".agentdeck", "mcp.json")
 		if out != want {
 			t.Errorf("GenerateMCPConfig() = %q, want %q", out, want)
 		}
 	})
 
-	t.Run("sortie_tools_entry_type_and_command", func(t *testing.T) {
+	t.Run("agentdeck_tools_entry_type_and_command", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		_, err := GenerateMCPConfig(mcpParams(dir))
@@ -80,17 +80,17 @@ func TestGenerateMCPConfig(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		entry := sortieEntry(t, readMCPConfig(t, dir))
+		entry := agentdeckEntry(t, readMCPConfig(t, dir))
 
 		if entry["type"] != "stdio" {
 			t.Errorf("type = %q, want %q", entry["type"], "stdio")
 		}
-		if entry["command"] != "/usr/local/bin/sortie" {
-			t.Errorf("command = %q, want %q", entry["command"], "/usr/local/bin/sortie")
+		if entry["command"] != "/usr/local/bin/agentdeck" {
+			t.Errorf("command = %q, want %q", entry["command"], "/usr/local/bin/agentdeck")
 		}
 	})
 
-	t.Run("sortie_tools_entry_args", func(t *testing.T) {
+	t.Run("agentdeck_tools_entry_args", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		p := mcpParams(dir)
@@ -99,7 +99,7 @@ func TestGenerateMCPConfig(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		entry := sortieEntry(t, readMCPConfig(t, dir))
+		entry := agentdeckEntry(t, readMCPConfig(t, dir))
 		rawArgs, ok := entry["args"].([]any)
 		if !ok {
 			t.Fatalf("args is not an array: %v", entry["args"])
@@ -115,7 +115,7 @@ func TestGenerateMCPConfig(t *testing.T) {
 		}
 	})
 
-	t.Run("sortie_tools_entry_env_vars", func(t *testing.T) {
+	t.Run("agentdeck_tools_entry_env_vars", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		p := mcpParams(dir)
@@ -124,19 +124,19 @@ func TestGenerateMCPConfig(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		entry := sortieEntry(t, readMCPConfig(t, dir))
+		entry := agentdeckEntry(t, readMCPConfig(t, dir))
 		env, ok := entry["env"].(map[string]any)
 		if !ok {
 			t.Fatalf("env is not an object: %v", entry["env"])
 		}
 
 		checks := map[string]string{
-			"SORTIE_ISSUE_ID":           p.IssueID,
-			"SORTIE_ISSUE_IDENTIFIER":   p.Identifier,
-			"SORTIE_WORKSPACE":          p.WorkspacePath,
-			"SORTIE_DB_PATH":            p.DBPath,
-			"SORTIE_DISPATCH_ID":        p.DispatchID,
-			"SORTIE_SESSION_AGENT_KIND": p.AgentKind,
+			"AGENTDECK_ISSUE_ID":           p.IssueID,
+			"AGENTDECK_ISSUE_IDENTIFIER":   p.Identifier,
+			"AGENTDECK_WORKSPACE":          p.WorkspacePath,
+			"AGENTDECK_DB_PATH":            p.DBPath,
+			"AGENTDECK_DISPATCH_ID":        p.DispatchID,
+			"AGENTDECK_SESSION_AGENT_KIND": p.AgentKind,
 		}
 		for k, want := range checks {
 			if got, ok := env[k].(string); !ok || got != want {
@@ -155,7 +155,7 @@ func TestGenerateMCPConfig(t *testing.T) {
 		if err != nil {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
-		path := filepath.Join(dir, ".sortie", "mcp.json")
+		path := filepath.Join(dir, ".agentdeck", "mcp.json")
 		if _, err := os.Stat(path); err != nil {
 			t.Errorf("mcp.json not found at %q: %v", path, err)
 		}
@@ -168,7 +168,7 @@ func TestGenerateMCPConfig(t *testing.T) {
 		if err != nil {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
-		tmpPath := filepath.Join(dir, ".sortie", "mcp.json.tmp")
+		tmpPath := filepath.Join(dir, ".agentdeck", "mcp.json.tmp")
 		if _, err := os.Stat(tmpPath); !os.IsNotExist(err) {
 			t.Errorf("tmp file %q still exists after atomic write", tmpPath)
 		}
@@ -208,8 +208,8 @@ func TestGenerateMCPConfig(t *testing.T) {
 		}
 
 		// Both entries must be present.
-		if _, ok := servers["sortie-tools"]; !ok {
-			t.Error("sortie-tools missing from merged config")
+		if _, ok := servers["agentdeck-tools"]; !ok {
+			t.Error("agentdeck-tools missing from merged config")
 		}
 		if _, ok := servers["operator-service"]; !ok {
 			t.Error("operator-service missing from merged config")
@@ -235,21 +235,21 @@ func TestGenerateMCPConfig(t *testing.T) {
 		}
 
 		merged := readMCPConfig(t, dir)
-		// sortie-tools must be present.
-		sortieEntry(t, merged)
+		// agentdeck-tools must be present.
+		agentdeckEntry(t, merged)
 		// Original key preserved.
 		if merged["otherKey"] != "value" {
 			t.Errorf("otherKey = %q, want %q", merged["otherKey"], "value")
 		}
 	})
 
-	t.Run("collision_with_sortie_tools_name_returns_error", func(t *testing.T) {
+	t.Run("collision_with_agentdeck_tools_name_returns_error", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 
 		operatorConfig := map[string]any{
 			"mcpServers": map[string]any{
-				"sortie-tools": map[string]any{"type": "stdio", "command": "/other"},
+				"agentdeck-tools": map[string]any{"type": "stdio", "command": "/other"},
 			},
 		}
 		operatorPath := filepath.Join(dir, "op.json")
@@ -263,7 +263,7 @@ func TestGenerateMCPConfig(t *testing.T) {
 
 		_, err := GenerateMCPConfig(p)
 		if err == nil {
-			t.Fatal("GenerateMCPConfig() = nil, want error for sortie-tools name collision")
+			t.Fatal("GenerateMCPConfig() = nil, want error for agentdeck-tools name collision")
 		}
 	})
 
@@ -321,33 +321,33 @@ func TestGenerateMCPConfig(t *testing.T) {
 		dir := t.TempDir()
 		p := mcpParams(dir)
 		p.ProcessEnv = map[string]string{
-			"SORTIE_TRACKER_API_KEY": "secret-key",
-			"SORTIE_ENV_FILE":        "/opt/secret.env",
+			"AGENTDECK_TRACKER_API_KEY": "secret-key",
+			"AGENTDECK_ENV_FILE":        "/opt/secret.env",
 		}
 		_, err := GenerateMCPConfig(p)
 		if err != nil {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
 
-		if got, _ := env["SORTIE_TRACKER_API_KEY"].(string); got != "secret-key" {
-			t.Errorf("SORTIE_TRACKER_API_KEY = %q, want %q", got, "secret-key")
+		if got, _ := env["AGENTDECK_TRACKER_API_KEY"].(string); got != "secret-key" {
+			t.Errorf("AGENTDECK_TRACKER_API_KEY = %q, want %q", got, "secret-key")
 		}
-		if got, _ := env["SORTIE_ENV_FILE"].(string); got != "/opt/secret.env" {
-			t.Errorf("SORTIE_ENV_FILE = %q, want %q", got, "/opt/secret.env")
+		if got, _ := env["AGENTDECK_ENV_FILE"].(string); got != "/opt/secret.env" {
+			t.Errorf("AGENTDECK_ENV_FILE = %q, want %q", got, "/opt/secret.env")
 		}
 
 		for k, want := range map[string]string{
-			"SORTIE_ISSUE_ID":           p.IssueID,
-			"SORTIE_ISSUE_IDENTIFIER":   p.Identifier,
-			"SORTIE_WORKSPACE":          p.WorkspacePath,
-			"SORTIE_DB_PATH":            p.DBPath,
-			"SORTIE_DISPATCH_ID":        p.DispatchID,
-			"SORTIE_SESSION_AGENT_KIND": p.AgentKind,
+			"AGENTDECK_ISSUE_ID":           p.IssueID,
+			"AGENTDECK_ISSUE_IDENTIFIER":   p.Identifier,
+			"AGENTDECK_WORKSPACE":          p.WorkspacePath,
+			"AGENTDECK_DB_PATH":            p.DBPath,
+			"AGENTDECK_DISPATCH_ID":        p.DispatchID,
+			"AGENTDECK_SESSION_AGENT_KIND": p.AgentKind,
 		} {
 			if got, _ := env[k].(string); got != want {
 				t.Errorf("env[%q] = %q, want %q", k, got, want)
@@ -364,28 +364,28 @@ func TestGenerateMCPConfig(t *testing.T) {
 		dir := t.TempDir()
 		p := mcpParams(dir)
 		p.ProcessEnv = map[string]string{
-			"SORTIE_ISSUE_ID":      "stale-id",
-			"SORTIE_TRACKER_TOKEN": "unrelated-value",
-			"SORTIE_DISPATCH_ID":   "stale-dispatch",
+			"AGENTDECK_ISSUE_ID":      "stale-id",
+			"AGENTDECK_TRACKER_TOKEN": "unrelated-value",
+			"AGENTDECK_DISPATCH_ID":   "stale-dispatch",
 		}
 		_, err := GenerateMCPConfig(p)
 		if err != nil {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
 
-		if got, _ := env["SORTIE_ISSUE_ID"].(string); got != p.IssueID {
-			t.Errorf("SORTIE_ISSUE_ID = %q, want %q (per-session wins)", got, p.IssueID)
+		if got, _ := env["AGENTDECK_ISSUE_ID"].(string); got != p.IssueID {
+			t.Errorf("AGENTDECK_ISSUE_ID = %q, want %q (per-session wins)", got, p.IssueID)
 		}
-		if got, _ := env["SORTIE_DISPATCH_ID"].(string); got != p.DispatchID {
-			t.Errorf("SORTIE_DISPATCH_ID = %q, want %q (per-session wins, even when empty)", got, p.DispatchID)
+		if got, _ := env["AGENTDECK_DISPATCH_ID"].(string); got != p.DispatchID {
+			t.Errorf("AGENTDECK_DISPATCH_ID = %q, want %q (per-session wins, even when empty)", got, p.DispatchID)
 		}
-		if got, _ := env["SORTIE_TRACKER_TOKEN"].(string); got != "unrelated-value" {
-			t.Errorf("SORTIE_TRACKER_TOKEN = %q, want %q (untouched pass-through)", got, "unrelated-value")
+		if got, _ := env["AGENTDECK_TRACKER_TOKEN"].(string); got != "unrelated-value" {
+			t.Errorf("AGENTDECK_TRACKER_TOKEN = %q, want %q (untouched pass-through)", got, "unrelated-value")
 		}
 
 		if len(env) != 7 {
@@ -402,12 +402,12 @@ func TestGenerateMCPConfig(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
-		if _, present := env["SORTIE_SESSION_ID"]; present {
-			t.Errorf("env[%q] present = %v, want absent", "SORTIE_SESSION_ID", env["SORTIE_SESSION_ID"])
+		if _, present := env["AGENTDECK_SESSION_ID"]; present {
+			t.Errorf("env[%q] present = %v, want absent", "AGENTDECK_SESSION_ID", env["AGENTDECK_SESSION_ID"])
 		}
 	})
 
@@ -416,8 +416,8 @@ func TestGenerateMCPConfig(t *testing.T) {
 		dir := t.TempDir()
 		p := mcpParams(dir)
 		p.ProcessEnv = map[string]string{
-			"SORTIE_SESSION_ID":      "stale-session-from-process",
-			"SORTIE_TRACKER_API_KEY": "kept",
+			"AGENTDECK_SESSION_ID":      "stale-session-from-process",
+			"AGENTDECK_TRACKER_API_KEY": "kept",
 		}
 
 		_, err := GenerateMCPConfig(p)
@@ -425,19 +425,19 @@ func TestGenerateMCPConfig(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
-		if _, present := env["SORTIE_SESSION_ID"]; present {
-			t.Errorf("env[%q] present = %v, want absent; a process-environment value must not be published as this dispatch's session identity", "SORTIE_SESSION_ID", env["SORTIE_SESSION_ID"])
+		if _, present := env["AGENTDECK_SESSION_ID"]; present {
+			t.Errorf("env[%q] present = %v, want absent; a process-environment value must not be published as this dispatch's session identity", "AGENTDECK_SESSION_ID", env["AGENTDECK_SESSION_ID"])
 		}
-		if got, _ := env["SORTIE_TRACKER_API_KEY"].(string); got != "kept" {
-			t.Errorf("env[%q] = %q, want %q; unrelated process variables must still be copied", "SORTIE_TRACKER_API_KEY", got, "kept")
+		if got, _ := env["AGENTDECK_TRACKER_API_KEY"].(string); got != "kept" {
+			t.Errorf("env[%q] = %q, want %q; unrelated process variables must still be copied", "AGENTDECK_TRACKER_API_KEY", got, "kept")
 		}
 	})
 
-	t.Run("gitignore_created_in_sortie_dir", func(t *testing.T) {
+	t.Run("gitignore_created_in_agentdeck_dir", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 
@@ -446,13 +446,13 @@ func TestGenerateMCPConfig(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		path := filepath.Join(dir, ".sortie", ".gitignore")
+		path := filepath.Join(dir, ".agentdeck", ".gitignore")
 		data, err := os.ReadFile(path)
 		if err != nil {
-			t.Fatalf(".sortie/.gitignore not found: %v", err)
+			t.Fatalf(".agentdeck/.gitignore not found: %v", err)
 		}
 		if got := string(data); got != "*\n" {
-			t.Errorf(".sortie/.gitignore content = %q, want %q", got, "*\n")
+			t.Errorf(".agentdeck/.gitignore content = %q, want %q", got, "*\n")
 		}
 	})
 
@@ -467,12 +467,12 @@ func TestGenerateMCPConfig(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig (second call): %v", err)
 		}
 
-		data, err := os.ReadFile(filepath.Join(dir, ".sortie", ".gitignore"))
+		data, err := os.ReadFile(filepath.Join(dir, ".agentdeck", ".gitignore"))
 		if err != nil {
-			t.Fatalf(".sortie/.gitignore not found after second call: %v", err)
+			t.Fatalf(".agentdeck/.gitignore not found after second call: %v", err)
 		}
 		if got := string(data); got != "*\n" {
-			t.Errorf(".sortie/.gitignore content after second call = %q, want %q", got, "*\n")
+			t.Errorf(".agentdeck/.gitignore content after second call = %q, want %q", got, "*\n")
 		}
 	})
 
@@ -481,7 +481,7 @@ func TestGenerateMCPConfig(t *testing.T) {
 		dir := t.TempDir()
 
 		// Place a directory at the gitignore path so os.WriteFile fails.
-		blockPath := filepath.Join(dir, ".sortie", ".gitignore")
+		blockPath := filepath.Join(dir, ".agentdeck", ".gitignore")
 		if err := os.MkdirAll(blockPath, 0o750); err != nil {
 			t.Fatalf("MkdirAll (blocker): %v", err)
 		}
@@ -490,8 +490,8 @@ func TestGenerateMCPConfig(t *testing.T) {
 		if err == nil {
 			t.Fatal("GenerateMCPConfig() = nil, want error when .gitignore path is a directory")
 		}
-		if !strings.Contains(err.Error(), "writing .sortie gitignore") {
-			t.Errorf("error = %q, want to contain %q", err.Error(), "writing .sortie gitignore")
+		if !strings.Contains(err.Error(), "writing .agentdeck gitignore") {
+			t.Errorf("error = %q, want to contain %q", err.Error(), "writing .agentdeck gitignore")
 		}
 	})
 }
@@ -499,14 +499,14 @@ func TestGenerateMCPConfig(t *testing.T) {
 func TestGenerateMCPConfig_RegistersToolServerCredentials(t *testing.T) {
 	t.Parallel()
 
-	t.Run("no operator config: sortie-tools env registered", func(t *testing.T) {
+	t.Run("no operator config: agentdeck-tools env registered", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 
 		envValue := mcpconfigSecret(t)
 
 		p := mcpParams(dir)
-		p.ProcessEnv = map[string]string{"SORTIE_TEST_TOKEN": envValue}
+		p.ProcessEnv = map[string]string{"AGENTDECK_TEST_TOKEN": envValue}
 
 		if _, err := GenerateMCPConfig(p); err != nil {
 			t.Fatalf("GenerateMCPConfig: %v", err)
@@ -594,14 +594,14 @@ func TestGenerateMCPConfig_Attempt(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		entry := sortieEntry(t, readMCPConfig(t, dir))
+		entry := agentdeckEntry(t, readMCPConfig(t, dir))
 		env, ok := entry["env"].(map[string]any)
 		if !ok {
 			t.Fatalf("env is not an object: %v", entry["env"])
 		}
 
-		if got, ok := env["SORTIE_ATTEMPT"].(string); !ok || got != "2" {
-			t.Errorf("env[%q] = %q, want %q", "SORTIE_ATTEMPT", env["SORTIE_ATTEMPT"], "2")
+		if got, ok := env["AGENTDECK_ATTEMPT"].(string); !ok || got != "2" {
+			t.Errorf("env[%q] = %q, want %q", "AGENTDECK_ATTEMPT", env["AGENTDECK_ATTEMPT"], "2")
 		}
 		if len(env) != 7 {
 			t.Errorf("env key count = %d, want 7: %v", len(env), env)
@@ -619,19 +619,19 @@ func TestGenerateMCPConfig_Attempt(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		entry := sortieEntry(t, readMCPConfig(t, dir))
+		entry := agentdeckEntry(t, readMCPConfig(t, dir))
 		env, ok := entry["env"].(map[string]any)
 		if !ok {
 			t.Fatalf("env is not an object: %v", entry["env"])
 		}
 
-		if _, present := env["SORTIE_ATTEMPT"]; present {
-			t.Errorf("env[%q] = %v, want key absent when Attempt is nil", "SORTIE_ATTEMPT", env["SORTIE_ATTEMPT"])
+		if _, present := env["AGENTDECK_ATTEMPT"]; present {
+			t.Errorf("env[%q] = %v, want key absent when Attempt is nil", "AGENTDECK_ATTEMPT", env["AGENTDECK_ATTEMPT"])
 		}
 	})
 }
 
-// TestGenerateMCPConfig_DispatchID covers SORTIE_DISPATCH_ID delivery:
+// TestGenerateMCPConfig_DispatchID covers AGENTDECK_DISPATCH_ID delivery:
 // the generated env holds params.DispatchID, a per-session write
 // overwrites a different value already present in ProcessEnv, and an
 // empty params.DispatchID still overwrites a stale ProcessEnv value
@@ -650,13 +650,13 @@ func TestGenerateMCPConfig_DispatchID(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
-		got, ok := env["SORTIE_DISPATCH_ID"].(string)
+		got, ok := env["AGENTDECK_DISPATCH_ID"].(string)
 		if !ok || got != "dispatch-abc123" {
-			t.Errorf("env[%q] = %v, want %q", "SORTIE_DISPATCH_ID", env["SORTIE_DISPATCH_ID"], "dispatch-abc123")
+			t.Errorf("env[%q] = %v, want %q", "AGENTDECK_DISPATCH_ID", env["AGENTDECK_DISPATCH_ID"], "dispatch-abc123")
 		}
 	})
 
@@ -666,7 +666,7 @@ func TestGenerateMCPConfig_DispatchID(t *testing.T) {
 		p := mcpParams(dir)
 		p.DispatchID = "dispatch-fresh"
 		p.ProcessEnv = map[string]string{
-			"SORTIE_DISPATCH_ID": "stale-dispatch-from-process",
+			"AGENTDECK_DISPATCH_ID": "stale-dispatch-from-process",
 		}
 
 		_, err := GenerateMCPConfig(p)
@@ -674,13 +674,13 @@ func TestGenerateMCPConfig_DispatchID(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
-		got, _ := env["SORTIE_DISPATCH_ID"].(string)
+		got, _ := env["AGENTDECK_DISPATCH_ID"].(string)
 		if got != "dispatch-fresh" {
-			t.Errorf("env[%q] = %q (per-session), want %q; per-session write must win over ProcessEnv", "SORTIE_DISPATCH_ID", got, "dispatch-fresh")
+			t.Errorf("env[%q] = %q (per-session), want %q; per-session write must win over ProcessEnv", "AGENTDECK_DISPATCH_ID", got, "dispatch-fresh")
 		}
 	})
 
@@ -690,7 +690,7 @@ func TestGenerateMCPConfig_DispatchID(t *testing.T) {
 		p := mcpParams(dir)
 		p.DispatchID = ""
 		p.ProcessEnv = map[string]string{
-			"SORTIE_DISPATCH_ID": "stale-dispatch-from-process",
+			"AGENTDECK_DISPATCH_ID": "stale-dispatch-from-process",
 		}
 
 		_, err := GenerateMCPConfig(p)
@@ -698,16 +698,16 @@ func TestGenerateMCPConfig_DispatchID(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
-		got, present := env["SORTIE_DISPATCH_ID"]
+		got, present := env["AGENTDECK_DISPATCH_ID"]
 		if !present {
-			t.Fatal("env[\"SORTIE_DISPATCH_ID\"] absent, want present with an empty value")
+			t.Fatal("env[\"AGENTDECK_DISPATCH_ID\"] absent, want present with an empty value")
 		}
 		if got != "" {
-			t.Errorf("env[%q] = %v, want empty string (params.DispatchID empty overwrites ProcessEnv unconditionally)", "SORTIE_DISPATCH_ID", got)
+			t.Errorf("env[%q] = %v, want empty string (params.DispatchID empty overwrites ProcessEnv unconditionally)", "AGENTDECK_DISPATCH_ID", got)
 		}
 	})
 }
@@ -715,7 +715,7 @@ func TestGenerateMCPConfig_DispatchID(t *testing.T) {
 func TestGenerateMCPConfig_AgentKind(t *testing.T) {
 	t.Parallel()
 
-	t.Run("SORTIE_SESSION_AGENT_KIND_written_with_AgentKind_value", func(t *testing.T) {
+	t.Run("AGENTDECK_SESSION_AGENT_KIND_written_with_AgentKind_value", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		p := mcpParams(dir)
@@ -726,17 +726,17 @@ func TestGenerateMCPConfig_AgentKind(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
 
-		got, ok := env["SORTIE_SESSION_AGENT_KIND"].(string)
+		got, ok := env["AGENTDECK_SESSION_AGENT_KIND"].(string)
 		if !ok {
-			t.Fatalf("env[%q] missing or wrong type: %v", "SORTIE_SESSION_AGENT_KIND", env["SORTIE_SESSION_AGENT_KIND"])
+			t.Fatalf("env[%q] missing or wrong type: %v", "AGENTDECK_SESSION_AGENT_KIND", env["AGENTDECK_SESSION_AGENT_KIND"])
 		}
 		if got != "claude-code" {
-			t.Errorf("env[%q] = %q, want %q", "SORTIE_SESSION_AGENT_KIND", got, "claude-code")
+			t.Errorf("env[%q] = %q, want %q", "AGENTDECK_SESSION_AGENT_KIND", got, "claude-code")
 		}
 	})
 
@@ -746,7 +746,7 @@ func TestGenerateMCPConfig_AgentKind(t *testing.T) {
 		p := mcpParams(dir)
 		p.AgentKind = "codex"
 		p.ProcessEnv = map[string]string{
-			"SORTIE_SESSION_AGENT_KIND": "stale-kind-from-process",
+			"AGENTDECK_SESSION_AGENT_KIND": "stale-kind-from-process",
 		}
 
 		_, err := GenerateMCPConfig(p)
@@ -754,21 +754,21 @@ func TestGenerateMCPConfig_AgentKind(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
 
-		got, ok := env["SORTIE_SESSION_AGENT_KIND"].(string)
+		got, ok := env["AGENTDECK_SESSION_AGENT_KIND"].(string)
 		if !ok {
-			t.Fatalf("env[%q] missing or wrong type", "SORTIE_SESSION_AGENT_KIND")
+			t.Fatalf("env[%q] missing or wrong type", "AGENTDECK_SESSION_AGENT_KIND")
 		}
 		if got != "codex" {
-			t.Errorf("env[%q] = %q (per-session), want %q; per-session write must win over ProcessEnv", "SORTIE_SESSION_AGENT_KIND", got, "codex")
+			t.Errorf("env[%q] = %q (per-session), want %q; per-session write must win over ProcessEnv", "AGENTDECK_SESSION_AGENT_KIND", got, "codex")
 		}
 	})
 
-	t.Run("SORTIE_SESSION_AGENT_KIND_distinct_from_SORTIE_AGENT_KIND", func(t *testing.T) {
+	t.Run("AGENTDECK_SESSION_AGENT_KIND_distinct_from_AGENTDECK_AGENT_KIND", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		p := mcpParams(dir)
@@ -779,17 +779,17 @@ func TestGenerateMCPConfig_AgentKind(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
 
-		if _, present := env["SORTIE_SESSION_AGENT_KIND"]; !present {
-			t.Error("env[\"SORTIE_SESSION_AGENT_KIND\"] absent; per-session agent kind not written")
+		if _, present := env["AGENTDECK_SESSION_AGENT_KIND"]; !present {
+			t.Error("env[\"AGENTDECK_SESSION_AGENT_KIND\"] absent; per-session agent kind not written")
 		}
-		// SORTIE_AGENT_KIND overrides workflow configuration; do not emit it here.
-		if _, present := env["SORTIE_AGENT_KIND"]; present {
-			t.Error("env[\"SORTIE_AGENT_KIND\"] present; GenerateMCPConfig must not write the override variable")
+		// AGENTDECK_AGENT_KIND overrides workflow configuration; do not emit it here.
+		if _, present := env["AGENTDECK_AGENT_KIND"]; present {
+			t.Error("env[\"AGENTDECK_AGENT_KIND\"] present; GenerateMCPConfig must not write the override variable")
 		}
 	})
 
@@ -804,17 +804,17 @@ func TestGenerateMCPConfig_AgentKind(t *testing.T) {
 			t.Fatalf("GenerateMCPConfig: %v", err)
 		}
 
-		env, ok := sortieEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
+		env, ok := agentdeckEntry(t, readMCPConfig(t, dir))["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
 
-		got, ok := env["SORTIE_SESSION_AGENT_KIND"].(string)
+		got, ok := env["AGENTDECK_SESSION_AGENT_KIND"].(string)
 		if !ok {
-			t.Fatalf("env[%q] missing or wrong type: %v", "SORTIE_SESSION_AGENT_KIND", env["SORTIE_SESSION_AGENT_KIND"])
+			t.Fatalf("env[%q] missing or wrong type: %v", "AGENTDECK_SESSION_AGENT_KIND", env["AGENTDECK_SESSION_AGENT_KIND"])
 		}
 		if got != "" {
-			t.Errorf("env[%q] = %q, want empty string when AgentKind is empty", "SORTIE_SESSION_AGENT_KIND", got)
+			t.Errorf("env[%q] = %q, want empty string when AgentKind is empty", "AGENTDECK_SESSION_AGENT_KIND", got)
 		}
 	})
 }
@@ -837,9 +837,9 @@ func TestGenerateMCPConfig_SymlinkContainment(t *testing.T) {
 			t.Parallel()
 
 			dir := t.TempDir()
-			sortieDirPath := filepath.Join(dir, ".sortie")
-			if err := os.MkdirAll(sortieDirPath, 0o750); err != nil {
-				t.Fatalf("MkdirAll(.sortie): %v", err)
+			agentdeckDirPath := filepath.Join(dir, ".agentdeck")
+			if err := os.MkdirAll(agentdeckDirPath, 0o750); err != nil {
+				t.Fatalf("MkdirAll(.agentdeck): %v", err)
 			}
 
 			outsideDir := t.TempDir()
@@ -848,7 +848,7 @@ func TestGenerateMCPConfig_SymlinkContainment(t *testing.T) {
 				t.Fatalf("WriteFile(target): %v", err)
 			}
 
-			linkPath := filepath.Join(sortieDirPath, name)
+			linkPath := filepath.Join(agentdeckDirPath, name)
 			mustSymlink(t, targetPath, linkPath)
 
 			if _, err := GenerateMCPConfig(mcpParams(dir)); err != nil {
@@ -863,7 +863,7 @@ func TestGenerateMCPConfig_SymlinkContainment(t *testing.T) {
 				t.Errorf("symlink target for %q content = %q, want unchanged %q", name, targetData, "outside-content")
 			}
 
-			// WriteSortieFile uses randomized temporary names, so this unused link remains.
+			// WriteAgentDeckFile uses randomized temporary names, so this unused link remains.
 			if name == "mcp.json.tmp" {
 				fi, err := os.Lstat(linkPath)
 				if err != nil {
@@ -899,20 +899,20 @@ func TestGenerateMCPConfig_SymlinkContainment(t *testing.T) {
 				if err := json.Unmarshal(destData, &m); err != nil {
 					t.Fatalf("Unmarshal(mcp.json) after replacing symlink: %v", err)
 				}
-				sortieEntry(t, m)
+				agentdeckEntry(t, m)
 			}
 		})
 	}
 
-	t.Run("sortie_dir_itself_a_symlink_to_a_directory", func(t *testing.T) {
+	t.Run("agentdeck_dir_itself_a_symlink_to_a_directory", func(t *testing.T) {
 		t.Parallel()
 
 		dir := t.TempDir()
 		targetDir := t.TempDir()
-		mustSymlink(t, targetDir, filepath.Join(dir, ".sortie"))
+		mustSymlink(t, targetDir, filepath.Join(dir, ".agentdeck"))
 
 		if _, err := GenerateMCPConfig(mcpParams(dir)); err == nil {
-			t.Fatal("GenerateMCPConfig(.sortie is a symlink to a directory) = nil, want error")
+			t.Fatal("GenerateMCPConfig(.agentdeck is a symlink to a directory) = nil, want error")
 		}
 
 		entries, err := os.ReadDir(targetDir)
@@ -920,7 +920,7 @@ func TestGenerateMCPConfig_SymlinkContainment(t *testing.T) {
 			t.Fatalf("ReadDir(target directory): %v", err)
 		}
 		if len(entries) != 0 {
-			t.Errorf(".sortie symlink target directory gained entries: %v, want none", entries)
+			t.Errorf(".agentdeck symlink target directory gained entries: %v, want none", entries)
 		}
 	})
 }
@@ -942,20 +942,20 @@ func TestGenerateMCPConfig_AbsentWorkspaceIsAnError(t *testing.T) {
 	}
 }
 
-func TestCollectSortieEnv(t *testing.T) {
+func TestCollectAgentDeckEnv(t *testing.T) {
 	// t.Setenv cannot be used with t.Parallel.
 
-	t.Run("collect_sortie_env_filters_prefix", func(t *testing.T) {
-		t.Setenv("SORTIE_X", "x-val")
+	t.Run("collect_agentdeck_env_filters_prefix", func(t *testing.T) {
+		t.Setenv("AGENTDECK_X", "x-val")
 		t.Setenv("OTHER_Y", "y-val")
 
-		got := CollectSortieEnv()
+		got := CollectAgentDeckEnv()
 
-		if v, ok := got["SORTIE_X"]; !ok || v != "x-val" {
-			t.Errorf("SORTIE_X = %q, want %q", got["SORTIE_X"], "x-val")
+		if v, ok := got["AGENTDECK_X"]; !ok || v != "x-val" {
+			t.Errorf("AGENTDECK_X = %q, want %q", got["AGENTDECK_X"], "x-val")
 		}
 		if _, present := got["OTHER_Y"]; present {
-			t.Error("OTHER_Y present in CollectSortieEnv() result, want filtered out")
+			t.Error("OTHER_Y present in CollectAgentDeckEnv() result, want filtered out")
 		}
 	})
 }
@@ -966,7 +966,7 @@ func TestResolveToolServerBinary(t *testing.T) {
 	t.Run("explicit_path_wins_over_the_running_executable", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
-		explicit := filepath.Join(dir, "sortie")
+		explicit := filepath.Join(dir, "agentdeck")
 		if err := os.WriteFile(explicit, []byte("#!/bin/sh\n"), 0o755); err != nil { //nolint:gosec // a fixture the test executes nothing from
 			t.Fatalf("write the fixture binary: %v", err)
 		}
@@ -986,11 +986,11 @@ func TestResolveToolServerBinary(t *testing.T) {
 	t.Run("explicit_symlink_resolves_to_its_target", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
-		target := filepath.Join(dir, "sortie-real")
+		target := filepath.Join(dir, "agentdeck-real")
 		if err := os.WriteFile(target, []byte("#!/bin/sh\n"), 0o755); err != nil { //nolint:gosec // a fixture the test executes nothing from
 			t.Fatalf("write the fixture binary: %v", err)
 		}
-		link := filepath.Join(dir, "sortie")
+		link := filepath.Join(dir, "agentdeck")
 		if err := os.Symlink(target, link); err != nil {
 			t.Fatalf("symlink the fixture binary: %v", err)
 		}
@@ -1028,9 +1028,9 @@ func TestResolveToolServerBinary(t *testing.T) {
 
 	t.Run("a_relative_explicit_path_is_refused_rather_than_resolved_against_the_cwd", func(t *testing.T) {
 		t.Parallel()
-		got, err := resolveToolServerBinary("sortie")
+		got, err := resolveToolServerBinary("agentdeck")
 		if err == nil {
-			t.Fatalf("resolveToolServerBinary(%q) = %q, nil error, want an error", "sortie", got)
+			t.Fatalf("resolveToolServerBinary(%q) = %q, nil error, want an error", "agentdeck", got)
 		}
 		if !strings.Contains(err.Error(), "absolute") {
 			t.Errorf("error = %q, want it to say the path is not absolute", err)

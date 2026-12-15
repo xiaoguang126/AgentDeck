@@ -39,7 +39,7 @@ function markOf(check: HealthCheckResponse): Mark {
 
 function lastSuccessText(check: HealthCheckResponse): string {
   return check.last_success_at === null
-    ? "none since Sortie started"
+    ? "none since AgentDeck started"
     : `at ${fmtStamp(check.last_success_at)}`;
 }
 
@@ -144,7 +144,7 @@ function Checks({ health }: ChecksProps) {
             <CheckRow
               name={scmProviderName(scm.provider)}
               check={scm}
-              unrunLine="No pull request checked since Sortie started."
+              unrunLine="No pull request checked since AgentDeck started."
               line={
                 scm.status === "fail" ? (
                   failureText(scm, "read", "reads")
@@ -247,7 +247,7 @@ export function HealthScreen(): ReactNode {
   }
   const { health } = data;
   if (health === undefined) {
-    return <ScreenHeader title="Health" standfirst="Sortie serves no health checks." />;
+    return <ScreenHeader title="Health" standfirst="AgentDeck serves no health checks." />;
   }
 
   return (

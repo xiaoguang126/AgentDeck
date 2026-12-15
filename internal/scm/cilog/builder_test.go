@@ -10,28 +10,28 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/scm/cilog"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/scm/cilog"
 )
 
 const (
-	tailNote    = "[sortie] The failing step could not be located, so these are the last lines of the job log."
-	partialNote = "[sortie] The failing step could not be located and the job log was not read to its end, so these are the last lines that were read."
+	tailNote    = "[agentdeck] The failing step could not be located, so these are the last lines of the job log."
+	partialNote = "[agentdeck] The failing step could not be located and the job log was not read to its end, so these are the last lines that were read."
 )
 
 func locatedNote(label string) string {
-	return `[sortie] Output of the failing step "` + label + `"; output from the rest of the job is left out.`
+	return `[agentdeck] Output of the failing step "` + label + `"; output from the rest of the job is left out.`
 }
 
 func concurrentNote(label string) string {
-	return `[sortie] Output of the failing step "` + label + `", mixed with output from steps that ran at the same time; output from the rest of the job is left out.`
+	return `[agentdeck] Output of the failing step "` + label + `", mixed with output from steps that ran at the same time; output from the rest of the job is left out.`
 }
 
 func omitted(count int) string {
 	if count == 1 {
-		return "[sortie] 1 line omitted."
+		return "[agentdeck] 1 line omitted."
 	}
-	return "[sortie] " + strconv.Itoa(count) + " lines omitted."
+	return "[agentdeck] " + strconv.Itoa(count) + " lines omitted."
 }
 
 func numbered(prefix string, from, to int) []string {
@@ -906,16 +906,16 @@ func TestBuilder_ExcerptInvariants(t *testing.T) {
 				return
 			}
 			lines := excerptLines(excerpt)
-			if !strings.HasPrefix(lines[0], "[sortie] ") {
-				t.Fatalf("first line = %q, want a Sortie note", lines[0])
+			if !strings.HasPrefix(lines[0], "[agentdeck] ") {
+				t.Fatalf("first line = %q, want a AgentDeck note", lines[0])
 			}
-			sortieLines, bodyLines := 0, 0
+			agentdeckLines, bodyLines := 0, 0
 			for _, line := range lines {
 				if line == "" {
 					t.Errorf("excerpt holds an empty line: %q", lines)
 				}
-				if strings.HasPrefix(line, "[sortie] ") {
-					sortieLines++
+				if strings.HasPrefix(line, "[agentdeck] ") {
+					agentdeckLines++
 					continue
 				}
 				bodyLines++
@@ -929,8 +929,8 @@ func TestBuilder_ExcerptInvariants(t *testing.T) {
 					t.Errorf("body line %q has trailing whitespace", line)
 				}
 			}
-			if sortieLines > 3 {
-				t.Errorf("excerpt holds %d Sortie lines, want at most 3", sortieLines)
+			if agentdeckLines > 3 {
+				t.Errorf("excerpt holds %d AgentDeck lines, want at most 3", agentdeckLines)
 			}
 			if bodyLines > n {
 				t.Errorf("excerpt holds %d body lines for a budget of %d, want at most %d", bodyLines, n, n)

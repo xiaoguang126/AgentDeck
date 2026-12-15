@@ -8,7 +8,7 @@ decision-makers: Serghei Iakovlev
 
 ## Context and Problem Statement
 
-Sortie runs autonomous coding agents, and every run drives LLM calls that consume tokens and bill real money. The orchestrator already bounds how often it will work an issue: the `agent.max_sessions` limit counts completed sessions and stops re-dispatching once the count is reached. That governs the number of attempts, not their cost. A single session can consume an unbounded number of tokens, so a handful of cheap retries are capped while one runaway session is not.
+AgentDeck runs autonomous coding agents, and every run drives LLM calls that consume tokens and bill real money. The orchestrator already bounds how often it will work an issue: the `agent.max_sessions` limit counts completed sessions and stops re-dispatching once the count is reached. That governs the number of attempts, not their cost. A single session can consume an unbounded number of tokens, so a handful of cheap retries are capped while one runaway session is not.
 
 The data needed to govern cost already flows through the orchestrator. Agent adapters normalize each provider's reporting into `input_tokens`, `output_tokens`, `total_tokens`, and `cache_read_tokens`, and the orchestrator accumulates these counts per session. Nothing acts on them. There is no ceiling on consumption, and an agent has no way to ask how much budget it has left.
 
@@ -17,8 +17,8 @@ This decision adds a cost budget denominated in tokens, with two surfaces. The a
 ## Decision Drivers
 
 1. **A ceiling on cost, not only on attempts.** The session limit bounds retries; one session can still spend without limit. Operators need a cap on what an issue is allowed to cost.
-2. **Token prices are an external moving target.** Providers set per-model prices and change them on their own schedule. A budget denominated in money would tie Sortie's correctness to a pricing surface it neither controls nor can predict.
-3. **No runtime dependencies.** Sortie ships as a single statically-linked binary that makes no outbound calls for its own bookkeeping. Pricing in money would require a maintained per-model price table, forcing either a table that rots between releases or a network fetch the deployment model forbids.
+2. **Token prices are an external moving target.** Providers set per-model prices and change them on their own schedule. A budget denominated in money would tie AgentDeck's correctness to a pricing surface it neither controls nor can predict.
+3. **No runtime dependencies.** AgentDeck ships as a single statically-linked binary that makes no outbound calls for its own bookkeeping. Pricing in money would require a maintained per-model price table, forcing either a table that rots between releases or a network fetch the deployment model forbids.
 4. **One mental model for budgets.** The session limit is a bare integer where `0` means unlimited. A token budget that copies that shape, enforced on the same dispatch path, asks the operator to learn nothing new.
 5. **The advisory and the enforcing surface must agree.** If the agent's view of remaining budget and the orchestrator's refusal can diverge, the agent self-regulates against one number while the orchestrator blocks on another. Both must report the same spend and the same reason.
 6. **Cumulative spend needs a home.** Deciding the budget without deciding where the per-issue total lives would defer a persistence question to implementation, where it surfaces as a stalled change rather than a recorded choice.
@@ -44,7 +44,7 @@ Cache writes stay in the budget. Some agent runtimes report no cache-write count
 
 ### Configuration: `agent.max_tokens`
 
-A new integer field, `agent.max_tokens`, sits beside `agent.max_sessions`. `0`, the default, means unlimited. It mirrors the session limit in every mechanical respect: parsed as an integer, rejected when negative, overridable through the `SORTIE_AGENT_MAX_TOKENS` environment variable, and re-read on live reload so a change takes effect at the next retry evaluation. A single scalar does not warrant a dedicated configuration block.
+A new integer field, `agent.max_tokens`, sits beside `agent.max_sessions`. `0`, the default, means unlimited. It mirrors the session limit in every mechanical respect: parsed as an integer, rejected when negative, overridable through the `AGENTDECK_AGENT_MAX_TOKENS` environment variable, and re-read on live reload so a change takes effect at the next retry evaluation. A single scalar does not warrant a dedicated configuration block.
 
 ### Budget scope and storage: cumulative per issue, in `run_history`
 
@@ -94,7 +94,7 @@ A hard refusal must leave the same account the advisory tool would show. When th
 
 ### Considered Options in Detail
 
-**Option B, a money unit, deferred.** Money needs a per-model price table kept current against prices Sortie does not set. Embedding the table stales the binary between releases; fetching it at runtime is exactly the outbound dependency the single-binary model rejects. Money also needs per-model token attribution the system does not record: the orchestrator counts requests per model, not tokens per model, so money is a strictly larger change than tokens rather than a relabeling of one. Tokens, by contrast, are provider-neutral, already normalized at the adapter boundary, already accumulated, and already the unit operators know from the session limit. Money can return as its own decision once a pricing strategy and per-model token attribution exist to support it.
+**Option B, a money unit, deferred.** Money needs a per-model price table kept current against prices AgentDeck does not set. Embedding the table stales the binary between releases; fetching it at runtime is exactly the outbound dependency the single-binary model rejects. Money also needs per-model token attribution the system does not record: the orchestrator counts requests per model, not tokens per model, so money is a strictly larger change than tokens rather than a relabeling of one. Tokens, by contrast, are provider-neutral, already normalized at the adapter boundary, already accumulated, and already the unit operators know from the session limit. Money can return as its own decision once a pricing strategy and per-model token attribution exist to support it.
 
 **Option C, a per-session budget, rejected.** A per-session cap leaves cumulative spend unbounded: each retry begins a fresh allowance, so an issue can cost arbitrarily much across enough sessions. Bounding that is the entire purpose of this decision.
 
@@ -116,15 +116,15 @@ A dedicated `cost` configuration block was also considered and rejected: a singl
 
 - **A schema migration is required.** The migration adds token columns to `run_history`, the session-exit path must populate them, and restart recovery must tolerate rows that predate the migration. Spend recorded before the migration reads as zero and is invisible to the budget.
 - **The session-metadata write cadence changes.** This consequence carries the most weight. The tool runs in a separate, read-only sidecar process with its own database connection and no access to the orchestrator's memory, and `session_metadata` is written only when a session ends. A tool reading only the database therefore cannot see the spend of the session currently running; on a first session it would always read zero used tokens, which strips the advisory surface of its purpose. The running session's spend must be made visible to the tool. The intended mechanism writes `session_metadata` incrementally during the session, throttled and driven by the usage events already arriving, so the tool can add the running session's recorded total to the per-issue sum, keyed to the session identifier the tool already receives so a stale earlier session is never added. No double count arises, because the running session reaches `run_history` only when it ends. This turns `session_metadata` from a written-once-at-exit record into a live one, a change to an existing write path rather than an additive one.
-- **Cache reads are billed but not capped.** A provider charges for cache reads at a reduced rate, and the budget does not bound that spend. An issue whose conversation grows very long can therefore cost more than its token count suggests; the cost figures Sortie shows price cache reads separately and remain the place to see that spend.
-- **No exhaustion metric in the first version.** The session limit emits no metric when it trips, and tool calls are already counted generically by `sortie_tool_calls_total`. For parity and a smaller surface, the token budget emits no exhaustion metric either. If such a counter is wanted later, it should be added for both budgets together, across the metric definitions, the example dashboard, and its coverage test, so the two budgets stay symmetric.
+- **Cache reads are billed but not capped.** A provider charges for cache reads at a reduced rate, and the budget does not bound that spend. An issue whose conversation grows very long can therefore cost more than its token count suggests; the cost figures AgentDeck shows price cache reads separately and remain the place to see that spend.
+- **No exhaustion metric in the first version.** The session limit emits no metric when it trips, and tool calls are already counted generically by `agentdeck_tool_calls_total`. For parity and a smaller surface, the token budget emits no exhaustion metric either. If such a counter is wanted later, it should be added for both budgets together, across the metric definitions, the example dashboard, and its coverage test, so the two budgets stay symmetric.
 - **Documentation owes an update on acceptance.** Accepting this decision obliges edits to the configuration reference for `agent.max_tokens`, the architecture specification covering the effort budget, the persistence schema, and the agent-tool catalog, and the workflow reference. The edits are mechanical, but skipping them leaves the specification contradicting the code.
 
 ## Confirmation
 
 The decision is satisfied when all of the following hold:
 
-1. `agent.max_tokens` parses as an integer, defaults to `0`, rejects negative values with a configuration error that names the field, honors the `SORTIE_AGENT_MAX_TOKENS` override, and re-applies on live reload.
+1. `agent.max_tokens` parses as an integer, defaults to `0`, rejects negative values with a configuration error that names the field, honors the `AGENTDECK_AGENT_MAX_TOKENS` override, and re-applies on live reload.
 2. A forward-only migration adds the token column or columns to `run_history`, and the session-exit path populates `total_tokens`, and the per-component counts when present, as it writes the run-history row.
 3. A per-issue token sum and a batch over-budget query exist, mirror the session-count query the session limit uses, and sum `total_tokens` minus `cache_read_tokens`. Every figure compared with `agent.max_tokens`, on the dispatch lanes, in flight, in the tool, and in the refusal record, uses that same difference.
 4. Before re-dispatch, the orchestrator blocks an issue whose summed tokens have reached a non-zero `agent.max_tokens`: it marks the issue exhausted, releases the claim, drops the retry entry, and fails open on a query error. The per-tick rebuild of the exhausted-issue set accounts for both ceilings.

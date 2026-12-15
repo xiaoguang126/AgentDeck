@@ -3,8 +3,8 @@ package usagesource_test
 import (
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol/usagesource"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/usagesource"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestSessionErrorRefusal(t *testing.T) {

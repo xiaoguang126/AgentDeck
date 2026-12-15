@@ -14,7 +14,7 @@ import (
 // leaf so importers do not inherit any other tool-module package.
 var evidenceImportManifest = map[string]string{}
 
-const evidenceSortieImportPrefix = "github.com/sortie-ai/sortie/"
+const evidenceAgentDeckImportPrefix = "github.com/xiaoguang126/agentdeck/"
 
 type evidenceImportsReporter interface {
 	Errorf(format string, args ...any)
@@ -44,7 +44,7 @@ func checkEvidenceImportsNamed(r evidenceImportsReporter, fset *token.FileSet, f
 			if err != nil {
 				continue
 			}
-			if !strings.HasPrefix(path, evidenceSortieImportPrefix) {
+			if !strings.HasPrefix(path, evidenceAgentDeckImportPrefix) {
 				continue
 			}
 			if _, ok := manifest[path]; !ok {
@@ -128,13 +128,13 @@ func mustParseEvidenceSrc(t *testing.T, fset *token.FileSet, name, src string) e
 func TestEvidenceImportManifestGuardCatchesRealBreaks(t *testing.T) {
 	t.Parallel()
 
-	t.Run("any sortie import reports a failure against the empty manifest", func(t *testing.T) {
+	t.Run("any agentdeck import reports a failure against the empty manifest", func(t *testing.T) {
 		t.Parallel()
 
 		fset := token.NewFileSet()
 		pf := mustParseEvidenceSrc(t, fset, "fixture.go", `package evidence
 
-import "github.com/sortie-ai/sortie/tools/qualify/profile"
+import "github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 
 var _ = profile.RuntimeProfile{}
 `)
@@ -143,7 +143,7 @@ var _ = profile.RuntimeProfile{}
 		checkEvidenceImportsNamed(reporter, fset, []evidenceParsedFile{pf}, evidenceImportManifest)
 
 		if len(reporter.errors) == 0 {
-			t.Fatalf("checkEvidenceImportsNamed recorded no failure for a sortie import against the empty manifest, want at least one")
+			t.Fatalf("checkEvidenceImportsNamed recorded no failure for a agentdeck import against the empty manifest, want at least one")
 		}
 	})
 
@@ -158,7 +158,7 @@ import "time"
 var _ = time.Second
 `)
 		manifest := map[string]string{
-			"github.com/sortie-ai/sortie/tools/qualify/profile": "not imported by any fixture file, deliberately stale",
+			"github.com/xiaoguang126/agentdeck/tools/qualify/profile": "not imported by any fixture file, deliberately stale",
 		}
 
 		reporter := &evidenceImportsFakeReporter{}

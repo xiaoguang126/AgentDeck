@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // diagsWithSeverity returns the subset of diags with the given severity.
@@ -169,10 +169,10 @@ func TestValidateProject(t *testing.T) {
 }
 
 func TestValidateAPIKeyHint(t *testing.T) {
-	// No t.Parallel(): subtests use t.Setenv to control SORTIE_GITLAB_TOKEN.
+	// No t.Parallel(): subtests use t.Setenv to control AGENTDECK_GITLAB_TOKEN.
 
 	t.Run("clean key produces no diagnostics", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "")
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "")
 
 		got := validateAPIKeyHint("glpat-a1b2c3")
 
@@ -181,17 +181,17 @@ func TestValidateAPIKeyHint(t *testing.T) {
 		}
 	})
 
-	t.Run("empty key with SORTIE_GITLAB_TOKEN set reports hint warning", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "envTokenValue777")
+	t.Run("empty key with AGENTDECK_GITLAB_TOKEN set reports hint warning", func(t *testing.T) {
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "envTokenValue777")
 
 		got := validateAPIKeyHint("")
 
 		if len(got) != 1 {
-			t.Fatalf("validateAPIKeyHint(\"\") with SORTIE_GITLAB_TOKEN set = %d diags, want 1; diags: %v", len(got), got)
+			t.Fatalf("validateAPIKeyHint(\"\") with AGENTDECK_GITLAB_TOKEN set = %d diags, want 1; diags: %v", len(got), got)
 		}
-		if got[0].Check != "tracker.api_key.sortie_gitlab_token_hint" {
+		if got[0].Check != "tracker.api_key.agentdeck_gitlab_token_hint" {
 			t.Errorf("validateAPIKeyHint(\"\") diag[0].Check = %q, want %q",
-				got[0].Check, "tracker.api_key.sortie_gitlab_token_hint")
+				got[0].Check, "tracker.api_key.agentdeck_gitlab_token_hint")
 		}
 		if got[0].Severity != "warning" {
 			t.Errorf("validateAPIKeyHint(\"\") diag[0].Severity = %q, want %q", got[0].Severity, "warning")
@@ -199,17 +199,17 @@ func TestValidateAPIKeyHint(t *testing.T) {
 		assertNoMessageContains(t, got, "envTokenValue777")
 	})
 
-	t.Run("empty key with SORTIE_GITLAB_TOKEN unset reports missing warning", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "")
+	t.Run("empty key with AGENTDECK_GITLAB_TOKEN unset reports missing warning", func(t *testing.T) {
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "")
 
 		got := validateAPIKeyHint("")
 
 		if len(got) != 1 {
-			t.Fatalf("validateAPIKeyHint(\"\") with SORTIE_GITLAB_TOKEN unset = %d diags, want 1; diags: %v", len(got), got)
+			t.Fatalf("validateAPIKeyHint(\"\") with AGENTDECK_GITLAB_TOKEN unset = %d diags, want 1; diags: %v", len(got), got)
 		}
-		if got[0].Check != "tracker.api_key.sortie_gitlab_token_missing" {
+		if got[0].Check != "tracker.api_key.agentdeck_gitlab_token_missing" {
 			t.Errorf("validateAPIKeyHint(\"\") diag[0].Check = %q, want %q",
-				got[0].Check, "tracker.api_key.sortie_gitlab_token_missing")
+				got[0].Check, "tracker.api_key.agentdeck_gitlab_token_missing")
 		}
 		if got[0].Severity != "warning" {
 			t.Errorf("validateAPIKeyHint(\"\") diag[0].Severity = %q, want %q", got[0].Severity, "warning")
@@ -217,7 +217,7 @@ func TestValidateAPIKeyHint(t *testing.T) {
 	})
 
 	t.Run("whitespace-padded key reports whitespace warning", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "")
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "")
 
 		const padded = " zzzUniqueTokenValue999 "
 		got := validateAPIKeyHint(padded)
@@ -235,7 +235,7 @@ func TestValidateAPIKeyHint(t *testing.T) {
 	})
 
 	t.Run("no check name references a token prefix or length", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "glpat-some-token-value")
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "glpat-some-token-value")
 
 		for _, apiKey := range []string{"", "glpat-a1b2c3", " glpat-tok "} {
 			for _, d := range validateAPIKeyHint(apiKey) {
@@ -317,10 +317,10 @@ func TestValidateQueryFilter(t *testing.T) {
 }
 
 func TestValidateConfig(t *testing.T) {
-	// No t.Parallel(): subtests use t.Setenv to control SORTIE_GITLAB_TOKEN.
+	// No t.Parallel(): subtests use t.Setenv to control AGENTDECK_GITLAB_TOKEN.
 
 	t.Run("fully valid configuration produces zero diagnostics", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "")
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "")
 
 		fields := registry.TrackerConfigFields{
 			Kind:           "gitlab",
@@ -345,7 +345,7 @@ func TestValidateConfig(t *testing.T) {
 	})
 
 	t.Run("nil endpoint, one state list, and no query filter produce zero diagnostics", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "")
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "")
 
 		fields := registry.TrackerConfigFields{
 			Kind:         "gitlab",
@@ -362,11 +362,11 @@ func TestValidateConfig(t *testing.T) {
 	})
 
 	t.Run("both state lists empty produces no state-element or overlap diagnostic", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "glpat-clean-token-value")
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "glpat-clean-token-value")
 
 		// Asserted at the unit level only: orchestrator.ValidateConfigForPromotion
 		// rejects a workflow whose active_states and terminal_states are both
-		// empty before sortie validate ever reaches this hook, so no end-to-end
+		// empty before agentdeck validate ever reaches this hook, so no end-to-end
 		// command-level assertion exists for this input.
 		fields := registry.TrackerConfigFields{
 			Kind:    "gitlab",
@@ -385,7 +385,7 @@ func TestValidateConfig(t *testing.T) {
 	})
 
 	t.Run("untrimmed active state element is a warning, not an error", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "")
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "")
 
 		fields := registry.TrackerConfigFields{
 			Kind:         "gitlab",
@@ -412,7 +412,7 @@ func TestValidateConfig(t *testing.T) {
 	})
 
 	t.Run("opens no socket even when the endpoint targets a live listener", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "")
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "")
 
 		srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {
 			t.Fatal("validateConfig must not issue any HTTP request")
@@ -437,7 +437,7 @@ func TestValidateConfig(t *testing.T) {
 	})
 
 	t.Run("deterministic order across repeated calls", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "")
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "")
 
 		fields := registry.TrackerConfigFields{
 			Kind:           "gitlab",
@@ -482,7 +482,7 @@ func TestValidateConfig(t *testing.T) {
 	})
 
 	t.Run("secret values never appear in any message", func(t *testing.T) {
-		t.Setenv("SORTIE_GITLAB_TOKEN", "")
+		t.Setenv("AGENTDECK_GITLAB_TOKEN", "")
 
 		const key = "supersecrettokenvalue"
 		fields := registry.TrackerConfigFields{

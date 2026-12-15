@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 // resolveToolServerBinary returns the absolute, symlink-free path to the
@@ -44,7 +44,7 @@ func resolveToolServerBinary(explicit string) (string, error) {
 
 // MCPConfigParams holds the inputs for [GenerateMCPConfig].
 type MCPConfigParams struct {
-	// BinaryPath is the absolute path to the sortie binary.
+	// BinaryPath is the absolute path to the agentdeck binary.
 	BinaryPath string
 
 	// WorkflowPath is the absolute path to the WORKFLOW.md file.
@@ -63,16 +63,16 @@ type MCPConfigParams struct {
 	DBPath string
 
 	// DispatchID is written to the tool server environment as
-	// SORTIE_DISPATCH_ID.
+	// AGENTDECK_DISPATCH_ID.
 	DispatchID string
 
 	// Attempt is the retry attempt number for this worker session.
 	// Nil on the first run; non-nil on retries and continuations.
-	// When non-nil, written to the env block as SORTIE_ATTEMPT.
+	// When non-nil, written to the env block as AGENTDECK_ATTEMPT.
 	Attempt *int
 
 	// AgentKind is the dispatch-frozen agent kind for this session.
-	// Written to the env block as SORTIE_SESSION_AGENT_KIND so the
+	// Written to the env block as AGENTDECK_SESSION_AGENT_KIND so the
 	// notify_operator envelope can record the agent that actually ran
 	// the session. Empty when no agent kind is resolved.
 	AgentKind string
@@ -81,7 +81,7 @@ type MCPConfigParams struct {
 	// config file. Empty when no operator config is specified.
 	OperatorMCPConfigPath string
 
-	// ProcessEnv carries SORTIE_*-prefixed environment variables from
+	// ProcessEnv carries AGENTDECK_*-prefixed environment variables from
 	// the orchestrator's process environment. These are merged into the
 	// MCP config env block so the MCP server can resolve $VAR
 	// indirection in the workflow file (e.g., tracker credentials).
@@ -96,25 +96,25 @@ type MCPConfigParams struct {
 // and returns the absolute path to the written file.
 //
 // If OperatorMCPConfigPath is non-empty, the operator's config is
-// read, parsed, and merged with the sortie-tools entry. Returns an
+// read, parsed, and merged with the agentdeck-tools entry. Returns an
 // error if the operator's config is unreadable, contains invalid
-// JSON, or contains a server named "sortie-tools" (name collision).
+// JSON, or contains a server named "agentdeck-tools" (name collision).
 func GenerateMCPConfig(params MCPConfigParams) (string, error) {
-	// Build the env block with a two-layer merge: process-level SORTIE_*
+	// Build the env block with a two-layer merge: process-level AGENTDECK_*
 	// variables first (lower precedence), then per-session variables
 	// (higher precedence, always win).
 	env := make(map[string]string, len(params.ProcessEnv)+6)
 	maps.Copy(env, params.ProcessEnv)
 
-	delete(env, "SORTIE_SESSION_ID")
-	env["SORTIE_ISSUE_ID"] = params.IssueID
-	env["SORTIE_ISSUE_IDENTIFIER"] = params.Identifier
-	env["SORTIE_WORKSPACE"] = params.WorkspacePath
-	env["SORTIE_DB_PATH"] = params.DBPath
-	env["SORTIE_DISPATCH_ID"] = params.DispatchID
-	env["SORTIE_SESSION_AGENT_KIND"] = params.AgentKind
+	delete(env, "AGENTDECK_SESSION_ID")
+	env["AGENTDECK_ISSUE_ID"] = params.IssueID
+	env["AGENTDECK_ISSUE_IDENTIFIER"] = params.Identifier
+	env["AGENTDECK_WORKSPACE"] = params.WorkspacePath
+	env["AGENTDECK_DB_PATH"] = params.DBPath
+	env["AGENTDECK_DISPATCH_ID"] = params.DispatchID
+	env["AGENTDECK_SESSION_AGENT_KIND"] = params.AgentKind
 	if params.Attempt != nil {
-		env["SORTIE_ATTEMPT"] = strconv.Itoa(*params.Attempt)
+		env["AGENTDECK_ATTEMPT"] = strconv.Itoa(*params.Attempt)
 	}
 
 	entry := map[string]any{
@@ -166,15 +166,15 @@ func GenerateMCPConfig(params MCPConfigParams) (string, error) {
 
 	registerToolServerCredentials(merged)
 
-	sortieDir, err := workspacekit.OpenSortieDir(params.WorkspacePath, true)
+	agentdeckDir, err := workspacekit.OpenAgentDeckDir(params.WorkspacePath, true)
 	if err != nil {
-		return "", fmt.Errorf("open .sortie directory: %w", err)
+		return "", fmt.Errorf("open .agentdeck directory: %w", err)
 	}
-	defer sortieDir.Close() //nolint:errcheck // the handle is not needed once both files are written
+	defer agentdeckDir.Close() //nolint:errcheck // the handle is not needed once both files are written
 
 	// Restore this rule when an agent or hook removes it between runs.
-	if err := workspacekit.ReplaceFile(sortieDir, ".gitignore", []byte("*\n")); err != nil {
-		return "", fmt.Errorf("writing .sortie gitignore: %w", err)
+	if err := workspacekit.ReplaceFile(agentdeckDir, ".gitignore", []byte("*\n")); err != nil {
+		return "", fmt.Errorf("writing .agentdeck gitignore: %w", err)
 	}
 
 	encoded, err := json.MarshalIndent(merged, "", "  ")
@@ -182,11 +182,11 @@ func GenerateMCPConfig(params MCPConfigParams) (string, error) {
 		return "", fmt.Errorf("marshalling MCP config: %w", err)
 	}
 
-	if err := workspacekit.ReplaceFile(sortieDir, "mcp.json", encoded); err != nil {
+	if err := workspacekit.ReplaceFile(agentdeckDir, "mcp.json", encoded); err != nil {
 		return "", fmt.Errorf("writing MCP config file: %w", err)
 	}
 
-	return filepath.Join(params.WorkspacePath, workspacekit.SortieDir, "mcp.json"), nil
+	return filepath.Join(params.WorkspacePath, workspacekit.AgentDeckDir, "mcp.json"), nil
 }
 
 // registerToolServerCredentials registers every credential merged's
@@ -228,15 +228,15 @@ func registerToolServerNamedStrings(source string, raw any) {
 	}
 }
 
-// CollectSortieEnv scans the process environment and returns all
-// variables with the "SORTIE_" prefix as a key-value map. Used to
+// CollectAgentDeckEnv scans the process environment and returns all
+// variables with the "AGENTDECK_" prefix as a key-value map. Used to
 // populate [MCPConfigParams].ProcessEnv so the MCP server receives
 // credential and configuration variables needed for $VAR resolution.
-func CollectSortieEnv() map[string]string {
+func CollectAgentDeckEnv() map[string]string {
 	env := make(map[string]string)
 	for _, entry := range os.Environ() {
 		key, value, ok := strings.Cut(entry, "=")
-		if ok && strings.HasPrefix(key, "SORTIE_") {
+		if ok && strings.HasPrefix(key, "AGENTDECK_") {
 			env[key] = value
 		}
 	}

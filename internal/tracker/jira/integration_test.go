@@ -9,16 +9,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
-// skipUnlessIntegration skips the current test when the SORTIE_JIRA_TEST
+// skipUnlessIntegration skips the current test when the AGENTDECK_JIRA_TEST
 // environment variable is not set to "1", so disabled integration tests are
 // reported as skipped rather than silently passing.
 func skipUnlessIntegration(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SORTIE_JIRA_TEST") != "1" {
-		t.Skip("skipping Jira integration test: set SORTIE_JIRA_TEST=1 to enable")
+	if os.Getenv("AGENTDECK_JIRA_TEST") != "1" {
+		t.Skip("skipping Jira integration test: set AGENTDECK_JIRA_TEST=1 to enable")
 	}
 }
 
@@ -35,9 +35,9 @@ func requireEnv(t *testing.T, key string) string {
 // integrationConfig builds the adapter config map from environment variables.
 func integrationConfig(t *testing.T) map[string]any {
 	t.Helper()
-	endpoint := requireEnv(t, "SORTIE_JIRA_ENDPOINT")
-	apiKey := requireEnv(t, "SORTIE_JIRA_API_KEY")
-	project := requireEnv(t, "SORTIE_JIRA_PROJECT")
+	endpoint := requireEnv(t, "AGENTDECK_JIRA_ENDPOINT")
+	apiKey := requireEnv(t, "AGENTDECK_JIRA_API_KEY")
+	project := requireEnv(t, "AGENTDECK_JIRA_PROJECT")
 
 	cfg := map[string]any{
 		"endpoint": endpoint,
@@ -46,7 +46,7 @@ func integrationConfig(t *testing.T) map[string]any {
 	}
 
 	cfg["active_states"] = integrationActiveStates(t)
-	if qf := os.Getenv("SORTIE_JIRA_QUERY_FILTER"); qf != "" {
+	if qf := os.Getenv("AGENTDECK_JIRA_QUERY_FILTER"); qf != "" {
 		cfg["query_filter"] = qf
 	}
 	return cfg
@@ -55,14 +55,14 @@ func integrationConfig(t *testing.T) map[string]any {
 // integrationEndpoint returns the configured Jira endpoint for URL validation.
 func integrationEndpoint(t *testing.T) string {
 	t.Helper()
-	return strings.TrimRight(requireEnv(t, "SORTIE_JIRA_ENDPOINT"), "/")
+	return strings.TrimRight(requireEnv(t, "AGENTDECK_JIRA_ENDPOINT"), "/")
 }
 
 // integrationActiveStates returns the active states from the environment
 // variable or falls back to the stock Jira software workflow states.
 func integrationActiveStates(t *testing.T) []string {
 	t.Helper()
-	if states := os.Getenv("SORTIE_JIRA_ACTIVE_STATES"); states != "" {
+	if states := os.Getenv("AGENTDECK_JIRA_ACTIVE_STATES"); states != "" {
 		parts := strings.Split(states, ",")
 		result := make([]string, 0, len(parts))
 		for _, s := range parts {
@@ -433,7 +433,7 @@ func TestIntegration_LabelRoundTrip(t *testing.T) {
 		t.Skip("no candidate issues in project; cannot run write test")
 	}
 	key := candidates[0].Identifier
-	probe := "sortie-label-probe"
+	probe := "agentdeck-label-probe"
 
 	if err := adapter.AddLabel(ctx, key, probe); err != nil {
 		t.Fatalf("AddLabel(%s, %q): %v", key, probe, err)

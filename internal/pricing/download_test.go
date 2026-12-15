@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 const fixtureRequestURI = "/prices.json?token=secret"
@@ -91,7 +91,7 @@ func (f *fixture) drain() []seenRequest {
 func dbPath(t *testing.T) string {
 	t.Helper()
 
-	return filepath.Join(t.TempDir(), "sortie.db")
+	return filepath.Join(t.TempDir(), "agentdeck.db")
 }
 
 func serveBody(body []byte) func(int, http.ResponseWriter) {

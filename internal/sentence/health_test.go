@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
 )
 
 func TestPollHealth(t *testing.T) {
@@ -18,12 +18,12 @@ func TestPollHealth(t *testing.T) {
 		poll orchestrator.SnapshotPollHealth
 		want string
 	}{
-		{"not run", orchestrator.SnapshotPollHealth{}, "Sortie has not polled the tracker yet."},
+		{"not run", orchestrator.SnapshotPollHealth{}, "AgentDeck has not polled the tracker yet."},
 		{"passing", ran("succeeded", 0, outcomeNow), "The latest poll read the tracker without an error."},
 		{"one tracker failure", ran("tracker_failed", 1, outcomeNow.Add(-30*time.Second)),
 			"The latest poll could not read the tracker; the last successful poll was 30s ago."},
 		{"three preflight failures, no success", ran("preflight_failed", 3, time.Time{}),
-			"3 polls in a row failed, and the latest stopped at the dispatch preflight before reading the tracker; no poll has succeeded since Sortie started."},
+			"3 polls in a row failed, and the latest stopped at the dispatch preflight before reading the tracker; no poll has succeeded since AgentDeck started."},
 	}
 
 	for _, tt := range tests {

@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/issuekit"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/issuekit"
 )
 
 func normalizeIssueUnder(gi githubIssue, active, terminal []string) domain.Issue {
@@ -199,10 +199,10 @@ func TestQualifyDisplayID(t *testing.T) {
 		},
 		{
 			name:   "dotted repo name",
-			owner:  "sortie-ai",
-			repo:   "sortie.test",
+			owner:  "xiaoguang126",
+			repo:   "agentdeck.test",
 			num:    100,
-			wantID: "sortie-ai/sortie.test#100",
+			wantID: "xiaoguang126/agentdeck.test#100",
 		},
 	}
 

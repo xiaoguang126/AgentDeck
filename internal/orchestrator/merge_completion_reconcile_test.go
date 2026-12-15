@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // mgcTransitionCall records one TransitionIssue invocation.
@@ -411,9 +411,9 @@ func mergedMissingSHAStatus() domain.PRMergeStatus {
 func TestMergeCompletionPRIdentityNormalizesRepository(t *testing.T) {
 	t.Parallel()
 
-	data := &MergeCompletionReactionData{Owner: " Sortie-AI ", Repo: " Sortie ", PRNumber: 777}
-	if got := mergeCompletionPRIdentity(data); got != "sortie-ai/sortie#777" {
-		t.Errorf("mergeCompletionPRIdentity() = %q, want %q", got, "sortie-ai/sortie#777")
+	data := &MergeCompletionReactionData{Owner: " AgentDeck-AI ", Repo: " AgentDeck ", PRNumber: 777}
+	if got := mergeCompletionPRIdentity(data); got != "xiaoguang126/agentdeck#777" {
+		t.Errorf("mergeCompletionPRIdentity() = %q, want %q", got, "xiaoguang126/agentdeck#777")
 	}
 }
 

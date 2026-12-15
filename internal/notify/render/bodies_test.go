@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestStartedBody_IsTheFixedHeadline(t *testing.T) {
 	t.Parallel()
 
-	const want = "Sortie session started."
+	const want = "AgentDeck session started."
 	if startedBody != want {
 		t.Errorf("startedBody = %q, want %q", startedBody, want)
 	}
@@ -33,17 +33,17 @@ func TestCompletionBody(t *testing.T) {
 		{
 			name:  "completed no retry",
 			facts: domain.SessionCompletedFacts{Elapsed: 90 * time.Second, Turns: 5},
-			want:  "Sortie session completed.\nDuration: 1m30s\nTurns: 5",
+			want:  "AgentDeck session completed.\nDuration: 1m30s\nTurns: 5",
 		},
 		{
 			name:  "completed with re-queuing",
 			facts: domain.SessionCompletedFacts{Elapsed: 90 * time.Second, Turns: 3, RetryScheduled: true},
-			want:  "Sortie session completed (re-queuing).\nDuration: 1m30s\nTurns: 3",
+			want:  "AgentDeck session completed (re-queuing).\nDuration: 1m30s\nTurns: 3",
 		},
 		{
 			name:  "sub-second elapsed truncated to zero",
 			facts: domain.SessionCompletedFacts{Elapsed: 500 * time.Millisecond},
-			want:  "Sortie session completed.\nDuration: 0s\nTurns: 0",
+			want:  "AgentDeck session completed.\nDuration: 0s\nTurns: 0",
 		},
 	}
 
@@ -81,12 +81,12 @@ func TestFailureBody(t *testing.T) {
 		{
 			name:  "failure with retry scheduled",
 			facts: domain.SessionFailedFacts{Elapsed: 45 * time.Second, RetryScheduled: true, NextAttempt: 2},
-			want:  "Sortie session failed.\nDuration: 45s\nRetry: yes (attempt 2)",
+			want:  "AgentDeck session failed.\nDuration: 45s\nRetry: yes (attempt 2)",
 		},
 		{
 			name:  "failure no retry",
 			facts: domain.SessionFailedFacts{Elapsed: 30 * time.Second},
-			want:  "Sortie session failed.\nDuration: 30s\nRetry: no (not retryable)",
+			want:  "AgentDeck session failed.\nDuration: 30s\nRetry: no (not retryable)",
 		},
 	}
 
@@ -126,22 +126,22 @@ func TestSoftStopBody(t *testing.T) {
 		{
 			name:  "blocked reason",
 			facts: domain.SessionStoppedFacts{Elapsed: 60 * time.Second, Turns: 3, Reason: "blocked"},
-			want:  "Sortie session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 3",
+			want:  "AgentDeck session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 3",
 		},
 		{
 			name:  "needs-human-review reason",
 			facts: domain.SessionStoppedFacts{Elapsed: 90 * time.Second, Turns: 5, Reason: "needs-human-review"},
-			want:  "Sortie session completed (agent signaled: needs-human-review).\nDuration: 1m30s\nTurns: 5",
+			want:  "AgentDeck session completed (agent signaled: needs-human-review).\nDuration: 1m30s\nTurns: 5",
 		},
 		{
 			name:  "sub-second elapsed truncated",
 			facts: domain.SessionStoppedFacts{Elapsed: 500 * time.Millisecond, Reason: "blocked"},
-			want:  "Sortie session completed (agent signaled: blocked).\nDuration: 0s\nTurns: 0",
+			want:  "AgentDeck session completed (agent signaled: blocked).\nDuration: 0s\nTurns: 0",
 		},
 		{
 			name:  "not re-queuing",
 			facts: domain.SessionStoppedFacts{Elapsed: 30 * time.Second, Turns: 2, Reason: "blocked"},
-			want:  "Sortie session completed (agent signaled: blocked).\nDuration: 30s\nTurns: 2",
+			want:  "AgentDeck session completed (agent signaled: blocked).\nDuration: 30s\nTurns: 2",
 		},
 	}
 
@@ -269,11 +269,11 @@ func TestAutoMergedBody(t *testing.T) {
 		{
 			name: "merge commit line follows the strategy",
 			sha:  "abc123def",
-			want: "Sortie auto-merged PR #99 (myorg/myrepo).\nStrategy: squash.\nMerge commit: abc123def.",
+			want: "AgentDeck auto-merged PR #99 (myorg/myrepo).\nStrategy: squash.\nMerge commit: abc123def.",
 		},
 		{
 			name: "empty merge commit omits the line",
-			want: "Sortie auto-merged PR #99 (myorg/myrepo).\nStrategy: squash.",
+			want: "AgentDeck auto-merged PR #99 (myorg/myrepo).\nStrategy: squash.",
 		},
 	}
 
@@ -303,17 +303,17 @@ func TestMergeConflictEscalationBody(t *testing.T) {
 		{
 			name:  "one dispatched turn at max_retries 1",
 			facts: domain.MergeConflictFacts{PRNumber: 42, Attempts: 2},
-			want:  "Sortie attempted 1 merge-conflict resolution turn(s) and could not clear the conflicts for PR #42. Manual rebase required.",
+			want:  "AgentDeck attempted 1 merge-conflict resolution turn(s) and could not clear the conflicts for PR #42. Manual rebase required.",
 		},
 		{
 			name:  "zero dispatched turns at max_retries 0 (escalates without a rebase)",
 			facts: domain.MergeConflictFacts{PRNumber: 7, Attempts: 1},
-			want:  "Sortie attempted 0 merge-conflict resolution turn(s) and could not clear the conflicts for PR #7. Manual rebase required.",
+			want:  "AgentDeck attempted 0 merge-conflict resolution turn(s) and could not clear the conflicts for PR #7. Manual rebase required.",
 		},
 		{
 			name:  "three dispatched turns at max_retries 3",
 			facts: domain.MergeConflictFacts{PRNumber: 99, Attempts: 4},
-			want:  "Sortie attempted 3 merge-conflict resolution turn(s) and could not clear the conflicts for PR #99. Manual rebase required.",
+			want:  "AgentDeck attempted 3 merge-conflict resolution turn(s) and could not clear the conflicts for PR #99. Manual rebase required.",
 		},
 	}
 
@@ -346,7 +346,7 @@ func TestBudgetHeldBody(t *testing.T) {
 	usedUSD, noSpendUSD := 5.12, 0.0
 	complete, incomplete := true, false
 
-	const header = "Sortie stopped dispatching this issue.\nRecorded: 2026-08-25T09:14:03Z"
+	const header = "AgentDeck stopped dispatching this issue.\nRecorded: 2026-08-25T09:14:03Z"
 
 	tests := []struct {
 		name     string

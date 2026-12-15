@@ -127,7 +127,7 @@ type NotificationEnvelope struct {
 	// 2026-06-10T14:03:05Z.
 	Timestamp string
 
-	// Source identifies the Sortie instance and defaults to the
+	// Source identifies the AgentDeck instance and defaults to the
 	// hostname.
 	Source string
 

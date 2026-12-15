@@ -1,6 +1,6 @@
 # Linear adapter notes
 
-Notes for a developer changing Sortie's Linear tracker adapter: what GraphQL costs us that REST does not, where Linear's model and ours disagree, and the traps that are invisible until they bite.
+Notes for a developer changing AgentDeck's Linear tracker adapter: what GraphQL costs us that REST does not, where Linear's model and ours disagree, and the traps that are invisible until they bite.
 
 Last updated: 2026-10-10
 
@@ -132,11 +132,11 @@ The endpoint defaults to Linear's single hosted GraphQL URL; there is no self-ho
 
 Configured state names are validated online, by the preflight, not offline. The offline validator only checks shapes it can decide without a network call: endpoint form, a team key that looks like a team key rather than an owner/repo path, and state list elements. Padded state names are errors here rather than warnings, because construction rejects them. An empty state name fails the workflow load on every tracker, so it never reaches this validator.
 
-Writes are ordinary data changes, so they emit whatever webhooks and automations the operator has configured in their workspace. Sortie polls and consumes no webhooks itself, so this is an operator-awareness note rather than a dependency.
+Writes are ordinary data changes, so they emit whatever webhooks and automations the operator has configured in their workspace. AgentDeck polls and consumes no webhooks itself, so this is an operator-awareness note rather than a dependency.
 
 ## What to verify when you change this adapter
 
-The integration suite is gated on `SORTIE_LINEAR_TEST=1` and skips cleanly without it. It needs `SORTIE_LINEAR_API_KEY` and `SORTIE_LINEAR_TEAM_KEY`, and optionally an endpoint override and an active-states list. A key restricted to the configured team, with permission to read, to write, and to create comments, covers every operation except creating a label.
+The integration suite is gated on `AGENTDECK_LINEAR_TEST=1` and skips cleanly without it. It needs `AGENTDECK_LINEAR_API_KEY` and `AGENTDECK_LINEAR_TEAM_KEY`, and optionally an endpoint override and an active-states list. A key restricted to the configured team, with permission to read, to write, and to create comments, covers every operation except creating a label.
 
 The workspace behind it needs a team whose states cover the configured active, terminal, and handoff names, and at least one issue carrying a label, a comment, a blocking relation to another issue, and a sub-issue, since those are what exercise the normalization paths. Write tests are shaped to leave the workspace as they found it, apart from one comment test that deliberately leaves a timestamped trace.
 

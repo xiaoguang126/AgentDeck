@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://goreleaser.com/static/schema.json
 version: 2
 
-project_name: sortie
+project_name: agentdeck
 report_sizes: true
 
 before:
@@ -10,18 +10,18 @@ before:
     - >-
       go run github.com/tc-hib/go-winres@v0.3.3 simply
       --arch amd64,arm64
-      --out cmd/sortie/rsrc
+      --out cmd/agentdeck/rsrc
       --manifest none
-      --product-name Sortie
-      --file-description Sortie
-      --original-filename sortie.exe
+      --product-name AgentDeck
+      --file-description AgentDeck
+      --original-filename agentdeck.exe
       --product-version {{ .Version }}
       --file-version {{ .Version }}
 
 builds:
-  - id: sortie
-    main: ./cmd/sortie
-    binary: sortie
+  - id: agentdeck
+    main: ./cmd/agentdeck
+    binary: agentdeck
     env:
       - CGO_ENABLED=0
     goos:
@@ -70,11 +70,11 @@ sboms:
   - artifacts: archive
 
 homebrew_casks:
-  - name: sortie
+  - name: agentdeck
     binaries:
-      - sortie
+      - agentdeck
     repository:
-      owner: sortie-ai
+      owner: xiaoguang126
       name: homebrew-tap
       branch: main
       token: "{{ .Env.TAP_GITHUB_TOKEN }}"
@@ -83,7 +83,7 @@ homebrew_casks:
       name: goreleaserbot
       email: goreleaserbot@users.noreply.github.com
     commit_msg_template: "chore(cask): update {{ .ProjectName }} to {{ .Tag }}"
-    homepage: "https://github.com/sortie-ai/sortie"
+    homepage: "https://github.com/xiaoguang126/agentdeck"
     description: "Spec-first orchestration service for coding agents"
     skip_upload: "auto"
     hooks:
@@ -91,25 +91,25 @@ homebrew_casks:
         install: |
           if OS.mac?
             system_command "/usr/bin/xattr",
-              args: ["-dr", "com.apple.quarantine", "#{staged_path}/sortie"],
+              args: ["-dr", "com.apple.quarantine", "#{staged_path}/agentdeck"],
               must_succeed: false
           end
 
 release:
   github:
-    owner: sortie-ai
-    name: sortie
+    owner: xiaoguang126
+    name: agentdeck
   name_template: "{{ .ProjectName }} {{ .Version }}"
   footer: |
     {{ envOrDefault "RELEASE_NEW_CONTRIBUTORS" "" }}
 
     ---
 
-    **Full changelog**: https://github.com/sortie-ai/sortie/blob/{{ .Tag }}/CHANGELOG.md
+    **Full changelog**: https://github.com/xiaoguang126/agentdeck/blob/{{ .Tag }}/CHANGELOG.md
 
-    **Diff**: https://github.com/sortie-ai/sortie/compare/{{ .PreviousTag }}...{{ .Tag }}
+    **Diff**: https://github.com/xiaoguang126/agentdeck/compare/{{ .PreviousTag }}...{{ .Tag }}
 
-    **Code signing policy**: https://docs.sortie-ai.com/code-signing-policy/
+    **Code signing policy**: https://github.com/xiaoguang126/agentdeck/tree/main/docs/code-signing-policy/
   draft: false
   prerelease: auto
   make_latest: true

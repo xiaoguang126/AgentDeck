@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // giteaMergeFixture is a minimal Gitea REST client used only to create and clean
@@ -29,15 +29,15 @@ type giteaMergeFixture struct {
 }
 
 // newGiteaMergeFixture builds the fixture client from the integration env vars,
-// authenticating with SORTIE_GITEA_TOKEN against SORTIE_GITEA_ENDPOINT + /api/v1.
+// authenticating with AGENTDECK_GITEA_TOKEN against AGENTDECK_GITEA_ENDPOINT + /api/v1.
 func newGiteaMergeFixture(t *testing.T) *giteaMergeFixture {
 	t.Helper()
-	endpoint := strings.TrimRight(requireEnv(t, "SORTIE_GITEA_ENDPOINT"), "/")
+	endpoint := strings.TrimRight(requireEnv(t, "AGENTDECK_GITEA_ENDPOINT"), "/")
 	if !strings.HasSuffix(endpoint, "/api/v1") {
 		endpoint += "/api/v1"
 	}
 	return &giteaMergeFixture{
-		token:      requireEnv(t, "SORTIE_GITEA_TOKEN"),
+		token:      requireEnv(t, "AGENTDECK_GITEA_TOKEN"),
 		baseURL:    endpoint,
 		httpClient: &http.Client{Timeout: 30 * time.Second},
 	}
@@ -232,8 +232,8 @@ func TestIntegration_SCMMergeFlow(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 
-	branch := fmt.Sprintf("sortie-merge-flow-%d-%s", time.Now().UnixNano(), mergeRandomHex(t, 4))
-	prNumber := fixture.createBranchAndPR(t, owner, repo, branch, "sortie merge-flow "+branch)
+	branch := fmt.Sprintf("agentdeck-merge-flow-%d-%s", time.Now().UnixNano(), mergeRandomHex(t, 4))
+	prNumber := fixture.createBranchAndPR(t, owner, repo, branch, "agentdeck merge-flow "+branch)
 
 	t.Cleanup(func() {
 		fixture.closePR(t, owner, repo, prNumber)

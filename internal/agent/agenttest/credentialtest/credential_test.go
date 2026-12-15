@@ -8,10 +8,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // Prefixed so the fixture kinds cannot collide with a real adapter kind.
@@ -343,7 +343,7 @@ func TestVerifyLiveUsage(t *testing.T) {
 }
 
 func TestCredentialNames(t *testing.T) {
-	const envVar = "SORTIE_TEST_CREDENTIAL_NAMES"
+	const envVar = "AGENTDECK_TEST_CREDENTIAL_NAMES"
 
 	tests := []struct {
 		name  string
@@ -382,9 +382,9 @@ func TestCredentialNames(t *testing.T) {
 
 func TestSetRefusedCredential(t *testing.T) {
 	const (
-		envVar = "SORTIE_TEST_REFUSED_CREDENTIAL_ENV"
-		first  = "SORTIE_TEST_REFUSED_FIRST"
-		second = "SORTIE_TEST_REFUSED_SECOND"
+		envVar = "AGENTDECK_TEST_REFUSED_CREDENTIAL_ENV"
+		first  = "AGENTDECK_TEST_REFUSED_FIRST"
+		second = "AGENTDECK_TEST_REFUSED_SECOND"
 	)
 	xdgRoots := []string{"HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"}
 	originalHome := os.Getenv("HOME")
@@ -411,8 +411,8 @@ func TestSetRefusedCredential(t *testing.T) {
 			SetRefusedCredential(t, envVar)
 
 			for _, name := range []string{first, second} {
-				if got := os.Getenv(name); got != "sortie-invalid-credential" {
-					t.Errorf("%s = %q, want %q", name, got, "sortie-invalid-credential")
+				if got := os.Getenv(name); got != "agentdeck-invalid-credential" {
+					t.Errorf("%s = %q, want %q", name, got, "agentdeck-invalid-credential")
 				}
 			}
 			emptyRoot := os.Getenv("HOME")

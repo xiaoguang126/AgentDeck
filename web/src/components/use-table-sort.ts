@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router";
 
-/** What a column sorts by; `null` is a value Sortie does not know, which sorts last in both directions. */
+/** What a column sorts by; `null` is a value AgentDeck does not know, which sorts last in both directions. */
 export type SortValue = number | string | null;
 
 export type SortDirection = "ascending" | "descending";

@@ -17,36 +17,36 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/scm/cilog"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/scm/cilog"
 )
 
 const (
-	tailNote    = "[sortie] The failing step could not be located, so these are the last lines of the job log."
-	partialNote = "[sortie] The failing step could not be located and the job log was not read to its end, so these are the last lines that were read."
+	tailNote    = "[agentdeck] The failing step could not be located, so these are the last lines of the job log."
+	partialNote = "[agentdeck] The failing step could not be located and the job log was not read to its end, so these are the last lines that were read."
 
-	sortieJobID    int64 = 101566349874
+	agentdeckJobID    int64 = 101566349874
 	nodeJobID      int64 = 105162574915
 	concurrentJob  int64 = 110103731552
 	waitStepJobID  int64 = 108839381533
-	sortieLastLine       = "##[error]Process completed with exit code 1."
+	agentdeckLastLine       = "##[error]Process completed with exit code 1."
 )
 
 var excerptEpoch = time.Date(2026, 9, 6, 22, 0, 0, 0, time.UTC)
 
 func locatedNote(label string) string {
-	return `[sortie] Output of the failing step "` + label + `"; output from the rest of the job is left out.`
+	return `[agentdeck] Output of the failing step "` + label + `"; output from the rest of the job is left out.`
 }
 
 func concurrentNote(label string) string {
-	return `[sortie] Output of the failing step "` + label + `", mixed with output from steps that ran at the same time; output from the rest of the job is left out.`
+	return `[agentdeck] Output of the failing step "` + label + `", mixed with output from steps that ran at the same time; output from the rest of the job is left out.`
 }
 
 func omitted(count int) string {
 	if count == 1 {
-		return "[sortie] 1 line omitted."
+		return "[agentdeck] 1 line omitted."
 	}
-	return "[sortie] " + strconv.Itoa(count) + " lines omitted."
+	return "[agentdeck] " + strconv.Itoa(count) + " lines omitted."
 }
 
 func numbered(prefix string, from, to int) []string {
@@ -1008,7 +1008,7 @@ func tailExcerpt(note string, raw []byte, maxLines int) []string {
 	return append([]string{note}, lines[max(0, len(lines)-maxLines):]...)
 }
 
-var sortieHead = []string{
+var agentdeckHead = []string{
 	"##[group]Run go test -count=1 ./...",
 	"go test -count=1 ./...",
 	`shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"`,
@@ -1017,25 +1017,25 @@ var sortieHead = []string{
 	"##[endgroup]",
 }
 
-func assertSortieExcerpt(t *testing.T, got []string) {
+func assertAgentDeckExcerpt(t *testing.T, got []string) {
 	t.Helper()
-	if len(got) != 1+len(sortieHead)+1+44 {
-		t.Errorf("excerpt has %d lines, want %d", len(got), 1+len(sortieHead)+1+44)
+	if len(got) != 1+len(agentdeckHead)+1+44 {
+		t.Errorf("excerpt has %d lines, want %d", len(got), 1+len(agentdeckHead)+1+44)
 	}
-	if len(got) < 2+len(sortieHead) {
+	if len(got) < 2+len(agentdeckHead) {
 		t.Fatalf("excerpt = %q, too short", got)
 	}
 	if got[0] != locatedNote("Run tests") {
 		t.Errorf("first line = %q, want %q", got[0], locatedNote("Run tests"))
 	}
-	if !slices.Equal(got[1:1+len(sortieHead)], sortieHead) {
-		t.Errorf("head = %q, want %q", got[1:1+len(sortieHead)], sortieHead)
+	if !slices.Equal(got[1:1+len(agentdeckHead)], agentdeckHead) {
+		t.Errorf("head = %q, want %q", got[1:1+len(agentdeckHead)], agentdeckHead)
 	}
-	if got[1+len(sortieHead)] != omitted(26) {
-		t.Errorf("line after the head = %q, want %q", got[1+len(sortieHead)], omitted(26))
+	if got[1+len(agentdeckHead)] != omitted(26) {
+		t.Errorf("line after the head = %q, want %q", got[1+len(agentdeckHead)], omitted(26))
 	}
-	if last := got[len(got)-1]; last != sortieLastLine {
-		t.Errorf("last line = %q, want %q", last, sortieLastLine)
+	if last := got[len(got)-1]; last != agentdeckLastLine {
+		t.Errorf("last line = %q, want %q", last, agentdeckLastLine)
 	}
 	joined := strings.Join(got, "\n")
 	for _, want := range []string{"--- FAIL: TestRunWorkerAttempt_HandoffEvidencePolicyIsFrozen (5.18s)"} {
@@ -1050,7 +1050,7 @@ func assertSortieExcerpt(t *testing.T, got []string) {
 	}
 }
 
-func TestGitHubExcerpt_SortieJob(t *testing.T) {
+func TestGitHubExcerpt_AgentDeckJob(t *testing.T) {
 	t.Parallel()
 
 	steps := loadFixture(t, "job_101566349874_steps.json")
@@ -1059,11 +1059,11 @@ func TestGitHubExcerpt_SortieJob(t *testing.T) {
 	t.Run("failing step of the recorded job", func(t *testing.T) {
 		t.Parallel()
 
-		f := fakeForJob(t, sortieJobID, steps, jobLog)
+		f := fakeForJob(t, agentdeckJobID, steps, jobLog)
 
 		got := excerptFrom(t, f, 50)
 
-		assertSortieExcerpt(t, got)
+		assertAgentDeckExcerpt(t, got)
 		if n := f.requested("/repos/owner/repo/actions/jobs/101566349874"); n != 1 {
 			t.Errorf("job object requested %d times, want 1", n)
 		}
@@ -1080,16 +1080,16 @@ func TestGitHubExcerpt_SortieJob(t *testing.T) {
 			return s
 		})
 
-		got := excerptFrom(t, fakeForJob(t, sortieJobID, cancelled, jobLog), 50)
+		got := excerptFrom(t, fakeForJob(t, agentdeckJobID, cancelled, jobLog), 50)
 
-		assertSortieExcerpt(t, got)
+		assertAgentDeckExcerpt(t, got)
 	})
 
 	t.Run("job object served for another job gives the job tail", func(t *testing.T) {
 		t.Parallel()
 
-		f := fakeForJob(t, sortieJobID, steps, jobLog)
-		f.jobs = map[int64]reply{sortieJobID + 1: {body: steps}}
+		f := fakeForJob(t, agentdeckJobID, steps, jobLog)
+		f.jobs = map[int64]reply{agentdeckJobID + 1: {body: steps}}
 
 		got := excerptFrom(t, f, 50)
 
@@ -1105,8 +1105,8 @@ func TestGitHubExcerpt_SortieJob(t *testing.T) {
 	t.Run("a log served for another job yields nothing", func(t *testing.T) {
 		t.Parallel()
 
-		f := fakeForJob(t, sortieJobID, steps, jobLog)
-		f.logs = map[int64]reply{sortieJobID + 1: {body: jobLog}}
+		f := fakeForJob(t, agentdeckJobID, steps, jobLog)
+		f.logs = map[int64]reply{agentdeckJobID + 1: {body: jobLog}}
 
 		got := excerptFrom(t, f, 50)
 
@@ -1169,9 +1169,9 @@ func TestGitHubExcerpt_SharedSecondEdges(t *testing.T) {
 			lines := splitLog(jobLog)
 			edited := editSteps(t, steps, func(s []githubJobStep) []githubJobStep { return tt.edit(t, s, lines) })
 
-			got := excerptFrom(t, fakeForJob(t, sortieJobID, edited, joinLog(lines)), 50)
+			got := excerptFrom(t, fakeForJob(t, agentdeckJobID, edited, joinLog(lines)), 50)
 
-			assertSortieExcerpt(t, got)
+			assertAgentDeckExcerpt(t, got)
 		})
 	}
 
@@ -1188,7 +1188,7 @@ func TestGitHubExcerpt_SharedSecondEdges(t *testing.T) {
 			return s
 		})
 
-		got := excerptFrom(t, fakeForJob(t, sortieJobID, edited, jobLog), 1000)
+		got := excerptFrom(t, fakeForJob(t, agentdeckJobID, edited, jobLog), 1000)
 
 		if len(got) < 3 {
 			t.Fatalf("excerpt = %q, too short", got)
@@ -1199,8 +1199,8 @@ func TestGitHubExcerpt_SharedSecondEdges(t *testing.T) {
 		if got[1] != "Current runner version: '2.337.0'" {
 			t.Errorf("first body line = %q, want the log's first line without its byte order mark", got[1])
 		}
-		if last := got[len(got)-1]; last != sortieLastLine {
-			t.Errorf("last line = %q, want %q", last, sortieLastLine)
+		if last := got[len(got)-1]; last != agentdeckLastLine {
+			t.Errorf("last line = %q, want %q", last, agentdeckLastLine)
 		}
 	})
 }
@@ -1262,7 +1262,7 @@ func TestGitHubExcerpt_ConcurrentSteps(t *testing.T) {
 		}
 		omissions := 0
 		for _, line := range got[1:] {
-			if strings.HasPrefix(line, "[sortie] ") {
+			if strings.HasPrefix(line, "[agentdeck] ") {
 				omissions++
 			}
 		}
@@ -1273,8 +1273,8 @@ func TestGitHubExcerpt_ConcurrentSteps(t *testing.T) {
 		if !strings.Contains(joined, "error TS2428") {
 			t.Error("excerpt lacks the error TS2428 line")
 		}
-		if last := got[len(got)-1]; last != sortieLastLine {
-			t.Errorf("last line = %q, want %q", last, sortieLastLine)
+		if last := got[len(got)-1]; last != agentdeckLastLine {
+			t.Errorf("last line = %q, want %q", last, agentdeckLastLine)
 		}
 		for _, unwanted := range []string{"Finished waiting for background step(s).", "Post job cleanup."} {
 			if strings.Contains(joined, unwanted) {
@@ -1299,8 +1299,8 @@ func TestGitHubExcerpt_ConcurrentSteps(t *testing.T) {
 		if !strings.HasPrefix(got[1], "Waiting for background step(s) to complete: Prepare CommonJS and ES module fixtures") {
 			t.Errorf("first body line = %q, want the wait step's opening line", got[1])
 		}
-		if last := got[len(got)-1]; last != sortieLastLine {
-			t.Errorf("last line = %q, want %q", last, sortieLastLine)
+		if last := got[len(got)-1]; last != agentdeckLastLine {
+			t.Errorf("last line = %q, want %q", last, agentdeckLastLine)
 		}
 		joined := strings.Join(got, "\n")
 		if strings.Contains(joined, "exit code 2") {
@@ -1336,12 +1336,12 @@ func TestGitHubExcerpt_ConcurrentSteps(t *testing.T) {
 		if got[1] != "##[group]Run pnpm --filter fast-check run api-extractor" {
 			t.Errorf("first body line = %q, want the step's own header", got[1])
 		}
-		if last := got[len(got)-1]; last != sortieLastLine {
-			t.Errorf("last line = %q, want %q", last, sortieLastLine)
+		if last := got[len(got)-1]; last != agentdeckLastLine {
+			t.Errorf("last line = %q, want %q", last, agentdeckLastLine)
 		}
 		for _, line := range got {
-			if strings.HasPrefix(line, "[sortie] ") && line != got[0] {
-				t.Errorf("excerpt holds the extra Sortie line %q, want no omission", line)
+			if strings.HasPrefix(line, "[agentdeck] ") && line != got[0] {
+				t.Errorf("excerpt holds the extra AgentDeck line %q, want no omission", line)
 			}
 		}
 	})
@@ -1408,7 +1408,7 @@ const (
 	jobStepsWarning   = "failed to fetch job steps for log excerpt"
 	jobLogWarning     = "failed to fetch job log"
 	readEndedWarning  = "job log read ended early"
-	sortieJobIDString = "101566349874"
+	agentdeckJobIDString = "101566349874"
 )
 
 func TestGitHubExcerpt_Fallbacks(t *testing.T) {
@@ -1470,8 +1470,8 @@ func TestGitHubExcerpt_Fallbacks(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			rec.reset()
-			f := fakeForJob(t, sortieJobID, steps, tt.logs)
-			f.jobs[sortieJobID] = tt.jobs
+			f := fakeForJob(t, agentdeckJobID, steps, tt.logs)
+			f.jobs[agentdeckJobID] = tt.jobs
 
 			got := excerptFrom(t, f, 50)
 
@@ -1486,8 +1486,8 @@ func TestGitHubExcerpt_Fallbacks(t *testing.T) {
 			if records[0].level != slog.LevelDebug {
 				t.Errorf("%q level = %v, want DEBUG", fallbackMessage, records[0].level)
 			}
-			if records[0].attrs["job_id"] != sortieJobIDString {
-				t.Errorf("%q job_id = %q, want %q", fallbackMessage, records[0].attrs["job_id"], sortieJobIDString)
+			if records[0].attrs["job_id"] != agentdeckJobIDString {
+				t.Errorf("%q job_id = %q, want %q", fallbackMessage, records[0].attrs["job_id"], agentdeckJobIDString)
 			}
 			if records[0].attrs["reason"] != tt.wantReason {
 				t.Errorf("%q reason = %q, want %q", fallbackMessage, records[0].attrs["reason"], tt.wantReason)
@@ -1497,7 +1497,7 @@ func TestGitHubExcerpt_Fallbacks(t *testing.T) {
 				if len(warns) != 1 {
 					t.Fatalf("got %d %q records, want 1", len(warns), tt.wantWarn)
 				}
-				if warns[0].level != slog.LevelWarn || warns[0].attrs["job_id"] != sortieJobIDString || warns[0].attrs["error"] == "" {
+				if warns[0].level != slog.LevelWarn || warns[0].attrs["job_id"] != agentdeckJobIDString || warns[0].attrs["error"] == "" {
 					t.Errorf("%q record = %+v, want WARN with job_id and error", tt.wantWarn, warns[0])
 				}
 			}
@@ -1507,7 +1507,7 @@ func TestGitHubExcerpt_Fallbacks(t *testing.T) {
 	t.Run("a located excerpt logs no fallback", func(t *testing.T) {
 		rec.reset()
 
-		got := excerptFrom(t, fakeForJob(t, sortieJobID, steps, jobLog), 50)
+		got := excerptFrom(t, fakeForJob(t, agentdeckJobID, steps, jobLog), 50)
 
 		if len(got) == 0 || got[0] != locatedNote("Run tests") {
 			t.Fatalf("excerpt = %q, want the located excerpt", got)
@@ -1520,7 +1520,7 @@ func TestGitHubExcerpt_Fallbacks(t *testing.T) {
 	t.Run("an empty log logs no fallback", func(t *testing.T) {
 		rec.reset()
 
-		got := excerptFrom(t, fakeForJob(t, sortieJobID, steps, []byte("\r\n \n\n")), 50)
+		got := excerptFrom(t, fakeForJob(t, agentdeckJobID, steps, []byte("\r\n \n\n")), 50)
 
 		if got != nil {
 			t.Errorf("excerpt = %q, want none", got)
@@ -1532,8 +1532,8 @@ func TestGitHubExcerpt_Fallbacks(t *testing.T) {
 
 	t.Run("job object requested for the wrong job leaves the located excerpt unreachable", func(t *testing.T) {
 		rec.reset()
-		f := fakeForJob(t, sortieJobID, steps, jobLog)
-		f.jobs = map[int64]reply{sortieJobID + 1: {body: steps}}
+		f := fakeForJob(t, agentdeckJobID, steps, jobLog)
+		f.jobs = map[int64]reply{agentdeckJobID + 1: {body: steps}}
 
 		got := excerptFrom(t, f, 50)
 
@@ -1558,14 +1558,14 @@ func TestGitHubExcerpt_ReadFailures(t *testing.T) {
 
 	t.Run("a read that fails after the step closed keeps the located excerpt", func(t *testing.T) {
 		rec.reset()
-		f := fakeForJob(t, sortieJobID, steps, jobLog)
-		f.logs[sortieJobID] = reply{body: jobLog, partial: afterClose}
+		f := fakeForJob(t, agentdeckJobID, steps, jobLog)
+		f.logs[agentdeckJobID] = reply{body: jobLog, partial: afterClose}
 
 		got := excerptFrom(t, f, 50)
 
-		assertSortieExcerpt(t, got)
+		assertAgentDeckExcerpt(t, got)
 		warns := rec.named(readEndedWarning)
-		if len(warns) != 1 || warns[0].attrs["job_id"] != sortieJobIDString || warns[0].attrs["error"] == "" {
+		if len(warns) != 1 || warns[0].attrs["job_id"] != agentdeckJobIDString || warns[0].attrs["error"] == "" {
 			t.Errorf("%q records = %+v, want one with job_id and error", readEndedWarning, warns)
 		}
 		if n := len(rec.named(fallbackMessage)); n != 0 {
@@ -1575,8 +1575,8 @@ func TestGitHubExcerpt_ReadFailures(t *testing.T) {
 
 	t.Run("a read that fails inside the step gives the lines read behind the partial note", func(t *testing.T) {
 		rec.reset()
-		f := fakeForJob(t, sortieJobID, steps, jobLog)
-		f.logs[sortieJobID] = reply{body: jobLog, partial: insideStep}
+		f := fakeForJob(t, agentdeckJobID, steps, jobLog)
+		f.logs[agentdeckJobID] = reply{body: jobLog, partial: insideStep}
 
 		got := excerptFrom(t, f, 50)
 
@@ -1595,8 +1595,8 @@ func TestGitHubExcerpt_ReadFailures(t *testing.T) {
 
 	t.Run("a read that fails past the context deadline gives nothing", func(t *testing.T) {
 		rec.reset()
-		f := fakeForJob(t, sortieJobID, steps, jobLog)
-		f.logs[sortieJobID] = reply{body: jobLog, partial: insideStep, block: true}
+		f := fakeForJob(t, agentdeckJobID, steps, jobLog)
+		f.logs[agentdeckJobID] = reply{body: jobLog, partial: insideStep, block: true}
 		ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
 		t.Cleanup(cancel)
 
@@ -1618,8 +1618,8 @@ func TestGitHubExcerpt_ReadFailures(t *testing.T) {
 
 	t.Run("a log past the read ceiling gives the partial note without a read error", func(t *testing.T) {
 		rec.reset()
-		f := fakeForJob(t, sortieJobID, steps, jobLog)
-		f.logs[sortieJobID] = reply{endless: []byte(logAt(240_000, "noise\n"))}
+		f := fakeForJob(t, agentdeckJobID, steps, jobLog)
+		f.logs[agentdeckJobID] = reply{endless: []byte(logAt(240_000, "noise\n"))}
 
 		got := excerptFrom(t, f, 50)
 
@@ -1640,8 +1640,8 @@ func TestGitHubExcerpt_ReadFailures(t *testing.T) {
 
 	t.Run("a log request answered 404 gives nothing", func(t *testing.T) {
 		rec.reset()
-		f := fakeForJob(t, sortieJobID, steps, jobLog)
-		f.logs[sortieJobID] = reply{status: http.StatusNotFound, body: []byte(`{"message":"Not Found"}`)}
+		f := fakeForJob(t, agentdeckJobID, steps, jobLog)
+		f.logs[agentdeckJobID] = reply{status: http.StatusNotFound, body: []byte(`{"message":"Not Found"}`)}
 
 		got := excerptFrom(t, f, 50)
 
@@ -1649,7 +1649,7 @@ func TestGitHubExcerpt_ReadFailures(t *testing.T) {
 			t.Errorf("excerpt = %q, want none", got)
 		}
 		warns := rec.named(jobLogWarning)
-		if len(warns) != 1 || warns[0].attrs["job_id"] != sortieJobIDString {
+		if len(warns) != 1 || warns[0].attrs["job_id"] != agentdeckJobIDString {
 			t.Errorf("%q records = %+v, want one with job_id", jobLogWarning, warns)
 		}
 	})
@@ -1664,13 +1664,13 @@ func TestGitHubExcerpt_RedirectedLog(t *testing.T) {
 		writeBody(w, jobLog)
 	}))
 	t.Cleanup(storage.Close)
-	f := fakeForJob(t, sortieJobID, steps, jobLog)
+	f := fakeForJob(t, agentdeckJobID, steps, jobLog)
 	f.logs = nil
 	f.redirectLogsTo = storage.URL + "/signed-log"
 
 	got := excerptFrom(t, f, 50)
 
-	assertSortieExcerpt(t, got)
+	assertAgentDeckExcerpt(t, got)
 }
 
 func TestGitHubExcerpt_VerdictIsIndependentOfTheExcerpt(t *testing.T) {
@@ -1684,14 +1684,14 @@ func TestGitHubExcerpt_VerdictIsIndependentOfTheExcerpt(t *testing.T) {
 	scenarios := map[string]func(f *actionsFake){
 		"located": func(*actionsFake) {},
 		"fallback": func(f *actionsFake) {
-			f.logs[sortieJobID] = reply{body: bytes.ReplaceAll(jobLog, []byte("##[error]"), []byte("x"))}
+			f.logs[agentdeckJobID] = reply{body: bytes.ReplaceAll(jobLog, []byte("##[error]"), []byte("x"))}
 		},
-		"job object 500": func(f *actionsFake) { f.jobs[sortieJobID] = reply{status: http.StatusInternalServerError} },
-		"log 404":        func(f *actionsFake) { f.logs[sortieJobID] = reply{status: http.StatusNotFound} },
-		"mid-body error": func(f *actionsFake) { f.logs[sortieJobID] = reply{body: jobLog, partial: insideStep} },
+		"job object 500": func(f *actionsFake) { f.jobs[agentdeckJobID] = reply{status: http.StatusInternalServerError} },
+		"log 404":        func(f *actionsFake) { f.logs[agentdeckJobID] = reply{status: http.StatusNotFound} },
+		"mid-body error": func(f *actionsFake) { f.logs[agentdeckJobID] = reply{body: jobLog, partial: insideStep} },
 	}
 
-	baseline := fetchFromFake(context.Background(), t, fakeForJob(t, sortieJobID, steps, jobLog), 50)
+	baseline := fetchFromFake(context.Background(), t, fakeForJob(t, agentdeckJobID, steps, jobLog), 50)
 	if baseline.Status != domain.CIStatusFailing || baseline.FailingCount != 1 || len(baseline.CheckRuns) != 2 {
 		t.Fatalf("baseline verdict = %+v, want one failing check of two", baseline)
 	}
@@ -1699,7 +1699,7 @@ func TestGitHubExcerpt_VerdictIsIndependentOfTheExcerpt(t *testing.T) {
 	for name, apply := range scenarios {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			f := fakeForJob(t, sortieJobID, steps, jobLog)
+			f := fakeForJob(t, agentdeckJobID, steps, jobLog)
 			apply(f)
 
 			got := fetchFromFake(context.Background(), t, f, 50)

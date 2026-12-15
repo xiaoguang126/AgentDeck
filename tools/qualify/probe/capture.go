@@ -8,8 +8,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // collectedObservations bundles every row the collection's inducers
@@ -328,7 +328,7 @@ func composeLive(p profile.RuntimeProfile, collected collectedObservations, star
 		rec.Scenario = evidence.ScenarioTokenSource
 		rec.Surface = evidence.SurfaceProtocol
 		rec.Capability = evidence.CapabilityTokenCeiling
-		rec.Source = evidence.SourceSortieShared
+		rec.Source = evidence.SourceAgentDeckShared
 		rec.Grade = evidence.GradeUsable
 		rec.Outcome = evidence.OutcomePass
 		rec.InputID = evidence.InputTokenInventory

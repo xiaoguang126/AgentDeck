@@ -1,21 +1,21 @@
 #!/bin/sh
-# Installer for sortie - spec-first agent orchestrator.
+# Installer for agentdeck - spec-first agent orchestrator.
 #
 # Usage:
-#   curl -sSL https://get.sortie-ai.com/install.sh | sh
-#   curl -sSL https://get.sortie-ai.com/install.sh | sh -s -- --help
+#   curl -sSL https://get.xiaoguang126.com/install.sh | sh
+#   curl -sSL https://get.xiaoguang126.com/install.sh | sh -s -- --help
 #
 # Environment (each has an equivalent flag, see --help):
-#   SORTIE_VERSION      Pin a specific release, with or without the leading
+#   AGENTDECK_VERSION      Pin a specific release, with or without the leading
 #                       "v" (e.g. 1.18.0 or v1.18.0).
-#   SORTIE_INSTALL_DIR  Override install directory
+#   AGENTDECK_INSTALL_DIR  Override install directory
 #                       (default: /usr/local/bin as root, ~/.local/bin otherwise).
-#   SORTIE_NO_VERIFY    Set to 1 to skip checksum verification.
+#   AGENTDECK_NO_VERIFY    Set to 1 to skip checksum verification.
 
 set -eu
 
-REPO="sortie-ai/sortie"
-BIN="sortie"
+REPO="xiaoguang126/agentdeck"
+BIN="agentdeck"
 BINARY=""
 FORCE=0
 
@@ -49,12 +49,12 @@ Options:
   -f, --force               Reinstall even if that version is already present
       --no-verify           Skip checksum verification
 
-Flags override the SORTIE_VERSION, SORTIE_INSTALL_DIR and SORTIE_NO_VERIFY
+Flags override the AGENTDECK_VERSION, AGENTDECK_INSTALL_DIR and AGENTDECK_NO_VERIFY
 environment variables.
 
 Examples:
-  curl -sSL https://get.sortie-ai.com/install.sh | sh
-  curl -sSL https://get.sortie-ai.com/install.sh | sh -s -- --version 1.18.0
+  curl -sSL https://get.xiaoguang126.com/install.sh | sh
+  curl -sSL https://get.xiaoguang126.com/install.sh | sh -s -- --version 1.18.0
 EOF
 }
 
@@ -65,17 +65,17 @@ parse_args() {
                 usage; exit 0 ;;
             -v|--version)
                 [ $# -ge 2 ] || die "$1 requires an argument"
-                SORTIE_VERSION=$2; shift 2 ;;
+                AGENTDECK_VERSION=$2; shift 2 ;;
             -d|--install-dir)
                 [ $# -ge 2 ] || die "$1 requires an argument"
-                SORTIE_INSTALL_DIR=$2; shift 2 ;;
+                AGENTDECK_INSTALL_DIR=$2; shift 2 ;;
             -b|--binary)
                 [ $# -ge 2 ] || die "$1 requires an argument"
                 BINARY=$2; shift 2 ;;
             -f|--force)
                 FORCE=1; shift ;;
             --no-verify)
-                SORTIE_NO_VERIFY=1; shift ;;
+                AGENTDECK_NO_VERIFY=1; shift ;;
             *)
                 die "unknown option: $1 (try --help)" ;;
         esac
@@ -118,7 +118,7 @@ check_dependencies() {
     done
     command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 \
         || _missing="${_missing:+$_missing, }curl or wget"
-    if [ "${SORTIE_NO_VERIFY-}" != "1" ] && [ -z "$(sha256_cmd)" ]; then
+    if [ "${AGENTDECK_NO_VERIFY-}" != "1" ] && [ -z "$(sha256_cmd)" ]; then
         _missing="${_missing:+$_missing, }sha256sum or shasum"
     fi
 
@@ -152,8 +152,8 @@ latest_tag_via_redirect() {
 }
 
 resolve_tag() {
-    if [ -n "${SORTIE_VERSION-}" ]; then
-        printf '%s' "$SORTIE_VERSION"
+    if [ -n "${AGENTDECK_VERSION-}" ]; then
+        printf '%s' "$AGENTDECK_VERSION"
         return
     fi
     if _redirect_tag=$(latest_tag_via_redirect); then
@@ -161,7 +161,7 @@ resolve_tag() {
         return
     fi
     _json=$(fetch "https://api.github.com/repos/${REPO}/releases/latest") \
-        || die "GitHub API request failed (rate-limited? set SORTIE_VERSION to skip)"
+        || die "GitHub API request failed (rate-limited? set AGENTDECK_VERSION to skip)"
     printf '%s' "$_json" \
         | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
         | head -n1
@@ -196,8 +196,8 @@ verify_checksum() {
 }
 
 resolve_install_dir() {
-    if [ -n "${SORTIE_INSTALL_DIR-}" ]; then
-        printf '%s' "$SORTIE_INSTALL_DIR"
+    if [ -n "${AGENTDECK_INSTALL_DIR-}" ]; then
+        printf '%s' "$AGENTDECK_INSTALL_DIR"
         return
     fi
 
@@ -281,7 +281,7 @@ install_release() {
     # "1.18.0". A pinned version comes from the user and may use either form,
     # so try the current convention first and fall back to the legacy one. A
     # tag discovered from the latest release is already exact - use it as is.
-    if [ -n "${SORTIE_VERSION-}" ]; then
+    if [ -n "${AGENTDECK_VERSION-}" ]; then
         _candidates="v${_version} ${_version}"
     else
         _candidates=$_resolved
@@ -312,7 +312,7 @@ install_release() {
         die "download failed - verify release ${_version} has asset for ${OS}/${ARCH}"
     fi
 
-    if [ "${SORTIE_NO_VERIFY-}" != "1" ]; then
+    if [ "${AGENTDECK_NO_VERIFY-}" != "1" ]; then
         fetch "${_base}/checksums.txt" "${TMPDIR_INSTALL}/checksums.txt" \
             || die "failed to download checksums"
         verify_checksum "${TMPDIR_INSTALL}/${_archive}" "${TMPDIR_INSTALL}/checksums.txt"
@@ -382,14 +382,14 @@ main() {
             printf '  ███████║╚██████╔╝██║  ██║   ██║   ██║███████╗\n'
             printf '  ╚══════╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝╚══════╝\033[0m\n'
         else
-            printf '  Sortie\n'
+            printf '  AgentDeck\n'
         fi
     fi
 
     printf '  %bTurns issue tickets into autonomous sessions.%b\n\n' "${DIM}" "${RESET}"
-    printf '\n  %bDocs:%b       https://docs.sortie-ai.com\n' "${BOLD}${YELLOW}" "${RESET}"
+    printf '\n  %bDocs:%b       https://github.com/xiaoguang126/agentdeck/tree/main/docs\n' "${BOLD}${YELLOW}" "${RESET}"
     if [ -n "$_version" ]; then
-        printf '  %bChangelog:%b  https://docs.sortie-ai.com/changelog/#%s\n' "${BOLD}${YELLOW}" "${RESET}" "$_version"
+        printf '  %bChangelog:%b  https://github.com/xiaoguang126/agentdeck/tree/main/docs/changelog/#%s\n' "${BOLD}${YELLOW}" "${RESET}" "$_version"
     fi
     printf '  %bGitHub:%b     https://github.com/%s\n' "${BOLD}${YELLOW}" "${RESET}" "$REPO"
     if [ "$_utf8" = "true" ]; then

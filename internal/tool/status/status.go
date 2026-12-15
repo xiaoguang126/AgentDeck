@@ -1,7 +1,7 @@
-// Package status implements [domain.AgentTool] for the sortie_status tool,
+// Package status implements [domain.AgentTool] for the agentdeck_status tool,
 // which returns live session runtime metadata to agents: current turn number,
 // remaining turns, session duration, and cumulative token usage. It reads
-// from the .sortie/state.json file written by the worker goroutine inside
+// from the .agentdeck/state.json file written by the worker goroutine inside
 // the session workspace.
 //
 // The four token figures are reported only when a measurement produced
@@ -19,8 +19,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/tool/toolresult"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/tool/toolresult"
 )
 
 var _ domain.AgentTool = (*StatusTool)(nil)
@@ -33,7 +33,7 @@ var inputSchema = json.RawMessage(`{
   "additionalProperties": false
 }`)
 
-// stateFile mirrors the worker's .sortie/state.json shape. A file
+// stateFile mirrors the worker's .agentdeck/state.json shape. A file
 // written by a binary from before the token figures gained their
 // qualifier carries figures and no flag, so TokensMeasured decodes
 // false and those figures are ignored rather than published under a
@@ -72,28 +72,28 @@ type tokens struct {
 	CacheWriteTokens *int64 `json:"cache_write_tokens"`
 }
 
-// StatusTool implements [domain.AgentTool] for the sortie_status tool.
+// StatusTool implements [domain.AgentTool] for the agentdeck_status tool.
 // Construct via [New]; it is safe for concurrent use after construction.
 type StatusTool struct {
-	readSortieFile func(name string, maxBytes int64) ([]byte, error)
+	readAgentDeckFile func(name string, maxBytes int64) ([]byte, error)
 }
 
 // New returns a [StatusTool] that reads session state through
-// readSortieFile, which resolves a name inside the session workspace's
-// .sortie directory and returns at most maxBytes of its content.
+// readAgentDeckFile, which resolves a name inside the session workspace's
+// .agentdeck directory and returns at most maxBytes of its content.
 //
-// New panics if readSortieFile is nil (programming error).
-func New(readSortieFile func(name string, maxBytes int64) ([]byte, error)) *StatusTool {
-	if readSortieFile == nil {
-		panic("status.New: readSortieFile must not be nil")
+// New panics if readAgentDeckFile is nil (programming error).
+func New(readAgentDeckFile func(name string, maxBytes int64) ([]byte, error)) *StatusTool {
+	if readAgentDeckFile == nil {
+		panic("status.New: readAgentDeckFile must not be nil")
 	}
 	return &StatusTool{
-		readSortieFile: readSortieFile,
+		readAgentDeckFile: readAgentDeckFile,
 	}
 }
 
-// Name returns "sortie_status".
-func (t *StatusTool) Name() string { return "sortie_status" }
+// Name returns "agentdeck_status".
+func (t *StatusTool) Name() string { return "agentdeck_status" }
 
 // Description returns a human-readable summary of the tool.
 func (t *StatusTool) Description() string {
@@ -101,7 +101,7 @@ func (t *StatusTool) Description() string {
 		"remaining turns, session duration, and cumulative token usage."
 }
 
-// InputSchema returns the JSON Schema for sortie_status input.
+// InputSchema returns the JSON Schema for agentdeck_status input.
 // The tool accepts no parameters; the schema is an empty object.
 // The returned slice is a defensive copy.
 func (t *StatusTool) InputSchema() json.RawMessage {
@@ -117,7 +117,7 @@ func (t *StatusTool) InputSchema() json.RawMessage {
 // unreadable, or contains invalid JSON. The Go error return is non-nil
 // only for internal marshal failures.
 func (t *StatusTool) Execute(_ context.Context, _ json.RawMessage) (json.RawMessage, error) {
-	data, err := t.readSortieFile("state.json", maxStateFileBytes)
+	data, err := t.readAgentDeckFile("state.json", maxStateFileBytes)
 	if err != nil {
 		return toolresult.Failure("state_unavailable", "state file unavailable: "+err.Error())
 	}

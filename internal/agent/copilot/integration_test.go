@@ -2,12 +2,12 @@
 //
 // Required environment variables:
 //
-//	SORTIE_COPILOT_TEST=1          enable this suite
+//	AGENTDECK_COPILOT_TEST=1          enable this suite
 //
 // Optional environment variables:
 //
-//	SORTIE_COPILOT_COMMAND         override the default "copilot" binary
-//	SORTIE_COPILOT_MODEL           override the default "claude-haiku-4.5" model
+//	AGENTDECK_COPILOT_COMMAND         override the default "copilot" binary
+//	AGENTDECK_COPILOT_MODEL           override the default "claude-haiku-4.5" model
 //
 // Authentication: the live cases need one of COPILOT_GITHUB_TOKEN, GH_TOKEN or
 // GITHUB_TOKEN, or an authenticated gh CLI; the scripted-model case needs only
@@ -15,7 +15,7 @@
 //
 // Run:
 //
-//	SORTIE_COPILOT_TEST=1 make test PKG=./internal/agent/copilot/... RUN=Integration
+//	AGENTDECK_COPILOT_TEST=1 make test PKG=./internal/agent/copilot/... RUN=Integration
 package copilot
 
 import (
@@ -29,22 +29,22 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/credentialtest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/fakemodel"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol/usagesource"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/credentialtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/fakemodel"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/usagesource"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func skipUnlessCopilotIntegration(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SORTIE_COPILOT_TEST") != "1" {
-		t.Skip("skipping Copilot CLI integration test: set SORTIE_COPILOT_TEST=1 to enable")
+	if os.Getenv("AGENTDECK_COPILOT_TEST") != "1" {
+		t.Skip("skipping Copilot CLI integration test: set AGENTDECK_COPILOT_TEST=1 to enable")
 	}
 }
 
 func integrationConfig() map[string]any {
-	model := os.Getenv("SORTIE_COPILOT_MODEL")
+	model := os.Getenv("AGENTDECK_COPILOT_MODEL")
 	if model == "" {
 		model = "claude-haiku-4.5"
 	}
@@ -55,7 +55,7 @@ func integrationConfig() map[string]any {
 }
 
 func integrationCommand() string {
-	if cmd := os.Getenv("SORTIE_COPILOT_COMMAND"); cmd != "" {
+	if cmd := os.Getenv("AGENTDECK_COPILOT_COMMAND"); cmd != "" {
 		return cmd
 	}
 	return "copilot"
@@ -121,7 +121,7 @@ func TestIntegration_StartSession_InvalidCommand(t *testing.T) {
 	_, err = adapter.StartSession(context.Background(), domain.StartSessionParams{
 		Settings:      integrationConfig(),
 		WorkspacePath: t.TempDir(),
-		AgentConfig:   domain.AgentConfig{Command: "sortie-nonexistent-copilot-99999"},
+		AgentConfig:   domain.AgentConfig{Command: "agentdeck-nonexistent-copilot-99999"},
 	})
 	if err == nil {
 		t.Fatal("expected error for nonexistent command, got nil")
@@ -245,7 +245,7 @@ func TestIntegration_CredentialVerification(t *testing.T) {
 	})
 
 	t.Run("refused credential ends credential_unverified", func(t *testing.T) {
-		credentialtest.SetRefusedCredential(t, "SORTIE_COPILOT_CREDENTIAL_ENV")
+		credentialtest.SetRefusedCredential(t, "AGENTDECK_COPILOT_CREDENTIAL_ENV")
 
 		_, err := credentialtest.VerifyLive(adapter, params(t))
 		credentialtest.RequireRefused(t, err)
@@ -259,12 +259,12 @@ func TestIntegration_EarlyExit(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewCopilotAdapter: %v", err)
 	}
-	unknownSwitchConfig := domain.AgentConfig{Command: integrationCommand() + " --sortie-unknown-switch", ReadTimeoutMS: 30000}
+	unknownSwitchConfig := domain.AgentConfig{Command: integrationCommand() + " --agentdeck-unknown-switch", ReadTimeoutMS: 30000}
 
 	t.Run("verification session with an unknown switch", func(t *testing.T) {
 		params := domain.StartSessionParams{WorkspacePath: t.TempDir(), AgentConfig: unknownSwitchConfig}
 		if _, err := credentialtest.VerifyLive(adapter, params); err == nil {
-			t.Skip("configured runtime accepted --sortie-unknown-switch, so it cannot exercise the early-exit report")
+			t.Skip("configured runtime accepted --agentdeck-unknown-switch, so it cannot exercise the early-exit report")
 		} else {
 			credentialtest.RequireEarlyExitReport(t, err)
 		}
@@ -273,7 +273,7 @@ func TestIntegration_EarlyExit(t *testing.T) {
 	t.Run("working session with an unknown switch", func(t *testing.T) {
 		params := domain.StartSessionParams{WorkspacePath: t.TempDir(), AgentConfig: unknownSwitchConfig}
 		if err := credentialtest.RunWorkingLive(adapter, params); err == nil {
-			t.Skip("configured runtime accepted --sortie-unknown-switch, so it cannot exercise the early-exit report")
+			t.Skip("configured runtime accepted --agentdeck-unknown-switch, so it cannot exercise the early-exit report")
 		} else {
 			credentialtest.RequireEarlyExitReport(t, err)
 		}

@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	mcpContractRegistryImportPath  = "github.com/sortie-ai/sortie/internal/registry"
-	mcpContractAgentcoreImportPath = "github.com/sortie-ai/sortie/internal/agent/agentcore"
+	mcpContractRegistryImportPath  = "github.com/xiaoguang126/agentdeck/internal/registry"
+	mcpContractAgentcoreImportPath = "github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
 	mcpToolDeliveryFunc            = "ResolveToolDelivery"
 	mcpToolDeliveryDialectArg      = 3
 	mcpContractUndeclaredSelector  = "MCPDialectUndeclared"
@@ -253,8 +253,8 @@ func TestCheckMCPContractPackage_DetectsViolations(t *testing.T) {
 	const header = `package fixture
 
 import (
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 `
 	register := func(meta string) string {

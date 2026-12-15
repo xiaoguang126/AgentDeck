@@ -5,8 +5,8 @@ import (
 	"maps"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 // EffortProbe starts a session of the kind under test with settings, as a
@@ -21,7 +21,7 @@ import (
 type EffortProbe func(t *testing.T, settings map[string]any, verification, resumed bool, turns int) ([]string, error)
 
 const (
-	effortProbeLevel        = "Sortie Effort-Probe.7"
+	effortProbeLevel        = "AgentDeck Effort-Probe.7"
 	effortWorkingTurns      = 2
 	effortVerificationTurns = 1
 )

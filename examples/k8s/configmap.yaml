@@ -1,21 +1,21 @@
-# ConfigMap holding the WORKFLOW.md file that Sortie loads at startup.
+# ConfigMap holding the WORKFLOW.md file that AgentDeck loads at startup.
 # Replace the workflow content below with your own configuration.
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: sortie-workflow
+  name: agentdeck-workflow
   labels:
-    app.kubernetes.io/name: sortie
+    app.kubernetes.io/name: agentdeck
     app.kubernetes.io/component: orchestrator
-    app.kubernetes.io/part-of: sortie
+    app.kubernetes.io/part-of: agentdeck
 data:
   WORKFLOW.md: |
     ---
     tracker:
       kind: jira
-      endpoint: $SORTIE_JIRA_ENDPOINT
-      api_key: $SORTIE_JIRA_API_KEY
-      project: $SORTIE_JIRA_PROJECT
+      endpoint: $AGENTDECK_JIRA_ENDPOINT
+      api_key: $AGENTDECK_JIRA_API_KEY
+      project: $AGENTDECK_JIRA_PROJECT
       query_filter: "labels = 'agent-ready'"
       active_states:
         - To Do
@@ -29,10 +29,10 @@ data:
     polling:
       interval_ms: 45000
 
-    db_path: /home/sortie/data/.sortie.db
+    db_path: /home/agentdeck/data/.agentdeck.db
 
     workspace:
-      root: /home/sortie/data/workspaces
+      root: /home/agentdeck/data/workspaces
 
     agent:
       kind: claude-code

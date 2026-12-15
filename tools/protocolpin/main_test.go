@@ -125,7 +125,7 @@ func TestDecideSubcommandSupersededPin(t *testing.T) {
 		Releases:      loadReleasesFixture(t),
 		PinnedTagRefs: refsFor("schema-v1.21.0", fixtureCommit121),
 		Report:        reportIssue{State: "absent"},
-		RunURL:        "https://github.com/sortie-ai/sortie/actions/runs/1",
+		RunURL:        "https://github.com/xiaoguang126/agentdeck/actions/runs/1",
 		Now:           "2026-09-23 12:00 UTC",
 	})
 	if err != nil {
@@ -169,7 +169,7 @@ func TestDecideSubcommandPinAtNewest(t *testing.T) {
 	baseInput := decideInput{
 		Releases:      loadReleasesFixture(t),
 		PinnedTagRefs: refsFor("schema-v1.23.0", fixtureCommit123),
-		RunURL:        "https://github.com/sortie-ai/sortie/actions/runs/1",
+		RunURL:        "https://github.com/xiaoguang126/agentdeck/actions/runs/1",
 		Now:           "2026-09-23 12:00 UTC",
 	}
 
@@ -219,7 +219,7 @@ func TestDecideNegativeControl(t *testing.T) {
 			Releases:      releasesUpTo(t, all, "schema-v1.21.0"),
 			PinnedTagRefs: refs,
 			Report:        reportIssue{State: "absent"},
-			RunURL:        "https://github.com/sortie-ai/sortie/actions/runs/1",
+			RunURL:        "https://github.com/xiaoguang126/agentdeck/actions/runs/1",
 			Now:           "2026-09-23 12:00 UTC",
 		})
 		if err != nil {
@@ -250,7 +250,7 @@ func TestDecideNegativeControl(t *testing.T) {
 				Releases:      tt.releases,
 				PinnedTagRefs: refs,
 				Report:        reportIssue{State: "absent"},
-				RunURL:        "https://github.com/sortie-ai/sortie/actions/runs/1",
+				RunURL:        "https://github.com/xiaoguang126/agentdeck/actions/runs/1",
 				Now:           "2026-09-23 12:00 UTC",
 			})
 			if err == nil {
@@ -278,7 +278,7 @@ func TestDecideNewInformation(t *testing.T) {
 	root := liveTaggedFixtureRepoOverride(t, "schema-v1.21.0", fixtureCommit121, fixtureSchema121)
 	all := loadReleasesFixture(t)
 	refs := refsFor("schema-v1.21.0", fixtureCommit121)
-	runURL := "https://github.com/sortie-ai/sortie/actions/runs/1"
+	runURL := "https://github.com/xiaoguang126/agentdeck/actions/runs/1"
 	now := "2026-09-23 12:00 UTC"
 
 	opened, err := runDecideWith(t, root, decideInput{
@@ -349,7 +349,7 @@ func TestDecideUsageAndInputErrors(t *testing.T) {
 			Releases:      loadReleasesFixture(t),
 			PinnedTagRefs: refsFor("schema-v1.21.0", fixtureCommit121),
 			Report:        reportIssue{State: "absent"},
-			RunURL:        "https://github.com/sortie-ai/sortie/actions/runs/1",
+			RunURL:        "https://github.com/xiaoguang126/agentdeck/actions/runs/1",
 			Now:           "2026-09-23 12:00 UTC",
 		}
 	}
@@ -424,7 +424,7 @@ func TestDecideOperationSurface(t *testing.T) {
 	root := liveTaggedFixtureRepoOverride(t, "schema-v1.21.0", fixtureCommit121, fixtureSchema121)
 	all := loadReleasesFixture(t)
 	refs := refsFor("schema-v1.21.0", fixtureCommit121)
-	runURL := "https://github.com/sortie-ai/sortie/actions/runs/1"
+	runURL := "https://github.com/xiaoguang126/agentdeck/actions/runs/1"
 	now := "2026-09-23 12:00 UTC"
 
 	opened, err := runDecideWith(t, root, decideInput{

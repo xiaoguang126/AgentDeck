@@ -88,7 +88,7 @@ func TestRenderCommentAndNotify(t *testing.T) {
 	t.Parallel()
 
 	d := driftWithNewerAndFindings()
-	runURL := "https://github.com/sortie-ai/sortie/actions/runs/123"
+	runURL := "https://github.com/xiaoguang126/agentdeck/actions/runs/123"
 	now := "2026-09-23 12:00 UTC"
 
 	t.Run("update and reopen name the counts, the newest tag, and the run, but not the full difference", func(t *testing.T) {

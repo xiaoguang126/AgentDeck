@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
 )
 
 func stubHookStart(t *testing.T, fn func(context.Context, *exec.Cmd, procutil.CaptureParams) (*procutil.Capture, error)) {

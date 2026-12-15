@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 // DiagSeverity is the severity level of a [ValidationDiag].
@@ -33,7 +33,7 @@ func DiagOwnerRepoProject(project string) []ValidationDiag {
 		return []ValidationDiag{{
 			Severity: string(SeverityError),
 			Check:    "tracker.project.format",
-			Message:  `tracker.project must be in owner/repo format (e.g. "sortie-ai/sortie")`,
+			Message:  `tracker.project must be in owner/repo format (e.g. "xiaoguang126/agentdeck")`,
 		}}
 	}
 
@@ -43,7 +43,7 @@ func DiagOwnerRepoProject(project string) []ValidationDiag {
 		return []ValidationDiag{{
 			Severity: string(SeverityError),
 			Check:    "tracker.project.format",
-			Message:  `tracker.project must be in owner/repo format (e.g. "sortie-ai/sortie")`,
+			Message:  `tracker.project must be in owner/repo format (e.g. "xiaoguang126/agentdeck")`,
 		}}
 	}
 

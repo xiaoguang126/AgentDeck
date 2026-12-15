@@ -23,13 +23,13 @@ SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 
 IMAGE="${1:-docker.gitea.com/gitea:1.27.0-rootless}"
 
-CONTAINER_NAME="sortie-gitea-integration"
+CONTAINER_NAME="agentdeck-gitea-integration"
 HOST_PORT=3000
 ENDPOINT="http://localhost:${HOST_PORT}"
 
-GITEA_USER="sortie"
-GITEA_PASSWORD="Sortie-Integration-Pw1"
-GITEA_EMAIL="sortie@example.com"
+GITEA_USER="agentdeck"
+GITEA_PASSWORD="AgentDeck-Integration-Pw1"
+GITEA_EMAIL="agentdeck@example.com"
 GITEA_REPO="adapter-lab"
 PROJECT="${GITEA_USER}/${GITEA_REPO}"
 
@@ -40,10 +40,10 @@ POLL_INTERVAL=2
 
 # Gitea forbids a REQUEST_CHANGES self-review, so the reviewer and the
 # allowlisted bot are distinct users from the admin PR author.
-REVIEWER_USER="sortie-reviewer"
-REVIEWER_PASSWORD="Sortie-Reviewer-Pw1"
-BOT_USER="sortie-review-bot"
-BOT_PASSWORD="Sortie-Review-Bot-Pw1"
+REVIEWER_USER="agentdeck-reviewer"
+REVIEWER_PASSWORD="AgentDeck-Reviewer-Pw1"
+BOT_USER="agentdeck-review-bot"
+BOT_PASSWORD="AgentDeck-Review-Bot-Pw1"
 FEATURE_BRANCH="feature-x"
 PROBE_BRANCH="status-probe"
 SENTINEL_PATH="review-sentinel.txt"
@@ -131,7 +131,7 @@ token_response=$(curl -sS --max-time 30 \
 	-u "${GITEA_USER}:${GITEA_PASSWORD}" \
 	-H 'Content-Type: application/json' \
 	-X POST "${ENDPOINT}/api/v1/users/${GITEA_USER}/tokens" \
-	-d '{"name":"sortie-integration","scopes":["write:issue","write:repository","read:user"]}')
+	-d '{"name":"agentdeck-integration","scopes":["write:issue","write:repository","read:user"]}')
 TOKEN=$(printf '%s' "$token_response" | jq -er '.sha1') || {
 	log "token creation failed: $(printf '%s' "$token_response" | jq -r '.message // .')"
 	exit 1
@@ -298,10 +298,10 @@ gitea_call DELETE "/repos/${PROJECT}/issues/${pr_index}/labels/${label_review}" 
 mask_secret "$TOKEN"
 
 log "provisioning complete; publishing coordinates"
-emit SORTIE_GITEA_ENDPOINT "$ENDPOINT"
-emit SORTIE_GITEA_TOKEN "$TOKEN"
-emit SORTIE_GITEA_PROJECT "$PROJECT"
-emit SORTIE_GITEA_PR_NUMBER "$pr_index"
-emit SORTIE_GITEA_BOT_USERNAME "$BOT_USER"
-emit SORTIE_GITEA_MANY_STATUS_SHA "$probe_sha"
+emit AGENTDECK_GITEA_ENDPOINT "$ENDPOINT"
+emit AGENTDECK_GITEA_TOKEN "$TOKEN"
+emit AGENTDECK_GITEA_PROJECT "$PROJECT"
+emit AGENTDECK_GITEA_PR_NUMBER "$pr_index"
+emit AGENTDECK_GITEA_BOT_USERNAME "$BOT_USER"
+emit AGENTDECK_GITEA_MANY_STATUS_SHA "$probe_sha"
 emit GITEA_IMAGE "$IMAGE"

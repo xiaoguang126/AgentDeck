@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func mustMkfifo(t *testing.T, path string) {
@@ -29,33 +29,33 @@ func runOnGoroutine(t *testing.T, fn func() error) error {
 	return waittest.Receive(t, done, "non-blocking open of a FIFO")
 }
 
-func TestOpenSortieDir_FIFOAtWorkspacePathRefusedWithoutHanging(t *testing.T) {
+func TestOpenAgentDeckDir_FIFOAtWorkspacePathRefusedWithoutHanging(t *testing.T) {
 	t.Parallel()
 
 	ws := filepath.Join(t.TempDir(), "workspace-fifo")
 	mustMkfifo(t, ws)
 
 	err := runOnGoroutine(t, func() error {
-		_, err := OpenSortieDir(ws, false)
+		_, err := OpenAgentDeckDir(ws, false)
 		return err
 	})
 	if !errors.Is(err, ErrNotDirectory) {
-		t.Errorf("OpenSortieDir(FIFO workspace) = %v, want wrapping ErrNotDirectory", err)
+		t.Errorf("OpenAgentDeckDir(FIFO workspace) = %v, want wrapping ErrNotDirectory", err)
 	}
 }
 
-func TestOpenSortieFile_FIFOAtSortiePathRefusedWithoutHanging(t *testing.T) {
+func TestOpenAgentDeckFile_FIFOAtAgentDeckPathRefusedWithoutHanging(t *testing.T) {
 	t.Parallel()
 
 	ws := prepareWorkspace(t)
-	mustMkfifo(t, filepath.Join(ws, SortieDir, "f.txt"))
+	mustMkfifo(t, filepath.Join(ws, AgentDeckDir, "f.txt"))
 
 	err := runOnGoroutine(t, func() error {
-		_, err := OpenSortieFile(ws, "f.txt")
+		_, err := OpenAgentDeckFile(ws, "f.txt")
 		return err
 	})
 	if !errors.Is(err, ErrNotPlainFile) {
-		t.Errorf("OpenSortieFile(FIFO) = %v, want wrapping ErrNotPlainFile", err)
+		t.Errorf("OpenAgentDeckFile(FIFO) = %v, want wrapping ErrNotPlainFile", err)
 	}
 }
 

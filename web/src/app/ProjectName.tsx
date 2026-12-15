@@ -3,7 +3,7 @@ import { ExternalLink } from "@/components/ExternalLink";
 import { safeHttpUrl } from "@/lib/links";
 
 // The owner yields its room first, so the project's own name stays readable longest.
-/** The name of the project Sortie tracks, linked to the project while the state route serves its address. */
+/** The name of the project AgentDeck tracks, linked to the project while the state route serves its address. */
 export function ProjectName() {
   const { data } = useStateQuery();
   const project = data?.config?.tracker.project;

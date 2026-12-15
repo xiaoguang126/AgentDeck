@@ -6,14 +6,14 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestGitLabAdapter_LookupCommentAuthorKind(t *testing.T) {
 	t.Parallel()
 
 	const (
-		botSearch = `[{"id":3,"username":"sortie-bot"}]`
+		botSearch = `[{"id":3,"username":"agentdeck-bot"}]`
 		botDetail = `{"id":3,"bot":true}`
 	)
 
@@ -27,12 +27,12 @@ func TestGitLabAdapter_LookupCommentAuthorKind(t *testing.T) {
 		wantSearches int32
 		wantDetails  int32
 	}{
-		{name: "bot account", authorID: "sortie-bot", search: botSearch, detail: botDetail, want: domain.CommentAuthorBot, wantSearches: 1, wantDetails: 1},
-		{name: "person account", authorID: "sortie-bot", search: botSearch, detail: `{"id":3,"bot":false}`, want: domain.CommentAuthorPerson, wantSearches: 1, wantDetails: 1},
-		{name: "username the search does not return is a person", authorID: "sortie-bot", search: `[{"id":9,"username":"sortie-bot-2"}]`, want: domain.CommentAuthorPerson, wantSearches: 1},
-		{name: "username in another letter case", authorID: "Sortie-Bot", search: botSearch, detail: botDetail, want: domain.CommentAuthorBot, wantSearches: 1, wantDetails: 1},
+		{name: "bot account", authorID: "agentdeck-bot", search: botSearch, detail: botDetail, want: domain.CommentAuthorBot, wantSearches: 1, wantDetails: 1},
+		{name: "person account", authorID: "agentdeck-bot", search: botSearch, detail: `{"id":3,"bot":false}`, want: domain.CommentAuthorPerson, wantSearches: 1, wantDetails: 1},
+		{name: "username the search does not return is a person", authorID: "agentdeck-bot", search: `[{"id":9,"username":"agentdeck-bot-2"}]`, want: domain.CommentAuthorPerson, wantSearches: 1},
+		{name: "username in another letter case", authorID: "AgentDeck-Bot", search: botSearch, detail: botDetail, want: domain.CommentAuthorBot, wantSearches: 1, wantDetails: 1},
 		{name: "empty author id is unknown with no request", want: domain.CommentAuthorUnknown},
-		{name: "failed search is not remembered", authorID: "sortie-bot", search: botSearch, detail: botDetail, failFirst: true, want: domain.CommentAuthorBot, wantSearches: 2, wantDetails: 1},
+		{name: "failed search is not remembered", authorID: "agentdeck-bot", search: botSearch, detail: botDetail, failFirst: true, want: domain.CommentAuthorBot, wantSearches: 2, wantDetails: 1},
 	}
 
 	for _, tt := range tests {

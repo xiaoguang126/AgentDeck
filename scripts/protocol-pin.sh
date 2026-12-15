@@ -79,14 +79,14 @@ report() {
 	TAG=$(printf '%s' "$_locate_json" | jq -r .tag)
 	TITLE=$(printf '%s' "$_locate_json" | jq -r .title)
 
-	RELEASES_FILE=$(mktemp "${TMPDIR:-/tmp}/sortie-protocol-pin-releases.XXXXXX")
+	RELEASES_FILE=$(mktemp "${TMPDIR:-/tmp}/agentdeck-protocol-pin-releases.XXXXXX")
 	fetch_releases "$RELEASES_FILE" || fail "reading the publisher's release listing failed"
 
-	REFS_FILE=$(mktemp "${TMPDIR:-/tmp}/sortie-protocol-pin-refs.XXXXXX")
-	TAGOBJ_FILE=$(mktemp "${TMPDIR:-/tmp}/sortie-protocol-pin-tagobj.XXXXXX")
+	REFS_FILE=$(mktemp "${TMPDIR:-/tmp}/agentdeck-protocol-pin-refs.XXXXXX")
+	TAGOBJ_FILE=$(mktemp "${TMPDIR:-/tmp}/agentdeck-protocol-pin-tagobj.XXXXXX")
 	fetch_pinned_ref_data "$REFS_FILE" "$TAGOBJ_FILE" || fail "reading the pinned tag's ref or tag object failed"
 
-	INCIDENTS_FILE=$(mktemp "${TMPDIR:-/tmp}/sortie-protocol-pin-issues.XXXXXX")
+	INCIDENTS_FILE=$(mktemp "${TMPDIR:-/tmp}/agentdeck-protocol-pin-issues.XXXXXX")
 	list_labeled_issues "$REPORT_LABEL_NAME" "$INCIDENTS_FILE" || fail "listing ${REPORT_LABEL_NAME} issues failed"
 	_match_line=$(awk -F'\t' -v t="$TITLE" '$3 == t { print $1"\t"$2 }' "$INCIDENTS_FILE" | sort -t "$(printf '\t')" -k1,1rn | head -n1)
 	rm -f "$INCIDENTS_FILE"
@@ -119,7 +119,7 @@ report() {
 		}')
 	rm -f "$RELEASES_FILE" "$REFS_FILE" "$TAGOBJ_FILE"
 
-	DECIDE_STDERR=$(mktemp "${TMPDIR:-/tmp}/sortie-protocol-pin-decide-stderr.XXXXXX")
+	DECIDE_STDERR=$(mktemp "${TMPDIR:-/tmp}/agentdeck-protocol-pin-decide-stderr.XXXXXX")
 	if ! _decision_json=$(printf '%s' "$_bundle" | "$PROTOCOLPIN_BIN" decide -repo-root "$REPO_ROOT" 2>"$DECIDE_STDERR"); then
 		_reason=$(cat "$DECIDE_STDERR")
 		rm -f "$DECIDE_STDERR"
@@ -137,7 +137,7 @@ report() {
 	case "$_action" in
 	open)
 		ensure_label "$REPORT_LABEL_NAME" "$REPORT_LABEL_COLOR" "$REPORT_LABEL_DESCRIPTION"
-		BODY_FILE=$(mktemp "${TMPDIR:-/tmp}/sortie-protocol-pin-body.XXXXXX")
+		BODY_FILE=$(mktemp "${TMPDIR:-/tmp}/agentdeck-protocol-pin-body.XXXXXX")
 		printf '%s' "$_body" >"$BODY_FILE"
 		_issue_number=$(create_issue "$TITLE" "$BODY_FILE" "$TASK_ISSUE_TYPE_ID" "$REPORT_LABEL_NAME")
 		rm -f "$BODY_FILE"

@@ -38,7 +38,7 @@ func TestCheckoutRootRejectsAWrongModule(t *testing.T) {
 	t.Chdir(toolRoot)
 
 	if _, err := CheckoutRoot(); err == nil {
-		t.Error("CheckoutRoot() = _, nil, want rejection: the resolved directory declares a module other than github.com/sortie-ai/sortie")
+		t.Error("CheckoutRoot() = _, nil, want rejection: the resolved directory declares a module other than github.com/xiaoguang126/agentdeck")
 	}
 }
 

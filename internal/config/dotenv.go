@@ -13,10 +13,10 @@ import (
 // underscore, followed by letters, digits, or underscores.
 var validKeyRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
-// parseDotEnv reads a .env file and returns a map of SORTIE_* key-value
+// parseDotEnv reads a .env file and returns a map of AGENTDECK_* key-value
 // pairs. Returns (nil, nil) when path is empty or the file does not
 // exist. Returns an error with file path and line number on parse
-// failures. Only keys with the "SORTIE_" prefix are included.
+// failures. Only keys with the "AGENTDECK_" prefix are included.
 func parseDotEnv(path string) (map[string]string, error) {
 	if path == "" {
 		return nil, nil
@@ -63,7 +63,7 @@ func parseDotEnv(path string) (map[string]string, error) {
 			}
 		}
 
-		if strings.HasPrefix(key, "SORTIE_") {
+		if strings.HasPrefix(key, "AGENTDECK_") {
 			pairs[key] = val
 		}
 	}

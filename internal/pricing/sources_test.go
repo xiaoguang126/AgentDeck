@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/config"
 )
 
 type downloadHistory string
@@ -101,7 +101,7 @@ func TestSources(t *testing.T) {
 			env:         "false",
 			history:     keptCopy,
 			wantInForce: LayerEmbedded,
-			wantFetched: sourceFacts{Status: TableOff, OffBy: "SORTIE_PRICE_TABLE_FETCH"},
+			wantFetched: sourceFacts{Status: TableOff, OffBy: "AGENTDECK_PRICE_TABLE_FETCH"},
 		},
 		{
 			name:        "failed tries with no copy leave the embedded table in force",
@@ -171,7 +171,7 @@ func TestSources(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.env != "" {
-				t.Setenv("SORTIE_PRICE_TABLE_FETCH", tt.env)
+				t.Setenv("AGENTDECK_PRICE_TABLE_FETCH", tt.env)
 			} else {
 				t.Parallel()
 			}

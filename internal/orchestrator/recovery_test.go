@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func TestPopulateRetries(t *testing.T) {
@@ -663,7 +663,7 @@ var recoveryNow = time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC)
 
 func writeRecoverySCM(t *testing.T, wsRoot, key string, meta domain.SCMMetadata) {
 	t.Helper()
-	dir := filepath.Join(wsRoot, key, ".sortie")
+	dir := filepath.Join(wsRoot, key, ".agentdeck")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("writeSCMMetadata MkdirAll: %v", err)
 	}
@@ -1387,7 +1387,7 @@ func TestRecoverPendingReactions_InvalidSCMMetadataSkips(t *testing.T) {
 	t.Parallel()
 
 	wsRoot := t.TempDir()
-	// No .sortie/scm.json written, ReadSCMMetadata returns zero value.
+	// No .agentdeck/scm.json written, ReadSCMMetadata returns zero value.
 
 	tracker := &recoveryTrackerStub{states: map[string]string{"ISS-NOMETA": "In Review"}}
 	state := NewState(5000, 4, 0, nil, AgentTotals{})
@@ -2366,7 +2366,7 @@ func TestRecoverPendingReactions_MergeCompletionNotRecoveredWhenFlagFalse(t *tes
 // verifies that recovery reconstructs no merge-completion entry, and no
 // other reaction kind's entry, when tracker.handoff_state is unset: the
 // prerequisite the config builder requires disables the whole recovery
-// pass, per the recoveryEnabled gate cmd/sortie/main.go computes from it.
+// pass, per the recoveryEnabled gate cmd/agentdeck/main.go computes from it.
 func TestRecoverPendingReactions_MergeCompletionSkipsWhenHandoffStateUnset(t *testing.T) {
 	t.Parallel()
 

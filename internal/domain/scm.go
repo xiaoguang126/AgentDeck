@@ -229,7 +229,7 @@ type SCMAdapter interface {
 	// must disambiguate before dispatching the outcome:
 	//
 	//   - the PR was already merged between the precondition check
-	//     and this call, by a prior Sortie attempt or any external
+	//     and this call, by a prior AgentDeck attempt or any external
 	//     actor;
 	//   - the head SHA has moved since the precondition check, so the
 	//     provider refused the precondition;

@@ -11,10 +11,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/sentence"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/sentence"
 )
 
 const (
@@ -527,7 +527,7 @@ func sentenceOutcomeOf(o IssueOutcome) sentence.Outcome {
 }
 
 // finishedOf describes an issue no live entry holds by its newest run's hop
-// decision and its outcome; hasOutcome is false when Sortie recorded none.
+// decision and its outcome; hasOutcome is false when AgentDeck recorded none.
 func finishedOf(newest RunHistoryEntry, o IssueOutcome, hasOutcome bool) *sentence.Finished {
 	finished := &sentence.Finished{
 		Identifier:        newest.Identifier,
@@ -568,7 +568,7 @@ func distinctIssueIDs(rows []RunHistoryEntry) []string {
 
 // historyTotalsOf converts an issue's totals to their wire format. A token
 // sum that is zero while the spend is incomplete serves null, because the
-// zero would stand in for spend Sortie does not know.
+// zero would stand in for spend AgentDeck does not know.
 func historyTotalsOf(t IssueRunTotals) historyTotalsResponse {
 	complete := t.Usage.UnmeasuredSessions == 0 && t.Usage.UnaccountedTurns == 0
 	known := func(sum int64) *int64 {

@@ -84,11 +84,11 @@ func OpenPlainFile(dir *os.Root, name string, flag int) (*os.File, error) {
 	return f, nil
 }
 
-// OpenSortieFile opens the plain file name inside
-// <workspacePath>/[SortieDir] for reading. The caller closes the returned
+// OpenAgentDeckFile opens the plain file name inside
+// <workspacePath>/[AgentDeckDir] for reading. The caller closes the returned
 // file.
-func OpenSortieFile(workspacePath, name string) (*os.File, error) {
-	dir, err := OpenSortieDir(workspacePath, false)
+func OpenAgentDeckFile(workspacePath, name string) (*os.File, error) {
+	dir, err := OpenAgentDeckDir(workspacePath, false)
 	if err != nil {
 		return nil, err
 	}
@@ -97,15 +97,15 @@ func OpenSortieFile(workspacePath, name string) (*os.File, error) {
 	return openPlain(dir, name)
 }
 
-// ReadSortieFile reads at most maxBytes from the plain file name inside
-// <workspacePath>/[SortieDir]. maxBytes MUST be positive. Content beyond
+// ReadAgentDeckFile reads at most maxBytes from the plain file name inside
+// <workspacePath>/[AgentDeckDir]. maxBytes MUST be positive. Content beyond
 // maxBytes yields [ErrTooLarge].
-func ReadSortieFile(workspacePath, name string, maxBytes int64) ([]byte, error) {
+func ReadAgentDeckFile(workspacePath, name string, maxBytes int64) ([]byte, error) {
 	if maxBytes <= 0 {
 		return nil, errors.New("maxBytes must be positive")
 	}
 
-	f, err := OpenSortieFile(workspacePath, name)
+	f, err := OpenAgentDeckFile(workspacePath, name)
 	if err != nil {
 		return nil, err
 	}
@@ -178,10 +178,10 @@ func randomHex(n int) (string, error) {
 	return hex.EncodeToString(buf), nil
 }
 
-// WriteSortieFile replaces <workspacePath>/[SortieDir]/name with data. An
-// absent .sortie directory is an error; WriteSortieFile does not create it.
-func WriteSortieFile(workspacePath, name string, data []byte) error {
-	dir, err := OpenSortieDir(workspacePath, false)
+// WriteAgentDeckFile replaces <workspacePath>/[AgentDeckDir]/name with data. An
+// absent .agentdeck directory is an error; WriteAgentDeckFile does not create it.
+func WriteAgentDeckFile(workspacePath, name string, data []byte) error {
+	dir, err := OpenAgentDeckDir(workspacePath, false)
 	if err != nil {
 		return err
 	}
@@ -211,11 +211,11 @@ func RemoveFile(dir *os.Root, name string) error {
 	return dir.Remove(name)
 }
 
-// RemoveSortieFile removes the plain file name inside
-// <workspacePath>/[SortieDir], applying the same refusal rules as
+// RemoveAgentDeckFile removes the plain file name inside
+// <workspacePath>/[AgentDeckDir], applying the same refusal rules as
 // [RemoveFile].
-func RemoveSortieFile(workspacePath, name string) error {
-	dir, err := OpenSortieDir(workspacePath, false)
+func RemoveAgentDeckFile(workspacePath, name string) error {
+	dir, err := OpenAgentDeckDir(workspacePath, false)
 	if err != nil {
 		return err
 	}

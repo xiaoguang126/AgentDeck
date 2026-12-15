@@ -8,17 +8,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
-// skipUnlessIntegration skips the current test when SORTIE_GITEA_TEST is not
+// skipUnlessIntegration skips the current test when AGENTDECK_GITEA_TEST is not
 // "1", so disabled integration tests report as skipped rather than passing
 // silently or hitting the network.
 func skipUnlessIntegration(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SORTIE_GITEA_TEST") != "1" {
-		t.Skip("skipping Gitea integration test: set SORTIE_GITEA_TEST=1 to enable")
+	if os.Getenv("AGENTDECK_GITEA_TEST") != "1" {
+		t.Skip("skipping Gitea integration test: set AGENTDECK_GITEA_TEST=1 to enable")
 	}
 }
 
@@ -37,9 +37,9 @@ func requireEnv(t *testing.T, key string) string {
 func integrationConfig(t *testing.T) map[string]any {
 	t.Helper()
 	return map[string]any{
-		"api_key":         requireEnv(t, "SORTIE_GITEA_TOKEN"),
-		"project":         requireEnv(t, "SORTIE_GITEA_PROJECT"),
-		"endpoint":        requireEnv(t, "SORTIE_GITEA_ENDPOINT"),
+		"api_key":         requireEnv(t, "AGENTDECK_GITEA_TOKEN"),
+		"project":         requireEnv(t, "AGENTDECK_GITEA_PROJECT"),
+		"endpoint":        requireEnv(t, "AGENTDECK_GITEA_ENDPOINT"),
 		"active_states":   []any{"backlog", "in-progress", "review"},
 		"terminal_states": []any{"done"},
 	}
@@ -105,7 +105,7 @@ func TestIntegration_CommentIssue(t *testing.T) {
 
 	issue := firstCandidate(t, adapter, ctx)
 
-	body := "sortie write-path integration test comment at " + time.Now().UTC().Format(time.RFC3339)
+	body := "agentdeck write-path integration test comment at " + time.Now().UTC().Format(time.RFC3339)
 	id, err := adapter.CommentIssue(ctx, issue.ID, body)
 	if err != nil {
 		t.Fatalf("CommentIssue(%s): %v", issue.Identifier, err)
@@ -422,7 +422,7 @@ func TestIntegration_LabelRoundTrip(t *testing.T) {
 	defer cancel()
 
 	issue := firstCandidate(t, adapter, ctx)
-	const probe = "sortie-label-probe"
+	const probe = "agentdeck-label-probe"
 
 	if err := adapter.AddLabel(ctx, issue.ID, probe); err != nil {
 		t.Fatalf("AddLabel(%s, %q): %v", issue.Identifier, probe, err)

@@ -7,7 +7,7 @@
       "description": "Issue body.",
       "priority": 3,
       "branchName": "tasks/sor-5-implement-the-read-path",
-      "url": "https://linear.app/sortie-ai/issue/SOR-5/implement-the-read-path",
+      "url": "https://linear.app/xiaoguang126/issue/SOR-5/implement-the-read-path",
       "createdAt": "2026-06-10T09:00:00.000Z",
       "updatedAt": "2026-06-12T14:30:00.000Z",
       "state": { "name": "In Progress" },
@@ -35,7 +35,7 @@
             "body": "Second comment.",
             "createdAt": "2026-06-11T12:00:00.000Z",
             "user": null,
-            "botActor": { "name": "Sortie Bot" }
+            "botActor": { "name": "AgentDeck Bot" }
           }
         ],
         "pageInfo": {

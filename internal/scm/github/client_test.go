@@ -10,13 +10,13 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
 )
 
 func newTestClient(t *testing.T, baseURL string) *httpkit.Client {
 	t.Helper()
-	return newGitHubClient(baseURL, "test-token", "sortie/test")
+	return newGitHubClient(baseURL, "test-token", "agentdeck/test")
 }
 
 func assertClientError(t *testing.T, err error, want domain.TrackerErrorKind) {
@@ -118,8 +118,8 @@ func TestClientGet_Success(t *testing.T) {
 	if got := gotHeaders.Get("X-GitHub-Api-Version"); got != "2026-03-10" {
 		t.Errorf("X-GitHub-Api-Version = %q, want %q", got, "2026-03-10")
 	}
-	if got := gotHeaders.Get("User-Agent"); got != "sortie/test" {
-		t.Errorf("User-Agent = %q, want %q", got, "sortie/test")
+	if got := gotHeaders.Get("User-Agent"); got != "agentdeck/test" {
+		t.Errorf("User-Agent = %q, want %q", got, "agentdeck/test")
 	}
 	if got := gotHeaders.Get("Content-Type"); got != "" {
 		t.Errorf("Content-Type = %q, want empty", got)

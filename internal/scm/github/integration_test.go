@@ -13,29 +13,29 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
-// skipUnlessGitHubIntegration skips the test unless SORTIE_GITHUB_TEST=1.
-// Tests also require SORTIE_GITHUB_TOKEN and SORTIE_GITHUB_PROJECT to be set.
+// skipUnlessGitHubIntegration skips the test unless AGENTDECK_GITHUB_TEST=1.
+// Tests also require AGENTDECK_GITHUB_TOKEN and AGENTDECK_GITHUB_PROJECT to be set.
 func skipUnlessGitHubIntegration(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SORTIE_GITHUB_TEST") != "1" {
-		t.Skip("skipping GitHub integration test: set SORTIE_GITHUB_TEST=1 to enable")
+	if os.Getenv("AGENTDECK_GITHUB_TEST") != "1" {
+		t.Skip("skipping GitHub integration test: set AGENTDECK_GITHUB_TEST=1 to enable")
 	}
-	if os.Getenv("SORTIE_GITHUB_TOKEN") == "" {
-		t.Skip("skipping GitHub integration test: SORTIE_GITHUB_TOKEN not set")
+	if os.Getenv("AGENTDECK_GITHUB_TOKEN") == "" {
+		t.Skip("skipping GitHub integration test: AGENTDECK_GITHUB_TOKEN not set")
 	}
-	if os.Getenv("SORTIE_GITHUB_PROJECT") == "" {
-		t.Skip("skipping GitHub integration test: SORTIE_GITHUB_PROJECT not set")
+	if os.Getenv("AGENTDECK_GITHUB_PROJECT") == "" {
+		t.Skip("skipping GitHub integration test: AGENTDECK_GITHUB_PROJECT not set")
 	}
 }
 
 func integrationAdapter(t *testing.T) *GitHubAdapter {
 	t.Helper()
 	cfg := map[string]any{
-		"api_key": os.Getenv("SORTIE_GITHUB_TOKEN"),
-		"project": os.Getenv("SORTIE_GITHUB_PROJECT"),
+		"api_key": os.Getenv("AGENTDECK_GITHUB_TOKEN"),
+		"project": os.Getenv("AGENTDECK_GITHUB_PROJECT"),
 	}
 	a, err := NewGitHubAdapter(cfg)
 	if err != nil {
@@ -96,9 +96,9 @@ func TestIntegration_FetchCandidateIssues(t *testing.T) {
 func TestIntegration_FetchIssueByID(t *testing.T) {
 	skipUnlessGitHubIntegration(t)
 
-	issueID := os.Getenv("SORTIE_GITHUB_ISSUE_ID")
+	issueID := os.Getenv("AGENTDECK_GITHUB_ISSUE_ID")
 	if issueID == "" {
-		t.Skip("skipping: SORTIE_GITHUB_ISSUE_ID not set; set to a valid issue number")
+		t.Skip("skipping: AGENTDECK_GITHUB_ISSUE_ID not set; set to a valid issue number")
 	}
 
 	a := integrationAdapter(t)
@@ -132,9 +132,9 @@ func TestIntegration_FetchIssueByID(t *testing.T) {
 func TestIntegration_FetchIssueStatesByIDs(t *testing.T) {
 	skipUnlessGitHubIntegration(t)
 
-	issueID := os.Getenv("SORTIE_GITHUB_ISSUE_ID")
+	issueID := os.Getenv("AGENTDECK_GITHUB_ISSUE_ID")
 	if issueID == "" {
-		t.Skip("skipping: SORTIE_GITHUB_ISSUE_ID not set")
+		t.Skip("skipping: AGENTDECK_GITHUB_ISSUE_ID not set")
 	}
 
 	a := integrationAdapter(t)
@@ -156,25 +156,25 @@ func TestIntegration_FetchIssueStatesByIDs(t *testing.T) {
 func TestFetchPendingReviews_Integration(t *testing.T) {
 	skipUnlessGitHubIntegration(t)
 
-	prEnv := os.Getenv("SORTIE_GITHUB_PR_NUMBER")
+	prEnv := os.Getenv("AGENTDECK_GITHUB_PR_NUMBER")
 	if prEnv == "" {
-		t.Skip("skipping: SORTIE_GITHUB_PR_NUMBER not set; set to a PR number with CHANGES_REQUESTED reviews")
+		t.Skip("skipping: AGENTDECK_GITHUB_PR_NUMBER not set; set to a PR number with CHANGES_REQUESTED reviews")
 	}
 
 	var prNumber int
 	if _, err := fmt.Sscanf(prEnv, "%d", &prNumber); err != nil {
-		t.Fatalf("SORTIE_GITHUB_PR_NUMBER=%q is not a valid integer: %v", prEnv, err)
+		t.Fatalf("AGENTDECK_GITHUB_PR_NUMBER=%q is not a valid integer: %v", prEnv, err)
 	}
 
-	project := os.Getenv("SORTIE_GITHUB_PROJECT")
+	project := os.Getenv("AGENTDECK_GITHUB_PROJECT")
 	parts := strings.SplitN(project, "/", 2)
 	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
-		t.Fatalf("SORTIE_GITHUB_PROJECT=%q must be owner/repo", project)
+		t.Fatalf("AGENTDECK_GITHUB_PROJECT=%q must be owner/repo", project)
 	}
 	owner, repo := parts[0], parts[1]
 
 	a, err := NewGitHubSCMAdapter(map[string]any{
-		"api_key": os.Getenv("SORTIE_GITHUB_TOKEN"),
+		"api_key": os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 	})
 	if err != nil {
 		t.Fatalf("NewGitHubSCMAdapter: %v", err)
@@ -201,15 +201,15 @@ func TestFetchPendingReviews_Integration(t *testing.T) {
 func TestFetchPendingReviews_Integration_NotFound(t *testing.T) {
 	skipUnlessGitHubIntegration(t)
 
-	project := os.Getenv("SORTIE_GITHUB_PROJECT")
+	project := os.Getenv("AGENTDECK_GITHUB_PROJECT")
 	parts := strings.SplitN(project, "/", 2)
 	if len(parts) != 2 {
-		t.Fatalf("SORTIE_GITHUB_PROJECT=%q must be owner/repo", project)
+		t.Fatalf("AGENTDECK_GITHUB_PROJECT=%q must be owner/repo", project)
 	}
 	owner, repo := parts[0], parts[1]
 
 	a, err := NewGitHubSCMAdapter(map[string]any{
-		"api_key": os.Getenv("SORTIE_GITHUB_TOKEN"),
+		"api_key": os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 	})
 	if err != nil {
 		t.Fatalf("NewGitHubSCMAdapter: %v", err)
@@ -234,7 +234,7 @@ func TestIntegration_VerifyAutoMergeScopes(t *testing.T) {
 	skipUnlessGitHubIntegration(t)
 
 	cfg := map[string]any{
-		"api_key": os.Getenv("SORTIE_GITHUB_TOKEN"),
+		"api_key": os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 	}
 	a, err := NewGitHubSCMAdapter(cfg)
 	if err != nil {
@@ -295,15 +295,15 @@ func ensureProbeLabel(t *testing.T, ctx context.Context, a *GitHubAdapter, name 
 func TestIntegration_LabelRoundTrip(t *testing.T) {
 	skipUnlessGitHubIntegration(t)
 
-	issueID := os.Getenv("SORTIE_GITHUB_ISSUE_ID")
+	issueID := os.Getenv("AGENTDECK_GITHUB_ISSUE_ID")
 	if issueID == "" {
-		t.Skip("skipping: SORTIE_GITHUB_ISSUE_ID not set; set to a valid issue number")
+		t.Skip("skipping: AGENTDECK_GITHUB_ISSUE_ID not set; set to a valid issue number")
 	}
 
 	a := integrationAdapter(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	const probe = "sortie-label-probe"
+	const probe = "agentdeck-label-probe"
 	ensureProbeLabel(t, ctx, a, probe)
 
 	if err := a.AddLabel(ctx, issueID, probe); err != nil {

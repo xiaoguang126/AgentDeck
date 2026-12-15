@@ -11,7 +11,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // Strategy is how a source's reports reach the adapter.

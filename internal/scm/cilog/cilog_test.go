@@ -8,13 +8,13 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/sortie-ai/sortie/internal/scm/cilog"
+	"github.com/xiaoguang126/agentdeck/internal/scm/cilog"
 )
 
 const (
 	readCeiling = 16 << 20
 	lineCap     = 4096
-	cutSuffix   = " [sortie: line cut]"
+	cutSuffix   = " [agentdeck: line cut]"
 )
 
 var errBoom = errors.New("connection reset")
@@ -284,7 +284,7 @@ func TestTailLines(t *testing.T) {
 		{"negative limit yields nothing", "a\nb", -3, ""},
 		{"empty text", "", 5, ""},
 		{"only blank lines", "\n \n\t\n", 5, ""},
-		{"no sortie note is added", "[sortie] looks like a note\nx", 5, "[sortie] looks like a note\nx"},
+		{"no agentdeck note is added", "[agentdeck] looks like a note\nx", 5, "[agentdeck] looks like a note\nx"},
 		{"over-long line is cut", strings.Repeat("a", lineCap+10) + "\nz", 2, strings.Repeat("a", lineCap) + cutSuffix + "\nz"},
 		{"cut falls inside a rune", "x" + strings.Repeat("é", 3000), 1, "x" + strings.Repeat("é", 2047) + cutSuffix},
 	}

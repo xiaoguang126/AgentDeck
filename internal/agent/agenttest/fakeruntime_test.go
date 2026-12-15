@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // scenarios is filled by this package's test files before TestMain runs, so a
@@ -106,15 +106,15 @@ func TestFakeRuntime_WhenArg(t *testing.T) {
 	}{
 		{
 			name:       "launch carrying the named argument replays the configured output",
-			params:     agenttest.Output{Stdout: "out\n", Stderr: "err\n", ExitCode: 7, WhenArg: "--sortie-unknown-switch"},
-			args:       []string{"--sortie-unknown-switch"},
+			params:     agenttest.Output{Stdout: "out\n", Stderr: "err\n", ExitCode: 7, WhenArg: "--agentdeck-unknown-switch"},
+			args:       []string{"--agentdeck-unknown-switch"},
 			wantStdout: "out\n",
 			wantStderr: "err\n",
 			wantCode:   7,
 		},
 		{
 			name:   "launch not carrying the named argument writes nothing and exits 0",
-			params: agenttest.Output{Stdout: "out\n", Stderr: "err\n", ExitCode: 7, WhenArg: "--sortie-unknown-switch"},
+			params: agenttest.Output{Stdout: "out\n", Stderr: "err\n", ExitCode: 7, WhenArg: "--agentdeck-unknown-switch"},
 			args:   []string{"--version"},
 		},
 		{

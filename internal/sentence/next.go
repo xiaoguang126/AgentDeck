@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
 )
 
-// NextOutcome is one thing Sortie does next for an issue: the condition that
-// leads to it and what Sortie then does.
+// NextOutcome is one thing AgentDeck does next for an issue: the condition that
+// leads to it and what AgentDeck then does.
 type NextOutcome struct {
 	Condition string // capitalized, no trailing period
 	Text      string // one or two sentences, each ending with a period
@@ -50,7 +50,7 @@ var pairedKinds = []string{
 	orchestrator.ReactionKindLabelFix,
 }
 
-// NextOutcomes returns what Sortie does next for the issue s describes, in
+// NextOutcomes returns what AgentDeck does next for the issue s describes, in
 // selection order; never nil. Safe for concurrent use.
 //
 // A pair whose template fails to render is left out and logged.

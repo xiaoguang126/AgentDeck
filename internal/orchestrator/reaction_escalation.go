@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/logging"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // escalationRecordStore is the persistence contract of the shared escalation
@@ -277,10 +277,10 @@ func judgeCommentEscalation(
 }
 
 // endOutsideHandoff ends every standing escalation of an issue that the
-// tracker reads outside the handoff state while Sortie does not drive it,
+// tracker reads outside the handoff state while AgentDeck does not drive it,
 // and drops each escalated entry with its counter. listed is the state a
 // listing or batched read gave, never a terminal one; it is only a
-// candidate, because a search can trail Sortie's own handoff write, so
+// candidate, because a search can trail AgentDeck's own handoff write, so
 // nothing ends until a direct read shows a non-terminal state other than
 // the handoff state. A no-state reading ends the escalations at the second
 // consecutive one. The record keeps its subject.
@@ -361,8 +361,8 @@ func clearEscalatedNoState(escalated []*PendingReaction) {
 	}
 }
 
-// issueIsDriven reports whether Sortie runs, retries, holds, or parks the
-// issue, so a tracker reading of it is Sortie's own work and not a person's.
+// issueIsDriven reports whether AgentDeck runs, retries, holds, or parks the
+// issue, so a tracker reading of it is AgentDeck's own work and not a person's.
 func issueIsDriven(state *State, issueID string) bool {
 	if _, running := state.Running[issueID]; running {
 		return true

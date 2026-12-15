@@ -10,7 +10,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
 )
 
 // CopilotSource declares the quota windows both pull routes report: the share
@@ -54,7 +54,7 @@ type rawQuotaSnapshot struct {
 
 // CopilotRuntime is how a quota pull reaches the runtime it asks.
 type CopilotRuntime interface {
-	// Env returns a variable as the runtime receives it from Sortie.
+	// Env returns a variable as the runtime receives it from AgentDeck.
 	Env(name string) (string, bool)
 
 	// Exchange runs the configured runtime with args on its host and hands the

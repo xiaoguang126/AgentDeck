@@ -6,24 +6,24 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
 )
 
 // startedBody is the text of every session dispatch, for every agent kind
 // and every tracker kind alike: a business reader of the issue needs only
 // that a session started, not an internal integration name or a dispatch
 // counter.
-const startedBody = "Sortie session started."
+const startedBody = "AgentDeck session started."
 
 // completionBody returns the text for a normal exit. RetryScheduled
 // distinguishes "completed (re-queuing)" from "completed". The text carries
 // no session identifier: a reader of the issue cannot act on it, and a
 // public issue would publish it.
 func completionBody(f domain.SessionCompletedFacts) string {
-	headline := "Sortie session completed."
+	headline := "AgentDeck session completed."
 	if f.RetryScheduled {
-		headline = "Sortie session completed (re-queuing)."
+		headline = "AgentDeck session completed (re-queuing)."
 	}
 	return fmt.Sprintf("%s\nDuration: %s\nTurns: %d",
 		headline, f.Elapsed.Truncate(time.Second).String(), f.Turns)
@@ -37,14 +37,14 @@ func failureBody(f domain.SessionFailedFacts) string {
 	if f.RetryScheduled {
 		retryLine = fmt.Sprintf("Retry: yes (attempt %d)", f.NextAttempt)
 	}
-	return fmt.Sprintf("Sortie session failed.\nDuration: %s\n%s",
+	return fmt.Sprintf("AgentDeck session failed.\nDuration: %s\n%s",
 		f.Elapsed.Truncate(time.Second).String(), retryLine)
 }
 
 // softStopBody returns the text for an exit triggered by a recognized A2O
 // status signal.
 func softStopBody(f domain.SessionStoppedFacts) string {
-	return fmt.Sprintf("Sortie session completed (agent signaled: %s).\nDuration: %s\nTurns: %d",
+	return fmt.Sprintf("AgentDeck session completed (agent signaled: %s).\nDuration: %s\nTurns: %d",
 		f.Reason, f.Elapsed.Truncate(time.Second).String(), f.Turns)
 }
 
@@ -53,7 +53,7 @@ func softStopBody(f domain.SessionStoppedFacts) string {
 func ciEscalationBody(f domain.CIFailureFacts) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "CI fix retries exhausted\n\n")
-	fmt.Fprintf(&b, "Sortie attempted %d CI-fix continuation(s) on ref %s but CI is still failing.\n\n", f.Attempts, f.Ref)
+	fmt.Fprintf(&b, "AgentDeck attempted %d CI-fix continuation(s) on ref %s but CI is still failing.\n\n", f.Attempts, f.Ref)
 
 	if f.FailingCount > 0 {
 		fmt.Fprintf(&b, "Failing checks: %d\n", f.FailingCount)
@@ -86,7 +86,7 @@ func triageEscalationBody(eventType domain.EventType, f domain.TriageEscalationF
 	}
 	return fmt.Sprintf(
 		"The %s triage command requested human attention for %s.\n\n"+
-			"Sortie ran the configured triage command before dispatching a continuation "+
+			"AgentDeck ran the configured triage command before dispatching a continuation "+
 			"and the command answered \"escalate\", so no continuation was dispatched and "+
 			"no retry or continuation budget was spent. Manual intervention required.",
 		kind, subject)
@@ -120,7 +120,7 @@ func reviewEscalationBody(f domain.ReviewEscalationFacts) string {
 // continuation turn budget is exhausted.
 func botReviewEscalationBody(f domain.BotReviewEscalationFacts) string {
 	return fmt.Sprintf(
-		"Sortie attempted %d bot-review continuation turn(s) and could not resolve the automated review comments for PR #%d. Remaining bot review comments require human attention.",
+		"AgentDeck attempted %d bot-review continuation turn(s) and could not resolve the automated review comments for PR #%d. Remaining bot review comments require human attention.",
 		f.Turns,
 		f.PRNumber,
 	)
@@ -135,7 +135,7 @@ func mergeConflictEscalationBody(f domain.MergeConflictFacts) string {
 	// without attempting a rebase.
 	dispatched := f.Attempts - 1
 	return fmt.Sprintf(
-		"Sortie attempted %d merge-conflict resolution turn(s) and could not clear the conflicts for PR #%d. Manual rebase required.",
+		"AgentDeck attempted %d merge-conflict resolution turn(s) and could not clear the conflicts for PR #%d. Manual rebase required.",
 		dispatched,
 		f.PRNumber,
 	)
@@ -145,7 +145,7 @@ func mergeConflictEscalationBody(f domain.MergeConflictFacts) string {
 // exhausted.
 func autoMergeEscalationBody(f domain.AutoMergeEscalationFacts) string {
 	return fmt.Sprintf(
-		"Sortie auto_merge attempted %d time(s) and could not complete the merge for PR #%d. Manual merge required.",
+		"AgentDeck auto_merge attempted %d time(s) and could not complete the merge for PR #%d. Manual merge required.",
 		f.Turns,
 		f.PRNumber,
 	)
@@ -156,7 +156,7 @@ func autoMergeEscalationBody(f domain.AutoMergeEscalationFacts) string {
 // identifier.
 func autoMergedBody(f domain.AutoMergedFacts) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "Sortie auto-merged PR #%d (%s/%s).\n", f.PRNumber, f.Owner, f.Repo)
+	fmt.Fprintf(&b, "AgentDeck auto-merged PR #%d (%s/%s).\n", f.PRNumber, f.Owner, f.Repo)
 	fmt.Fprintf(&b, "Strategy: %s.", string(f.Strategy))
 	if f.SHA != "" {
 		fmt.Fprintf(&b, "\nMerge commit: %s.", f.SHA)
@@ -170,7 +170,7 @@ func autoMergedBody(f domain.AutoMergedFacts) string {
 // transition calls made, and no internal symbol, table, or file path.
 func mergeCompletionBody(f domain.MergeCompletionFacts) string {
 	return fmt.Sprintf(
-		"Sortie attempted %d time(s) and could not transition the issue to %q after PR #%d (%s/%s) merged. Manual transition required.",
+		"AgentDeck attempted %d time(s) and could not transition the issue to %q after PR #%d (%s/%s) merged. Manual transition required.",
 		f.Attempts,
 		f.TargetState,
 		f.PRNumber,
@@ -185,7 +185,7 @@ func mergeCompletionBody(f domain.MergeCompletionFacts) string {
 // manual follow-up.
 func mergeCompletionMissingSHABody(f domain.MergeCompletionMissingSHAFacts) string {
 	return fmt.Sprintf(
-		"Sortie waited %s for %s/%s PR #%d: the pull request is reported merged but no merge commit identifier was provided. Sortie keeps watching and transitions this issue to %q if the forge reports the commit. Verify the merge in the forge and transition this issue manually if appropriate.",
+		"AgentDeck waited %s for %s/%s PR #%d: the pull request is reported merged but no merge commit identifier was provided. AgentDeck keeps watching and transitions this issue to %q if the forge reports the commit. Verify the merge in the forge and transition this issue manually if appropriate.",
 		f.Waited.Round(time.Second),
 		f.Owner,
 		f.Repo,
@@ -239,7 +239,7 @@ func budgetHoldMoneySpend(f domain.BudgetHeldFacts) string {
 // identifier, which the comment is already attached to.
 func budgetHeldBody(f domain.BudgetHeldFacts) string {
 	lines := []string{
-		"Sortie stopped dispatching this issue.",
+		"AgentDeck stopped dispatching this issue.",
 		fmt.Sprintf("Recorded: %s", f.ExhaustedAt.Format(time.RFC3339)),
 	}
 
@@ -277,10 +277,10 @@ func budgetHeldBody(f domain.BudgetHeldFacts) string {
 // stageBody returns the public text of a stage event. It names no error,
 // session, or agent, so a tracker comment may post it.
 func stageBody(eventType domain.EventType, stage domain.StageTransition) string {
-	headline := "Sortie advanced the issue to the next stage."
+	headline := "AgentDeck advanced the issue to the next stage."
 	lines := []string{"From: " + stage.SourceRule, "To: " + stage.TargetRule}
 	if eventType == domain.EventStageNotAdvanced {
-		headline = "Sortie did not advance the issue to the next stage."
+		headline = "AgentDeck did not advance the issue to the next stage."
 		lines = append(lines, "Reason: "+stageNotAdvancedPhrase(stage.Reason))
 	}
 	lines = append(lines, "Hop count: "+strconv.Itoa(stage.HopCount), "Chain: "+stage.ChainID)

@@ -1,4 +1,4 @@
-# Sortie File-Based Tasks Specification
+# AgentDeck File-Based Tasks Specification
 
 - **Status:** Informational RFC
 - **Version:** 1.0.0
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This document specifies the JSON file format consumed by the Sortie file-based tracker adapter (`kind: file`). The adapter implements the `TrackerAdapter` interface using a local JSON file as the issue store, enabling development, testing, and offline workflows without a live tracker API.
+This document specifies the JSON file format consumed by the AgentDeck file-based tracker adapter (`kind: file`). The adapter implements the `TrackerAdapter` interface using a local JSON file as the issue store, enabling development, testing, and offline workflows without a live tracker API.
 
 The file is the single source of truth. The adapter performs read-only access â€” it never writes to the file. External tooling or manual edits are responsible for mutations.
 
@@ -16,7 +16,7 @@ The file is the single source of truth. The adapter performs read-only access â€
 
 | Term               | Definition                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------- |
-| **Issue**          | A single work item (bug, story, task) tracked by Sortie.                              |
+| **Issue**          | A single work item (bug, story, task) tracked by AgentDeck.                              |
 | **Adapter**        | The component that reads the JSON file and produces normalized `domain.Issue` values. |
 | **Normalization**  | Deterministic transformations the adapter applies at read time (Section 7).           |
 | **Active state**   | A state name configured as eligible for candidate selection.                          |
@@ -210,7 +210,7 @@ States are stored with their original casing in the JSON file and in the normali
 
 ## 8. Adapter Configuration
 
-The file adapter is registered under the kind `"file"` in the Sortie tracker registry. Configuration is provided via the WORKFLOW.md front matter or equivalent configuration map.
+The file adapter is registered under the kind `"file"` in the AgentDeck tracker registry. Configuration is provided via the WORKFLOW.md front matter or equivalent configuration map.
 
 ### 8.1 Configuration Keys
 
@@ -493,8 +493,8 @@ The following JSON Schema is provided for reference. It describes the file forma
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Sortie File-Based Issues",
-  "description": "JSON file consumed by the Sortie file-based tracker adapter.",
+  "title": "AgentDeck File-Based Issues",
+  "description": "JSON file consumed by the AgentDeck file-based tracker adapter.",
   "type": "array",
   "items": {
     "type": "object",

@@ -7,13 +7,13 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // CredentialVerificationPrompt names no tool, so a runtime whose tool
 // policy forbids everything still answers it.
-const CredentialVerificationPrompt = "Say exactly: SORTIE_CREDENTIAL_OK"
+const CredentialVerificationPrompt = "Say exactly: AGENTDECK_CREDENTIAL_OK"
 
 // CredentialExchangeBound is how long a runtime may take to establish
 // its credential with its backend before it answers at session start.

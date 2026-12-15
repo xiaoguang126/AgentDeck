@@ -3,7 +3,7 @@
     "id": 301,
     "state": "COMMENT",
     "body": "Automated review posted inline findings.",
-    "user": { "login": "sortie-ci-bot" },
+    "user": { "login": "agentdeck-ci-bot" },
     "dismissed": false,
     "official": false,
     "stale": false,

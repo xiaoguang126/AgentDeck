@@ -188,7 +188,7 @@ on_tick(state, once):
         continue
       # An issue with a pending park release reads its comments once its
       # agent kind, template, and attempt settings pass (Section 16.4), then
-      # the record of the comments Sortie posted on it. A failed read of
+      # the record of the comments AgentDeck posted on it. A failed read of
       # either holds the issue and keeps the release, so no run starts on a
       # partial view.
       release = state.park_releases[issue.id]
@@ -312,7 +312,7 @@ After dispatch, `record_issue_read` is the only writer of the entry's state and 
 
 The refresh also reads every issue that holds a stage hop record (§8.5), and a hop record decides a no-state reading through `confirm_no_state` on its own flag: the first reading keeps the record, its count, and its hold, and the second resets it with the `not_active` trigger. A reading in a configured state clears the flag, and an issue missing from the response leaves every flag as it is. A run that ends before the second reading takes the exit disposition of its last configured state, because the exit reads the entry's issue snapshot, which a no-state reading never updates.
 
-For an issue the refresh reads in a non-terminal state while Sortie does not drive it, and which holds a standing escalation, the refresh ends each standing escalation of the issue and drops its entry and counter (§8.5 Part B). The dispatch loop of Section 16.2 applies the same reading to a candidate that holds a standing escalation before it claims the candidate, because the release of a park can dispatch the issue on the tick that releases it.
+For an issue the refresh reads in a non-terminal state while AgentDeck does not drive it, and which holds a standing escalation, the refresh ends each standing escalation of the issue and drops its entry and counter (§8.5 Part B). The dispatch loop of Section 16.2 applies the same reading to a candidate that holds a standing escalation before it claims the candidate, because the release of a park can dispatch the issue on the tick that releases it.
 
 ```text
 function end_outside_handoff(state, issue_id, listed_state):
@@ -326,7 +326,7 @@ function end_outside_handoff(state, issue_id, listed_state):
   if issue_id in state.running, state.retry_attempts, state.claimed, or state.parked:
     return state
 
-  # A search can trail Sortie's own handoff write, so a listing never decides alone.
+  # A search can trail AgentDeck's own handoff write, so a listing never decides alone.
   read, err = tracker.fetch_issue_by_id(issue_id)
   if err:
     return state                                      # never a no-state reading
@@ -697,7 +697,7 @@ function mark_stage_hop_dispatched(state, issue_id):
 
 ```text
 function run_agent_attempt(issue, attempt, settings, orchestrator_channel, dispatch_read):
-  // Every after_run call below passes SORTIE_RUN_OUTCOME. run_outcome(worker_ctx,
+  // Every after_run call below passes AGENTDECK_RUN_OUTCOME. run_outcome(worker_ctx,
   // kind, err, declared) groups the status the exit that follows the hook
   // reports into succeeded, stopped, failed, or cancelled (Section 8.1), with
   // the ceiling-stop cause read from worker_ctx. It is decided before the
@@ -769,7 +769,7 @@ function run_agent_attempt(issue, attempt, settings, orchestrator_channel, dispa
       if keyed and worker_ctx is not done:
         verification_cache.evict(key)  // a failure is never cached
       run_hook_best_effort("after_run", workspace.path, {
-        SORTIE_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, worker_ctx is done), verify_err)
+        AGENTDECK_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, worker_ctx is done), verify_err)
       })
       fail_worker("agent session start error", verify_err)
     log_info("agent credential verified", duration_ms)
@@ -784,7 +784,7 @@ function run_agent_attempt(issue, attempt, settings, orchestrator_channel, dispa
   session = agent_adapter.start_session(workspace=workspace.path, settings=settings.passthrough)
   if session failed:
     run_hook_best_effort("after_run", workspace.path, {
-      SORTIE_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, worker_ctx is done), "agent session startup error")
+      AGENTDECK_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, worker_ctx is done), "agent session startup error")
     })
     fail_worker("agent session startup error")
 
@@ -810,7 +810,7 @@ function run_agent_attempt(issue, attempt, settings, orchestrator_channel, dispa
       // start a runtime turn on an already-cancelled worker context.
       agent_adapter.stop_session(session)
       run_hook_best_effort("after_run", workspace.path, {
-        SORTIE_RUN_OUTCOME: run_outcome(worker_ctx, exit_cancelled)
+        AGENTDECK_RUN_OUTCOME: run_outcome(worker_ctx, exit_cancelled)
       })
       exit_cancelled()
 
@@ -854,7 +854,7 @@ function run_agent_attempt(issue, attempt, settings, orchestrator_channel, dispa
     if prompt failed:
       agent_adapter.stop_session(session)
       run_hook_best_effort("after_run", workspace.path, {
-        SORTIE_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, cancelled_at_ending), "prompt error")
+        AGENTDECK_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, cancelled_at_ending), "prompt error")
       })
       fail_worker(exit_kind_at_ending(worker_ctx, cancelled_at_ending), "prompt error")
 
@@ -885,7 +885,7 @@ function run_agent_attempt(issue, attempt, settings, orchestrator_channel, dispa
     if turn_result failed:
       agent_adapter.stop_session(session)  // on worker_ctx, never the derived turn context
       run_hook_best_effort("after_run", workspace.path, {
-        SORTIE_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, cancelled_at_ending), turn_err)
+        AGENTDECK_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, cancelled_at_ending), turn_err)
       })
       fail_worker(exit_kind_at_ending(worker_ctx, cancelled_at_ending), turn_err)
 
@@ -896,7 +896,7 @@ function run_agent_attempt(issue, attempt, settings, orchestrator_channel, dispa
       if keyed:
         verification_cache.record(key, now())
 
-    status = read_sortie_status(workspace.path)  // token, plus the statement when the token is recognized
+    status = read_agentdeck_status(workspace.path)  // token, plus the statement when the token is recognized
     if status.token in ["blocked", "needs-human-review", "no-change-needed"]:
       pending_reason = status.token
       pending_statement = status.statement
@@ -910,7 +910,7 @@ function run_agent_attempt(issue, attempt, settings, orchestrator_channel, dispa
     if refreshed_issue failed:
       agent_adapter.stop_session(session)
       run_hook_best_effort("after_run", workspace.path, {
-        SORTIE_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, cancelled_at_ending), "issue state refresh error")
+        AGENTDECK_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, cancelled_at_ending), "issue state refresh error")
       })
       fail_worker(exit_kind_at_ending(worker_ctx, cancelled_at_ending), "issue state refresh error")
 
@@ -946,7 +946,7 @@ function run_agent_attempt(issue, attempt, settings, orchestrator_channel, dispa
   if admitted AND worker_ctx is not done:
     if pending_reason != "":
       log_info("agent signaled a status admitting self-review, entering the phase", issue.id, pending_reason)
-      remove_sortie_status(workspace.path)  // consume on entry, before the phase's first read
+      remove_agentdeck_status(workspace.path)  // consume on entry, before the phase's first read
     review_metadata, phase_signal, phase_statement, cancelled_at_ending, phase_err = run_self_review_loop(
       session, workspace, issue, review_cfg.self_review, agent_adapter, orchestrator_channel,
       turn_timeout_ms=turn_timeout_ms,  // the attempt-start snapshot, bounding both phase turns
@@ -994,26 +994,26 @@ function run_agent_attempt(issue, attempt, settings, orchestrator_channel, dispa
   if phase_err != null:
     agent_adapter.stop_session(session)  // on worker_ctx, never the derived turn context
     run_hook_best_effort("after_run", workspace.path, {
-      SORTIE_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, cancelled_at_ending), phase_err),
-      SORTIE_SELF_REVIEW_STATUS: self_review_status,
-      SORTIE_SELF_REVIEW_SUMMARY_PATH: workspace.path + "/.sortie/review_summary.md"
+      AGENTDECK_RUN_OUTCOME: run_outcome(worker_ctx, exit_kind_at_ending(worker_ctx, cancelled_at_ending), phase_err),
+      AGENTDECK_SELF_REVIEW_STATUS: self_review_status,
+      AGENTDECK_SELF_REVIEW_SUMMARY_PATH: workspace.path + "/.agentdeck/review_summary.md"
     })
     fail_worker(exit_kind_at_ending(worker_ctx, cancelled_at_ending), phase_err, review_metadata=review_metadata)
 
   if phase_cut AND cancellation_cause(worker_ctx) == ceiling_stop:
     agent_adapter.stop_session(session)
     run_hook_best_effort("after_run", workspace.path, {
-      SORTIE_RUN_OUTCOME: run_outcome(worker_ctx, exit_cancelled),
-      SORTIE_SELF_REVIEW_STATUS: self_review_status,
-      SORTIE_SELF_REVIEW_SUMMARY_PATH: workspace.path + "/.sortie/review_summary.md"
+      AGENTDECK_RUN_OUTCOME: run_outcome(worker_ctx, exit_cancelled),
+      AGENTDECK_SELF_REVIEW_STATUS: self_review_status,
+      AGENTDECK_SELF_REVIEW_SUMMARY_PATH: workspace.path + "/.agentdeck/review_summary.md"
     })
     exit_cancelled(review_metadata=review_metadata)
 
   agent_adapter.stop_session(session)
   run_hook_best_effort("after_run", workspace.path, {
-    SORTIE_RUN_OUTCOME: run_outcome(worker_ctx, exit_normal, declared=pending_reason),
-    SORTIE_SELF_REVIEW_STATUS: self_review_status,
-    SORTIE_SELF_REVIEW_SUMMARY_PATH: workspace.path + "/.sortie/review_summary.md"
+    AGENTDECK_RUN_OUTCOME: run_outcome(worker_ctx, exit_normal, declared=pending_reason),
+    AGENTDECK_SELF_REVIEW_STATUS: self_review_status,
+    AGENTDECK_SELF_REVIEW_SUMMARY_PATH: workspace.path + "/.agentdeck/review_summary.md"
   })
 
   exit_normal(soft_stop=pending_reason != "", soft_stop_reason=pending_reason, soft_stop_statement=pending_statement, handed_off_comments=presented)
@@ -1157,7 +1157,7 @@ on_worker_exit(issue_id, reason, worker_result, state):
         evidence_work_observed = true
 
   # A session that failed to start, without a startup_failed event from its
-  # adapter, gets one from Sortie whose message is the start error. A start
+  # adapter, gets one from AgentDeck whose message is the start error. A start
   # that ended in cancellation gets none.
   if worker_result.startup_error is not null and reason == error
       and not running_entry.events.has_startup_failed:
@@ -1502,7 +1502,7 @@ function report_stage_hop(state, entry, run_id, hop):
 
 `advance_stage` returns a decision whose result is `advanced`, `partial`, `failed`, `ceiling`, or empty when no hop was due, and `made` holds for `advanced` and `partial`. The exit calls `report_stage_hop` for every non-empty result: for a hop not made it records the result and routes the event before the handoff write, and for a made hop after the label removals.
 
-The hop leaves the issue in its active tracker state with the target's stage label added and the source's label removed, does not increment `sortie_handoff_transitions_total`, and writes no state; the next dispatch performs the in-progress transition like any dispatch. A run that never reaches the handoff arm (a blocked soft stop, a terminal exit, a withheld verdict, an abnormal exit, a label-command dispatch, or an unset handoff state) never reaches `advance_stage`.
+The hop leaves the issue in its active tracker state with the target's stage label added and the source's label removed, does not increment `agentdeck_handoff_transitions_total`, and writes no state; the next dispatch performs the in-progress transition like any dispatch. A run that never reaches the handoff arm (a blocked soft stop, a terminal exit, a withheld verdict, an abnormal exit, a label-command dispatch, or an unset handoff state) never reaches `advance_stage`.
 
 ```text
 on_retry_timer(issue_id, state, release_held=false):

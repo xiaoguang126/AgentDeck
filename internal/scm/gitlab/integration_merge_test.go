@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // gitlabMergeFixture is a minimal GitLab REST client used only to build
@@ -31,16 +31,16 @@ type gitlabMergeFixture struct {
 }
 
 // newGitLabMergeFixture builds the fixture client from the integration
-// env vars, authenticating with SORTIE_GITLAB_TOKEN in the PRIVATE-TOKEN
-// header against SORTIE_GITLAB_ENDPOINT suffixed with /api/v4.
+// env vars, authenticating with AGENTDECK_GITLAB_TOKEN in the PRIVATE-TOKEN
+// header against AGENTDECK_GITLAB_ENDPOINT suffixed with /api/v4.
 func newGitLabMergeFixture(t *testing.T) *gitlabMergeFixture {
 	t.Helper()
-	endpoint := strings.TrimRight(requireEnv(t, "SORTIE_GITLAB_ENDPOINT"), "/")
+	endpoint := strings.TrimRight(requireEnv(t, "AGENTDECK_GITLAB_ENDPOINT"), "/")
 	if !strings.HasSuffix(endpoint, "/api/v4") {
 		endpoint += "/api/v4"
 	}
 	return &gitlabMergeFixture{
-		token:      requireEnv(t, "SORTIE_GITLAB_TOKEN"),
+		token:      requireEnv(t, "AGENTDECK_GITLAB_TOKEN"),
 		baseURL:    endpoint,
 		httpClient: &http.Client{Timeout: 30 * time.Second},
 	}
@@ -310,7 +310,7 @@ func fixtureDefaultBranch(t *testing.T, f *gitlabMergeFixture, project string) s
 func TestIntegration_MergePR_ProtectedTarget(t *testing.T) {
 	skipUnlessIntegration(t)
 
-	protectedBranch := optionalEnv(t, "SORTIE_GITLAB_PROTECTED_BRANCH")
+	protectedBranch := optionalEnv(t, "AGENTDECK_GITLAB_PROTECTED_BRANCH")
 	owner, repo := integrationOwnerRepo(t)
 	adapter := newIntegrationSCMAdapter(t)
 	fixture := newGitLabMergeFixture(t)
@@ -320,11 +320,11 @@ func TestIntegration_MergePR_ProtectedTarget(t *testing.T) {
 	defer cancel()
 
 	suffix := mergeSuffix(t)
-	head := "sortie-protected-head-" + suffix
+	head := "agentdeck-protected-head-" + suffix
 
 	fixture.createBranch(t, project, head, fixtureDefaultBranch(t, fixture, project))
-	sentinelSHA := fixture.commitFile(t, project, head, "sortie-protected-sentinel.txt", "protected target probe\n")
-	iid := fixture.openMR(t, project, head, protectedBranch, "sortie protected target "+suffix)
+	sentinelSHA := fixture.commitFile(t, project, head, "agentdeck-protected-sentinel.txt", "protected target probe\n")
+	iid := fixture.openMR(t, project, head, protectedBranch, "agentdeck protected target "+suffix)
 
 	t.Cleanup(func() {
 		fixture.closeMR(t, project, iid)
@@ -372,14 +372,14 @@ func TestIntegration_SCMMergeFlow(t *testing.T) {
 	defer cancel()
 
 	suffix := mergeSuffix(t)
-	base := "sortie-merge-base-" + suffix
-	head := "sortie-merge-head-" + suffix
+	base := "agentdeck-merge-base-" + suffix
+	head := "agentdeck-merge-head-" + suffix
 
 	defaultBranch := fixtureDefaultBranch(t, fixture, project)
 	fixture.createBranch(t, project, base, defaultBranch)
 	fixture.createBranch(t, project, head, base)
-	fixture.commitFile(t, project, head, "sortie-merge-flow.txt", "first commit\n")
-	iid := fixture.openMR(t, project, head, base, "sortie merge-flow "+suffix)
+	fixture.commitFile(t, project, head, "agentdeck-merge-flow.txt", "first commit\n")
+	iid := fixture.openMR(t, project, head, base, "agentdeck merge-flow "+suffix)
 
 	t.Cleanup(func() {
 		fixture.closeMR(t, project, iid)
@@ -407,7 +407,7 @@ func TestIntegration_SCMMergeFlow(t *testing.T) {
 		// Advances the head, so staleSHA becomes valid but out of
 		// date, driving GitLab's stale-precondition rejection
 		// deterministically.
-		advancedSHA = fixture.commitFile(t, project, head, "sortie-merge-flow-advance.txt", "advance\n")
+		advancedSHA = fixture.commitFile(t, project, head, "agentdeck-merge-flow-advance.txt", "advance\n")
 		if advancedSHA == staleSHA {
 			t.Fatalf("commitFile did not advance the head past staleSHA %q", staleSHA)
 		}

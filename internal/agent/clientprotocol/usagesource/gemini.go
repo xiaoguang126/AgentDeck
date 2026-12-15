@@ -4,8 +4,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 const geminiAgentName = "gemini-cli"
@@ -34,7 +34,7 @@ func (v *geminiVerification) Claim(target agentcore.LaunchTarget) (VerificationS
 		return VerificationSwitches{}, false
 	}
 
-	dir, err := os.MkdirTemp("", "sortie-verification-")
+	dir, err := os.MkdirTemp("", "agentdeck-verification-")
 	if err != nil {
 		return VerificationSwitches{}, false
 	}

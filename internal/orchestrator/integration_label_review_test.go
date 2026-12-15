@@ -13,16 +13,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 
-	_ "github.com/sortie-ai/sortie/internal/scm/github"
+	_ "github.com/xiaoguang126/agentdeck/internal/scm/github"
 )
 
 // skipUnlessGitHubE2ELabelReview skips the test when the GitHub E2E gate is
 // absent or the required credentials are not set. Mirrors the auto-merge
-// and merge-conflict E2E gates: a single SORTIE_GITHUB_E2E gate plus the
+// and merge-conflict E2E gates: a single AGENTDECK_GITHUB_E2E gate plus the
 // token and project, never a per-operation env var. The test must skip
 // cleanly (never fail) when the gate is unset.
 func skipUnlessGitHubE2ELabelReview(t *testing.T) {
@@ -30,14 +30,14 @@ func skipUnlessGitHubE2ELabelReview(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping label-review E2E test in short mode")
 	}
-	if os.Getenv("SORTIE_GITHUB_E2E") != "1" {
-		t.Skip("skipping label-review E2E test: set SORTIE_GITHUB_E2E=1, SORTIE_GITHUB_TOKEN, SORTIE_GITHUB_PROJECT")
+	if os.Getenv("AGENTDECK_GITHUB_E2E") != "1" {
+		t.Skip("skipping label-review E2E test: set AGENTDECK_GITHUB_E2E=1, AGENTDECK_GITHUB_TOKEN, AGENTDECK_GITHUB_PROJECT")
 	}
-	if os.Getenv("SORTIE_GITHUB_TOKEN") == "" {
-		t.Skip("skipping label-review E2E test: SORTIE_GITHUB_TOKEN not set")
+	if os.Getenv("AGENTDECK_GITHUB_TOKEN") == "" {
+		t.Skip("skipping label-review E2E test: AGENTDECK_GITHUB_TOKEN not set")
 	}
-	if os.Getenv("SORTIE_GITHUB_PROJECT") == "" {
-		t.Skip("skipping label-review E2E test: SORTIE_GITHUB_PROJECT not set")
+	if os.Getenv("AGENTDECK_GITHUB_PROJECT") == "" {
+		t.Skip("skipping label-review E2E test: AGENTDECK_GITHUB_PROJECT not set")
 	}
 }
 
@@ -54,7 +54,7 @@ type labelReviewAPIClient struct {
 func newLabelReviewAPIClient(t *testing.T) *labelReviewAPIClient {
 	t.Helper()
 	return &labelReviewAPIClient{
-		token:      os.Getenv("SORTIE_GITHUB_TOKEN"),
+		token:      os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 		baseURL:    "https://api.github.com",
 		httpClient: &http.Client{Timeout: 30 * time.Second},
 	}
@@ -255,9 +255,9 @@ func (c *labelReviewAPIClient) deleteBranch(t *testing.T, owner, repo, branch st
 //
 // Required environment variables:
 //
-//	SORTIE_GITHUB_E2E=1
-//	SORTIE_GITHUB_TOKEN=ghp_...   PAT with issues:write, pull_requests:write, contents:write
-//	SORTIE_GITHUB_PROJECT=sortie-ai/sortie-test
+//	AGENTDECK_GITHUB_E2E=1
+//	AGENTDECK_GITHUB_TOKEN=ghp_...   PAT with issues:write, pull_requests:write, contents:write
+//	AGENTDECK_GITHUB_PROJECT=xiaoguang126/agentdeck-test
 //
 // No t.Parallel; the test mutates shared state in a live repository.
 func TestReconcileLabelReview_LiveAPI_E2E(t *testing.T) {
@@ -265,17 +265,17 @@ func TestReconcileLabelReview_LiveAPI_E2E(t *testing.T) {
 
 	ctx := context.Background()
 
-	project := os.Getenv("SORTIE_GITHUB_PROJECT")
+	project := os.Getenv("AGENTDECK_GITHUB_PROJECT")
 	parts := strings.SplitN(project, "/", 2)
 	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
-		t.Fatalf("SORTIE_GITHUB_PROJECT=%q must be owner/repo", project)
+		t.Fatalf("AGENTDECK_GITHUB_PROJECT=%q must be owner/repo", project)
 	}
 	owner, repo := parts[0], parts[1]
 
 	ghClient := newLabelReviewAPIClient(t)
 
 	branch := fmt.Sprintf("label-review-test-%d-%s", time.Now().UnixNano(), randomHex())
-	prTitle := fmt.Sprintf("sortie-e2e-label-review %s", branch)
+	prTitle := fmt.Sprintf("agentdeck-e2e-label-review %s", branch)
 	issueID := fmt.Sprintf("%s/%s#e2e-label-review", owner, repo)
 
 	prNumber := ghClient.createLabelReviewPR(t, owner, repo, branch, prTitle)
@@ -290,7 +290,7 @@ func TestReconcileLabelReview_LiveAPI_E2E(t *testing.T) {
 		t.Fatalf("registry.SCMAdapters.Get(%q): %v", "github", err)
 	}
 	scmAdapter, err := scmFactory(map[string]any{
-		"api_key": os.Getenv("SORTIE_GITHUB_TOKEN"),
+		"api_key": os.Getenv("AGENTDECK_GITHUB_TOKEN"),
 	})
 	if err != nil {
 		t.Fatalf("NewGitHubSCMAdapter: %v", err)

@@ -1,8 +1,8 @@
 [
   {
-    "url": "https://api.github.com/repos/sortie-ai/sortie/issues/comments/9001",
-    "html_url": "https://github.com/sortie-ai/sortie/issues/42#issuecomment-9001",
-    "issue_url": "https://api.github.com/repos/sortie-ai/sortie/issues/42",
+    "url": "https://api.github.com/repos/xiaoguang126/agentdeck/issues/comments/9001",
+    "html_url": "https://github.com/xiaoguang126/agentdeck/issues/42#issuecomment-9001",
+    "issue_url": "https://api.github.com/repos/xiaoguang126/agentdeck/issues/42",
     "id": 9001,
     "node_id": "IC_kwDOPz9001",
     "user": { "login": "alice", "id": 1001, "type": "User", "site_admin": false },
@@ -14,9 +14,9 @@
     "performed_via_github_app": null
   },
   {
-    "url": "https://api.github.com/repos/sortie-ai/sortie/issues/comments/9002",
-    "html_url": "https://github.com/sortie-ai/sortie/issues/42#issuecomment-9002",
-    "issue_url": "https://api.github.com/repos/sortie-ai/sortie/issues/42",
+    "url": "https://api.github.com/repos/xiaoguang126/agentdeck/issues/comments/9002",
+    "html_url": "https://github.com/xiaoguang126/agentdeck/issues/42#issuecomment-9002",
+    "issue_url": "https://api.github.com/repos/xiaoguang126/agentdeck/issues/42",
     "id": 9002,
     "node_id": "IC_kwDOPz9002",
     "user": { "login": "bob", "id": 1002, "type": "User", "site_admin": false },
@@ -28,9 +28,9 @@
     "performed_via_github_app": null
   },
   {
-    "url": "https://api.github.com/repos/sortie-ai/sortie/issues/comments/9003",
-    "html_url": "https://github.com/sortie-ai/sortie/issues/42#issuecomment-9003",
-    "issue_url": "https://api.github.com/repos/sortie-ai/sortie/issues/42",
+    "url": "https://api.github.com/repos/xiaoguang126/agentdeck/issues/comments/9003",
+    "html_url": "https://github.com/xiaoguang126/agentdeck/issues/42#issuecomment-9003",
+    "issue_url": "https://api.github.com/repos/xiaoguang126/agentdeck/issues/42",
     "id": 9003,
     "node_id": "IC_kwDOPz9003",
     "user": { "login": "github-actions[bot]", "id": 41898282, "type": "Bot", "site_admin": false },

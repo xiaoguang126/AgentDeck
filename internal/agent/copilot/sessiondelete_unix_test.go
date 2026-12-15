@@ -5,8 +5,8 @@ package copilot
 import (
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
 )
 
 // A remote launch carrying environment variables already sets the
@@ -14,7 +14,7 @@ import (
 // compose with it rather than panic on a second stdin.
 func TestDeleteVerificationSession_RemoteLaunchWithCarriedEnv(t *testing.T) {
 	// Not parallel: t.Setenv carries the SSH environment variable.
-	const carriedName = "SORTIE_COPILOT_SESSIONDELETE_TEST_CARRY"
+	const carriedName = "AGENTDECK_COPILOT_SESSIONDELETE_TEST_CARRY"
 	t.Setenv(carriedName, "carried-value")
 
 	dir := t.TempDir()

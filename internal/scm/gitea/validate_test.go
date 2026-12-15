@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // diagsWithSeverity returns the subset of diags with the given severity.
@@ -180,7 +180,7 @@ func TestValidateEndpoint(t *testing.T) {
 }
 
 func TestValidateAPIKeyHint(t *testing.T) {
-	// No t.Parallel(): subtests use t.Setenv to control SORTIE_GITEA_TOKEN.
+	// No t.Parallel(): subtests use t.Setenv to control AGENTDECK_GITEA_TOKEN.
 
 	t.Run("clean key produces no diagnostics", func(t *testing.T) {
 		got := validateAPIKeyHint("a1b2c3")
@@ -190,16 +190,16 @@ func TestValidateAPIKeyHint(t *testing.T) {
 		}
 	})
 
-	t.Run("empty key with SORTIE_GITEA_TOKEN set reports hint warning", func(t *testing.T) {
-		t.Setenv("SORTIE_GITEA_TOKEN", "envTokenValue777")
+	t.Run("empty key with AGENTDECK_GITEA_TOKEN set reports hint warning", func(t *testing.T) {
+		t.Setenv("AGENTDECK_GITEA_TOKEN", "envTokenValue777")
 
 		got := validateAPIKeyHint("")
 
 		if len(got) != 1 {
-			t.Fatalf("validateAPIKeyHint(\"\") with SORTIE_GITEA_TOKEN set = %d diags, want 1; diags: %v", len(got), got)
+			t.Fatalf("validateAPIKeyHint(\"\") with AGENTDECK_GITEA_TOKEN set = %d diags, want 1; diags: %v", len(got), got)
 		}
-		if got[0].Check != "tracker.api_key.sortie_gitea_token_hint" {
-			t.Errorf("validateAPIKeyHint(\"\") diag[0].Check = %q, want %q", got[0].Check, "tracker.api_key.sortie_gitea_token_hint")
+		if got[0].Check != "tracker.api_key.agentdeck_gitea_token_hint" {
+			t.Errorf("validateAPIKeyHint(\"\") diag[0].Check = %q, want %q", got[0].Check, "tracker.api_key.agentdeck_gitea_token_hint")
 		}
 		if got[0].Severity != "warning" {
 			t.Errorf("validateAPIKeyHint(\"\") diag[0].Severity = %q, want %q", got[0].Severity, "warning")
@@ -207,16 +207,16 @@ func TestValidateAPIKeyHint(t *testing.T) {
 		assertNoMessageContains(t, got, "envTokenValue777")
 	})
 
-	t.Run("empty key with SORTIE_GITEA_TOKEN unset reports missing warning", func(t *testing.T) {
-		t.Setenv("SORTIE_GITEA_TOKEN", "")
+	t.Run("empty key with AGENTDECK_GITEA_TOKEN unset reports missing warning", func(t *testing.T) {
+		t.Setenv("AGENTDECK_GITEA_TOKEN", "")
 
 		got := validateAPIKeyHint("")
 
 		if len(got) != 1 {
-			t.Fatalf("validateAPIKeyHint(\"\") with SORTIE_GITEA_TOKEN unset = %d diags, want 1; diags: %v", len(got), got)
+			t.Fatalf("validateAPIKeyHint(\"\") with AGENTDECK_GITEA_TOKEN unset = %d diags, want 1; diags: %v", len(got), got)
 		}
-		if got[0].Check != "tracker.api_key.sortie_gitea_token_missing" {
-			t.Errorf("validateAPIKeyHint(\"\") diag[0].Check = %q, want %q", got[0].Check, "tracker.api_key.sortie_gitea_token_missing")
+		if got[0].Check != "tracker.api_key.agentdeck_gitea_token_missing" {
+			t.Errorf("validateAPIKeyHint(\"\") diag[0].Check = %q, want %q", got[0].Check, "tracker.api_key.agentdeck_gitea_token_missing")
 		}
 		if got[0].Severity != "warning" {
 			t.Errorf("validateAPIKeyHint(\"\") diag[0].Severity = %q, want %q", got[0].Severity, "warning")
@@ -224,7 +224,7 @@ func TestValidateAPIKeyHint(t *testing.T) {
 	})
 
 	t.Run("whitespace-padded key reports whitespace warning", func(t *testing.T) {
-		t.Setenv("SORTIE_GITEA_TOKEN", "")
+		t.Setenv("AGENTDECK_GITEA_TOKEN", "")
 
 		const padded = " zzzUniqueTokenValue999 "
 		got := validateAPIKeyHint(padded)
@@ -242,7 +242,7 @@ func TestValidateAPIKeyHint(t *testing.T) {
 	})
 
 	t.Run("no check name references a token prefix", func(t *testing.T) {
-		t.Setenv("SORTIE_GITEA_TOKEN", "some-token-value")
+		t.Setenv("AGENTDECK_GITEA_TOKEN", "some-token-value")
 
 		for _, apiKey := range []string{"", "a1b2c3", " tok "} {
 			for _, d := range validateAPIKeyHint(apiKey) {
@@ -305,14 +305,14 @@ func TestValidateQueryFilter(t *testing.T) {
 }
 
 func TestValidateConfig(t *testing.T) {
-	// No t.Parallel(): subtests use t.Setenv to control SORTIE_GITEA_TOKEN.
+	// No t.Parallel(): subtests use t.Setenv to control AGENTDECK_GITEA_TOKEN.
 
 	t.Run("fully valid configuration produces zero diagnostics", func(t *testing.T) {
-		t.Setenv("SORTIE_GITEA_TOKEN", "")
+		t.Setenv("AGENTDECK_GITEA_TOKEN", "")
 
 		fields := registry.TrackerConfigFields{
 			Kind:            "gitea",
-			Project:         "sortie-ai/sortie",
+			Project:         "xiaoguang126/agentdeck",
 			Endpoint:        "https://gitea.example.com",
 			APIKey:          "a1b2c3tokenvalue",
 			ActiveStates:    []string{"backlog", "in-progress"},
@@ -333,7 +333,7 @@ func TestValidateConfig(t *testing.T) {
 	})
 
 	t.Run("nil state lists produce zero diagnostics", func(t *testing.T) {
-		t.Setenv("SORTIE_GITEA_TOKEN", "")
+		t.Setenv("AGENTDECK_GITEA_TOKEN", "")
 
 		fields := registry.TrackerConfigFields{
 			Kind:     "gitea",
@@ -350,7 +350,7 @@ func TestValidateConfig(t *testing.T) {
 	})
 
 	t.Run("untrimmed active state element is a warning, not an error", func(t *testing.T) {
-		t.Setenv("SORTIE_GITEA_TOKEN", "")
+		t.Setenv("AGENTDECK_GITEA_TOKEN", "")
 
 		fields := registry.TrackerConfigFields{
 			Kind:         "gitea",

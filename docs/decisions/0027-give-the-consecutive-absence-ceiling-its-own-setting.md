@@ -47,7 +47,7 @@ This also settles the proposal to count only failed and cancelled runs toward it
 
 ### The new setting
 
-A new integer field, `agent.max_consecutive_absences`, bounds the count of consecutive observed absences that ADR-0020 defined. It sits beside `agent.max_sessions` and `agent.max_tokens`, is overridable through `SORTIE_AGENT_MAX_CONSECUTIVE_ABSENCES`, and is re-read on live reload like its siblings. Its default is three, which is the value the ceiling already took wherever no effort budget was configured, and the effort budget is unlimited by default.
+A new integer field, `agent.max_consecutive_absences`, bounds the count of consecutive observed absences that ADR-0020 defined. It sits beside `agent.max_sessions` and `agent.max_tokens`, is overridable through `AGENTDECK_AGENT_MAX_CONSECUTIVE_ABSENCES`, and is re-read on live reload like its siblings. Its default is three, which is the value the ceiling already took wherever no effort budget was configured, and the effort budget is unlimited by default.
 
 The field departs from the shape its two siblings share in one respect, deliberately. `0` does not mean unlimited; it is rejected as a configuration error naming the field, as any negative value is. Repeated absence must still terminate, so a value expressing one is not an option an operator may select. The complete escape already exists and is better: setting the evidence policy to `off` computes no verdict at all, so no absence is ever observed and no count ever advances. That escape costs no inspection, where an unlimited ceiling would inspect every run and act on nothing.
 

@@ -12,9 +12,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
 )
 
 // decodeRequestBody decodes r's JSON body into v, failing the test if the
@@ -2040,7 +2040,7 @@ func TestGitLabSCM_ConflictKindBelongsToMergeOnly(t *testing.T) {
 		t.Run(st.name+" on RemoveLabel", func(t *testing.T) {
 			t.Parallel()
 
-			mrFixture := mergeRequestFixture(t, map[string]any{"labels": []string{"Sortie:Review"}})
+			mrFixture := mergeRequestFixture(t, map[string]any{"labels": []string{"AgentDeck:Review"}})
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
 				switch r.Method {
@@ -2057,7 +2057,7 @@ func TestGitLabSCM_ConflictKindBelongsToMergeOnly(t *testing.T) {
 			defer srv.Close()
 
 			adapter := mustSCMAdapter(t, srv.URL)
-			err := adapter.RemoveLabel(context.Background(), testPRNumber, scmOwner, scmRepo, "sortie:review")
+			err := adapter.RemoveLabel(context.Background(), testPRNumber, scmOwner, scmRepo, "agentdeck:review")
 			adaptertest.AssertSCMErrorKind(t, err, domain.ErrSCMAPI)
 		})
 	}

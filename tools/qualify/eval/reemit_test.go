@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/evidencetest"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidencetest"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // stageTrackedCapture copies one runtime's tracked capture directory into a
@@ -282,7 +282,7 @@ func TestQualifyReemit(t *testing.T) {
 }
 
 // qualifyReemitProfileEnvVar names the runtime profile TestQualifyReemit
-// loads, mirroring tools/qualify/probe's own SORTIE_CLIENTPROTOCOL_QUALIFICATION_PROFILE
+// loads, mirroring tools/qualify/probe's own AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_PROFILE
 // coordinate. eval must not import probe, so the literal is restated here
 // rather than shared.
-const qualifyReemitProfileEnvVar = "SORTIE_CLIENTPROTOCOL_QUALIFICATION_PROFILE"
+const qualifyReemitProfileEnvVar = "AGENTDECK_CLIENTPROTOCOL_QUALIFICATION_PROFILE"

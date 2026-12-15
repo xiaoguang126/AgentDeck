@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // tier reports the report's schema_tier label for caps.
@@ -468,14 +468,14 @@ func degradedSchemaWarning(caps storage.RunHistoryCapabilities) string {
 
 	if len(dropped) == 0 {
 		return fmt.Sprintf(
-			"this database was written before sortie recorded %s, so the report leaves them out. "+
-				"Run sortie once with this workflow to add them.",
+			"this database was written before agentdeck recorded %s, so the report leaves them out. "+
+				"Run agentdeck once with this workflow to add them.",
 			strings.Join(unrecorded, ", "))
 	}
 	return fmt.Sprintf(
-		"this database was written before sortie recorded %s. The report falls back to run counts and "+
+		"this database was written before agentdeck recorded %s. The report falls back to run counts and "+
 			"durations, so it also leaves out %s, which this database does carry. "+
-			"Run sortie once with this workflow to get the full report.",
+			"Run agentdeck once with this workflow to get the full report.",
 		strings.Join(unrecorded, ", "), strings.Join(dropped, ", "))
 }
 
@@ -544,8 +544,8 @@ func laterTiersWarning(caps storage.RunHistoryCapabilities, hasChains bool) stri
 		pronoun = "them"
 	}
 	return fmt.Sprintf(
-		"this database was written before sortie recorded %s, so the report leaves out %s. "+
-			"Run sortie once with this workflow to add %s.",
+		"this database was written before agentdeck recorded %s, so the report leaves out %s. "+
+			"Run agentdeck once with this workflow to add %s.",
 		englishList(unrecorded), englishList(leftOut), pronoun)
 }
 

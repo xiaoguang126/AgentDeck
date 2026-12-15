@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/issuekit"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/issuekit"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
 )
 
 // gitlabLabelEventLabel is the label object embedded in a resource label
@@ -95,7 +95,7 @@ func (a *GitLabSCMAdapter) ListLabelEvents(ctx context.Context, prNumber int, ow
 //
 // label is trimmed and matched against the merge request's stored labels
 // case-insensitively, and every matching variant is sent in
-// remove_labels, so a stored "Sortie:Review" is removed even when label
+// remove_labels, so a stored "AgentDeck:Review" is removed even when label
 // is configured in lowercase; GitLab matches label names
 // case-sensitively. When no stored label matches, RemoveLabel returns
 // nil and issues no write. A [domain.ErrSCMNotFound] reading or writing

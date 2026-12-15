@@ -9,12 +9,12 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/httpkit"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/scm/cilog"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/scm/cilog"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 func init() {
@@ -27,7 +27,7 @@ var _ domain.CIStatusProvider = (*GiteaCIProvider)(nil)
 // scmMaxPages caps the number of pages fetched for a single combined-status
 // walk, whether the reader is the CI provider or the source-control merge
 // gate. At 50 entries per page this bounds a read at 2500 entries, generous
-// for the short-lived, low-traffic pull requests Sortie manages.
+// for the short-lived, low-traffic pull requests AgentDeck manages.
 const scmMaxPages = 50
 
 // GiteaCIProvider implements [domain.CIStatusProvider] for Gitea over the
@@ -48,7 +48,7 @@ type GiteaCIProvider struct {
 // "endpoint" (instance base URL) is required because Gitea has no default host;
 // it must parse as an absolute http(s) URL with a host, and is right-trimmed of
 // slashes and suffixed with "/api/v1" unless it already ends in it. "user_agent"
-// defaults to "sortie/dev". A missing "api_key" returns a [*domain.CIError] of
+// defaults to "agentdeck/dev". A missing "api_key" returns a [*domain.CIError] of
 // kind [domain.ErrCIAuth]; a missing or malformed "project", a missing
 // "endpoint", or an "endpoint" that does not parse returns one of kind
 // [domain.ErrCIPayload]. Construction performs no network I/O: splitting the
@@ -112,7 +112,7 @@ func NewGiteaCIProvider(maxLogLines int, adapterConfig map[string]any) (domain.C
 		return nil, &domain.CIError{Kind: domain.ErrCIPayload, Message: fault.Error()}
 	}
 	if userAgent == "" {
-		userAgent = "sortie/dev"
+		userAgent = "agentdeck/dev"
 	}
 
 	return &GiteaCIProvider{

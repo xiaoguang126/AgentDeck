@@ -17,9 +17,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 // remoteFileMissingExit is the exit status the remote read command
@@ -319,7 +319,7 @@ func matchedPaths(pattern RuntimePath, found [][]string) []RuntimePath {
 }
 
 // HostCommand describes one command [LaunchTarget.RunHostCommand] runs. The
-// zero options run Name and Args as given, in Sortie's own environment and
+// zero options run Name and Args as given, in AgentDeck's own environment and
 // working directory, with at most 64 KiB of output.
 type HostCommand struct {
 	// Name is the program. It is empty exactly when LaunchWords is positive.

@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func TestEffortSetting(t *testing.T) {
@@ -21,7 +21,7 @@ func TestEffortSetting(t *testing.T) {
 		{name: "absent key", passthrough: map[string]any{"model": "m"}},
 		{name: "null value", passthrough: map[string]any{registry.EffortKey: nil}},
 		{name: "empty string", passthrough: map[string]any{registry.EffortKey: ""}},
-		{name: "arbitrary string kept byte for byte", passthrough: map[string]any{registry.EffortKey: "Sortie Effort-Probe.7"}, want: "Sortie Effort-Probe.7"},
+		{name: "arbitrary string kept byte for byte", passthrough: map[string]any{registry.EffortKey: "AgentDeck Effort-Probe.7"}, want: "AgentDeck Effort-Probe.7"},
 		{name: "surrounding whitespace kept", passthrough: map[string]any{registry.EffortKey: "  high\t"}, want: "  high\t"},
 		{name: "mixed case kept", passthrough: map[string]any{registry.EffortKey: "XHigh"}, want: "XHigh"},
 		{name: "integer", passthrough: map[string]any{registry.EffortKey: 7}, wantGot: "integer"},

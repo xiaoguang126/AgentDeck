@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func fixtureEffortLookup(kind string) (registry.AgentMeta, bool) {
@@ -96,7 +96,7 @@ func TestAgentKindEffortAdvisories_Selection(t *testing.T) {
 		{
 			name:      "absent key draws none",
 			agentKind: "required-command-fixture",
-			blocks:    map[string]map[string]any{"required-command-fixture": {"mcp_config": "/ws/.sortie/mcp.json"}},
+			blocks:    map[string]map[string]any{"required-command-fixture": {"mcp_config": "/ws/.agentdeck/mcp.json"}},
 		},
 		{
 			name:      "block-less kind draws none",

@@ -110,7 +110,7 @@ export function ReactionsSection({ reactions, handoffState }: ReactionsSectionPr
   return (
     <Panel title="Reactions">
       {rows.length === 0 ? (
-        <p className="text-body-md text-ink-body">No reactions: Sortie's part ends at {handoff}.</p>
+        <p className="text-body-md text-ink-body">No reactions: AgentDeck's part ends at {handoff}.</p>
       ) : (
         <Table>
           <TableHeader>

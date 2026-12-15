@@ -7,11 +7,11 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/httpkit"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 func init() {
@@ -39,7 +39,7 @@ type GitLabSCMAdapter struct {
 // slashes and suffixed with "/api/v4" unless already present; a value
 // that does not parse as an absolute http or https URL with a host
 // returns a [*domain.SCMError] of kind [domain.ErrSCMPayload].
-// "user_agent" defaults to "sortie/dev". Any "project" key is ignored:
+// "user_agent" defaults to "agentdeck/dev". Any "project" key is ignored:
 // owner and repo arrive per call.
 //
 // Construction performs no network request.
@@ -76,7 +76,7 @@ func NewGitLabSCMAdapter(adapterConfig map[string]any) (domain.SCMAdapter, error
 		return nil, &domain.SCMError{Kind: domain.ErrSCMPayload, Message: fault.Error()}
 	}
 	if userAgent == "" {
-		userAgent = "sortie/dev"
+		userAgent = "agentdeck/dev"
 	}
 
 	client := newGitLabClient(baseURL, apiKey, userAgent)

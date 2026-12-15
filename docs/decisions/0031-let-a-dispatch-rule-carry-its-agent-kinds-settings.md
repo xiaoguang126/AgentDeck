@@ -28,8 +28,8 @@ The decision settles five questions: which settings a rule may override, how a r
 5. **Session continuity.** A retry or a reaction continuation resumes the agent's prior session. Only something that cannot survive inside one conversation may force a new session.
 6. **Budgets are per issue.** `agent.max_tokens`, `agent.max_sessions` and `agent.max_consecutive_absences` sum an issue's whole history. An issue may pass through several rules over its life, as when one profile writes a specification and another implements it.
 7. **The core does not interpret adapter settings.** A kind's block is passed through to its adapter. The orchestrator may read only keys that carry one meaning in every kind's block.
-8. **Validation stays cheap and offline.** Every check runs the same way at startup, on reload, at every tick and in `sortie validate`, with no network call and no model catalog.
-9. **Attribution.** Run history, `sortie stats` and the dashboard must attribute a run to the model it was configured with, and show what the runtime reported running.
+8. **Validation stays cheap and offline.** Every check runs the same way at startup, on reload, at every tick and in `agentdeck validate`, with no network call and no model catalog.
+9. **Attribution.** Run history, `agentdeck stats` and the dashboard must attribute a run to the model it was configured with, and show what the runtime reported running.
 
 ## Considered Options
 
@@ -88,7 +88,7 @@ Both `rules` and `default` are optional; a workflow with no `dispatch` section b
 
 A `match` block is evaluated against the normalized issue at dispatch time. All keys present must match (AND across keys); a list matches when any element matches (OR within a key), and a scalar is a one-element list. `labels` and `identifier` use glob matching (`*`, `?`, `[set]`): `labels` against the adapter-normalized lowercase label set, `identifier` against the identifier as the adapter produced it. `issue_type` and `assignee` compare case-insensitively, without globs. `priority` takes exactly one of `eq`, `in`, `lt`, `lte`, `gt`, `gte`, and an issue with no priority never matches it. `title` matches when one of its phrases appears in the issue's title as whole words, ignoring letter case, and an issue with an empty title never matches it. There are no regular expressions and no expression language: the key set is closed and small, so a typo cannot silently disable a rule and a reviewer can predict a match by reading it.
 
-A title is written for people rather than for Sortie, so a phrase that could match anywhere in it would match words nobody meant. A phrase therefore matches only where it neither starts nor ends inside a word, a word being a run of letters, digits, and combining marks: `fix` matches `Fix login redirect` but neither `Add prefix to logs` nor `Fixes typo`. A phrase that starts or ends with any other character, as `[docs]` does, is held to no word boundary on that side. Each character of the Han, Hiragana, Katakana, Thai, Lao, Khmer, and Myanmar scripts, which are written without spaces between words, counts as a word of its own. A combining mark, such as a Thai vowel or tone mark, belongs to the character before it in every script, so a match never separates the two. Only letter case, white space, and the invisible emoji variation selectors U+FE0E and U+FE0F are normalized: white space at either end is ignored, each run of it compares as one space, and a variation selector is dropped on both sides, while `*`, `?`, brackets, accents, and every other character match only themselves. A `title` key must list at least one phrase, so that a title-only rule cannot become a catch-all, and every phrase must hold a character other than white space.
+A title is written for people rather than for AgentDeck, so a phrase that could match anywhere in it would match words nobody meant. A phrase therefore matches only where it neither starts nor ends inside a word, a word being a run of letters, digits, and combining marks: `fix` matches `Fix login redirect` but neither `Add prefix to logs` nor `Fixes typo`. A phrase that starts or ends with any other character, as `[docs]` does, is held to no word boundary on that side. Each character of the Han, Hiragana, Katakana, Thai, Lao, Khmer, and Myanmar scripts, which are written without spaces between words, counts as a word of its own. A combining mark, such as a Thai vowel or tone mark, belongs to the character before it in every script, so a match never separates the two. Only letter case, white space, and the invisible emoji variation selectors U+FE0E and U+FE0F are normalized: white space at either end is ignored, each run of it compares as one space, and a variation selector is dropped on both sides, while `*`, `?`, brackets, accents, and every other character match only themselves. A `title` key must list at least one phrase, so that a title-only rule cannot become a catch-all, and every phrase must hold a character other than white space.
 
 ### Resolution and fallback
 
@@ -108,7 +108,7 @@ Two groups of keys stay out of a rule's block:
 - **`agent.*` fields stay workflow-wide.** The per-issue budgets, `agent.max_tokens`, `agent.max_sessions` and `agent.max_consecutive_absences`, are permanently workflow-wide: they sum an issue's whole history across every rule that issue passes through, so a per-rule budget would be a budget inside a budget with no single answer to which one applies. Concurrency and scheduling limits (`max_concurrent_agents`, `max_concurrent_agents_by_state`, `max_retry_backoff_ms`) are shared resources of the process and stay workflow-wide for the same reason. Per-attempt limits (`turn_timeout_ms`, `stall_timeout_ms`, `read_timeout_ms`, `stop_grace_ms`, `max_turns`) stay workflow-wide until a need appears that raising the workflow-wide ceiling does not meet. The `agent` key of a rule already names a kind, so such limits would arrive as a new rule key, additively.
 - **Keys the orchestrator derives from `agent.*` are rejected in a rule's block.** The orchestrator hands each adapter `kind`, `command` and the four timeouts from the `agent` section, and a block cannot override them. Writing one of them in a rule's block is an error rather than a silently ignored key, because in a rule it reads as an override that would not happen. `agent.command` keeps belonging to the default kind alone.
 
-A rule that carries a settings block must have a `name`. The name is how an attempt finds its rule's settings again after a reload, where an index into the list does not survive an inserted rule, and it is the label `sortie stats` groups by. Rule names stay unique.
+A rule that carries a settings block must have a `name`. The name is how an attempt finds its rule's settings again after a reload, where an index into the list does not survive an inserted rule, and it is the label `agentdeck stats` groups by. Rule names stay unique.
 
 ### Combining a rule's block with the top-level block
 
@@ -149,7 +149,7 @@ The Markdown body of `WORKFLOW.md` is the default template. Rule and default tem
 
 ### Validation
 
-Every check runs offline and through one code path at startup, on reload, before every tick's dispatch and in `sortie validate`.
+Every check runs offline and through one code path at startup, on reload, before every tick's dispatch and in `agentdeck validate`.
 
 Errors, which fail the load or block dispatch:
 
@@ -171,7 +171,7 @@ Model and level names are not checked against any catalog. The runtime judges th
 
 ### Recording
 
-Each run-history row records, beside the kind, rule name and template it already carried, the attempt's configured `model` and `effort` as resolved (empty when unset) and the model the runtime reported running (empty when it reported none). The configured values say what the operator asked for; the reported one says what ran, which differs under routing aliases and runtime-side fallbacks. `sortie stats` gains a grouping by configured model beside its groupings by kind, rule and template. The runtime snapshot API and the dashboard show a running session's rule name and configured `model` and `effort` beside the reported model, and the dispatch log line carries the same three fields. Model is not added as a metric label, because its cardinality is unbounded.
+Each run-history row records, beside the kind, rule name and template it already carried, the attempt's configured `model` and `effort` as resolved (empty when unset) and the model the runtime reported running (empty when it reported none). The configured values say what the operator asked for; the reported one says what ran, which differs under routing aliases and runtime-side fallbacks. `agentdeck stats` gains a grouping by configured model beside its groupings by kind, rule and template. The runtime snapshot API and the dashboard show a running session's rule name and configured `model` and `effort` beside the reported model, and the dispatch log line carries the same three fields. Model is not added as a metric label, because its cardinality is unbounded.
 
 ### Interaction with other configuration
 
@@ -216,7 +216,7 @@ dispatch:
 Resolve {{ .issue.identifier }}: {{ .issue.title }}
 ```
 
-Issues with neither label run on the top-level block. `sortie stats` groups the runs by rule and by configured model.
+Issues with neither label run on the top-level block. `agentdeck stats` groups the runs by rule and by configured model.
 
 Two work profiles on two kinds in one workflow, with the stage expressed as a label the rules match:
 
@@ -276,7 +276,7 @@ These extend the shape chosen here additively and are not part of it:
 
 **Deep merge.** Recursive map merging and list appending need escape hatches to replace or reset a value, each of which must be learned. Kind blocks are almost entirely scalars and short lists, so the machinery would buy nothing.
 
-**Freeze settings per claim.** It matches the intuition that a claim runs on one configuration, and it gives one issue a fixed cost profile. Its failure modes are ones an operator hits in healthy use. A typo in a model name fails every attempt of every claim that took it, and fixing the workflow does not help those claims until they are released, which with no session limit is never. A reaction days later continues on a model the operator has since replaced, or a provider has since withdrawn. A restart, which applies a new block to every retry, would stop doing so. And it contradicts how Sortie already treats the template text and the `agent.*` timeouts, which are read fresh at every attempt. Freezing the selection identity keeps what continuity needs; freezing the values keeps what it does not.
+**Freeze settings per claim.** It matches the intuition that a claim runs on one configuration, and it gives one issue a fixed cost profile. Its failure modes are ones an operator hits in healthy use. A typo in a model name fails every attempt of every claim that took it, and fixing the workflow does not help those claims until they are released, which with no session limit is never. A reaction days later continues on a model the operator has since replaced, or a provider has since withdrawn. A restart, which applies a new block to every retry, would stop doing so. And it contradicts how AgentDeck already treats the template text and the `agent.*` timeouts, which are read fresh at every attempt. Freezing the selection identity keeps what continuity needs; freezing the values keeps what it does not.
 
 **Settings bound at process start, as before.** Leaving adapter construction as the binding point while rules reload would make a reloaded rule route with its new match and its old model, a combination of two configurations that neither the old nor the new file describes. Building one adapter instance per distinct resolved block instead would keep the adapter contract unchanged, but it would keep several generations of configuration alive at once and complicate adapters that hold state across sessions. Handing the resolved block to the session is the smaller change.
 
@@ -290,7 +290,7 @@ These extend the shape chosen here additively and are not part of it:
 - A correction to a model name or level reaches the next attempt of every claim, and top-level kind blocks no longer need a restart.
 - Every adapter check applies to per-rule settings without new per-adapter code, because the checks already take a block as input.
 - Budgets keep a single, per-issue meaning across rules.
-- Run history separates what was configured from what ran, and `sortie stats` shows where the tokens went per model.
+- Run history separates what was configured from what ran, and `agentdeck stats` shows where the tokens went per model.
 - Work profiles on different kinds fit in one workflow today, and the selection model extends toward named profiles, per-rule handoff and reaction routing without a rewrite.
 
 ### Negative
@@ -308,9 +308,9 @@ The decision is implemented when all of the following hold:
 
 1. A workflow without per-rule blocks loads, validates, dispatches and records exactly as before, apart from the new columns.
 2. A rule's block overlays the top-level block of its kind key by key; `null` removes an inherited key; a rule block for a kind with no top-level block stands alone.
-3. `sortie validate` reports, offline and through the same path as preflight: a block named for another kind, a block without a rule `name`, a derived key in a rule block, a non-map block, every adapter check against each rule's resolved block with the rule named, and the inherited-`effort` warning.
+3. `agentdeck validate` reports, offline and through the same path as preflight: a block named for another kind, a block without a rule `name`, a derived key in a rule block, a non-map block, every adapter check against each rule's resolved block with the rule named, and the inherited-`effort` warning.
 4. A retry and a reaction continuation keep the frozen kind, template and rule, and run with the settings of the configuration in force at their start; the retry exception and the vanished-rule fallback behave as stated.
 5. A retry whose resolved `model` or `effort` changed since the previous attempt resumes the same session and runs every turn with the new values, level included, apart from a removed level on a kind that sets it through the runtime's session configuration.
 6. An edit to a top-level kind block applies to the next attempt without a restart.
-7. Each run-history row carries the configured model and effort and the reported model, `sortie stats` groups by configured model, and the snapshot API and dashboard show the rule and configured settings of a running session.
+7. Each run-history row carries the configured model and effort and the reported model, `agentdeck stats` groups by configured model, and the snapshot API and dashboard show the rule and configured settings of a running session.
 8. The workflow reference, the architecture specification and the operator guide describe the rule block, the merge rule, the binding rule, the source order for `model` and `effort`, and the new reload behavior of kind blocks.

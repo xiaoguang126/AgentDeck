@@ -8,7 +8,7 @@ Last updated: 2026-10-10
 
 One package registers three kinds under the name `gitlab`: the tracker, the SCM adapter, and the CI status provider. GitLab is a full forge, and its issue half and merge-request half share their authentication, project addressing, pagination, error envelopes, comment entity, and label-event journal. Splitting them across packages would have meant re-declaring all of that twice, which is why they live together.
 
-The `internal/scm/` boundary rules apply unchanged: no cross-adapter imports, no importing the orchestrator, and every external response normalized to a domain type before it leaves the package. The orchestrator and `cmd/sortie` reach all three kinds through `internal/registry` and never call into this package directly.
+The `internal/scm/` boundary rules apply unchanged: no cross-adapter imports, no importing the orchestrator, and every external response normalized to a domain type before it leaves the package. The orchestrator and `cmd/agentdeck` reach all three kinds through `internal/registry` and never call into this package directly.
 
 There is no GitLab client library in the dependency set and there should not be one. Transport, the link-header paginator, the page-number paginator, and preflight retry come from `internal/httpkit`; label-state derivation and normalization from `internal/issuekit`; offline validate primitives from `internal/registry`; conformance assertions from `internal/adaptertest`. GitLab's REST is not GitHub-shaped, so the only overlap with the sibling adapters is transport-shaped and already lives in `httpkit`.
 
@@ -90,7 +90,7 @@ The mitigation is normative and lives at construction: **resolve the canonical s
 
 **An update the token may not make still answers 200.** A token without the permission to edit an issue's labels gets a successful response from the update route, with the labels unchanged. The status therefore proves nothing, so both label writes read the label list from the response and treat a list that contradicts the write as `tracker_payload_error`. The response carries the full list, so no second read follows an accepted write.
 
-**`remove_labels` matches names exactly.** A stored `Sortie:Review` is not removed by `sortie:review`, and a project holding both spellings needs both named. Removal reads the issue's labels, selects every spelling that names the requested label regardless of letter case, and sends them together in one `remove_labels` update. The merge request label command uses the same constructor on the merge request route, and trims its label first.
+**`remove_labels` matches names exactly.** A stored `AgentDeck:Review` is not removed by `agentdeck:review`, and a project holding both spellings needs both named. Removal reads the issue's labels, selects every spelling that names the requested label regardless of letter case, and sends them together in one `remove_labels` update. The merge request label command uses the same constructor on the merge request route, and trims its label first.
 
 **A label with only white space is refused.** The add trims the label before it looks up the stored casing, so a label with surrounding white space attaches its trimmed spelling and then fails the confirmation, which compares the label as given. A label with nothing but white space returns `tracker_payload_error` without sending a request.
 
@@ -118,7 +118,7 @@ Three parameters on the issue list route are load-bearing rather than decorative
 - **The issue type filter excludes unserved work items server-side.** GitLab's issue list returns tasks, incidents, and test cases alongside issues. Without it the orchestrator dispatches agents against checklist items. This is the direct analogue of Gitea's pull-request exclusion. `tracker.issue_types` widens the served set by name (for example `[issue, task]`, for teams that plan their dispatchable work as tasks under a story); unset, it is `issue` only. The route takes one `issue_type` value, so each served type is listed on its own with that filter, one listing after another. Dropping the filter and sorting types out client-side would let unserved items fill the page cap and hide newer served ones behind it. Issue fetch, the batched state lookups, transitions, and label removal apply the same set, so an unserved type is still not found there.
 - **Ordering is requested server-side** so each listing arrives oldest-first with no client-side re-sort, matching the GitHub adapter.
 
-State filtering stays client-side. The server-side label filter is AND across names, and Sortie needs OR across several active states; GitLab offers no OR label filter on this route.
+State filtering stays client-side. The server-side label filter is AND across names, and AgentDeck needs OR across several active states; GitLab offers no OR label filter on this route.
 
 **The notes route mixes system notes in with human comments.** Passing a "marked as related to" system note to an agent as human feedback would pollute every continuation prompt. There is a server-side filter parameter for this, and it fails loudly on a bad value, so it cannot be silently dropped by a version that lacks it. The adapter still keeps a client-side guard on the per-note system flag, because the field is authoritative and the check is free.
 
@@ -296,7 +296,7 @@ Construction runs three preflights:
 
 ## What to verify, and how
 
-The integration suite is env-gated behind a single `SORTIE_GITLAB_TEST=1` and skips cleanly without it. It runs against a containerized Community Edition instance the job boots and provisions itself, scheduled rather than per-push, with a hosted job behind the same gate as a thin compatibility canary.
+The integration suite is env-gated behind a single `AGENTDECK_GITLAB_TEST=1` and skips cleanly without it. It runs against a containerized Community Edition instance the job boots and provisions itself, scheduled rather than per-push, with a hosted job behind the same gate as a thin compatibility canary.
 
 The container is heavy: an order of magnitude larger than a Gitea image and minutes rather than seconds to become usable. It is still the right call, because **only a self-managed Community Edition instance tests the compatibility floor**, and a hosted-only strategy would have silently accepted every product divergence found so far. What the hosted job buys is forward-version drift detection against a continuously deployed instance, not product-divergence coverage.
 

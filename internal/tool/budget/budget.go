@@ -7,9 +7,9 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/tool/toolresult"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/tool/toolresult"
 )
 
 var _ domain.AgentTool = (*BudgetTool)(nil)
@@ -141,7 +141,7 @@ func (t *BudgetTool) Description() string {
 			"budget_usd is the ceiling, and remaining_usd is what is left before the ceiling " +
 			"stops this run or blocks a further session. A false used_usd_complete means some " +
 			"spend could not be priced or was not fully reported, so used_usd is a lower bound. " +
-			"The figure is Sortie's estimate from its price rates, not your provider's bill, " +
+			"The figure is AgentDeck's estimate from its price rates, not your provider's bill, " +
 			"and can differ from a cost your runtime reports; do not compare the two."
 	}
 	return desc

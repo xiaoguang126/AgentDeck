@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/workflow"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/workflow"
 )
 
 // Poll outcomes reported by [SnapshotPollHealth.Outcome].
@@ -67,7 +67,7 @@ type SnapshotPreflightHealth struct {
 	WorkflowLoadFailed bool
 }
 
-// SnapshotHealth is the health of Sortie's own checks.
+// SnapshotHealth is the health of AgentDeck's own checks.
 type SnapshotHealth struct {
 	Database  SnapshotHealthCheck
 	Preflight SnapshotPreflightHealth
@@ -77,7 +77,7 @@ type SnapshotHealth struct {
 	SCM *SnapshotSCMHealth
 }
 
-// Health returns the latest runs of Sortie's own checks with every error
+// Health returns the latest runs of AgentDeck's own checks with every error
 // text masked. Safe for concurrent use; it performs no I/O.
 func (o *Orchestrator) Health() SnapshotHealth {
 	preflight, workflowLoadFailed := o.preflightHealth.snapshotPreflight()

@@ -9,7 +9,7 @@
           "description": "Blocked by SOR-5.",
           "priority": 1,
           "branchName": "tasks/sor-7-blocked",
-          "url": "https://linear.app/sortie-ai/issue/SOR-7/blocked",
+          "url": "https://linear.app/xiaoguang126/issue/SOR-7/blocked",
           "createdAt": "2026-06-11T10:00:00.000Z",
           "updatedAt": "2026-06-12T11:00:00.000Z",
           "state": { "name": "Backlog" },

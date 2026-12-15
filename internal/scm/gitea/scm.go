@@ -11,12 +11,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/httpkit"
-	"github.com/sortie-ai/sortie/internal/issuekit"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/scm/scmcore"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/httpkit"
+	"github.com/xiaoguang126/agentdeck/internal/issuekit"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/scm/scmcore"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 func init() {
@@ -42,7 +42,7 @@ type GiteaSCMAdapter struct {
 // NewGiteaSCMAdapter creates a [GiteaSCMAdapter] from adapter-specific
 // configuration. Required config keys: "api_key" (access token) and "endpoint"
 // (instance base URL; Gitea has no default host). Optional: "user_agent"
-// (defaults to "sortie/dev") and "project" (the tracker "owner/repo", used only
+// (defaults to "agentdeck/dev") and "project" (the tracker "owner/repo", used only
 // as an auto-merge preflight hint).
 //
 // The endpoint must parse as an absolute http(s) URL with a host; it is
@@ -95,7 +95,7 @@ func NewGiteaSCMAdapter(adapterConfig map[string]any) (domain.SCMAdapter, error)
 		return nil, &domain.SCMError{Kind: domain.ErrSCMPayload, Message: fault.Error()}
 	}
 	if userAgent == "" {
-		userAgent = "sortie/dev"
+		userAgent = "agentdeck/dev"
 	}
 
 	project, fault := typeutil.StringField(adapterConfig, "project")

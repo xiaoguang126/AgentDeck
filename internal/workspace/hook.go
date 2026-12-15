@@ -8,8 +8,8 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 // MaxHookOutputBytes is the maximum number of bytes retained from a
@@ -35,7 +35,7 @@ type HookParams struct {
 	// subprocess cwd. Must exist and be a directory.
 	Dir string
 
-	// Env holds the SORTIE_* environment variables injected into the
+	// Env holds the AGENTDECK_* environment variables injected into the
 	// hook subprocess. The map is populated by the caller; [RunHook]
 	// does not modify or extend it.
 	Env map[string]string
@@ -162,7 +162,7 @@ func formatHookOutput(buf *procutil.TailBuffer) string {
 
 // hookEnv builds a restricted environment for the hook subprocess.
 // Only variables in allowedEnvKeys and variables whose name starts
-// with "SORTIE_" are inherited from the parent process. Variables in
+// with "AGENTDECK_" are inherited from the parent process. Variables in
 // override take precedence over same-named parent variables.
 func hookEnv(override map[string]string) []string {
 	parent := os.Environ()
@@ -174,7 +174,7 @@ func hookEnv(override map[string]string) []string {
 	for _, entry := range parent {
 		k, _, _ := strings.Cut(entry, "=")
 		norm := normalizeEnvKey(k)
-		if !allowedEnvKeys[norm] && !strings.HasPrefix(norm, "SORTIE_") {
+		if !allowedEnvKeys[norm] && !strings.HasPrefix(norm, "AGENTDECK_") {
 			continue
 		}
 		if overrideNorm[norm] {

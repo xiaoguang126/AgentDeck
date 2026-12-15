@@ -9,7 +9,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestNewGitLabClient(t *testing.T) {
@@ -30,7 +30,7 @@ func TestNewGitLabClient(t *testing.T) {
 		}))
 		defer srv.Close()
 
-		client := newGitLabClient(srv.URL+"/api/v4", "secret-token", "sortie/test")
+		client := newGitLabClient(srv.URL+"/api/v4", "secret-token", "agentdeck/test")
 		_, _, err := client.Get(context.Background(), "/projects/1", nil)
 		if err != nil {
 			t.Fatalf("Get: %v", err)
@@ -42,8 +42,8 @@ func TestNewGitLabClient(t *testing.T) {
 		if got := gotHeaders.Get("Accept"); got != "application/json" {
 			t.Errorf("Accept = %q, want %q", got, "application/json")
 		}
-		if got := gotHeaders.Get("User-Agent"); got != "sortie/test" {
-			t.Errorf("User-Agent = %q, want %q", got, "sortie/test")
+		if got := gotHeaders.Get("User-Agent"); got != "agentdeck/test" {
+			t.Errorf("User-Agent = %q, want %q", got, "agentdeck/test")
 		}
 		if gotPath != "/api/v4/projects/1" {
 			t.Errorf("path = %q, want %q", gotPath, "/api/v4/projects/1")
@@ -64,7 +64,7 @@ func TestNewGitLabClient(t *testing.T) {
 		}))
 		defer srv.Close()
 
-		client := newGitLabClient(srv.URL+"/api/v4/", "secret-token", "sortie/test")
+		client := newGitLabClient(srv.URL+"/api/v4/", "secret-token", "agentdeck/test")
 		_, _, err := client.Get(context.Background(), "/projects/1", nil)
 		if err != nil {
 			t.Fatalf("Get: %v", err)

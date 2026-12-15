@@ -3,17 +3,17 @@ package render_test
 import (
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/render"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/render"
 )
 
 func TestNotification(t *testing.T) {
 	t.Parallel()
 
 	const (
-		started      = "Sortie session started."
-		advancedBody = "Sortie advanced the issue to the next stage.\nFrom: todo\nTo: review\nHop count: 2\nChain: chain-1"
-		ceilingBody  = "Sortie did not advance the issue to the next stage.\nFrom: todo\nTo: review\n" +
+		started      = "AgentDeck session started."
+		advancedBody = "AgentDeck advanced the issue to the next stage.\nFrom: todo\nTo: review\nHop count: 2\nChain: chain-1"
+		ceilingBody  = "AgentDeck did not advance the issue to the next stage.\nFrom: todo\nTo: review\n" +
 			"Reason: the issue reached its limit of consecutive stage moves (dispatch.max_consecutive_hops)\nHop count: 3\nChain: chain-1"
 	)
 	advanced := domain.StageTransition{SourceRule: "todo", TargetRule: "review", ChainID: "chain-1", HopCount: 2}

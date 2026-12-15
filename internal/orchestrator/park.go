@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
 )
 
 // Park reason and unpark trigger values, shared by both parking triggers
@@ -337,11 +337,11 @@ func consumeParkRelease(ctx context.Context, state *State, store ParkStore, issu
 }
 
 // parkContextOf builds the park render context from a pending release, the
-// issue's comments, and the IDs of the comments Sortie posted. The window
+// issue's comments, and the IDs of the comments AgentDeck posted. The window
 // opens at the parked run's last prompt, or at the park when no prompt was
 // recorded, and includes that whole second. A comment whose time does not
 // parse stays so a possible answer is never dropped, and a zero start keeps
-// every comment. Sortie's own comments leave by exact ID alone, because a
+// every comment. AgentDeck's own comments leave by exact ID alone, because a
 // time, author, or text test would also drop a person's comment.
 func parkContextOf(release *ParkedEntry, comments []domain.Comment, posted []string) prompt.ParkContext {
 	start := release.LastPromptAt

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
 )
 
 var (

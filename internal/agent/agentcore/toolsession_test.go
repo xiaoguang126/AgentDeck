@@ -15,13 +15,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/agent/toolrelay"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/toolrelay"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 const (
@@ -65,14 +65,14 @@ func runToolChild(args []string, p toolChildParams) int {
 
 func toolsEntry(t *testing.T, params toolChildParams) string {
 	t.Helper()
-	return fmt.Sprintf(`"sortie-tools":{"command":%q,"args":["mcp-server"],"env":{"TRACKER_PAT":%q}}`,
-		agenttest.FakeRuntime(t, t.TempDir(), "sortie", toolChildScenario, params), envBlockSecret)
+	return fmt.Sprintf(`"agentdeck-tools":{"command":%q,"args":["mcp-server"],"env":{"TRACKER_PAT":%q}}`,
+		agenttest.FakeRuntime(t, t.TempDir(), "agentdeck", toolChildScenario, params), envBlockSecret)
 }
 
 func writeConfig(t *testing.T, entries ...string) string {
 	t.Helper()
 
-	path := filepath.Join(t.TempDir(), ".sortie", "mcp.json")
+	path := filepath.Join(t.TempDir(), ".agentdeck", "mcp.json")
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		t.Fatalf("MkdirAll(%q): %v", path, err)
 	}
@@ -187,7 +187,7 @@ func pendingRelay(t *testing.T) *toolrelay.Relay {
 	t.Helper()
 
 	relay := toolrelay.Start(waittest.Context(t), toolrelay.StartParams{
-		ToolServer: mcpconfig.StdioLaunch{Command: agenttest.FakeRuntime(t, t.TempDir(), "sortie", toolChildScenario, toolChildParams{})},
+		ToolServer: mcpconfig.StdioLaunch{Command: agenttest.FakeRuntime(t, t.TempDir(), "agentdeck", toolChildScenario, toolChildParams{})},
 		Logger:     discardLogger,
 	})
 	t.Cleanup(func() {
@@ -204,11 +204,11 @@ func TestResolveToolDelivery_RemoteWithholdsOperatorStdio(t *testing.T) {
 	session := resolveRemote(t, agenttest.SSHForwardAllocated, fullConfig(t))
 
 	servers := declaredServers(t, session.Delivery(allocated(40000)).Document)
-	if got, want := slices.Sorted(maps.Keys(servers)), []string{"operator-http", "sortie-tools"}; !slices.Equal(got, want) {
+	if got, want := slices.Sorted(maps.Keys(servers)), []string{"operator-http", "agentdeck-tools"}; !slices.Equal(got, want) {
 		t.Errorf("Delivery() servers = %q, want %q", got, want)
 	}
-	if got, want := servers["sortie-tools"].URL, "http://127.0.0.1:40000/mcp"; got != want {
-		t.Errorf("Delivery() sortie-tools url = %q, want %q", got, want)
+	if got, want := servers["agentdeck-tools"].URL, "http://127.0.0.1:40000/mcp"; got != want {
+		t.Errorf("Delivery() agentdeck-tools url = %q, want %q", got, want)
 	}
 	if late := session.Forward(nil).Render(allocated(40000)); len(late.Env) != 0 || len(late.Args) != 0 {
 		t.Errorf("Forward(nil).Render() = %v, want an empty late preamble", late)
@@ -298,7 +298,7 @@ func TestToolSession_Forward_LateEntriesPerSettledDecision(t *testing.T) {
 		wantHeader bool
 		wantTools  bool
 	}{
-		{name: "allocated outcome carries the bearer and declares sortie-tools", outcome: allocated(remotePort), wantHeader: true, wantTools: true},
+		{name: "allocated outcome carries the bearer and declares agentdeck-tools", outcome: allocated(remotePort), wantHeader: true, wantTools: true},
 		{name: "refused outcome carries the header only", outcome: refused, wantHeader: true},
 		{name: "runtime without HTTP withholds the endpoint and the bearer", settle: func(s *ToolSession, _ *sshutil.ReverseForward) { s.WithholdForRuntime() }, outcome: allocated(remotePort)},
 		{name: "forward gap alone keeps both for a later allocated outcome", settle: func(_ *ToolSession, fwd *sshutil.ReverseForward) { fwd.Resolved(refused) }, outcome: allocated(remotePort), wantHeader: true, wantTools: true},
@@ -323,9 +323,9 @@ func TestToolSession_Forward_LateEntriesPerSettledDecision(t *testing.T) {
 				t.Errorf("Render(%+v) header entry = %q, want present = %v", tt.outcome, got, tt.wantHeader)
 			}
 			_, hasBearer := env[mcpconfig.BearerEnv]
-			_, hasTools := declaredServers(t, []byte(late.Args[1]))["sortie-tools"]
+			_, hasTools := declaredServers(t, []byte(late.Args[1]))["agentdeck-tools"]
 			if hasBearer != tt.wantTools || hasTools != tt.wantTools {
-				t.Errorf("Render(%+v) carries bearer = %v, declares sortie-tools = %v, want both %v", tt.outcome, hasBearer, hasTools, tt.wantTools)
+				t.Errorf("Render(%+v) carries bearer = %v, declares agentdeck-tools = %v, want both %v", tt.outcome, hasBearer, hasTools, tt.wantTools)
 			}
 		})
 	}
@@ -339,9 +339,9 @@ func TestToolSession_ServeLocal_SilentRelayServesNothingUsable(t *testing.T) {
 
 	serving := session.ServeLocal(waittest.Context(t))
 
-	tools := declaredServers(t, session.Delivery(sshutil.ForwardOutcome{}).Document)["sortie-tools"]
+	tools := declaredServers(t, session.Delivery(sshutil.ForwardOutcome{}).Document)["agentdeck-tools"]
 	if serving || tools.URL != "" || tools.Command != "" {
-		t.Errorf("ServeLocal() = %v with sortie-tools %+v, want false and no url or command", serving, tools)
+		t.Errorf("ServeLocal() = %v with agentdeck-tools %+v, want false and no url or command", serving, tools)
 	}
 }
 

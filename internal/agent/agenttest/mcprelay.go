@@ -22,7 +22,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // MCPRelayScenario names the built-in [Scenario] that stands in for an MCP
@@ -79,7 +79,7 @@ func (p MCPRelay) Run(args []string) int {
 	}
 
 	// cmd.Env stays nil: the recorded environment must be the server's own.
-	cmd := exec.CommandContext(context.Background(), p.Target, args...) //nolint:gosec // G204: Target is the test's own sortie binary.
+	cmd := exec.CommandContext(context.Background(), p.Target, args...) //nolint:gosec // G204: Target is the test's own agentdeck binary.
 	cmd.Stderr = os.Stderr
 	serverIn, err := cmd.StdinPipe()
 	if err != nil {

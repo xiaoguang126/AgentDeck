@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/orchestrator"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/sentence"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/sentence"
 )
 
 // stateResponse is the JSON wire format for GET /api/v1/state.
@@ -579,7 +579,7 @@ type issueDetailResponse struct {
 }
 
 // nextOutcomeResponse is the JSON wire format for one next outcome: a
-// condition and what Sortie then does.
+// condition and what AgentDeck then does.
 type nextOutcomeResponse struct {
 	Condition string `json:"condition"`
 	Text      string `json:"text"`
@@ -751,7 +751,7 @@ func toServedRunningEntry(e orchestrator.SnapshotRunningEntry, snap orchestrator
 	}
 	resp.UsedTokensComplete = e.IssueUsage != nil && !completedIncomplete && e.UsageMeasured && e.UnaccountedTurns == 0
 
-	// A zero that leaves spend out would stand in for spend Sortie does not
+	// A zero that leaves spend out would stand in for spend AgentDeck does not
 	// know, so it is served as null.
 	if e.IssueUsage != nil && (completed != 0 || !completedIncomplete) {
 		resp.IssueTokensCompleted = new(completed)
@@ -1123,7 +1123,7 @@ func toBudgetExhaustedResponse(e orchestrator.SnapshotBudgetEntry) budgetExhaust
 
 // heldUsedTokens returns the held issue's token sum, or nil when the sum is
 // unread or is a zero that leaves spend out: that zero would stand in for
-// spend Sortie does not know.
+// spend AgentDeck does not know.
 func heldUsedTokens(e orchestrator.SnapshotBudgetEntry) *int64 {
 	if e.UsedTokens == nil {
 		return nil
@@ -1630,7 +1630,7 @@ func (s *Server) retryNowAnswer(w http.ResponseWriter, r *http.Request, requeste
 	}
 	unavailable := errorResponse{Error: errorDetail{
 		Code:    "retry_now_unavailable",
-		Message: "Sortie did not take the request; nothing changed",
+		Message: "AgentDeck did not take the request; nothing changed",
 	}}
 
 	if s.drainingFlag.Load() {
@@ -1692,7 +1692,7 @@ func (s *Server) checkNowAnswer(w http.ResponseWriter, r *http.Request, requeste
 	}
 	unavailable := errorResponse{Error: errorDetail{
 		Code:    "check_now_unavailable",
-		Message: "Sortie did not take the request; nothing changed",
+		Message: "AgentDeck did not take the request; nothing changed",
 	}}
 
 	if s.drainingFlag.Load() {
@@ -1756,7 +1756,7 @@ func (s *Server) acknowledgeAnswer(w http.ResponseWriter, r *http.Request, reque
 	}
 	unavailable := errorResponse{Error: errorDetail{
 		Code:    "acknowledge_unavailable",
-		Message: "Sortie did not take the request; nothing changed",
+		Message: "AgentDeck did not take the request; nothing changed",
 	}}
 
 	if s.drainingFlag.Load() {
@@ -1797,7 +1797,7 @@ func (s *Server) acknowledgeAnswer(w http.ResponseWriter, r *http.Request, reque
 	case orchestrator.AcknowledgeFailed:
 		return http.StatusInternalServerError, errorResponse{Error: errorDetail{
 			Code:    "acknowledgement_not_saved",
-			Message: "Sortie could not save the acknowledgement; nothing changed",
+			Message: "AgentDeck could not save the acknowledgement; nothing changed",
 		}}
 	case orchestrator.AcknowledgeDraining:
 		return http.StatusConflict, refused
@@ -1845,7 +1845,7 @@ func (s *Server) crossOriginForbidden(w http.ResponseWriter, r *http.Request) {
 	)
 	writeErrorJSON(w, s.logger, http.StatusForbidden,
 		"cross_origin_request_rejected",
-		"Sortie refused this request because it could not confirm that it came from a page on Sortie's own origin, and nothing changed; a reverse proxy in front of Sortie must pass on the Host header the browser sent unchanged, including its port.")
+		"AgentDeck refused this request because it could not confirm that it came from a page on AgentDeck's own origin, and nothing changed; a reverse proxy in front of AgentDeck must pass on the Host header the browser sent unchanged, including its port.")
 }
 
 // buildIssueDetail assembles the live detail of one issue, or nil when no live

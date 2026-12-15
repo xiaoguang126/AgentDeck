@@ -7,7 +7,7 @@ import (
 	"slices"
 )
 
-// AgentTool defines a client-side tool that Sortie exposes to agents
+// AgentTool defines a client-side tool that AgentDeck exposes to agents
 // during sessions. Tools are instantiated per-orchestrator and scoped
 // per-session via the [ToolRegistry]. The orchestrator advertises
 // registered tools in the agent prompt and dispatches tool calls to

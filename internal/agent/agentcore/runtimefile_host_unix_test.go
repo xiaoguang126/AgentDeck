@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
-const hostVar = "SORTIE_TEST_HOST_VAR"
+const hostVar = "AGENTDECK_TEST_HOST_VAR"
 
 type hostRecord struct {
 	Args []string
@@ -60,7 +60,7 @@ func TestRunHostCommand_InSessionLaunchWords(t *testing.T) {
 	}
 }
 
-func TestRunHostCommand_ZeroOptionsKeepSortieProcess(t *testing.T) {
+func TestRunHostCommand_ZeroOptionsKeepAgentDeckProcess(t *testing.T) {
 	cwd := t.TempDir()
 	t.Chdir(cwd)
 	t.Setenv(hostVar, "from-process")

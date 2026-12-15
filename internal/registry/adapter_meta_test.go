@@ -7,22 +7,22 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 
 	// Trigger adapter init() registrations.
-	_ "github.com/sortie-ai/sortie/internal/agent/claude"
-	_ "github.com/sortie-ai/sortie/internal/agent/clientprotocol"
-	_ "github.com/sortie-ai/sortie/internal/agent/codex"
-	_ "github.com/sortie-ai/sortie/internal/agent/copilot"
-	_ "github.com/sortie-ai/sortie/internal/agent/mock"
-	_ "github.com/sortie-ai/sortie/internal/agent/opencode"
-	_ "github.com/sortie-ai/sortie/internal/scm/gitea"
-	_ "github.com/sortie-ai/sortie/internal/scm/github"
-	_ "github.com/sortie-ai/sortie/internal/scm/gitlab"
-	_ "github.com/sortie-ai/sortie/internal/tracker/file"
-	_ "github.com/sortie-ai/sortie/internal/tracker/jira"
-	_ "github.com/sortie-ai/sortie/internal/tracker/linear"
+	_ "github.com/xiaoguang126/agentdeck/internal/agent/claude"
+	_ "github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol"
+	_ "github.com/xiaoguang126/agentdeck/internal/agent/codex"
+	_ "github.com/xiaoguang126/agentdeck/internal/agent/copilot"
+	_ "github.com/xiaoguang126/agentdeck/internal/agent/mock"
+	_ "github.com/xiaoguang126/agentdeck/internal/agent/opencode"
+	_ "github.com/xiaoguang126/agentdeck/internal/scm/gitea"
+	_ "github.com/xiaoguang126/agentdeck/internal/scm/github"
+	_ "github.com/xiaoguang126/agentdeck/internal/scm/gitlab"
+	_ "github.com/xiaoguang126/agentdeck/internal/tracker/file"
+	_ "github.com/xiaoguang126/agentdeck/internal/tracker/jira"
+	_ "github.com/xiaoguang126/agentdeck/internal/tracker/linear"
 )
 
 func assertMCPDialectDeclaration(t *testing.T, kind string, meta registry.AgentMeta) {

@@ -3,7 +3,7 @@ package workspace
 import (
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
 )
 
 // fakeScenarios collects every non-default fake-runtime scenario this

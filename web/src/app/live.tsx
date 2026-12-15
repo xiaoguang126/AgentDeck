@@ -298,7 +298,7 @@ export function LiveProvider({ children }: LiveProviderProps) {
       firstVersion.current = version;
     } else if (version !== firstVersion.current && version !== noticedVersion.current) {
       noticedVersion.current = version;
-      setVersionNotice(`Sortie ${version} is running. Reload to update the dashboard.`);
+      setVersionNotice(`AgentDeck ${version} is running. Reload to update the dashboard.`);
     }
   }, [version]);
 

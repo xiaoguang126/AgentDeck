@@ -1,14 +1,14 @@
 === call ===
 api
-repos/sortie-ai/sortie/actions/runs/42
+repos/xiaoguang126/agentdeck/actions/runs/42
 --jq
 .workflow_id
 === call ===
 api
-repos/sortie-ai/sortie/actions/workflows/7/runs?status=completed&branch=main&per_page=10&exclude_pull_requests=true
+repos/xiaoguang126/agentdeck/actions/workflows/7/runs?status=completed&branch=main&per_page=10&exclude_pull_requests=true
 === call ===
 api
-repos/sortie-ai/sortie/issues?state=all&labels=ci-nightly&sort=created&direction=desc&per_page=100&page=1
+repos/xiaoguang126/agentdeck/issues?state=all&labels=ci-nightly&sort=created&direction=desc&per_page=100&page=1
 === call ===
 label
 create
@@ -29,17 +29,17 @@ Agent interface, Claude Code adapter, Copilot adapter, mock
 --force
 === call ===
 api
-repos/sortie-ai/sortie
+repos/xiaoguang126/agentdeck
 --jq
 .node_id
 === call ===
 api
-repos/sortie-ai/sortie/labels/ci-nightly
+repos/xiaoguang126/agentdeck/labels/ci-nightly
 --jq
 .node_id
 === call ===
 api
-repos/sortie-ai/sortie/labels/area%3Aagent-adapter
+repos/xiaoguang126/agentdeck/labels/area%3Aagent-adapter
 --jq
 .node_id
 === call ===

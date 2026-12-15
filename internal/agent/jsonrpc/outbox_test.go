@@ -5,7 +5,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // failingWriter fails every write with err.

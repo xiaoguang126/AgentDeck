@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // maxBlockerReadsPerPass bounds how many per-issue blocker reads one
@@ -594,7 +594,7 @@ type ScheduleRetryParams struct {
 	// retries.
 	ReactionKind string
 
-	// Trigger is the sortie_retries_total trigger label of this schedule.
+	// Trigger is the agentdeck_retries_total trigger label of this schedule.
 	// Propagated to [RetryEntry.Trigger]. Empty when the schedule records
 	// none.
 	Trigger string

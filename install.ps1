@@ -1,20 +1,20 @@
 <#
 .SYNOPSIS
-    Installer for sortie - spec-first agent orchestrator.
+    Installer for agentdeck - spec-first agent orchestrator.
 
 .DESCRIPTION
-    Downloads the latest sortie release for Windows, verifies its checksum,
-    installs sortie.exe, and adds the install directory to the user PATH.
+    Downloads the latest agentdeck release for Windows, verifies its checksum,
+    installs agentdeck.exe, and adds the install directory to the user PATH.
 
     Usage:
-        irm 'https://get.sortie-ai.com/install.ps1' | iex
+        irm 'https://get.xiaoguang126.com/install.ps1' | iex
 
     Environment:
-        SORTIE_VERSION      Pin a specific release, with or without the
+        AGENTDECK_VERSION      Pin a specific release, with or without the
                             leading "v" (e.g. 1.18.0 or v1.18.0).
-        SORTIE_INSTALL_DIR  Override install directory
-                            (default: %LOCALAPPDATA%\Programs\sortie).
-        SORTIE_NO_VERIFY    Set to 1 to skip checksum verification.
+        AGENTDECK_INSTALL_DIR  Override install directory
+                            (default: %LOCALAPPDATA%\Programs\agentdeck).
+        AGENTDECK_NO_VERIFY    Set to 1 to skip checksum verification.
 
     Compatible with Windows PowerShell 5.1 and PowerShell 7+.
 #>
@@ -24,8 +24,8 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$Repo = 'sortie-ai/sortie'
-$Bin  = 'sortie'
+$Repo = 'xiaoguang126/agentdeck'
+$Bin  = 'agentdeck'
 
 # Mirror install.sh: info/ok use a ":: " prefix, err uses "error: ".
 function Write-Info { param([string]$Message) Write-Host ':: ' -ForegroundColor Cyan  -NoNewline; Write-Host $Message }
@@ -79,20 +79,20 @@ function Invoke-Download {
     Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing
 }
 
-# Use $env:SORTIE_VERSION when set, otherwise read the latest release tag from
+# Use $env:AGENTDECK_VERSION when set, otherwise read the latest release tag from
 # the GitHub API. GitHub requires a User-Agent header.
 function Resolve-Tag {
-    if (-not [string]::IsNullOrEmpty($env:SORTIE_VERSION)) {
-        return $env:SORTIE_VERSION
+    if (-not [string]::IsNullOrEmpty($env:AGENTDECK_VERSION)) {
+        return $env:AGENTDECK_VERSION
     }
 
     $url = "https://api.github.com/repos/$Repo/releases/latest"
     try {
         $release = Invoke-RestMethod -Uri $url -UseBasicParsing `
-            -Headers @{ 'User-Agent' = 'sortie-installer' }
+            -Headers @{ 'User-Agent' = 'agentdeck-installer' }
     }
     catch {
-        throw 'GitHub API request failed (rate-limited? set SORTIE_VERSION to skip)'
+        throw 'GitHub API request failed (rate-limited? set AGENTDECK_VERSION to skip)'
     }
 
     # StrictMode throws on a missing property, so probe before reading.
@@ -131,13 +131,13 @@ function Test-Checksum {
     }
 }
 
-# $env:SORTIE_INSTALL_DIR when set, otherwise %LOCALAPPDATA%\Programs\sortie.
+# $env:AGENTDECK_INSTALL_DIR when set, otherwise %LOCALAPPDATA%\Programs\agentdeck.
 # Never %ProgramFiles% by default - that would require elevation.
 function Resolve-InstallDir {
-    if (-not [string]::IsNullOrEmpty($env:SORTIE_INSTALL_DIR)) {
-        return $env:SORTIE_INSTALL_DIR
+    if (-not [string]::IsNullOrEmpty($env:AGENTDECK_INSTALL_DIR)) {
+        return $env:AGENTDECK_INSTALL_DIR
     }
-    return (Join-Path $env:LOCALAPPDATA 'Programs\sortie')
+    return (Join-Path $env:LOCALAPPDATA 'Programs\agentdeck')
 }
 
 # Append $Dir to the User-scope PATH if absent (registry-backed, not the merged
@@ -162,7 +162,7 @@ function Add-ToUserPath {
     $updated = ($entries -join ';')
     [Environment]::SetEnvironmentVariable('Path', $updated, 'User')
 
-    # Make sortie usable in the current session without a restart.
+    # Make agentdeck usable in the current session without a restart.
     $env:Path = "$Dir;$env:Path"
     return $true
 }
@@ -218,15 +218,15 @@ function Show-Summary {
         foreach ($line in $art) { Write-Host $line -ForegroundColor Cyan }
     }
     else {
-        Write-Host '  Sortie'
+        Write-Host '  AgentDeck'
     }
 
     Write-Host '  Turns issue tickets into autonomous sessions.' -ForegroundColor DarkGray
     Write-Host ''
     Write-Host '  Docs:      ' -ForegroundColor Yellow -NoNewline
-    Write-Host ' https://docs.sortie-ai.com'
+    Write-Host ' https://github.com/xiaoguang126/agentdeck/tree/main/docs'
     Write-Host '  Changelog: ' -ForegroundColor Yellow -NoNewline
-    Write-Host " https://docs.sortie-ai.com/changelog/#$Version"
+    Write-Host " https://github.com/xiaoguang126/agentdeck/tree/main/docs/changelog/#$Version"
     Write-Host '  GitHub:    ' -ForegroundColor Yellow -NoNewline
     Write-Host " https://github.com/$Repo"
 
@@ -266,14 +266,14 @@ function Invoke-Install {
     # "1.18.0". A pinned version comes from the user and may use either form,
     # so try the current convention first and fall back to the legacy one. A
     # tag read from the latest release is already exact - use it as is.
-    if (-not [string]::IsNullOrEmpty($env:SORTIE_VERSION)) {
+    if (-not [string]::IsNullOrEmpty($env:AGENTDECK_VERSION)) {
         $candidates = @("v$version", $version)
     }
     else {
         $candidates = @($resolved)
     }
 
-    $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("sortie-install-" + (New-Guid).Guid)
+    $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("agentdeck-install-" + (New-Guid).Guid)
     New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
 
     try {
@@ -304,7 +304,7 @@ function Invoke-Install {
             throw "download failed - verify release $version has asset for windows/$arch"
         }
 
-        if ($env:SORTIE_NO_VERIFY -ne '1') {
+        if ($env:AGENTDECK_NO_VERIFY -ne '1') {
             $sumsPath = Join-Path $tmpDir 'checksums.txt'
             try {
                 Invoke-Download -Url "$base/checksums.txt" -OutFile $sumsPath

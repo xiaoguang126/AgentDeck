@@ -9,7 +9,7 @@ import { attentionKey, markRead } from "@/lib/unread";
 
 import type { AttentionItemResponse } from "@/api/types.gen";
 
-const NO_ANSWER = "Sortie did not answer. Nothing changed.";
+const NO_ANSWER = "AgentDeck did not answer. Nothing changed.";
 const CLEARED = "This item cleared before it was acknowledged.";
 
 export interface LinkAction {

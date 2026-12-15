@@ -16,11 +16,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/maputil"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/maputil"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 // ServiceConfig is the typed runtime view of WORKFLOW.md front matter.
@@ -62,7 +62,7 @@ type ServiceConfig struct {
 	// DBPath is the environment- and tilde-expanded path for the SQLite
 	// database. It may be relative; callers resolve it against the
 	// WORKFLOW.md directory. Empty string means the caller should apply
-	// its own default (typically .sortie.db adjacent to WORKFLOW.md).
+	// its own default (typically .agentdeck.db adjacent to WORKFLOW.md).
 	//
 	// DBPath is read once at startup to open the database. Dynamic
 	// reloads update this field in memory but have no effect on the
@@ -1031,7 +1031,7 @@ func buildWorkspaceConfig(m map[string]any, envKeys map[string]bool) (WorkspaceC
 		}
 	}
 	if root == "" {
-		root = filepath.Join(os.TempDir(), "sortie_workspaces")
+		root = filepath.Join(os.TempDir(), "agentdeck_workspaces")
 	}
 
 	retentionDays, err := coerceIntField(m, "retention_days", "workspace.retention_days")
@@ -1545,7 +1545,7 @@ func buildSelfReviewConfig(m map[string]any) (SelfReviewConfig, error) {
 // buildCommentFeedConfig reads the comment_feed block from the raw top-level
 // map rather than from [extractSubMap], which hides a present value that is
 // not a map. Every key is validated even when the feed is disabled, so
-// `sortie validate` checks the block offline.
+// `agentdeck validate` checks the block offline.
 func buildCommentFeedConfig(raw map[string]any) (CommentFeedConfig, error) {
 	cfg := CommentFeedConfig{Enabled: true, Authors: CommentFeedAuthorsMembers}
 
@@ -2475,10 +2475,10 @@ type LabelCommandsConfig struct {
 	Provider string
 
 	// ReviewLabel triggers the read-only review command. Defaults to
-	// "sortie:review"; an explicit empty string disables the command.
+	// "agentdeck:review"; an explicit empty string disables the command.
 	ReviewLabel string
 
-	// FixLabel triggers the fix command. Defaults to "sortie:fix"; an
+	// FixLabel triggers the fix command. Defaults to "agentdeck:fix"; an
 	// explicit empty string disables the command.
 	FixLabel string
 
@@ -2522,14 +2522,14 @@ func buildLabelCommandsConfig(m map[string]any) (LabelCommandsConfig, *Advisory,
 
 	// An absent label key defaults to the conventional label; an explicit
 	// empty string is a deliberate disable and must be preserved.
-	reviewLabel := "sortie:review"
+	reviewLabel := "agentdeck:review"
 	if s, found, rErr := requireStringField(m, "review_label", "reactions.label_commands.review_label"); rErr != nil {
 		return LabelCommandsConfig{}, nil, rErr
 	} else if found {
 		reviewLabel = s
 	}
 
-	fixLabel := "sortie:fix"
+	fixLabel := "agentdeck:fix"
 	if s, found, fErr := requireStringField(m, "fix_label", "reactions.label_commands.fix_label"); fErr != nil {
 		return LabelCommandsConfig{}, nil, fErr
 	} else if found {

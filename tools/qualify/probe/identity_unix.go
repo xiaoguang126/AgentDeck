@@ -2,7 +2,7 @@
 
 package probe
 
-import "github.com/sortie-ai/sortie/tools/qualify/evidence"
+import "github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 
 // pinnedProtocolVersionMirror mirrors clientprotocol's unexported negotiated
 // protocol version; a change to the adapter's pinned version must be

@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 const (
@@ -146,11 +146,11 @@ func (s *NotificationSlot) removeEntry(name string) {
 }
 
 // ReserveNotificationSlot claims the lowest unoccupied notification slot for
-// dispatchID among 1..limit under workspacePath's .sortie/notification_slots
+// dispatchID among 1..limit under workspacePath's .agentdeck/notification_slots
 // directory, creating that directory on first use. It returns (slot, true,
 // nil) on a claim, (nil, false, nil) when every slot in 1..limit is
 // occupied, and (nil, false, err) when workspacePath, dispatchID, the
-// .sortie tree, or the slot directory's entries are unusable. It never logs
+// .agentdeck tree, or the slot directory's entries are unusable. It never logs
 // the error it returns; the caller does. A nil logger selects
 // [slog.Default].
 //
@@ -179,13 +179,13 @@ func reserveNotificationSlot(workspacePath, dispatchID string, limit int, logger
 		return nil, false, fmt.Errorf("dispatch id %q is not a valid workspace key", dispatchID)
 	}
 
-	sortieRoot, err := workspacekit.OpenSortieDir(workspacePath, false)
+	agentdeckRoot, err := workspacekit.OpenAgentDeckDir(workspacePath, false)
 	if err != nil {
-		return nil, false, fmt.Errorf("open sortie directory: %w", err)
+		return nil, false, fmt.Errorf("open agentdeck directory: %w", err)
 	}
-	defer sortieRoot.Close() //nolint:errcheck // the handle is not needed once the slots directory is open
+	defer agentdeckRoot.Close() //nolint:errcheck // the handle is not needed once the slots directory is open
 
-	slotsRoot, err := workspacekit.OpenSubdir(sortieRoot, notificationSlotsDir, true)
+	slotsRoot, err := workspacekit.OpenSubdir(agentdeckRoot, notificationSlotsDir, true)
 	if err != nil {
 		return nil, false, fmt.Errorf("%s directory: %w", notificationSlotsDir, err)
 	}

@@ -13,9 +13,9 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // LaunchTarget captures the resolved launch parameters for a single agent
@@ -330,7 +330,7 @@ func (t LaunchTarget) SSHOptions(settings ...sshutil.EnvVar) sshutil.SSHOptions 
 }
 
 // RuntimeEnv returns name's value as the runtime receives it from
-// Sortie: from env, or [LaunchTarget.Environ] when env is nil, for a local
+// AgentDeck: from env, or [LaunchTarget.Environ] when env is nil, for a local
 // launch; for a remote launch, a name in t.ConfiguredEnv with its configured
 // value, empty included, else only a variable the launch forwards over SSH,
 // which is a name in t.SSHEnvNames whose value in env holds a
@@ -369,8 +369,8 @@ func (t LaunchTarget) RuntimeEnv(env []string, name string) (string, bool) {
 	return value, found
 }
 
-// launcherEnviron returns the environment of the process Sortie starts. The
-// local ssh client of a remote launch keeps Sortie's own, because the configured
+// launcherEnviron returns the environment of the process AgentDeck starts. The
+// local ssh client of a remote launch keeps AgentDeck's own, because the configured
 // variables are meant for the remote runtime and travel on the preamble.
 func (t LaunchTarget) launcherEnviron() []string {
 	if t.RemoteCommand != "" {
@@ -397,7 +397,7 @@ func (t LaunchTarget) Environ() []string {
 
 // BindWorkspace re-verifies t.WorkspacePath and, on success, sets
 // cmd.Dir to it, sets cmd.Env when it is nil to [LaunchTarget.Environ], or to
-// Sortie's own environment for the ssh client of a remote launch, and
+// AgentDeck's own environment for the ssh client of a remote launch, and
 // replaces every PWD entry already in cmd.Env with one naming the same
 // verified path, so a subprocess that trusts PWD over its own working
 // directory still lands in the workspace. It also removes every entry

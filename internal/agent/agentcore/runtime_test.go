@@ -3,7 +3,7 @@ package agentcore
 import (
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
 )
 
 // scenarios collects every named [agenttest.Scenario] this package's tests

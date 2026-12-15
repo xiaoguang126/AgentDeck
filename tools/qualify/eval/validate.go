@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // ClassifyRecord matches one record against the closed tuple table and
@@ -440,7 +440,7 @@ func explainSingletonRow(records []evidence.Record, class evidence.RowClass) Row
 	}
 }
 
-// compensatingRecord returns the record by which Sortie's code supplies one
+// compensatingRecord returns the record by which AgentDeck's code supplies one
 // capability outside the protocol, or nil. Only a usable reading of a completed
 // observation compensates.
 func compensatingRecord(records []evidence.Record, capability evidence.Capability) *evidence.Record {
@@ -564,7 +564,7 @@ func explainConformanceRow(records []evidence.Record, grades map[evidence.Surfac
 }
 
 // explainCeilingConformance derives the token-ceiling conformance standing
-// from the live ceiling-stop record, once a figure is known to reach Sortie
+// from the live ceiling-stop record, once a figure is known to reach AgentDeck
 // on some route.
 func explainCeilingConformance(records []evidence.Record) (Standing, string) {
 	stop := firstRecordOfClass(records, evidence.RowCeilingStop)
@@ -1665,18 +1665,18 @@ func QuestionRationale(question evidence.Question, verdict evidence.Verdict) str
 	case evidence.QuestionTransportParity:
 		switch verdict {
 		case evidence.VerdictQualified:
-			return "Every load-bearing row was measured, and where a native reference was measured, the protocol route was not below it, counting what Sortie's own code supplies outside the protocol."
+			return "Every load-bearing row was measured, and where a native reference was measured, the protocol route was not below it, counting what AgentDeck's own code supplies outside the protocol."
 		case evidence.VerdictNotQualified:
-			return "The protocol route is below the richest measured native reference on at least one load-bearing row, even counting what Sortie's own code supplies outside the protocol, so it would cost this runtime's operator something the native route gave them."
+			return "The protocol route is below the richest measured native reference on at least one load-bearing row, even counting what AgentDeck's own code supplies outside the protocol, so it would cost this runtime's operator something the native route gave them."
 		case evidence.VerdictUnmeasured:
 			return "At least one load-bearing row was not measured. This runtime waits; re-run the profile after the causes listed below are removed."
 		}
 	case evidence.QuestionProductConformance:
 		switch verdict {
 		case evidence.VerdictQualified:
-			return "The effective adapter meets every load-bearing obligation, counting what Sortie's own code supplies outside the protocol."
+			return "The effective adapter meets every load-bearing obligation, counting what AgentDeck's own code supplies outside the protocol."
 		case evidence.VerdictNotQualified:
-			return "The effective adapter does not meet at least one load-bearing obligation, counting what Sortie's own code supplies outside the protocol. The capability does not work for the operator on this runtime, whichever route they take."
+			return "The effective adapter does not meet at least one load-bearing obligation, counting what AgentDeck's own code supplies outside the protocol. The capability does not work for the operator on this runtime, whichever route they take."
 		case evidence.VerdictUnmeasured:
 			return "At least one load-bearing obligation was not measured, so whether the effective adapter meets it is unknown; re-run the profile after the causes listed below are removed."
 		}

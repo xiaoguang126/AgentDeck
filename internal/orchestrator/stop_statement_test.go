@@ -10,13 +10,13 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/render"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/workspace"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/render"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/workspace"
 )
 
 func registeredSecret(t *testing.T) string {
@@ -257,35 +257,35 @@ func TestStopStatement_ExitCommentCarriesTheReasonAfterTheBody(t *testing.T) {
 			name:        "blocked run shows its reason",
 			reason:      "blocked",
 			statement:   workspace.StatusStatement{Text: "The ticket asks for both soft and hard delete.\nWhich one should the API expose?\n"},
-			wantBody:    "Sortie session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
+			wantBody:    "AgentDeck session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
 			wantLiteral: "The ticket asks for both soft and hard delete.\nWhich one should the API expose?",
 		},
 		{
 			name:        "no-change-needed run shows its reason",
 			reason:      "no-change-needed",
 			statement:   workspace.StatusStatement{Text: "The endpoint already returns 404 for unknown ids."},
-			wantBody:    "Sortie session completed (agent signaled: no-change-needed).\nDuration: 1m0s\nTurns: 2",
+			wantBody:    "AgentDeck session completed (agent signaled: no-change-needed).\nDuration: 1m0s\nTurns: 2",
 			wantLiteral: "The endpoint already returns 404 for unknown ids.",
 		},
 		{
 			name:        "needs-human-review run shows its reason",
 			reason:      "needs-human-review",
 			statement:   workspace.StatusStatement{Text: "Check the retry path in worker.go."},
-			wantBody:    "Sortie session completed (agent signaled: needs-human-review).\nDuration: 1m0s\nTurns: 2",
+			wantBody:    "AgentDeck session completed (agent signaled: needs-human-review).\nDuration: 1m0s\nTurns: 2",
 			wantLiteral: "Check the retry path in worker.go.",
 		},
 		{
 			name:        "registered secret in the reason is masked",
 			reason:      "blocked",
 			statement:   workspace.StatusStatement{Text: "Use /close and @user with " + secret + " please"},
-			wantBody:    "Sortie session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
+			wantBody:    "AgentDeck session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
 			wantLiteral: "Use /close and @user with " + redact.Marker + " please",
 		},
 		{
 			name:        "statement cut at the read bound ends in an ellipsis",
 			reason:      "blocked",
 			statement:   workspace.StatusStatement{Text: "needs a decision~", Truncated: true},
-			wantBody:    "Sortie session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
+			wantBody:    "AgentDeck session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
 			wantLiteral: "needs a decision~…",
 		},
 	}
@@ -348,7 +348,7 @@ func TestStopStatement_ExitWithoutAReasonCommentsAsBefore(t *testing.T) {
 			comment := exit.singleComment(t)
 			want := commentIssueCall{
 				IssueID: "STOP-1",
-				Text:    "Sortie session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
+				Text:    "AgentDeck session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
 			}
 			if comment != want {
 				t.Errorf("tracker comment = %+v, want %+v (no literal block)", comment, want)
@@ -380,7 +380,7 @@ func TestStopStatement_FailedSessionCarriesNoReason(t *testing.T) {
 		t.Errorf("session.failed AgentText = %q, want empty", notification.Message.AgentText)
 	}
 	comment := exit.singleComment(t)
-	if !strings.HasPrefix(comment.Text, "Sortie session failed.") || strings.Contains(comment.Text, "Check the retry path.") {
+	if !strings.HasPrefix(comment.Text, "AgentDeck session failed.") || strings.Contains(comment.Text, "Check the retry path.") {
 		t.Errorf("tracker comment = %+v, want the failure comment with no statement", comment)
 	}
 	exit.assertRun(t, "needs-human-review", "Check the retry path.")
@@ -587,7 +587,7 @@ func TestStopStatement_ReadAndConsumeReturnsTheStatementAndRemovesTheFile(t *tes
 	if got != want {
 		t.Errorf("readAndConsumeStatusSignal() = %+v, want %+v", got, want)
 	}
-	if _, err := os.Stat(filepath.Join(wsPath, ".sortie", "status")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(wsPath, ".agentdeck", "status")); !os.IsNotExist(err) {
 		t.Errorf("os.Stat(status) error = %v, want not-exist after consuming a recognized signal", err)
 	}
 }

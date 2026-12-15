@@ -4,12 +4,12 @@ import (
 	"os"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/typeutil"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/typeutil"
 )
 
 // validateConfig checks Linear-specific configuration constraints and
-// returns diagnostics for the sortie validate pipeline. It does not
+// returns diagnostics for the agentdeck validate pipeline. It does not
 // construct an adapter instance or make network calls.
 func validateConfig(fields registry.TrackerConfigFields) []registry.ValidationDiag {
 	var diags []registry.ValidationDiag
@@ -79,7 +79,7 @@ func validateProject(project string) []registry.ValidationDiag {
 }
 
 // validateAPIKeyHint produces advisory diagnostics for the resolved
-// tracker.api_key. An empty key hints about the SORTIE_LINEAR_API_KEY
+// tracker.api_key. An empty key hints about the AGENTDECK_LINEAR_API_KEY
 // environment variable; a non-empty key surrounded by whitespace is
 // flagged because the key is sent verbatim in the Authorization header;
 // a non-empty key lacking the lin_api_ prefix is flagged as likely
@@ -89,18 +89,18 @@ func validateAPIKeyHint(apiKey string) []registry.ValidationDiag {
 	trimmed := strings.TrimSpace(apiKey)
 
 	if trimmed == "" {
-		if os.Getenv("SORTIE_LINEAR_API_KEY") != "" {
+		if os.Getenv("AGENTDECK_LINEAR_API_KEY") != "" {
 			return []registry.ValidationDiag{{
 				Severity: "warning",
-				Check:    "tracker.api_key.sortie_linear_api_key_hint",
-				Message:  "tracker.api_key is empty but SORTIE_LINEAR_API_KEY environment variable is set; consider using api_key: $SORTIE_LINEAR_API_KEY",
+				Check:    "tracker.api_key.agentdeck_linear_api_key_hint",
+				Message:  "tracker.api_key is empty but AGENTDECK_LINEAR_API_KEY environment variable is set; consider using api_key: $AGENTDECK_LINEAR_API_KEY",
 			}}
 		}
 
 		return []registry.ValidationDiag{{
 			Severity: "warning",
-			Check:    "tracker.api_key.sortie_linear_api_key_missing",
-			Message:  "tracker.api_key is empty and SORTIE_LINEAR_API_KEY environment variable is not set",
+			Check:    "tracker.api_key.agentdeck_linear_api_key_missing",
+			Message:  "tracker.api_key is empty and AGENTDECK_LINEAR_API_KEY environment variable is not set",
 		}}
 	}
 

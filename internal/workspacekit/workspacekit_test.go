@@ -23,8 +23,8 @@ func mustSymlink(t *testing.T, target, link string) {
 func prepareWorkspace(t *testing.T) string {
 	t.Helper()
 	ws := t.TempDir()
-	if err := os.Mkdir(filepath.Join(ws, SortieDir), 0o750); err != nil {
-		t.Fatalf("Mkdir(%s): %v", SortieDir, err)
+	if err := os.Mkdir(filepath.Join(ws, AgentDeckDir), 0o750); err != nil {
+		t.Fatalf("Mkdir(%s): %v", AgentDeckDir, err)
 	}
 	return ws
 }
@@ -118,14 +118,14 @@ func TestVerifyDir_EmptyPathIsNeverTheProcessDirectory(t *testing.T) {
 	}
 }
 
-func TestOpenSortieDir(t *testing.T) {
+func TestOpenAgentDeckDir(t *testing.T) {
 	t.Parallel()
 
 	t.Run("workspace absent", func(t *testing.T) {
 		t.Parallel()
 		ws := filepath.Join(t.TempDir(), "missing")
-		if _, err := OpenSortieDir(ws, false); !errors.Is(err, fs.ErrNotExist) {
-			t.Errorf("OpenSortieDir(absent workspace) = %v, want wrapping fs.ErrNotExist", err)
+		if _, err := OpenAgentDeckDir(ws, false); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("OpenAgentDeckDir(absent workspace) = %v, want wrapping fs.ErrNotExist", err)
 		}
 	})
 
@@ -134,61 +134,61 @@ func TestOpenSortieDir(t *testing.T) {
 		target := t.TempDir()
 		link := filepath.Join(t.TempDir(), "workspace-link")
 		mustSymlink(t, target, link)
-		if _, err := OpenSortieDir(link, false); !errors.Is(err, ErrLink) {
-			t.Errorf("OpenSortieDir(linked workspace) = %v, want wrapping ErrLink", err)
+		if _, err := OpenAgentDeckDir(link, false); !errors.Is(err, ErrLink) {
+			t.Errorf("OpenAgentDeckDir(linked workspace) = %v, want wrapping ErrLink", err)
 		}
 	})
 
-	t.Run(".sortie absent, create false", func(t *testing.T) {
+	t.Run(".agentdeck absent, create false", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		if _, err := OpenSortieDir(ws, false); !errors.Is(err, fs.ErrNotExist) {
-			t.Errorf("OpenSortieDir(.sortie absent, create=false) = %v, want wrapping fs.ErrNotExist", err)
+		if _, err := OpenAgentDeckDir(ws, false); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("OpenAgentDeckDir(.agentdeck absent, create=false) = %v, want wrapping fs.ErrNotExist", err)
 		}
 	})
 
-	t.Run(".sortie absent, create true", func(t *testing.T) {
+	t.Run(".agentdeck absent, create true", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		root, err := OpenSortieDir(ws, true)
+		root, err := OpenAgentDeckDir(ws, true)
 		if err != nil {
-			t.Fatalf("OpenSortieDir(.sortie absent, create=true) = %v, want nil", err)
+			t.Fatalf("OpenAgentDeckDir(.agentdeck absent, create=true) = %v, want nil", err)
 		}
 		defer root.Close() //nolint:errcheck // test cleanup
 
-		info, statErr := os.Lstat(filepath.Join(ws, SortieDir))
+		info, statErr := os.Lstat(filepath.Join(ws, AgentDeckDir))
 		if statErr != nil || !info.IsDir() {
-			t.Errorf("Lstat(%s) = %v, %v, want a created directory", SortieDir, info, statErr)
+			t.Errorf("Lstat(%s) = %v, %v, want a created directory", AgentDeckDir, info, statErr)
 		}
 	})
 
-	t.Run(".sortie is a symbolic link", func(t *testing.T) {
+	t.Run(".agentdeck is a symbolic link", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
 		target := t.TempDir()
-		mustSymlink(t, target, filepath.Join(ws, SortieDir))
-		if _, err := OpenSortieDir(ws, false); !errors.Is(err, ErrLink) {
-			t.Errorf("OpenSortieDir(.sortie is a symlink) = %v, want wrapping ErrLink", err)
+		mustSymlink(t, target, filepath.Join(ws, AgentDeckDir))
+		if _, err := OpenAgentDeckDir(ws, false); !errors.Is(err, ErrLink) {
+			t.Errorf("OpenAgentDeckDir(.agentdeck is a symlink) = %v, want wrapping ErrLink", err)
 		}
 	})
 
-	t.Run(".sortie is a regular file", func(t *testing.T) {
+	t.Run(".agentdeck is a regular file", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		if err := os.WriteFile(filepath.Join(ws, SortieDir), []byte("x"), 0o600); err != nil {
-			t.Fatalf("WriteFile(.sortie): %v", err)
+		if err := os.WriteFile(filepath.Join(ws, AgentDeckDir), []byte("x"), 0o600); err != nil {
+			t.Fatalf("WriteFile(.agentdeck): %v", err)
 		}
-		if _, err := OpenSortieDir(ws, false); !errors.Is(err, ErrNotDirectory) {
-			t.Errorf("OpenSortieDir(.sortie is a regular file) = %v, want wrapping ErrNotDirectory", err)
+		if _, err := OpenAgentDeckDir(ws, false); !errors.Is(err, ErrNotDirectory) {
+			t.Errorf("OpenAgentDeckDir(.agentdeck is a regular file) = %v, want wrapping ErrNotDirectory", err)
 		}
 	})
 
-	t.Run("workspace exists but .sortie already exists", func(t *testing.T) {
+	t.Run("workspace exists but .agentdeck already exists", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
-		root, err := OpenSortieDir(ws, true)
+		root, err := OpenAgentDeckDir(ws, true)
 		if err != nil {
-			t.Fatalf("OpenSortieDir(create=true, already exists) = %v, want nil", err)
+			t.Fatalf("OpenAgentDeckDir(create=true, already exists) = %v, want nil", err)
 		}
 		root.Close() //nolint:errcheck // test cleanup
 	})
@@ -277,18 +277,18 @@ func TestOpenSubdir(t *testing.T) {
 	})
 }
 
-func TestOpenSortieFile(t *testing.T) {
+func TestOpenAgentDeckFile(t *testing.T) {
 	t.Parallel()
 
 	t.Run("success", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
-		if err := os.WriteFile(filepath.Join(ws, SortieDir, "f.txt"), []byte("hello"), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(ws, AgentDeckDir, "f.txt"), []byte("hello"), 0o600); err != nil {
 			t.Fatalf("WriteFile: %v", err)
 		}
-		f, err := OpenSortieFile(ws, "f.txt")
+		f, err := OpenAgentDeckFile(ws, "f.txt")
 		if err != nil {
-			t.Fatalf("OpenSortieFile: %v", err)
+			t.Fatalf("OpenAgentDeckFile: %v", err)
 		}
 		defer f.Close() //nolint:errcheck // test cleanup
 	})
@@ -296,8 +296,8 @@ func TestOpenSortieFile(t *testing.T) {
 	t.Run("absent", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
-		if _, err := OpenSortieFile(ws, "f.txt"); !errors.Is(err, fs.ErrNotExist) {
-			t.Errorf("OpenSortieFile(absent) = %v, want wrapping fs.ErrNotExist", err)
+		if _, err := OpenAgentDeckFile(ws, "f.txt"); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("OpenAgentDeckFile(absent) = %v, want wrapping fs.ErrNotExist", err)
 		}
 	})
 
@@ -308,51 +308,51 @@ func TestOpenSortieFile(t *testing.T) {
 		if err := os.WriteFile(outside, []byte("outside"), 0o600); err != nil {
 			t.Fatalf("WriteFile(outside): %v", err)
 		}
-		mustSymlink(t, outside, filepath.Join(ws, SortieDir, "f.txt"))
-		if _, err := OpenSortieFile(ws, "f.txt"); !errors.Is(err, ErrLink) {
-			t.Errorf("OpenSortieFile(symlink) = %v, want wrapping ErrLink", err)
+		mustSymlink(t, outside, filepath.Join(ws, AgentDeckDir, "f.txt"))
+		if _, err := OpenAgentDeckFile(ws, "f.txt"); !errors.Is(err, ErrLink) {
+			t.Errorf("OpenAgentDeckFile(symlink) = %v, want wrapping ErrLink", err)
 		}
 	})
 
 	t.Run("directory at name", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
-		if err := os.Mkdir(filepath.Join(ws, SortieDir, "f.txt"), 0o750); err != nil {
+		if err := os.Mkdir(filepath.Join(ws, AgentDeckDir, "f.txt"), 0o750); err != nil {
 			t.Fatalf("Mkdir: %v", err)
 		}
-		if _, err := OpenSortieFile(ws, "f.txt"); !errors.Is(err, ErrNotPlainFile) {
-			t.Errorf("OpenSortieFile(directory) = %v, want wrapping ErrNotPlainFile", err)
+		if _, err := OpenAgentDeckFile(ws, "f.txt"); !errors.Is(err, ErrNotPlainFile) {
+			t.Errorf("OpenAgentDeckFile(directory) = %v, want wrapping ErrNotPlainFile", err)
 		}
 	})
 }
 
-func TestReadSortieFile(t *testing.T) {
+func TestReadAgentDeckFile(t *testing.T) {
 	t.Parallel()
 
 	t.Run("success", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
 		want := []byte("hello world")
-		if err := os.WriteFile(filepath.Join(ws, SortieDir, "f.txt"), want, 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(ws, AgentDeckDir, "f.txt"), want, 0o600); err != nil {
 			t.Fatalf("WriteFile: %v", err)
 		}
-		got, err := ReadSortieFile(ws, "f.txt", 4096)
+		got, err := ReadAgentDeckFile(ws, "f.txt", 4096)
 		if err != nil {
-			t.Fatalf("ReadSortieFile: %v", err)
+			t.Fatalf("ReadAgentDeckFile: %v", err)
 		}
 		if string(got) != string(want) {
-			t.Errorf("ReadSortieFile() = %q, want %q", got, want)
+			t.Errorf("ReadAgentDeckFile() = %q, want %q", got, want)
 		}
 	})
 
 	t.Run("oversized content", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
-		if err := os.WriteFile(filepath.Join(ws, SortieDir, "f.txt"), []byte("0123456789"), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(ws, AgentDeckDir, "f.txt"), []byte("0123456789"), 0o600); err != nil {
 			t.Fatalf("WriteFile: %v", err)
 		}
-		if _, err := ReadSortieFile(ws, "f.txt", 5); !errors.Is(err, ErrTooLarge) {
-			t.Errorf("ReadSortieFile(oversized) = %v, want wrapping ErrTooLarge", err)
+		if _, err := ReadAgentDeckFile(ws, "f.txt", 5); !errors.Is(err, ErrTooLarge) {
+			t.Errorf("ReadAgentDeckFile(oversized) = %v, want wrapping ErrTooLarge", err)
 		}
 	})
 
@@ -360,41 +360,41 @@ func TestReadSortieFile(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
 		want := []byte("01234")
-		if err := os.WriteFile(filepath.Join(ws, SortieDir, "f.txt"), want, 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(ws, AgentDeckDir, "f.txt"), want, 0o600); err != nil {
 			t.Fatalf("WriteFile: %v", err)
 		}
-		got, err := ReadSortieFile(ws, "f.txt", int64(len(want)))
+		got, err := ReadAgentDeckFile(ws, "f.txt", int64(len(want)))
 		if err != nil {
-			t.Fatalf("ReadSortieFile(at limit) = %v, want nil", err)
+			t.Fatalf("ReadAgentDeckFile(at limit) = %v, want nil", err)
 		}
 		if string(got) != string(want) {
-			t.Errorf("ReadSortieFile(at limit) = %q, want %q", got, want)
+			t.Errorf("ReadAgentDeckFile(at limit) = %q, want %q", got, want)
 		}
 	})
 
 	t.Run("non-positive maxBytes is rejected", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
-		if _, err := ReadSortieFile(ws, "f.txt", 0); err == nil {
-			t.Error("ReadSortieFile(maxBytes=0) error = nil, want non-nil")
+		if _, err := ReadAgentDeckFile(ws, "f.txt", 0); err == nil {
+			t.Error("ReadAgentDeckFile(maxBytes=0) error = nil, want non-nil")
 		}
-		if _, err := ReadSortieFile(ws, "f.txt", -1); err == nil {
-			t.Error("ReadSortieFile(maxBytes=-1) error = nil, want non-nil")
+		if _, err := ReadAgentDeckFile(ws, "f.txt", -1); err == nil {
+			t.Error("ReadAgentDeckFile(maxBytes=-1) error = nil, want non-nil")
 		}
 	})
 }
 
-func TestWriteSortieFile(t *testing.T) {
+func TestWriteAgentDeckFile(t *testing.T) {
 	t.Parallel()
 
 	t.Run("round trip", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
 		want := []byte("payload")
-		if err := WriteSortieFile(ws, "f.txt", want); err != nil {
-			t.Fatalf("WriteSortieFile: %v", err)
+		if err := WriteAgentDeckFile(ws, "f.txt", want); err != nil {
+			t.Fatalf("WriteAgentDeckFile: %v", err)
 		}
-		got, err := os.ReadFile(filepath.Join(ws, SortieDir, "f.txt"))
+		got, err := os.ReadFile(filepath.Join(ws, AgentDeckDir, "f.txt"))
 		if err != nil {
 			t.Fatalf("ReadFile: %v", err)
 		}
@@ -406,45 +406,45 @@ func TestWriteSortieFile(t *testing.T) {
 	t.Run("overwrites existing content atomically", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
-		if err := WriteSortieFile(ws, "f.txt", []byte("old")); err != nil {
-			t.Fatalf("WriteSortieFile(old): %v", err)
+		if err := WriteAgentDeckFile(ws, "f.txt", []byte("old")); err != nil {
+			t.Fatalf("WriteAgentDeckFile(old): %v", err)
 		}
-		if err := WriteSortieFile(ws, "f.txt", []byte("new")); err != nil {
-			t.Fatalf("WriteSortieFile(new): %v", err)
+		if err := WriteAgentDeckFile(ws, "f.txt", []byte("new")); err != nil {
+			t.Fatalf("WriteAgentDeckFile(new): %v", err)
 		}
-		got, err := os.ReadFile(filepath.Join(ws, SortieDir, "f.txt"))
+		got, err := os.ReadFile(filepath.Join(ws, AgentDeckDir, "f.txt"))
 		if err != nil {
 			t.Fatalf("ReadFile: %v", err)
 		}
 		if string(got) != "new" {
 			t.Errorf("written content = %q, want %q", got, "new")
 		}
-		if names := listNames(t, filepath.Join(ws, SortieDir)); len(names) != 1 {
-			t.Errorf(".sortie entries = %v, want exactly {f.txt}, no leftover temp file", names)
+		if names := listNames(t, filepath.Join(ws, AgentDeckDir)); len(names) != 1 {
+			t.Errorf(".agentdeck entries = %v, want exactly {f.txt}, no leftover temp file", names)
 		}
 	})
 
-	t.Run("absent .sortie is an error", func(t *testing.T) {
+	t.Run("absent .agentdeck is an error", func(t *testing.T) {
 		t.Parallel()
 		ws := t.TempDir()
-		if err := WriteSortieFile(ws, "f.txt", []byte("x")); !errors.Is(err, fs.ErrNotExist) {
-			t.Errorf("WriteSortieFile(absent .sortie) = %v, want wrapping fs.ErrNotExist", err)
+		if err := WriteAgentDeckFile(ws, "f.txt", []byte("x")); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("WriteAgentDeckFile(absent .agentdeck) = %v, want wrapping fs.ErrNotExist", err)
 		}
 	})
 }
 
-func TestRemoveSortieFile(t *testing.T) {
+func TestRemoveAgentDeckFile(t *testing.T) {
 	t.Parallel()
 
 	t.Run("removes an existing plain file", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
-		path := filepath.Join(ws, SortieDir, "f.txt")
+		path := filepath.Join(ws, AgentDeckDir, "f.txt")
 		if err := os.WriteFile(path, []byte("x"), 0o600); err != nil {
 			t.Fatalf("WriteFile: %v", err)
 		}
-		if err := RemoveSortieFile(ws, "f.txt"); err != nil {
-			t.Fatalf("RemoveSortieFile: %v", err)
+		if err := RemoveAgentDeckFile(ws, "f.txt"); err != nil {
+			t.Fatalf("RemoveAgentDeckFile: %v", err)
 		}
 		if _, err := os.Lstat(path); !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("Lstat(removed file) = %v, want fs.ErrNotExist", err)
@@ -454,8 +454,8 @@ func TestRemoveSortieFile(t *testing.T) {
 	t.Run("absent wraps fs.ErrNotExist", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
-		if err := RemoveSortieFile(ws, "f.txt"); !errors.Is(err, fs.ErrNotExist) {
-			t.Errorf("RemoveSortieFile(absent) = %v, want wrapping fs.ErrNotExist", err)
+		if err := RemoveAgentDeckFile(ws, "f.txt"); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("RemoveAgentDeckFile(absent) = %v, want wrapping fs.ErrNotExist", err)
 		}
 	})
 
@@ -467,11 +467,11 @@ func TestRemoveSortieFile(t *testing.T) {
 		if err := os.WriteFile(target, []byte("x"), 0o600); err != nil {
 			t.Fatalf("WriteFile(target): %v", err)
 		}
-		link := filepath.Join(ws, SortieDir, "f.txt")
+		link := filepath.Join(ws, AgentDeckDir, "f.txt")
 		mustSymlink(t, target, link)
 
-		if err := RemoveSortieFile(ws, "f.txt"); !errors.Is(err, ErrLink) {
-			t.Errorf("RemoveSortieFile(symlink) = %v, want wrapping ErrLink", err)
+		if err := RemoveAgentDeckFile(ws, "f.txt"); !errors.Is(err, ErrLink) {
+			t.Errorf("RemoveAgentDeckFile(symlink) = %v, want wrapping ErrLink", err)
 		}
 		if _, err := os.Lstat(link); err != nil {
 			t.Errorf("Lstat(link) = %v, want the link to remain in place", err)
@@ -484,12 +484,12 @@ func TestRemoveSortieFile(t *testing.T) {
 	t.Run("directory is refused and not removed", func(t *testing.T) {
 		t.Parallel()
 		ws := prepareWorkspace(t)
-		path := filepath.Join(ws, SortieDir, "f.txt")
+		path := filepath.Join(ws, AgentDeckDir, "f.txt")
 		if err := os.Mkdir(path, 0o750); err != nil {
 			t.Fatalf("Mkdir: %v", err)
 		}
-		if err := RemoveSortieFile(ws, "f.txt"); !errors.Is(err, ErrNotPlainFile) {
-			t.Errorf("RemoveSortieFile(directory) = %v, want wrapping ErrNotPlainFile", err)
+		if err := RemoveAgentDeckFile(ws, "f.txt"); !errors.Is(err, ErrNotPlainFile) {
+			t.Errorf("RemoveAgentDeckFile(directory) = %v, want wrapping ErrNotPlainFile", err)
 		}
 		if _, err := os.Lstat(path); err != nil {
 			t.Errorf("Lstat(directory) = %v, want it to remain in place", err)
@@ -497,28 +497,28 @@ func TestRemoveSortieFile(t *testing.T) {
 	})
 }
 
-// TestWriteSortieFile_WorkspaceReplacedBySymlinkRefused reproduces the
+// TestWriteAgentDeckFile_WorkspaceReplacedBySymlinkRefused reproduces the
 // redirect this package closes: a workspace directory prepared, then
 // renamed aside and replaced by a symbolic link to an outside directory.
-func TestWriteSortieFile_WorkspaceReplacedBySymlinkRefused(t *testing.T) {
+func TestWriteAgentDeckFile_WorkspaceReplacedBySymlinkRefused(t *testing.T) {
 	t.Parallel()
 
 	ws := prepareWorkspace(t)
 	target := t.TempDir()
 	swapForSymlink(t, ws, target)
 
-	if err := WriteSortieFile(ws, "f.txt", []byte("attacker-controlled")); !errors.Is(err, ErrLink) {
-		t.Fatalf("WriteSortieFile(swapped workspace) = %v, want wrapping ErrLink", err)
+	if err := WriteAgentDeckFile(ws, "f.txt", []byte("attacker-controlled")); !errors.Is(err, ErrLink) {
+		t.Fatalf("WriteAgentDeckFile(swapped workspace) = %v, want wrapping ErrLink", err)
 	}
 	if names := listNames(t, target); len(names) != 0 {
 		t.Errorf("link target gained entries %v, want none", names)
 	}
 }
 
-// TestLinkedSortieDirRefusesReadersWithoutTouchingTarget covers a linked
-// .sortie holding planted content: every reader refuses it and none of the
+// TestLinkedAgentDeckDirRefusesReadersWithoutTouchingTarget covers a linked
+// .agentdeck holding planted content: every reader refuses it and none of the
 // target's content is read back or altered.
-func TestLinkedSortieDirRefusesReadersWithoutTouchingTarget(t *testing.T) {
+func TestLinkedAgentDeckDirRefusesReadersWithoutTouchingTarget(t *testing.T) {
 	t.Parallel()
 
 	ws := t.TempDir()
@@ -527,16 +527,16 @@ func TestLinkedSortieDirRefusesReadersWithoutTouchingTarget(t *testing.T) {
 	if err := os.WriteFile(planted, []byte("blocked"), 0o600); err != nil {
 		t.Fatalf("WriteFile(planted): %v", err)
 	}
-	mustSymlink(t, target, filepath.Join(ws, SortieDir))
+	mustSymlink(t, target, filepath.Join(ws, AgentDeckDir))
 
-	if _, err := OpenSortieFile(ws, "status"); !errors.Is(err, ErrLink) {
-		t.Errorf("OpenSortieFile(linked .sortie) = %v, want wrapping ErrLink", err)
+	if _, err := OpenAgentDeckFile(ws, "status"); !errors.Is(err, ErrLink) {
+		t.Errorf("OpenAgentDeckFile(linked .agentdeck) = %v, want wrapping ErrLink", err)
 	}
-	if _, err := ReadSortieFile(ws, "status", 4096); !errors.Is(err, ErrLink) {
-		t.Errorf("ReadSortieFile(linked .sortie) = %v, want wrapping ErrLink", err)
+	if _, err := ReadAgentDeckFile(ws, "status", 4096); !errors.Is(err, ErrLink) {
+		t.Errorf("ReadAgentDeckFile(linked .agentdeck) = %v, want wrapping ErrLink", err)
 	}
-	if err := RemoveSortieFile(ws, "status"); !errors.Is(err, ErrLink) {
-		t.Errorf("RemoveSortieFile(linked .sortie) = %v, want wrapping ErrLink", err)
+	if err := RemoveAgentDeckFile(ws, "status"); !errors.Is(err, ErrLink) {
+		t.Errorf("RemoveAgentDeckFile(linked .agentdeck) = %v, want wrapping ErrLink", err)
 	}
 
 	got, err := os.ReadFile(planted)
@@ -548,27 +548,27 @@ func TestLinkedSortieDirRefusesReadersWithoutTouchingTarget(t *testing.T) {
 	}
 }
 
-// TestReplaceFile_LandsInHandleDirectoryAfterSortieDirRenamed proves a
+// TestReplaceFile_LandsInHandleDirectoryAfterAgentDeckDirRenamed proves a
 // verified handle keeps acting on the directory it opened even after that
 // directory is renamed away and a symbolic link takes its former name.
-func TestReplaceFile_LandsInHandleDirectoryAfterSortieDirRenamed(t *testing.T) {
+func TestReplaceFile_LandsInHandleDirectoryAfterAgentDeckDirRenamed(t *testing.T) {
 	t.Parallel()
 
 	ws := prepareWorkspace(t)
-	sortiePath := filepath.Join(ws, SortieDir)
+	agentdeckPath := filepath.Join(ws, AgentDeckDir)
 
-	handle, err := OpenSortieDir(ws, false)
+	handle, err := OpenAgentDeckDir(ws, false)
 	if err != nil {
-		t.Fatalf("OpenSortieDir: %v", err)
+		t.Fatalf("OpenAgentDeckDir: %v", err)
 	}
 	defer handle.Close() //nolint:errcheck // test cleanup
 
-	renamedAside := sortiePath + "-real"
-	if err := os.Rename(sortiePath, renamedAside); err != nil {
-		t.Fatalf("Rename(.sortie aside): %v", err)
+	renamedAside := agentdeckPath + "-real"
+	if err := os.Rename(agentdeckPath, renamedAside); err != nil {
+		t.Fatalf("Rename(.agentdeck aside): %v", err)
 	}
 	elsewhere := t.TempDir()
-	mustSymlink(t, elsewhere, sortiePath)
+	mustSymlink(t, elsewhere, agentdeckPath)
 
 	if err := ReplaceFile(handle, "f.txt", []byte("via-handle")); err != nil {
 		t.Fatalf("ReplaceFile(through pre-opened handle): %v", err)
@@ -672,11 +672,11 @@ func TestNoHandleLeak(t *testing.T) {
 	}
 
 	ws := prepareWorkspace(t)
-	if err := os.WriteFile(filepath.Join(ws, SortieDir, "f.txt"), []byte("x"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(ws, AgentDeckDir, "f.txt"), []byte("x"), 0o600); err != nil {
 		t.Fatalf("WriteFile: %v", err)
 	}
 	linkedWS := t.TempDir()
-	mustSymlink(t, t.TempDir(), filepath.Join(linkedWS, SortieDir))
+	mustSymlink(t, t.TempDir(), filepath.Join(linkedWS, AgentDeckDir))
 
 	calls := []struct {
 		name string
@@ -684,37 +684,37 @@ func TestNoHandleLeak(t *testing.T) {
 	}{
 		{"VerifyDir success", func() error { return VerifyDir(ws) }},
 		{"VerifyDir absent", func() error { return VerifyDir(filepath.Join(ws, "missing")) }},
-		{"OpenSortieDir success", func() error {
-			root, err := OpenSortieDir(ws, false)
+		{"OpenAgentDeckDir success", func() error {
+			root, err := OpenAgentDeckDir(ws, false)
 			if err == nil {
 				root.Close() //nolint:errcheck // test cleanup
 			}
 			return err
 		}},
-		{"OpenSortieDir linked", func() error {
-			_, err := OpenSortieDir(linkedWS, false)
+		{"OpenAgentDeckDir linked", func() error {
+			_, err := OpenAgentDeckDir(linkedWS, false)
 			return err
 		}},
-		{"OpenSortieFile success", func() error {
-			f, err := OpenSortieFile(ws, "f.txt")
+		{"OpenAgentDeckFile success", func() error {
+			f, err := OpenAgentDeckFile(ws, "f.txt")
 			if err == nil {
 				f.Close() //nolint:errcheck // test cleanup
 			}
 			return err
 		}},
-		{"OpenSortieFile absent", func() error {
-			_, err := OpenSortieFile(ws, "missing.txt")
+		{"OpenAgentDeckFile absent", func() error {
+			_, err := OpenAgentDeckFile(ws, "missing.txt")
 			return err
 		}},
-		{"ReadSortieFile success", func() error {
-			_, err := ReadSortieFile(ws, "f.txt", 4096)
+		{"ReadAgentDeckFile success", func() error {
+			_, err := ReadAgentDeckFile(ws, "f.txt", 4096)
 			return err
 		}},
-		{"WriteSortieFile success", func() error {
-			return WriteSortieFile(ws, "f.txt", []byte("y"))
+		{"WriteAgentDeckFile success", func() error {
+			return WriteAgentDeckFile(ws, "f.txt", []byte("y"))
 		}},
-		{"RemoveSortieFile absent", func() error {
-			return RemoveSortieFile(ws, "missing.txt")
+		{"RemoveAgentDeckFile absent", func() error {
+			return RemoveAgentDeckFile(ws, "missing.txt")
 		}},
 	}
 

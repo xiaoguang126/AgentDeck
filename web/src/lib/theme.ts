@@ -1,6 +1,6 @@
 export type ThemeChoice = "system" | "light" | "dark";
 
-const STORAGE_KEY = "sortie.theme";
+const STORAGE_KEY = "agentdeck.theme";
 const ORDER: ThemeChoice[] = ["system", "light", "dark"];
 
 function readStored(): ThemeChoice {

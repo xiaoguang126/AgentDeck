@@ -1,6 +1,6 @@
 package agentcore
 
-import "github.com/sortie-ai/sortie/internal/domain"
+import "github.com/xiaoguang126/agentdeck/internal/domain"
 
 // SettingsError returns the StartSession error for a settings block the
 // adapter cannot use: message is the text the kind's validator reports,

@@ -49,7 +49,7 @@ const MARKER: Record<LaneMarker, string> = {
 
 export const WAITING_DOT = `bg-(--ground) text-ink-muted before:border-2 ${GAPS}`;
 
-// A reaction station reads the same filled dot whatever Sortie did there; only a standing
+// A reaction station reads the same filled dot whatever AgentDeck did there; only a standing
 // escalation, which needs a person, takes the attention fill.
 const DOT: Record<StationState, string> = {
   passed: "border-[1.5px] border-ink-body bg-ink-body",
@@ -106,13 +106,13 @@ function laneMarkerWord(mark: LaneMarker): string {
 }
 
 const STATE_WORD: Partial<Record<StationState, string>> = {
-  acted: "Sortie acted",
+  acted: "AgentDeck acted",
   quiet: "nothing to act on",
   needs: "needs attention",
   approval: "waiting on approval",
 };
 
-// Sortie keeps working an issue after its handoff, so the track runs on through every
+// AgentDeck keeps working an issue after its handoff, so the track runs on through every
 // reaction station it watched in the pass, not only to where the issue stands.
 function isWorkedReaction(station: LaneStation): boolean {
   return (

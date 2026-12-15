@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 type stubTrackerRegistry struct {
@@ -863,7 +863,7 @@ func TestValidateDispatchConfig_MCPConfigWarning(t *testing.T) {
 				Tracker: config.TrackerConfig{Kind: "test-tracker", APIKey: "secret"},
 				Agent:   config.AgentConfig{Kind: "test-agent", Command: "/usr/bin/agent"},
 			}
-			cfg.SetExtensionSection("test-agent", map[string]any{"mcp_config": "/ws/.sortie/mcp.json"})
+			cfg.SetExtensionSection("test-agent", map[string]any{"mcp_config": "/ws/.agentdeck/mcp.json"})
 			return cfg
 		}
 		params.AgentRegistry = &stubAgentRegistry{
@@ -922,7 +922,7 @@ func TestValidateDispatchConfig_MCPConfigWarning(t *testing.T) {
 				Tracker: config.TrackerConfig{Kind: "test-tracker", APIKey: "secret"},
 				Agent:   config.AgentConfig{Kind: "test-agent", Command: "/usr/bin/agent"},
 			}
-			cfg.SetExtensionSection("test-agent", map[string]any{"mcp_config": "/ws/.sortie/mcp.json"})
+			cfg.SetExtensionSection("test-agent", map[string]any{"mcp_config": "/ws/.agentdeck/mcp.json"})
 			return cfg
 		}
 		params.AgentRegistry = &stubAgentRegistry{
@@ -951,7 +951,7 @@ func TestValidateDispatchConfig_MCPConfigWarning(t *testing.T) {
 					},
 				},
 			}
-			cfg.SetExtensionSection("rule-agent", map[string]any{"mcp_config": "/ws/.sortie/mcp.json"})
+			cfg.SetExtensionSection("rule-agent", map[string]any{"mcp_config": "/ws/.agentdeck/mcp.json"})
 			return cfg
 		}
 		params.AgentRegistry = &stubAgentRegistry{
@@ -983,7 +983,7 @@ func TestValidateDispatchConfig_MCPConfigWarning(t *testing.T) {
 					},
 				},
 			}
-			cfg.SetExtensionSection("mock", map[string]any{"mcp_config": "/ws/.sortie/mcp.json"})
+			cfg.SetExtensionSection("mock", map[string]any{"mcp_config": "/ws/.agentdeck/mcp.json"})
 			return cfg
 		}
 		params.AgentRegistry = &stubAgentRegistry{
@@ -1202,7 +1202,7 @@ func TestValidateDispatchConfig_NoToolChannelWarning(t *testing.T) {
 				Tracker: config.TrackerConfig{Kind: "test-tracker", APIKey: "secret"},
 				Agent:   config.AgentConfig{Kind: "test-agent", Command: "/usr/bin/agent"},
 			}
-			cfg.SetExtensionSection("test-agent", map[string]any{"mcp_config": "/ws/.sortie/mcp.json"})
+			cfg.SetExtensionSection("test-agent", map[string]any{"mcp_config": "/ws/.agentdeck/mcp.json"})
 			return cfg
 		}
 		params.AgentRegistry = &stubAgentRegistry{
@@ -1953,7 +1953,7 @@ func stageCollisionLine(ruleName string, index int, stage, source string) Prefli
 		Check: stageCollisionCheck,
 		Message: "dispatch rule " + strconv.Quote(ruleName) + " (dispatch.rules[" + strconv.Itoa(index) + "].stage): stage label " +
 			strconv.Quote(stage) + " collides with " + source +
-			"; a stage label must not equal a tracker state or a label Sortie applies to issues",
+			"; a stage label must not equal a tracker state or a label AgentDeck applies to issues",
 	}
 }
 

@@ -27,11 +27,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/mcpconfig"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/tool/mcpserver"
+	"github.com/xiaoguang126/agentdeck/internal/agent/mcpconfig"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/tool/mcpserver"
 )
 
 const (
@@ -58,7 +58,7 @@ const (
 	refusedAccept = "accept"
 )
 
-// GapReason names why a session's runtime did not receive Sortie's tool
+// GapReason names why a session's runtime did not receive AgentDeck's tool
 // server. The set is closed.
 type GapReason string
 

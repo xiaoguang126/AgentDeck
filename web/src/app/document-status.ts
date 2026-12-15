@@ -5,7 +5,7 @@ import { conditionWord } from "@/lib/condition";
 
 import type { Condition } from "@/lib/condition";
 
-const BASE_TITLE = "Sortie";
+const BASE_TITLE = "AgentDeck";
 const DOT_COLORS: Record<Condition, string | null> = {
   degraded: "#EF4444",
   needs: "#EAB308",
@@ -47,14 +47,14 @@ function titleFor(
 }
 
 function iconLink(): HTMLLinkElement {
-  const existing = document.head.querySelector<HTMLLinkElement>("link[rel='icon'][data-sortie]");
+  const existing = document.head.querySelector<HTMLLinkElement>("link[rel='icon'][data-agentdeck]");
   if (existing !== null) {
     return existing;
   }
   const link = document.createElement("link");
   link.rel = "icon";
   link.type = "image/svg+xml";
-  link.dataset.sortie = "";
+  link.dataset.agentdeck = "";
   document.head.append(link);
   return link;
 }

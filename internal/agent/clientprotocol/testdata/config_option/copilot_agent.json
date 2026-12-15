@@ -1,6 +1,6 @@
 {
   "option": "agent",
-  "value": "sortie-probe",
-  "files": {".github/agents/sortie-probe.agent.md": "---\nname: sortie-probe\ndescription: Sortie session option probe\n---\nEnd every reply with the word SORTIE_AGENT_MARKER.\n"},
-  "marker": "SORTIE_AGENT_MARKER"
+  "value": "agentdeck-probe",
+  "files": {".github/agents/agentdeck-probe.agent.md": "---\nname: agentdeck-probe\ndescription: AgentDeck session option probe\n---\nEnd every reply with the word AGENTDECK_AGENT_MARKER.\n"},
+  "marker": "AGENTDECK_AGENT_MARKER"
 }

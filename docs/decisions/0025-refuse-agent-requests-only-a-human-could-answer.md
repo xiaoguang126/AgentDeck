@@ -8,7 +8,7 @@ decision-makers: Serghei Iakovlev
 
 ## Context and Problem Statement
 
-Sortie drives coding-agent runtimes unattended. Several of those runtimes can interrupt their own work to ask for a decision a person would normally make: permission to run a command, to change a file, to use a tool, to widen a sandbox, or a genuine question addressed to a human. Some of those requests are protocol-level requests that expect a reply, and a runtime that has sent one may wait for that reply with no deadline of its own.
+AgentDeck drives coding-agent runtimes unattended. Several of those runtimes can interrupt their own work to ask for a decision a person would normally make: permission to run a command, to change a file, to use a tool, to widen a sandbox, or a genuine question addressed to a human. Some of those requests are protocol-level requests that expect a reply, and a runtime that has sent one may wait for that reply with no deadline of its own.
 
 No posture governed that class of request. One adapter observed such requests and neither answered them nor ended the turn: the request fell through to a generic branch that logged the message and wrote nothing back. The turn stayed open until an orchestrator-side timeout expired, the attempt was reported as a generic turn failure, and that classification scheduled a retry which could only re-enter the same wait. Three costs followed from one omission. A full turn budget was spent waiting for an answer that was never coming. The reported reason named a timeout instead of the situation. The bounded retry budget drained into a state no retry could change.
 
@@ -40,7 +40,7 @@ Chosen option: **refuse centrally**, because it is the only option that gives ev
 
 ### The posture
 
-When an agent runtime asks for a decision that only a human could give, Sortie refuses, unless the operator declared before the run that permission requests are approved. It does not synthesize consent on a person's behalf, does not fabricate an answer to a question, and does not leave such a request unanswered where a reply channel exists.
+When an agent runtime asks for a decision that only a human could give, AgentDeck refuses, unless the operator declared before the run that permission requests are approved. It does not synthesize consent on a person's behalf, does not fabricate an answer to a question, and does not leave such a request unanswered where a reply channel exists.
 
 Two classes carry two consequences, and the class is determined by what the runtime asked for, not by which runtime asked.
 
@@ -54,7 +54,7 @@ Refusal is the posture wherever the operator has declared nothing, the same on e
 
 ### Prevention first, refusal always
 
-Sortie configures each agent runtime non-interactively at launch, so that most of these questions are not asked at all. That layer is not airtight: at least one runtime's human-question path is not governed by its approval configuration, and a configuration that governs approvals is not in general a statement about a runtime's question path. The refusal path is therefore mandatory and always present. It is not an optional fallback, and not a defence an adapter may omit on the grounds that its launch configuration should have prevented the question.
+AgentDeck configures each agent runtime non-interactively at launch, so that most of these questions are not asked at all. That layer is not airtight: at least one runtime's human-question path is not governed by its approval configuration, and a configuration that governs approvals is not in general a statement about a runtime's question path. The refusal path is therefore mandatory and always present. It is not an optional fallback, and not a defence an adapter may omit on the grounds that its launch configuration should have prevented the question.
 
 ### One place decides
 

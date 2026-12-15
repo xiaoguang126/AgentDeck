@@ -8,23 +8,23 @@ decision-makers: Serghei Iakovlev
 
 ## Context and Problem Statement
 
-Sortie tells people about an issue or a session through two outbound surfaces that shared no code. The orchestrator posted tracker comments from eleven call sites of `TrackerAdapter.CommentIssue`, each with its own text builder and its own gate. The notifier family (`domain.Notifier` with the `slack` and `webhook` backends, configured by the top-level `notifications` list) had exactly one producer, the agent's `notify_operator` tool in the `sortie mcp-server` sidecar, and sent every notification to every configured backend. Nothing the orchestrator observed could reach Slack or a webhook, and nothing could reach the tracker except through a hard-wired call site.
+AgentDeck tells people about an issue or a session through two outbound surfaces that shared no code. The orchestrator posted tracker comments from eleven call sites of `TrackerAdapter.CommentIssue`, each with its own text builder and its own gate. The notifier family (`domain.Notifier` with the `slack` and `webhook` backends, configured by the top-level `notifications` list) had exactly one producer, the agent's `notify_operator` tool in the `agentdeck mcp-server` sidecar, and sent every notification to every configured backend. Nothing the orchestrator observed could reach Slack or a webhook, and nothing could reach the tracker except through a hard-wired call site.
 
 The gates on the tracker surface were of three unrelated kinds. `tracker.comments.on_dispatch`, `on_completion`, and `on_failure` (all `false` by default) gated the dispatch comment, the worker-exit comments (completion, the soft-stop comment for `blocked`, `needs-human-review`, and `no-change-needed`, and failure, which also covered a run whose handoff the evidence verdict withheld) and nothing else. Each reaction's `escalation` setting (`label` or `comment`, `label` by default) chose between applying a label and posting a comment when the CI failure, review, bot review, merge conflict, auto-merge, or merge-completion reaction handed its subject to a person. The auto-merge success comment and the budget-hold notice had no configuration gate at all and posted whenever a tracker adapter was present. An operator who wanted "completion goes to the issue, failures also go to Slack" had no way to say it.
 
-The gap now carries a correctness cost. The agent's reason for a `blocked` or `no-change-needed` stop has to appear in the comment Sortie posts, which is the first time agent-authored text enters a message Sortie itself publishes on a tracker issue that people outside the deployment can read. Where that text travels depends on whether the two surfaces stay separate. This decision settles the shape of the outbound system, the mapping of every existing gate onto it, the migration of operator configuration, and the path the agent's stop statement takes.
+The gap now carries a correctness cost. The agent's reason for a `blocked` or `no-change-needed` stop has to appear in the comment AgentDeck posts, which is the first time agent-authored text enters a message AgentDeck itself publishes on a tracker issue that people outside the deployment can read. Where that text travels depends on whether the two surfaces stay separate. This decision settles the shape of the outbound system, the mapping of every existing gate onto it, the migration of operator configuration, and the path the agent's stop statement takes.
 
 ## Decision Drivers
 
 1. **One event, many destinations.** "Comment on the issue when a session completes" and "post to Slack when a session completes" are one fact routed to two places. Adding a destination or routing an existing fact to a new place must be configuration, not a new call site.
-2. **Sortie owns routing.** The operator's configuration alone decides which destination receives which event. The agent is an executor: it supplies content and never chooses a destination. Agent-originated messages never reach the tracker issue; agent text reaches a tracker comment only as a field of an event Sortie produces.
+2. **AgentDeck owns routing.** The operator's configuration alone decides which destination receives which event. The agent is an executor: it supplies content and never chooses a destination. Agent-originated messages never reach the tracker issue; agent text reaches a tracker comment only as a field of an event AgentDeck produces.
 3. **The operator chooses per destination.** Each destination receives only the event types the operator enabled for it.
-4. **Sortie's events never spend the agent's budget.** The `max_per_session` cap bounds the agent's own notifications. An orchestrator event must not consume a slot, and a chatty agent must not suppress an orchestrator event.
-5. **The tracker comment is public; operator channels are not.** Sortie never puts error text, the agent's session identifier, or the agent kind into a tracker comment; the agent's statement is the agent's own content and is published only after secret redaction. An operator destination may carry the full envelope, session and dispatch identity included, as the webhook payload does. One event therefore needs a public rendering and an operator rendering.
+4. **AgentDeck's events never spend the agent's budget.** The `max_per_session` cap bounds the agent's own notifications. An orchestrator event must not consume a slot, and a chatty agent must not suppress an orchestrator event.
+5. **The tracker comment is public; operator channels are not.** AgentDeck never puts error text, the agent's session identifier, or the agent kind into a tracker comment; the agent's statement is the agent's own content and is published only after secret redaction. An operator destination may carry the full envelope, session and dispatch identity included, as the webhook payload does. One event therefore needs a public rendering and an operator rendering.
 6. **Nothing breaks for existing users.** Every configuration accepted before this decision keeps producing the same tracker comments, labels, and notifications, byte for byte. The old form is deprecated with a warning that suggests the new form, and both forms work at the same time. Duplicate delivery caused by holding both forms at once is a defect.
 7. **Producers keep their delivery semantics.** The budget-hold notice is deduplicated by a durable row written before the send and paced to at most ten notices in thirty seconds. The merge-completion missing-SHA escalation records its observation as delivered only after a successful write, so a failed write is retried. Every write except the dispatch comment runs detached in the tracker-operations wait group with a per-write timeout that shutdown drains. A unified path must not flatten these into one semantic.
 8. **The adapter boundary holds.** A notifier constructor receives only its entry's configuration map. A package under an adapter family root must not import another family or the orchestrator, and the orchestrator must not import a package that registers a kind; these rules are enforced by a contract test, not only by convention.
-9. **No new dependency, no CGo, no rewrite.** Sortie ships as one statically linked binary. The change reuses the domain types, the registry, the backends, the text builders, and the redaction facility that exist.
+9. **No new dependency, no CGo, no rewrite.** AgentDeck ships as one statically linked binary. The change reuses the domain types, the registry, the backends, the text builders, and the redaction facility that exist.
 
 ## Considered Options
 
@@ -36,7 +36,7 @@ The gap now carries a correctness cost. The agent's reason for a `blocked` or `n
 
 ## Decision Outcome
 
-Chosen option: **Per-destination subscriptions on the existing `notifications` list**, because it is the only option that routes one event to many destinations under Sortie's control, per destination and without spending the agent's budget, without reshaping a section operators already populate, and it moves every call site onto one path while keeping the text of every comment, the reaction fingerprints, and the budget-hold pacing unchanged and reusing the existing backends, which change only to render the agent-text field and, for the webhook, to carry the event type on orchestrator events.
+Chosen option: **Per-destination subscriptions on the existing `notifications` list**, because it is the only option that routes one event to many destinations under AgentDeck's control, per destination and without spending the agent's budget, without reshaping a section operators already populate, and it moves every call site onto one path while keeping the text of every comment, the reaction fingerprints, and the budget-hold pacing unchanged and reusing the existing backends, which change only to render the agent-text field and, for the webhook, to carry the event type on orchestrator events.
 
 ### One event catalog, produced by the orchestrator and the agent
 
@@ -61,24 +61,24 @@ The producer selects the event's destinations at its decision point, so a detach
 
 Each `notifications` entry gains an `events` key: the list of event types that destination receives. Routing is a pure function of the loaded configuration and the event's type, held in a package under `internal/notify/` that registers no kind, so the main process and the sidecar compute the same result from the same `WORKFLOW.md`. Event names are listed explicitly; this decision introduces no wildcard and no filter beyond the event type.
 
-The agent never influences routing. The sidecar delivers an `agent.message` only to entries that subscribe to it, and the orchestrator delivers only its own event types. Because the orchestrator never claims a slot under `.sortie/notification_slots/`, and the cap counts only `agent.message` deliveries, Sortie's events and the agent's cap cannot interact. `max_per_session` keeps its meaning: one cap for the agent's calls, the largest value across entries. `notify_operator` is registered only when at least one entry subscribes to `agent.message`, so the agent is never offered a tool whose messages reach no destination.
+The agent never influences routing. The sidecar delivers an `agent.message` only to entries that subscribe to it, and the orchestrator delivers only its own event types. Because the orchestrator never claims a slot under `.agentdeck/notification_slots/`, and the cap counts only `agent.message` deliveries, AgentDeck's events and the agent's cap cannot interact. `max_per_session` keeps its meaning: one cap for the agent's calls, the largest value across entries. `notify_operator` is registered only when at least one entry subscribes to `agent.message`, so the agent is never offered a tool whose messages reach no destination.
 
 ### The tracker comment is a built-in destination
 
-`tracker_comment` is a reserved `kind` in `notifications`. It is not a registered notifier kind: a notifier constructor receives only its configuration map and cannot be handed the tracker adapter, and building a second tracker adapter from configuration would mean a second set of credentials and a second client beside the one that already drives the issue. The destination lives in the same kind-free package as the router, wraps the tracker adapter that `cmd/sortie` already constructs, and posts on the issue the event's envelope names. The registry refuses a registration under the reserved name. The `slack` and `webhook` destinations are still resolved through `registry.Notifiers` in `cmd/sortie`, and the orchestrator receives them constructed, as it receives every other adapter.
+`tracker_comment` is a reserved `kind` in `notifications`. It is not a registered notifier kind: a notifier constructor receives only its configuration map and cannot be handed the tracker adapter, and building a second tracker adapter from configuration would mean a second set of credentials and a second client beside the one that already drives the issue. The destination lives in the same kind-free package as the router, wraps the tracker adapter that `cmd/agentdeck` already constructs, and posts on the issue the event's envelope names. The registry refuses a registration under the reserved name. The `slack` and `webhook` destinations are still resolved through `registry.Notifiers` in `cmd/agentdeck`, and the orchestrator receives them constructed, as it receives every other adapter.
 
 The destination is tracker-agnostic. It hands `CommentIssue` the event's public rendering: the body, followed by a blank line and the agent's statement when the event carries one. Each tracker adapter keeps its own conversion of that text. Validation enforces four rules: at most one `tracker_comment` entry; a `tracker_comment` entry requires a configured tracker; a `tracker_comment` entry requires the `events` key, where an empty list means only the subscriptions synthesized from deprecated keys; and `agent.message` is never a valid subscription for `tracker_comment`. The compatibility default for an entry without `events` applies only to registered notifier kinds, since no `tracker_comment` entry existed before this decision.
 
 ### Every existing gate maps onto subscriptions
 
-The gate moves from each call site into the router. The old keys keep working by synthesizing subscriptions for the `tracker_comment` destination when the configuration is loaded, at startup, on reload, and in `sortie validate`; Sortie never rewrites `WORKFLOW.md`.
+The gate moves from each call site into the router. The old keys keep working by synthesizing subscriptions for the `tracker_comment` destination when the configuration is loaded, at startup, on reload, and in `agentdeck validate`; AgentDeck never rewrites `WORKFLOW.md`.
 
 | Existing mechanism | What it becomes | During deprecation |
 | --- | --- | --- |
 | `tracker.comments.on_dispatch: true` | `tracker_comment` subscribes to `session.started` | works; deprecated with an advisory |
 | `tracker.comments.on_completion: true` | `tracker_comment` subscribes to `session.completed` and `session.stopped` | works; deprecated with an advisory |
 | `tracker.comments.on_failure: true` | `tracker_comment` subscribes to `session.failed` | works; deprecated with an advisory |
-| `SORTIE_TRACKER_COMMENTS_ON_DISPATCH`, `_ON_COMPLETION`, `_ON_FAILURE` | override the three keys before synthesis, unchanged | works; the same advisory as the key it overrides |
+| `AGENTDECK_TRACKER_COMMENTS_ON_DISPATCH`, `_ON_COMPLETION`, `_ON_FAILURE` | override the three keys before synthesis, unchanged | works; the same advisory as the key it overrides |
 | `reactions.<kind>.escalation: label` | the reaction applies the label; the `escalation.<kind>` event is emitted as well and reaches only destinations subscribed to it | unchanged; not deprecated |
 | `reactions.<kind>.escalation: comment` | no label; `tracker_comment` subscribes to `escalation.<kind>` | works; deprecated with an advisory that suggests `escalation: none` plus the subscription |
 | `reactions.<kind>.escalation: none` (new value) | no label; the event reaches only destinations subscribed to it | new form |
@@ -90,7 +90,7 @@ The gate moves from each call site into the router. The old keys keep working by
 
 `escalation: none` is part of this decision because the deprecation advisory for `escalation: comment` must name an equivalent in the new form, and the label is an action on issue state rather than a message, so it cannot be expressed as a subscription.
 
-Each deprecated key or implicit behavior that the loaded configuration relies on produces a configuration advisory naming the old form and the new form that replaces it. An advisory reaches the run log once per configuration change, appears in `sortie validate`'s diagnostics without affecting `valid` or the exit status, and appears in the dry run. Nothing is logged per event. This decision sets no removal date and no removal version for the old form; removal is a separate, later decision.
+Each deprecated key or implicit behavior that the loaded configuration relies on produces a configuration advisory naming the old form and the new form that replaces it. An advisory reaches the run log once per configuration change, appears in `agentdeck validate`'s diagnostics without affecting `valid` or the exit status, and appears in the dry run. Nothing is logged per event. This decision sets no removal date and no removal version for the old form; removal is a separate, later decision.
 
 ### How old and new forms combine
 
@@ -103,7 +103,7 @@ A front matter fragment written before this decision, with completion and failur
 ```yaml
 tracker:
   kind: github
-  api_key: $SORTIE_GITHUB_TOKEN
+  api_key: $AGENTDECK_GITHUB_TOKEN
   project: acme/billing-api
   comments:
     on_completion: true
@@ -116,7 +116,7 @@ reactions:
 
 notifications:
   - kind: slack
-    webhook_url: $SORTIE_SLACK_WEBHOOK_URL
+    webhook_url: $AGENTDECK_SLACK_WEBHOOK_URL
 ```
 
 The same comments and messages in the new form. The two formerly ungated events are listed because an explicit entry ends the implicit subscriptions; neither feature is configured here, so they post nothing until it is:
@@ -124,7 +124,7 @@ The same comments and messages in the new form. The two formerly ungated events 
 ```yaml
 tracker:
   kind: github
-  api_key: $SORTIE_GITHUB_TOKEN
+  api_key: $AGENTDECK_GITHUB_TOKEN
   project: acme/billing-api
 
 reactions:
@@ -136,7 +136,7 @@ notifications:
   - kind: tracker_comment
     events: [session.completed, session.stopped, session.failed, escalation.ci_failure, auto_merge.merged, budget.held]
   - kind: slack
-    webhook_url: $SORTIE_SLACK_WEBHOOK_URL
+    webhook_url: $AGENTDECK_SLACK_WEBHOOK_URL
     events: [agent.message]
 ```
 
@@ -151,13 +151,13 @@ notifications[0] has no events; add events: [agent.message] to keep its current 
 
 ### The agent's stop statement travels as a separate field
 
-The agent attaches a free-text statement to its stop signal by writing it after the first line of `.sortie/status`, within the status file's existing read bound. The first line remains the status token, so an agent that writes one line behaves exactly as before. The statement shares the token's file because it explains that token: one read yields both, the self-review phase consumes both together when it removes the file, and a separate companion file could predate or outlive the token it is meant to explain.
+The agent attaches a free-text statement to its stop signal by writing it after the first line of `.agentdeck/status`, within the status file's existing read bound. The first line remains the status token, so an agent that writes one line behaves exactly as before. The statement shares the token's file because it explains that token: one read yields both, the self-review phase consumes both together when it removes the file, and a separate companion file could predate or outlive the token it is meant to explain.
 
 The worker captures the statement from the same read that produced the effective token, both after a coding turn and inside self-review. When self-review retracts an unconfirmed `no-change-needed` declaration, the statement is discarded with it. The statement travels in the worker result under a name distinct from the soft-stop token. At worker exit the producer normalizes the statement's line endings to line feeds, removes every ASCII control character except tab and line feed, and passes the result through the redaction facility, which masks registered secrets and bounds its length; when the status file's read bound cut the statement, the producer also drops a trailing fragment of a registered secret or of a multi-byte character and marks the cut. The result goes in the agent-text field of the `session.stopped` event. It is never concatenated into the body.
 
 Every destination receives the statement as ordinary text:
 
-- **Tracker comment.** The public rendering is the event's body, a blank line, and the statement. The public rendering never includes the envelope, so the rule that Sortie puts no error text, session identifier, or agent kind into a tracker comment holds for every event.
+- **Tracker comment.** The public rendering is the event's body, a blank line, and the statement. The public rendering never includes the envelope, so the rule that AgentDeck puts no error text, session identifier, or agent kind into a tracker comment holds for every event.
 - **Operator text.** The operator rendering appends the statement after the body, separated by a blank line.
 - **Webhook.** The payload of an orchestrator event carries the statement under its own JSON key, and the event type under another; the consumer owns presentation. An `agent.message` payload keeps exactly today's field set, with neither key, so an endpoint configured before this decision receives the same JSON as before. The new keys reach only an endpoint whose entry subscribes to an orchestrator event, which no configuration accepted before this decision does.
 
@@ -170,14 +170,14 @@ notifications:
   - kind: tracker_comment
     events: [session.completed, session.stopped, session.failed]
   - kind: slack
-    webhook_url: $SORTIE_SLACK_WEBHOOK_URL
+    webhook_url: $AGENTDECK_SLACK_WEBHOOK_URL
     events: [agent.message, session.stopped, session.failed, escalation.ci_failure, budget.held]
   - kind: webhook
-    url: $SORTIE_OPS_WEBHOOK_URL
+    url: $AGENTDECK_OPS_WEBHOOK_URL
     events: [session.started, session.completed, session.stopped, session.failed]
 ```
 
-An agent that stops on `blocked` writes its statement after the token in `.sortie/status`:
+An agent that stops on `blocked` writes its statement after the token in `.agentdeck/status`:
 
 ```text
 blocked
@@ -188,7 +188,7 @@ Which one should the API expose?
 The tracker comment for that stop is the soft-stop text, a blank line, and the statement:
 
 ```text
-Sortie session completed (agent signaled: blocked).
+AgentDeck session completed (agent signaled: blocked).
 Duration: 12m4s
 Turns: 7
 
@@ -225,7 +225,7 @@ Which one should the API expose?
 - **An explicit `tracker_comment` entry is authoritative for the formerly ungated notices.** An operator who declares the entry and omits `auto_merge.merged` or `budget.held` stops receiving those comments. This is the operator's choice in the new form, and the workflow reference must say so where it introduces the entry.
 - **The catalog becomes a public contract.** Event type names appear in operator configuration and in webhook payloads; renaming one later is a deprecation of its own. Adding a type is additive.
 - **Producers keep their own protections.** There is no shared rate limit, retry, or delivery journal; system events are as protected as their producers make them, which matches the tracker comments before this decision.
-- **Documentation owes updates when this is implemented.** The workflow reference's `tracker.comments` field and its environment overrides, the reaction `escalation` field and its valid values, the `notifications` section, the curated environment variable table, and the configuration error table. The architecture specification's front-matter schema and configuration sections, its tracker-write boundary that lists the orchestrator's comments and the public-comment rule, the notifier family and `notify_operator` description in the agent adapter contract, the reaction contracts that describe `escalation: comment`, the observability section that lists comment and escalation metrics, and the agent-authored workspace files and agent-to-orchestrator protocol descriptions of `.sortie/status`. The changelog gains the new keys and a Deprecated entry that names each old form.
+- **Documentation owes updates when this is implemented.** The workflow reference's `tracker.comments` field and its environment overrides, the reaction `escalation` field and its valid values, the `notifications` section, the curated environment variable table, and the configuration error table. The architecture specification's front-matter schema and configuration sections, its tracker-write boundary that lists the orchestrator's comments and the public-comment rule, the notifier family and `notify_operator` description in the agent adapter contract, the reaction contracts that describe `escalation: comment`, the observability section that lists comment and escalation metrics, and the agent-authored workspace files and agent-to-orchestrator protocol descriptions of `.agentdeck/status`. The changelog gains the new keys and a Deprecated entry that names each old form.
 
 ## Confirmation
 
@@ -233,7 +233,7 @@ The decision is satisfied when all of the following hold:
 
 1. A golden test over a set of configurations written in the old form shows that the set of tracker comments, labels, and notifications, and the text of every comment, are identical before and after the change.
 2. A configuration holding both an old key and the matching new subscription delivers one comment per event.
-3. Every deprecated key and implicit behavior in the mapping table produces an advisory naming its replacement, visible in `sortie validate` without changing `valid`.
+3. Every deprecated key and implicit behavior in the mapping table produces an advisory naming its replacement, visible in `agentdeck validate` without changing `valid`.
 4. Configuration validation accepts exactly the event types the domain catalog declares, rejects a second `tracker_comment` entry, a `tracker_comment` entry without a tracker, and `agent.message` on `tracker_comment`.
-5. An orchestrator event never claims a slot under `.sortie/notification_slots/`, and a sidecar never delivers to a destination that does not subscribe to `agent.message`.
+5. An orchestrator event never claims a slot under `.agentdeck/notification_slots/`, and a sidecar never delivers to a destination that does not subscribe to `agent.message`.
 6. The contract test passes with the routing package listed as a kind-free package the orchestrator may import, and no orchestrator package imports a notifier kind.

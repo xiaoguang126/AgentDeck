@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // The synthetic identifiers every fixture uses: public test values only, no
@@ -1549,19 +1549,19 @@ func (f *Fixture) SetTokenCorroborationOnly(surface evidence.Surface) {
 	}
 }
 
-// SetTokenCompensated adds the protocol-surface token reading Sortie's code
+// SetTokenCompensated adds the protocol-surface token reading AgentDeck's code
 // supplies outside the protocol, at path. The surface's inventory is left
 // intact, so the published baseline keeps reporting what the wire carried.
 func (f *Fixture) SetTokenCompensated(path string) {
 	f.SetTokenCompensatedObserved(FixtureSession(evidence.SurfaceProtocol, "success"), path,
-		"Sortie reads the spend from its own record of the turn")
+		"AgentDeck reads the spend from its own record of the turn")
 }
 
-// SetTokenCompensatedObserved adds the protocol-surface token reading Sortie's
+// SetTokenCompensatedObserved adds the protocol-surface token reading AgentDeck's
 // code supplied outside the protocol, for sessionID at path with detail; call
 // it only from a run that watched its own adapter return the figure.
 func (f *Fixture) SetTokenCompensatedObserved(sessionID, path, detail string) {
-	rec := f.tokenRecord(evidence.SurfaceProtocol, path, evidence.SourceSortieShared, evidence.GradeUsable, sessionID, evidence.BoundDetail(detail))
+	rec := f.tokenRecord(evidence.SurfaceProtocol, path, evidence.SourceAgentDeckShared, evidence.GradeUsable, sessionID, evidence.BoundDetail(detail))
 	f.Add(rec)
 	slices.SortStableFunc(f.Records, evidence.OrderCompare)
 	f.Renumber()

@@ -19,16 +19,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/launchtest"
-	"github.com/sortie-ai/sortie/internal/agent/toolrelay"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/redact"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/waittest"
-	"github.com/sortie-ai/sortie/internal/workspacekit"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/launchtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/toolrelay"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/workspacekit"
 )
 
 // Scenario selects which script the driver runs.
@@ -47,7 +47,7 @@ const (
 	ScenarioPermissionRefusal
 
 	// ScenarioToolServer scripts a preamble read, the server call and a
-	// closing answer, with the Sortie MCP server delivered.
+	// closing answer, with the AgentDeck MCP server delivered.
 	ScenarioToolServer
 
 	// ScenarioCancellation scripts one held answer; the driver cancels the
@@ -88,7 +88,7 @@ type Binding struct {
 	Passthrough   map[string]any // the settings block handed to the session
 	CredentialEnv []string       // names given the sentinel beyond the kind's declared credential names
 	Read          func(path string) ToolChoice
-	SortieStatus  ToolChoice                   // the call that reaches sortie_status; nil calls the declared tool named for it
+	AgentDeckStatus  ToolChoice                   // the call that reaches agentdeck_status; nil calls the declared tool named for it
 	Finish        func(text string) ToolChoice // the call ending a turn whose answer is text; nil answers with text
 	Launch        func(t *testing.T, env Environment) Launch
 	Inspect       func(t *testing.T, run Run) // optional adapter-only assertions
@@ -196,7 +196,7 @@ type SSHVariant struct {
 	// Skip, when not empty, skips the variant with this reason.
 	Skip string
 
-	// ToolServerSkip, when not empty, skips the scenarios that deliver Sortie's
+	// ToolServerSkip, when not empty, skips the scenarios that deliver AgentDeck's
 	// tool server over SSH with this reason; the other SSH scenarios still run.
 	ToolServerSkip string
 }
@@ -249,7 +249,7 @@ type Run struct {
 // above auxiliaryUsage's.
 var (
 	firstTurnUsage  = Usage{Prompt: 211, Candidates: 13, Thoughts: 5, CachedContent: 53, CacheWrite: 19}
-	sortieToolUsage = Usage{Prompt: 263, Candidates: 11, Thoughts: 3, CachedContent: 41, CacheWrite: 29}
+	agentdeckToolUsage = Usage{Prompt: 263, Candidates: 11, Thoughts: 3, CachedContent: 41, CacheWrite: 29}
 	secondTurnUsage = Usage{Prompt: 307, Candidates: 17, Thoughts: 7, CachedContent: 61, CacheWrite: 23}
 )
 
@@ -304,9 +304,9 @@ type teardown struct {
 	remoteLeft     []string
 }
 
-// sortieStatusTurn is the turn number the scripted session's state file
-// records, so only a sortie_status result can carry it back to the model.
-const sortieStatusTurn = 731948265
+// agentdeckStatusTurn is the turn number the scripted session's state file
+// records, so only a agentdeck_status result can carry it back to the model.
+const agentdeckStatusTurn = 731948265
 
 const serverCallStep = 1
 
@@ -374,7 +374,7 @@ func AssertConformance(t *testing.T, b Binding) {
 //
 // It fails t when turn.Prompt is empty, or when turn.Remote is set and b.SSH is
 // nil, and skips a remote turn where the SSH variant would skip. The session
-// starts with Environment.Scenario zero and no Sortie tool server. It sets
+// starts with Environment.Scenario zero and no AgentDeck tool server. It sets
 // environment variables for the rest of the test, so it must not be called from
 // a test that uses t.Parallel.
 func RunCustomTurn(t *testing.T, b Binding, turn CustomTurn) Run {
@@ -523,11 +523,11 @@ func runToolServer(t *testing.T, b Binding) {
 		t.Fatalf("write %s: %v", file, err)
 	}
 
-	tools := agenttest.NewSortieTools(t, workspace)
-	writeSortieState(t, workspace)
+	tools := agenttest.NewAgentDeckTools(t, workspace)
+	writeAgentDeckState(t, workspace)
 	script := []Response{
 		{Call: afterToolsListed(tools.Relay, b.Read(file)), Usage: firstTurnUsage},
-		{Call: sortieStatusCall(b), Usage: sortieToolUsage},
+		{Call: agentdeckStatusCall(b), Usage: agentdeckToolUsage},
 		closingResponse(b),
 	}
 	settings := b.ToolServerPassthrough
@@ -547,8 +547,8 @@ func runToolServer(t *testing.T, b Binding) {
 		reportViolations(t, turnOutcomeViolations(run, len(script)))
 	})
 	t.Run("tool server", func(t *testing.T) {
-		reportViolations(t, toolServerViolations(run, strconv.Itoa(sortieStatusTurn)))
-		tools.Relay.AssertToolCallSucceeded(t, agenttest.SortieStatusTool, tools.Identity)
+		reportViolations(t, toolServerViolations(run, strconv.Itoa(agentdeckStatusTurn)))
+		tools.Relay.AssertToolCallSucceeded(t, agenttest.AgentDeckStatusTool, tools.Identity)
 		if b.LocalToolsOverHTTP {
 			tools.Relay.AssertAcceptNamesBothMedia(t, b.Kind)
 		}
@@ -579,12 +579,12 @@ func runSSHToolServer(t *testing.T, b Binding, refused bool) {
 
 	workspace := newWorkspace(t)
 	_, file := writeScriptedFile(t, workspace)
-	tools := agenttest.NewSortieTools(t, workspace)
-	writeSortieState(t, workspace)
+	tools := agenttest.NewAgentDeckTools(t, workspace)
+	writeAgentDeckState(t, workspace)
 
 	script := []Response{
 		{Call: afterToolsListed(tools.Relay, b.Read(file)), Usage: firstTurnUsage},
-		{Call: sortieStatusCall(b), Usage: sortieToolUsage},
+		{Call: agentdeckStatusCall(b), Usage: agentdeckToolUsage},
 		closingResponse(b),
 	}
 	if refused {
@@ -617,8 +617,8 @@ func runSSHToolServer(t *testing.T, b Binding, refused bool) {
 		AssertExactUsage(t, b, run)
 	})
 	t.Run("tool server", func(t *testing.T) {
-		reportViolations(t, toolServerViolations(run, strconv.Itoa(sortieStatusTurn)))
-		tools.Relay.AssertToolCallSucceeded(t, agenttest.SortieStatusTool, tools.Identity)
+		reportViolations(t, toolServerViolations(run, strconv.Itoa(agentdeckStatusTurn)))
+		tools.Relay.AssertToolCallSucceeded(t, agenttest.AgentDeckStatusTool, tools.Identity)
 		tools.Relay.AssertAcceptNamesBothMedia(t, b.Kind)
 	})
 }
@@ -716,7 +716,7 @@ func prepareSession(t *testing.T, b Binding, d drive) preparedSession {
 	home := t.TempDir()
 	sentinel := d.sentinel
 	if sentinel == "" {
-		sentinel = "sortie-scripted-credential-" + randomHex(t, 16)
+		sentinel = "agentdeck-scripted-credential-" + randomHex(t, 16)
 	}
 	isolateEnvironment(t, b, home, sentinel)
 
@@ -1093,7 +1093,7 @@ func runContinuation(t *testing.T, b Binding, remote *remoteLaunch) {
 		server:    Start(t, script),
 		workspace: newWorkspace(t),
 		home:      t.TempDir(),
-		sentinel:  "sortie-scripted-credential-" + randomHex(t, 16),
+		sentinel:  "agentdeck-scripted-credential-" + randomHex(t, 16),
 		remote:    remote,
 	}
 	isolateEnvironment(t, b, c.home, c.sentinel)
@@ -1271,8 +1271,8 @@ func runVerificationContext(t *testing.T, b Binding) {
 	}
 
 	seeds := instructionSeeds{
-		project: "sortie-project-instructions-" + randomHex(t, 8),
-		user:    "sortie-user-instructions-" + randomHex(t, 8),
+		project: "agentdeck-project-instructions-" + randomHex(t, 8),
+		user:    "agentdeck-user-instructions-" + randomHex(t, 8),
 	}
 	workspace := newWorkspace(t)
 	home := t.TempDir()
@@ -1288,14 +1288,14 @@ func runVerificationContext(t *testing.T, b Binding) {
 	// name, and the verification session declares fewer tools. A runtime that
 	// ends a turn only on a tool call keeps requesting after a plain answer, so
 	// the script outlasts its continuation ceiling.
-	answers := slices.Repeat([]Response{{Text: "SORTIE_CREDENTIAL_OK", Usage: secondTurnUsage}}, verificationScriptLength)
+	answers := slices.Repeat([]Response{{Text: "AGENTDECK_CREDENTIAL_OK", Usage: secondTurnUsage}}, verificationScriptLength)
 	c := verificationSessions{
 		binding:   b,
 		server:    Start(scriptReporter{t}, answers),
 		adapter:   newKindAdapter(t, b.Kind),
 		workspace: workspace,
 		home:      home,
-		sentinel:  "sortie-scripted-credential-" + randomHex(t, 16),
+		sentinel:  "agentdeck-scripted-credential-" + randomHex(t, 16),
 	}
 	isolateEnvironment(t, b, home, c.sentinel)
 
@@ -1521,7 +1521,7 @@ func awaitRemoteGone(ctx context.Context, lab agenttest.SSHLab, deadline time.Ti
 }
 
 // afterToolsListed holds the answer choice makes until the runtime has listed
-// the Sortie tools, so the request after this answer can call one: a runtime
+// the AgentDeck tools, so the request after this answer can call one: a runtime
 // connects its MCP servers alongside its first model request. The settle
 // covers registration that trails the listing with nothing on the wire to
 // wait for; without it a runtime was measured leaving the tools out of the
@@ -1535,11 +1535,11 @@ func afterToolsListed(relay agenttest.RecordingMCPRelay, choice ToolChoice) Tool
 	}
 }
 
-func sortieStatusCall(b Binding) ToolChoice {
-	if b.SortieStatus != nil {
-		return b.SortieStatus
+func agentdeckStatusCall(b Binding) ToolChoice {
+	if b.AgentDeckStatus != nil {
+		return b.AgentDeckStatus
 	}
-	return serverTool(agenttest.SortieStatusTool)
+	return serverTool(agenttest.AgentDeckStatusTool)
 }
 
 func closingResponse(b Binding) Response {
@@ -1553,13 +1553,13 @@ func answerResponse(b Binding, text string) Response {
 	return Response{Text: text, Usage: secondTurnUsage}
 }
 
-// writeSortieState records the session state sortie_status reports, so its
+// writeAgentDeckState records the session state agentdeck_status reports, so its
 // call succeeds where a session without state would get a tool error.
-func writeSortieState(t *testing.T, workspace string) {
+func writeAgentDeckState(t *testing.T, workspace string) {
 	t.Helper()
 
-	state := fmt.Sprintf(`{"turn_number":%d,"max_turns":%d,"started_at":"2026-01-02T03:04:05Z"}`, sortieStatusTurn, sortieStatusTurn)
-	if err := workspacekit.WriteSortieFile(workspace, "state.json", []byte(state)); err != nil {
+	state := fmt.Sprintf(`{"turn_number":%d,"max_turns":%d,"started_at":"2026-01-02T03:04:05Z"}`, agentdeckStatusTurn, agentdeckStatusTurn)
+	if err := workspacekit.WriteAgentDeckFile(workspace, "state.json", []byte(state)); err != nil {
 		t.Fatalf("write session state in %s: %v", workspace, err)
 	}
 }

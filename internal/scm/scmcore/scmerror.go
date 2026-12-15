@@ -3,7 +3,7 @@ package scmcore
 import (
 	"errors"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // alreadyMergedMarker is the phrase MergePR callers dispatch on to treat

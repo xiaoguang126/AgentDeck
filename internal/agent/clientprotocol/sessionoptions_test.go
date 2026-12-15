@@ -12,13 +12,13 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol/usagesource"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/usagesource"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func selectOptionJSON(id, category, current string, values ...string) string {
@@ -124,7 +124,7 @@ func protocolEffortProbe(t *testing.T, settings map[string]any, verification, re
 		adapter, _ := NewClientProtocolAdapter()
 		_, err := adapter.StartSession(t.Context(), domain.StartSessionParams{
 			WorkspacePath: t.TempDir(),
-			AgentConfig:   domain.AgentConfig{Command: "sortie-never-launched"},
+			AgentConfig:   domain.AgentConfig{Command: "agentdeck-never-launched"},
 			Settings:      settings,
 		})
 		return nil, err
@@ -169,12 +169,12 @@ func TestApplySessionOptions(t *testing.T) {
 	}
 	held := strings.Join([]string{
 		selectOptionJSON("named", "_runtime", "b", "a", "b"),
-		selectOptionJSON("agent", "_runtime", "sortie-probe", "default", "sortie-probe"),
+		selectOptionJSON("agent", "_runtime", "agentdeck-probe", "default", "agentdeck-probe"),
 		selectOptionJSON("cleared", "_runtime", "", "x"),
 		selectOptionJSON("allow_all", "permissions", "off", "off", "on"),
 	}, ",")
 	namedSet := configOptions(strings.Replace(held, `"currentValue":"b"`, `"currentValue":"a"`, 1))
-	heldRecord := []agenttest.LogSpyEntry{logRecord(slog.LevelInfo, "continued session keeps the agent's session option", "option", "agent", "current", "sortie-probe")}
+	heldRecord := []agenttest.LogSpyEntry{logRecord(slog.LevelInfo, "continued session keeps the agent's session option", "option", "agent", "current", "agentdeck-probe")}
 	bound := fmt.Sprint(agentcore.ReadTimeout(domain.AgentConfig{}).Milliseconds())
 	const chosen = "vendor/model-b"
 	modelValues := []string{"vendor/model-a", chosen, "vendor/model-c"}
@@ -275,7 +275,7 @@ func assertStartRefusalMatches(t *testing.T, settings map[string]any, diag regis
 	adapter, _ := NewClientProtocolAdapter()
 	_, err := adapter.StartSession(t.Context(), domain.StartSessionParams{
 		WorkspacePath: t.TempDir(),
-		AgentConfig:   domain.AgentConfig{Command: "sortie-never-launched"},
+		AgentConfig:   domain.AgentConfig{Command: "agentdeck-never-launched"},
 		Settings:      settings,
 	})
 

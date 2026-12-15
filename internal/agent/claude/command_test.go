@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 func assertHasArgPair(t *testing.T, args []string, flag, value string) {
@@ -129,7 +129,7 @@ func TestBuildArgs_MCPConfig(t *testing.T) {
 		ptMCPConfig   string
 		want          string
 	}{
-		{name: "worker path takes priority over operator", mcpConfigPath: "/ws/.sortie/mcp.json", ptMCPConfig: "/op/mcp.json", want: "/ws/.sortie/mcp.json"},
+		{name: "worker path takes priority over operator", mcpConfigPath: "/ws/.agentdeck/mcp.json", ptMCPConfig: "/op/mcp.json", want: "/ws/.agentdeck/mcp.json"},
 		{name: "operator config used when worker path absent", ptMCPConfig: "/op/mcp.json", want: "/op/mcp.json"},
 		{name: "neither set produces no mcp config flag"},
 	}
@@ -179,7 +179,7 @@ func TestBuildArgs_CredentialVerificationSwitches(t *testing.T) {
 			}
 			state := session.Internal.(*sessionState)
 
-			args := buildArgs(state, 1, "Say exactly: SORTIE_CREDENTIAL_OK", state.passthrough)
+			args := buildArgs(state, 1, "Say exactly: AGENTDECK_CREDENTIAL_OK", state.passthrough)
 
 			if tt.verification {
 				assertHasArgPair(t, args, "--tools", "")

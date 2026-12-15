@@ -1,6 +1,6 @@
 {
   "id": 9,
-  "name": "sortie-ci-revoked",
+  "name": "agentdeck-ci-revoked",
   "revoked": true,
   "created_at": "2026-01-01T00:00:00.000Z",
   "scopes": ["api", "read_api"],

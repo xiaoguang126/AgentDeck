@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // Puller runs one session's pulls for a source whose Strategy is
@@ -43,7 +43,7 @@ const (
 	// EndingReadFailed is a turn the adapter stopped because it could not
 	// read the runtime's output.
 	EndingReadFailed
-	// EndingCancelled is a turn Sortie cancelled.
+	// EndingCancelled is a turn AgentDeck cancelled.
 	EndingCancelled
 	// EndingHumanInput is a turn the adapter ended by cancelling the
 	// runtime's prompt because the runtime asked for a person.

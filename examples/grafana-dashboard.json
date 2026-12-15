@@ -3,7 +3,7 @@
         {
             "name": "DS_PROMETHEUS",
             "label": "Prometheus",
-            "description": "Prometheus data source containing Sortie metrics",
+            "description": "Prometheus data source containing AgentDeck metrics",
             "type": "datasource",
             "pluginId": "prometheus",
             "pluginName": "Prometheus"
@@ -63,7 +63,7 @@
             }
         ]
     },
-    "description": "Operational overview for Sortie - the spec-first AI agent orchestrator. Covers sessions, tokens, agent runtime, dispatches, workers, retries, reconciliation, polling, tracker API, tracker comments, handoffs, dispatch transitions, CI feedback, tool calls, and SSH host utilization.",
+    "description": "Operational overview for AgentDeck - the spec-first AI agent orchestrator. Covers sessions, tokens, agent runtime, dispatches, workers, retries, reconciliation, polling, tracker API, tracker comments, handoffs, dispatch transitions, CI feedback, tool calls, and SSH host utilization.",
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 1,
@@ -113,7 +113,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_build_info",
+                    "expr": "agentdeck_build_info",
                     "format": "table",
                     "instant": true,
                     "legendFormat": "{{version}}",
@@ -122,7 +122,7 @@
                 }
             ],
             "title": "Build Info",
-            "description": "Sortie version and Go runtime version from sortie_build_info.",
+            "description": "AgentDeck version and Go runtime version from agentdeck_build_info.",
             "type": "stat"
         },
         {
@@ -165,7 +165,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_sessions_running",
+                    "expr": "agentdeck_sessions_running",
                     "instant": false,
                     "legendFormat": "Running",
                     "range": true,
@@ -215,7 +215,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_sessions_retrying",
+                    "expr": "agentdeck_sessions_retrying",
                     "instant": false,
                     "legendFormat": "Retrying",
                     "range": true,
@@ -265,7 +265,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_slots_available",
+                    "expr": "agentdeck_slots_available",
                     "instant": false,
                     "legendFormat": "Available",
                     "range": true,
@@ -316,7 +316,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_active_sessions_elapsed_seconds",
+                    "expr": "agentdeck_active_sessions_elapsed_seconds",
                     "instant": false,
                     "legendFormat": "Elapsed",
                     "range": true,
@@ -367,7 +367,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_budget_exhausted_issues",
+                    "expr": "agentdeck_budget_exhausted_issues",
                     "instant": false,
                     "legendFormat": "{{reason}}",
                     "range": true,
@@ -477,7 +477,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_sessions_running",
+                    "expr": "agentdeck_sessions_running",
                     "legendFormat": "Running",
                     "range": true,
                     "refId": "A"
@@ -488,7 +488,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_sessions_retrying",
+                    "expr": "agentdeck_sessions_retrying",
                     "legendFormat": "Retrying",
                     "range": true,
                     "refId": "B"
@@ -499,7 +499,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_slots_available",
+                    "expr": "agentdeck_slots_available",
                     "legendFormat": "Slots available",
                     "range": true,
                     "refId": "C"
@@ -571,7 +571,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_tokens_total[5m])) by (type) * 60",
+                    "expr": "sum(rate(agentdeck_tokens_total[5m])) by (type) * 60",
                     "legendFormat": "{{type}}",
                     "range": true,
                     "refId": "A"
@@ -662,7 +662,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_dispatches_total[5m])) by (outcome)",
+                    "expr": "sum(rate(agentdeck_dispatches_total[5m])) by (outcome)",
                     "legendFormat": "{{outcome}}",
                     "range": true,
                     "refId": "A"
@@ -729,7 +729,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_agent_runtime_seconds_total[5m])) by (model)",
+                    "expr": "sum(rate(agentdeck_agent_runtime_seconds_total[5m])) by (model)",
                     "legendFormat": "{{model}}",
                     "range": true,
                     "refId": "A"
@@ -839,7 +839,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_worker_exits_total[5m])) by (exit_type)",
+                    "expr": "sum(rate(agentdeck_worker_exits_total[5m])) by (exit_type)",
                     "legendFormat": "{{exit_type}}",
                     "range": true,
                     "refId": "A"
@@ -892,7 +892,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_worker_duration_seconds_bucket[5m])) by (le)",
+                    "expr": "sum(rate(agentdeck_worker_duration_seconds_bucket[5m])) by (le)",
                     "format": "heatmap",
                     "legendFormat": "{{le}}",
                     "range": true,
@@ -960,7 +960,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "histogram_quantile(0.50, sum(rate(sortie_worker_duration_seconds_bucket[30m])) by (le))",
+                    "expr": "histogram_quantile(0.50, sum(rate(agentdeck_worker_duration_seconds_bucket[30m])) by (le))",
                     "legendFormat": "p50",
                     "range": true,
                     "refId": "A"
@@ -971,7 +971,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "histogram_quantile(0.95, sum(rate(sortie_worker_duration_seconds_bucket[30m])) by (le))",
+                    "expr": "histogram_quantile(0.95, sum(rate(agentdeck_worker_duration_seconds_bucket[30m])) by (le))",
                     "legendFormat": "p95",
                     "range": true,
                     "refId": "B"
@@ -982,7 +982,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "histogram_quantile(0.99, sum(rate(sortie_worker_duration_seconds_bucket[30m])) by (le))",
+                    "expr": "histogram_quantile(0.99, sum(rate(agentdeck_worker_duration_seconds_bucket[30m])) by (le))",
                     "legendFormat": "p99",
                     "range": true,
                     "refId": "C"
@@ -1055,7 +1055,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_retries_total[5m])) by (trigger)",
+                    "expr": "sum(rate(agentdeck_retries_total[5m])) by (trigger)",
                     "legendFormat": "{{trigger}}",
                     "range": true,
                     "refId": "A"
@@ -1177,7 +1177,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_poll_cycles_total[5m])) by (result)",
+                    "expr": "sum(rate(agentdeck_poll_cycles_total[5m])) by (result)",
                     "legendFormat": "{{result}}",
                     "range": true,
                     "refId": "A"
@@ -1188,7 +1188,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "rate(sortie_poll_duration_seconds_sum[5m]) / rate(sortie_poll_duration_seconds_count[5m])",
+                    "expr": "rate(agentdeck_poll_duration_seconds_sum[5m]) / rate(agentdeck_poll_duration_seconds_count[5m])",
                     "legendFormat": "Avg poll duration",
                     "range": true,
                     "refId": "B"
@@ -1291,7 +1291,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_reconciliation_actions_total[5m])) by (action)",
+                    "expr": "sum(rate(agentdeck_reconciliation_actions_total[5m])) by (action)",
                     "legendFormat": "{{action}}",
                     "range": true,
                     "refId": "A"
@@ -1365,7 +1365,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(increase(sortie_budget_exhaustions_total[1h])) by (reason)",
+                    "expr": "sum(increase(agentdeck_budget_exhaustions_total[1h])) by (reason)",
                     "legendFormat": "{{reason}}",
                     "instant": false,
                     "range": true,
@@ -1439,7 +1439,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_tracker_requests_total[5m])) by (operation, result)",
+                    "expr": "sum(rate(agentdeck_tracker_requests_total[5m])) by (operation, result)",
                     "legendFormat": "{{operation}} - {{result}}",
                     "range": true,
                     "refId": "A"
@@ -1525,7 +1525,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(increase(sortie_handoff_transitions_total[1h])) by (result)",
+                    "expr": "sum(increase(agentdeck_handoff_transitions_total[1h])) by (result)",
                     "legendFormat": "{{result}}",
                     "instant": false,
                     "range": true,
@@ -1612,7 +1612,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(increase(sortie_dispatch_transitions_total[1h])) by (result)",
+                    "expr": "sum(increase(agentdeck_dispatch_transitions_total[1h])) by (result)",
                     "legendFormat": "{{result}}",
                     "instant": false,
                     "range": true,
@@ -1679,7 +1679,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_tracker_comments_total[5m])) by (lifecycle, result)",
+                    "expr": "sum(rate(agentdeck_tracker_comments_total[5m])) by (lifecycle, result)",
                     "legendFormat": "{{lifecycle}} - {{result}}",
                     "range": true,
                     "refId": "A"
@@ -1801,7 +1801,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_ci_status_checks_total[5m])) by (result)",
+                    "expr": "sum(rate(agentdeck_ci_status_checks_total[5m])) by (result)",
                     "legendFormat": "{{result}}",
                     "range": true,
                     "refId": "A"
@@ -1904,7 +1904,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_ci_escalations_total[5m])) by (action)",
+                    "expr": "sum(rate(agentdeck_ci_escalations_total[5m])) by (action)",
                     "legendFormat": "{{action}}",
                     "range": true,
                     "refId": "A"
@@ -1955,7 +1955,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_self_review_iterations_total[5m])) by (verdict)",
+                    "expr": "sum(rate(agentdeck_self_review_iterations_total[5m])) by (verdict)",
                     "legendFormat": "{{verdict}}",
                     "range": true,
                     "refId": "A"
@@ -1999,7 +1999,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_self_review_sessions_total[5m])) by (final_verdict)",
+                    "expr": "sum(rate(agentdeck_self_review_sessions_total[5m])) by (final_verdict)",
                     "legendFormat": "{{final_verdict}}",
                     "range": true,
                     "refId": "A"
@@ -2043,7 +2043,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "histogram_quantile(0.95, sum(rate(sortie_self_review_verification_duration_seconds_bucket[5m])) by (le, command))",
+                    "expr": "histogram_quantile(0.95, sum(rate(agentdeck_self_review_verification_duration_seconds_bucket[5m])) by (le, command))",
                     "legendFormat": "p95 {{command}}",
                     "range": true,
                     "refId": "A"
@@ -2087,7 +2087,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_self_review_cap_reached_total[5m]))",
+                    "expr": "sum(rate(agentdeck_self_review_cap_reached_total[5m]))",
                     "legendFormat": "cap_reached",
                     "range": true,
                     "refId": "A"
@@ -2160,7 +2160,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_tool_calls_total[5m])) by (tool)",
+                    "expr": "sum(rate(agentdeck_tool_calls_total[5m])) by (tool)",
                     "legendFormat": "{{tool}}",
                     "range": true,
                     "refId": "A"
@@ -2210,7 +2210,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_ssh_host_usage",
+                    "expr": "agentdeck_ssh_host_usage",
                     "legendFormat": "{{host}}",
                     "instant": false,
                     "range": true,
@@ -2321,7 +2321,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_reactions_auto_merge_total[5m])) by (result)",
+                    "expr": "sum(rate(agentdeck_reactions_auto_merge_total[5m])) by (result)",
                     "legendFormat": "{{result}}",
                     "range": true,
                     "refId": "A"
@@ -2412,7 +2412,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_review_checks_total[5m])) by (result)",
+                    "expr": "sum(rate(agentdeck_review_checks_total[5m])) by (result)",
                     "legendFormat": "{{result}}",
                     "range": true,
                     "refId": "A"
@@ -2515,7 +2515,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_review_escalations_total[5m])) by (action)",
+                    "expr": "sum(rate(agentdeck_review_escalations_total[5m])) by (action)",
                     "legendFormat": "{{action}}",
                     "range": true,
                     "refId": "A"
@@ -2618,7 +2618,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_dispatch_rule_match_total[5m])) by (layer)",
+                    "expr": "sum(rate(agentdeck_dispatch_rule_match_total[5m])) by (layer)",
                     "legendFormat": "{{layer}}",
                     "range": true,
                     "refId": "A"
@@ -2733,7 +2733,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sum(rate(sortie_candidate_holds_total[5m])) by (reason)",
+                    "expr": "sum(rate(agentdeck_candidate_holds_total[5m])) by (reason)",
                     "legendFormat": "{{reason}}",
                     "range": true,
                     "refId": "A"
@@ -2782,7 +2782,7 @@
                         "uid": "${DS_PROMETHEUS}"
                     },
                     "editorMode": "code",
-                    "expr": "sortie_runs_stopped_by_budget_total",
+                    "expr": "agentdeck_runs_stopped_by_budget_total",
                     "instant": false,
                     "legendFormat": "{{reason}}",
                     "range": true,
@@ -2796,14 +2796,14 @@
     ],
     "refresh": "30s",
     "schemaVersion": 39,
-    "tags": ["sortie", "orchestrator", "ai-agent"],
+    "tags": ["agentdeck", "orchestrator", "ai-agent"],
     "templating": { "list": [] },
     "time": { "from": "now-3h", "to": "now" },
     "timepicker": {
         "refresh_intervals": ["5s", "10s", "30s", "1m", "5m", "15m", "30m"]
     },
     "timezone": "browser",
-    "title": "Sortie Overview",
-    "uid": "sortie-overview",
+    "title": "AgentDeck Overview",
+    "uid": "agentdeck-overview",
     "version": 1
 }

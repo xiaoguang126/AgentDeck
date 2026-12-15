@@ -2,7 +2,7 @@
   {
     "id": 3001,
     "body": "old-side anchor at line 12",
-    "user": { "login": "sortie-ci-bot" },
+    "user": { "login": "agentdeck-ci-bot" },
     "resolver": null,
     "pull_request_review_id": 301,
     "created_at": "2026-08-16T17:34:58+02:00",

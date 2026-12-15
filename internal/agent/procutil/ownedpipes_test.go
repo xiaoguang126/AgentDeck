@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 func TestStartWithOwnedPipes_Success(t *testing.T) {
@@ -42,7 +42,7 @@ func TestStartWithOwnedPipes_Success(t *testing.T) {
 func TestStartWithOwnedPipes_StageProcessStart(t *testing.T) {
 	t.Parallel()
 
-	cmd := exec.Command("sortie-nonexistent-binary-99999")
+	cmd := exec.Command("agentdeck-nonexistent-binary-99999")
 	pipes, group, err := StartWithOwnedPipes(context.Background(), cmd, nil)
 	if pipes != nil {
 		t.Errorf("StartWithOwnedPipes() pipes = %v, want nil", pipes)

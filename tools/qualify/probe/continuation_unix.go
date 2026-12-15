@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/launchtest"
-	"github.com/sortie-ai/sortie/internal/agent/clientprotocol"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/launchtest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 
-	"github.com/sortie-ai/sortie/tools/qualify/eval"
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/eval"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 )
 
 // newRFC4122V4 generates a random v4 UUID, the probe's correlation

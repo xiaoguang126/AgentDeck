@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/config"
 )
 
 // unsetEnvForTest removes name for the duration of the test and
@@ -433,10 +433,10 @@ func TestParseWorkerConfig(t *testing.T) {
 // interaction between the two lists once hosts are configured.
 func TestParseWorkerConfig_SSHPassEnv(t *testing.T) {
 	// Not parallel: uses t.Setenv.
-	t.Setenv("SORTIE_TEST_SSH_PASS_ENV_GOOD", "some-value")
-	t.Setenv("SORTIE_TEST_SSH_PASS_ENV_A", "some-value")
-	t.Setenv("SORTIE_TEST_SSH_PASS_ENV_BLANK", " \t\r\n ")
-	unsetEnvForTest(t, "SORTIE_TEST_SSH_PASS_ENV_UNSET")
+	t.Setenv("AGENTDECK_TEST_SSH_PASS_ENV_GOOD", "some-value")
+	t.Setenv("AGENTDECK_TEST_SSH_PASS_ENV_A", "some-value")
+	t.Setenv("AGENTDECK_TEST_SSH_PASS_ENV_BLANK", " \t\r\n ")
+	unsetEnvForTest(t, "AGENTDECK_TEST_SSH_PASS_ENV_UNSET")
 
 	tests := []struct {
 		name                 string
@@ -466,11 +466,11 @@ func TestParseWorkerConfig_SSHPassEnv(t *testing.T) {
 			name: "mixed validity list without hosts yields entry warnings and names but no variable warning",
 			workerSection: map[string]any{
 				"ssh_pass_env": []any{
-					"SORTIE_TEST_SSH_PASS_ENV_GOOD", 1, "", "$X", "X=v", "1X",
-					"SORTIE_TEST_SSH_PASS_ENV_GOOD", "SORTIE_TEST_SSH_PASS_ENV_UNSET",
+					"AGENTDECK_TEST_SSH_PASS_ENV_GOOD", 1, "", "$X", "X=v", "1X",
+					"AGENTDECK_TEST_SSH_PASS_ENV_GOOD", "AGENTDECK_TEST_SSH_PASS_ENV_UNSET",
 				},
 			},
-			wantListed: []string{"SORTIE_TEST_SSH_PASS_ENV_GOOD", "SORTIE_TEST_SSH_PASS_ENV_UNSET"},
+			wantListed: []string{"AGENTDECK_TEST_SSH_PASS_ENV_GOOD", "AGENTDECK_TEST_SSH_PASS_ENV_UNSET"},
 			wantWarningMessages: []string{
 				"ignored ssh_pass_env entry that is not an environment variable name",
 				"ignored ssh_pass_env entry that is not an environment variable name",
@@ -485,11 +485,11 @@ func TestParseWorkerConfig_SSHPassEnv(t *testing.T) {
 			workerSection: map[string]any{
 				"ssh_hosts": []any{"host-a"},
 				"ssh_pass_env": []any{
-					"SORTIE_TEST_SSH_PASS_ENV_GOOD", 1, "", "$X", "X=v", "1X",
-					"SORTIE_TEST_SSH_PASS_ENV_GOOD", "SORTIE_TEST_SSH_PASS_ENV_UNSET",
+					"AGENTDECK_TEST_SSH_PASS_ENV_GOOD", 1, "", "$X", "X=v", "1X",
+					"AGENTDECK_TEST_SSH_PASS_ENV_GOOD", "AGENTDECK_TEST_SSH_PASS_ENV_UNSET",
 				},
 			},
-			wantListed: []string{"SORTIE_TEST_SSH_PASS_ENV_GOOD", "SORTIE_TEST_SSH_PASS_ENV_UNSET"},
+			wantListed: []string{"AGENTDECK_TEST_SSH_PASS_ENV_GOOD", "AGENTDECK_TEST_SSH_PASS_ENV_UNSET"},
 			wantWarningMessages: []string{
 				"ignored ssh_pass_env entry that is not an environment variable name",
 				"ignored ssh_pass_env entry that is not an environment variable name",
@@ -499,57 +499,57 @@ func TestParseWorkerConfig_SSHPassEnv(t *testing.T) {
 				"ssh_pass_env variable is not set or empty in the orchestrator environment",
 			},
 			wantWarningIndexes:   []int{1, 2, 3, 4, 5, -1},
-			wantWarningVariables: []string{"", "", "", "", "", "SORTIE_TEST_SSH_PASS_ENV_UNSET"},
+			wantWarningVariables: []string{"", "", "", "", "", "AGENTDECK_TEST_SSH_PASS_ENV_UNSET"},
 		},
 		{
 			name: "disallowed listed variable and a disallow-list entry warning, in order, with hosts configured",
 			workerSection: map[string]any{
 				"ssh_hosts":             []any{"host-a"},
-				"ssh_pass_env":          []any{"SORTIE_TEST_SSH_PASS_ENV_A", "SORTIE_TEST_SSH_PASS_ENV_B", "SORTIE_TEST_SSH_PASS_ENV_C"},
-				"ssh_disallow_pass_env": []any{"SORTIE_TEST_SSH_PASS_ENV_B", "B-1", "SORTIE_TEST_SSH_PASS_ENV_B"},
+				"ssh_pass_env":          []any{"AGENTDECK_TEST_SSH_PASS_ENV_A", "AGENTDECK_TEST_SSH_PASS_ENV_B", "AGENTDECK_TEST_SSH_PASS_ENV_C"},
+				"ssh_disallow_pass_env": []any{"AGENTDECK_TEST_SSH_PASS_ENV_B", "B-1", "AGENTDECK_TEST_SSH_PASS_ENV_B"},
 			},
-			wantListed:     []string{"SORTIE_TEST_SSH_PASS_ENV_A", "SORTIE_TEST_SSH_PASS_ENV_B", "SORTIE_TEST_SSH_PASS_ENV_C"},
-			wantDisallowed: []string{"SORTIE_TEST_SSH_PASS_ENV_B"},
+			wantListed:     []string{"AGENTDECK_TEST_SSH_PASS_ENV_A", "AGENTDECK_TEST_SSH_PASS_ENV_B", "AGENTDECK_TEST_SSH_PASS_ENV_C"},
+			wantDisallowed: []string{"AGENTDECK_TEST_SSH_PASS_ENV_B"},
 			wantWarningMessages: []string{
 				"ignored ssh_disallow_pass_env entry that is not an environment variable name",
 				"ssh_pass_env variable is disallowed by ssh_disallow_pass_env, not carrying it",
 				"ssh_pass_env variable is not set or empty in the orchestrator environment",
 			},
 			wantWarningIndexes:   []int{1, -1, -1},
-			wantWarningVariables: []string{"", "SORTIE_TEST_SSH_PASS_ENV_B", "SORTIE_TEST_SSH_PASS_ENV_C"},
+			wantWarningVariables: []string{"", "AGENTDECK_TEST_SSH_PASS_ENV_B", "AGENTDECK_TEST_SSH_PASS_ENV_C"},
 		},
 		{
 			name: "whitespace-only listed variable warns as an unset one does, with hosts configured",
 			workerSection: map[string]any{
 				"ssh_hosts":    []any{"host-a"},
-				"ssh_pass_env": []any{"SORTIE_TEST_SSH_PASS_ENV_GOOD", "SORTIE_TEST_SSH_PASS_ENV_BLANK"},
+				"ssh_pass_env": []any{"AGENTDECK_TEST_SSH_PASS_ENV_GOOD", "AGENTDECK_TEST_SSH_PASS_ENV_BLANK"},
 			},
-			wantListed: []string{"SORTIE_TEST_SSH_PASS_ENV_GOOD", "SORTIE_TEST_SSH_PASS_ENV_BLANK"},
+			wantListed: []string{"AGENTDECK_TEST_SSH_PASS_ENV_GOOD", "AGENTDECK_TEST_SSH_PASS_ENV_BLANK"},
 			wantWarningMessages: []string{
 				"ssh_pass_env variable is not set or empty in the orchestrator environment",
 			},
 			wantWarningIndexes:   []int{-1},
-			wantWarningVariables: []string{"SORTIE_TEST_SSH_PASS_ENV_BLANK"},
+			wantWarningVariables: []string{"AGENTDECK_TEST_SSH_PASS_ENV_BLANK"},
 		},
 		{
 			name: "a reserved ssh_pass_env name is dropped and named in its own warning",
 			workerSection: map[string]any{
-				"ssh_pass_env": []any{"_sortie_complete", "SORTIE_TEST_SSH_PASS_ENV_GOOD"},
+				"ssh_pass_env": []any{"_agentdeck_complete", "AGENTDECK_TEST_SSH_PASS_ENV_GOOD"},
 			},
-			wantListed: []string{"SORTIE_TEST_SSH_PASS_ENV_GOOD"},
+			wantListed: []string{"AGENTDECK_TEST_SSH_PASS_ENV_GOOD"},
 			wantWarningMessages: []string{
-				"ssh_pass_env variable is reserved by Sortie, not carrying it",
+				"ssh_pass_env variable is reserved by AgentDeck, not carrying it",
 			},
-			wantWarningVariables: []string{"_sortie_complete"},
+			wantWarningVariables: []string{"_agentdeck_complete"},
 		},
 		{
 			name: "an ssh_pass_env entry from a $VAR reference is dropped and warned by index",
 			workerSection: map[string]any{
 				"ssh_hosts":    []any{"host-a"},
-				"ssh_pass_env": []any{"SORTIE_TEST_SSH_PASS_ENV_GOOD", "ghp_0123456789abcdefghij"},
+				"ssh_pass_env": []any{"AGENTDECK_TEST_SSH_PASS_ENV_GOOD", "ghp_0123456789abcdefghij"},
 			},
 			envRefPaths: map[string]bool{"ssh_pass_env[1]": true},
-			wantListed:  []string{"SORTIE_TEST_SSH_PASS_ENV_GOOD"},
+			wantListed:  []string{"AGENTDECK_TEST_SSH_PASS_ENV_GOOD"},
 			wantWarningMessages: []string{
 				"ignored ssh_pass_env entry that came from a $VAR reference; list the variable name itself",
 			},

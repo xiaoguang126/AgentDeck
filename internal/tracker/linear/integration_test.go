@@ -9,17 +9,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
-// skipUnlessIntegration skips the current test when SORTIE_LINEAR_TEST is not
+// skipUnlessIntegration skips the current test when AGENTDECK_LINEAR_TEST is not
 // "1", so disabled integration tests report as skipped rather than passing
 // silently or hitting the network.
 func skipUnlessIntegration(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SORTIE_LINEAR_TEST") != "1" {
-		t.Skip("skipping Linear integration test: set SORTIE_LINEAR_TEST=1 to enable")
+	if os.Getenv("AGENTDECK_LINEAR_TEST") != "1" {
+		t.Skip("skipping Linear integration test: set AGENTDECK_LINEAR_TEST=1 to enable")
 	}
 }
 
@@ -37,13 +37,13 @@ func requireEnv(t *testing.T, key string) string {
 func integrationConfig(t *testing.T) map[string]any {
 	t.Helper()
 	cfg := map[string]any{
-		"api_key": requireEnv(t, "SORTIE_LINEAR_API_KEY"),
-		"project": requireEnv(t, "SORTIE_LINEAR_TEAM_KEY"),
+		"api_key": requireEnv(t, "AGENTDECK_LINEAR_API_KEY"),
+		"project": requireEnv(t, "AGENTDECK_LINEAR_TEAM_KEY"),
 	}
-	if endpoint := os.Getenv("SORTIE_LINEAR_ENDPOINT"); endpoint != "" {
+	if endpoint := os.Getenv("AGENTDECK_LINEAR_ENDPOINT"); endpoint != "" {
 		cfg["endpoint"] = endpoint
 	}
-	if states := os.Getenv("SORTIE_LINEAR_ACTIVE_STATES"); states != "" {
+	if states := os.Getenv("AGENTDECK_LINEAR_ACTIVE_STATES"); states != "" {
 		cfg["active_states"] = splitStates(states)
 	}
 	return cfg
@@ -293,7 +293,7 @@ func TestIntegration_CommentIssue(t *testing.T) {
 
 	issue := firstCandidate(t, adapter, ctx)
 
-	body := "sortie write-path integration test comment at " + time.Now().UTC().Format(time.RFC3339)
+	body := "agentdeck write-path integration test comment at " + time.Now().UTC().Format(time.RFC3339)
 	id, err := adapter.CommentIssue(ctx, issue.ID, body)
 	if err != nil {
 		t.Fatalf("CommentIssue(%s): %v", issue.Identifier, err)
@@ -332,7 +332,7 @@ func TestIntegration_LabelRoundTrip(t *testing.T) {
 	defer cancel()
 
 	issue := firstCandidate(t, adapter, ctx)
-	const probe = "sortie-label-probe"
+	const probe = "agentdeck-label-probe"
 
 	if err := adapter.AddLabel(ctx, issue.ID, probe); err != nil {
 		t.Fatalf("AddLabel(%s, %q): %v", issue.Identifier, probe, err)

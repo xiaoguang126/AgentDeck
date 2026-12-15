@@ -1,6 +1,6 @@
-# Sortie documentation
+# AgentDeck documentation
 
-These pages are for working on Sortie itself. To install, configure, and run Sortie, read the [user documentation](https://docs.sortie-ai.com) instead. New to the codebase? Start with the architecture index; it gives the system at a glance and routes each task to the one section it needs. Come back to the reference when you need exact `WORKFLOW.md` syntax, to the adapter pages when you add or change an integration, and to the decisions when you want to know why Sortie is built the way it is.
+These pages are for working on AgentDeck itself. To install, configure, and run AgentDeck, read the [user documentation](https://github.com/xiaoguang126/agentdeck/tree/main/docs) instead. New to the codebase? Start with the architecture index; it gives the system at a glance and routes each task to the one section it needs. Come back to the reference when you need exact `WORKFLOW.md` syntax, to the adapter pages when you add or change an integration, and to the decisions when you want to know why AgentDeck is built the way it is.
 
 - **Reference**
   - [Workflow file](workflow-reference.md) - `WORKFLOW.md` syntax for workflow authors: every field, its default, and its validation
@@ -27,7 +27,7 @@ These pages are for working on Sortie itself. To install, configure, and run Sor
 - **Architecture and design**
   - **Architecture**
     - [Architecture index](architecture.md) - the system at a glance and a routing table from task to section; the section files below are the source of truth
-    - [Problem statement](architecture/01-problem-statement.md) - what Sortie automates and how work splits between the orchestrator and the agent
+    - [Problem statement](architecture/01-problem-statement.md) - what AgentDeck automates and how work splits between the orchestrator and the agent
     - [Goals and non-goals](architecture/02-goals-and-non-goals.md) - what the system commits to and what it excludes
     - [System overview](architecture/03-system-overview.md) - main components, the six abstraction layers, and their dependency rule
     - [Core domain model](architecture/04-core-domain-model.md) - domain entities, their fields, and identifier normalization
@@ -35,7 +35,7 @@ These pages are for working on Sortie itself. To install, configure, and run Sor
     - [Configuration specification](architecture/06-configuration-specification.md) - source precedence, dynamic reload, preflight validation, and the cheat sheet
     - [Orchestration state machine](architecture/07-orchestration-state-machine.md) - issue states, the run-attempt lifecycle, and recovery rules
     - [Polling, scheduling, and reconciliation](architecture/08-polling-scheduling-and-reconciliation.md) - the poll loop, candidate selection, concurrency caps, retries, and reconciliation
-    - [Workspace management and safety](architecture/09-workspace-management-and-safety.md) - workspace layout, retention, hooks, `.sortie` artifacts, and safety invariants
+    - [Workspace management and safety](architecture/09-workspace-management-and-safety.md) - workspace layout, retention, hooks, `.agentdeck` artifacts, and safety invariants
     - [Agent adapter contract](architecture/10-agent-adapter-contract.md) - the adapter interface, session lifecycle, event types, and error mapping
     - [Issue tracker integration contract](architecture/11-issue-tracker-integration-contract.md) - required tracker operations, normalization, the error contract, and the write boundary
     - [CI feedback contract](architecture/12-ci-feedback-contract.md) - the CI status provider interface and CI feedback in the reconcile loop
@@ -52,7 +52,7 @@ These pages are for working on Sortie itself. To install, configure, and run Sor
     - [Implementation checklist](architecture/23-implementation-checklist.md) - the definition of done: conformance requirements and operational validation
     - [Persistence schema](architecture/24-persistence-schema.md) - the SQLite schema, table definitions, and migration strategy
     - [Webhook support](architecture/25-webhook-support.md) - the webhook-ingress design held as a future extension
-    - [Agent-authored workspace files](architecture/26-agent-authored-workspace-files.md) - the `.sortie/status` and `.sortie/review_verdict.json` files the agent leaves
+    - [Agent-authored workspace files](architecture/26-agent-authored-workspace-files.md) - the `.agentdeck/status` and `.agentdeck/review_verdict.json` files the agent leaves
     - [SSH worker extension](architecture/27-appendix-a-ssh-worker-extension.md) - the optional remote-execution model for workers over SSH
     - [Label command and read-only review contract](architecture/28-label-command-and-read-only-review-contract.md) - PR label-command detection and the read-only review and read-write fix dispatches
     - [Merge completion reaction contract](architecture/29-merge-completion-reaction-contract.md) - the post-merge continuation trigger, the review wait, and terminal-target selection

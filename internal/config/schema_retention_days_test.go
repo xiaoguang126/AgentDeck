@@ -111,7 +111,7 @@ func TestValidateFrontMatter_RetentionDaysNotUnknownKey(t *testing.T) {
 // t.Setenv panics when called from a parallel test, so neither this
 // test nor any subtest it defines calls t.Parallel.
 func TestValidateFrontMatter_RetentionDaysFromEnvOverride(t *testing.T) {
-	t.Setenv("SORTIE_WORKSPACE_RETENTION_DAYS", "30")
+	t.Setenv("AGENTDECK_WORKSPACE_RETENTION_DAYS", "30")
 
 	raw := map[string]any{}
 	cfg, err := NewServiceConfig(raw)

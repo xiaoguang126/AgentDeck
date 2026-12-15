@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/storage/sqlite"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage/sqlite"
 )
 
 type fakeSpendStore struct {
@@ -177,7 +177,7 @@ func TestSpendWindowDefs_EveryWindowReadsItsOwnSetting(t *testing.T) {
 				def.window, def.setting, def.reason, def.ceiling != nil, def.bounds != nil)
 		}
 		key := strings.TrimPrefix(def.setting, "agent.")
-		envName := "SORTIE_" + strings.ToUpper(strings.ReplaceAll(def.setting, ".", "_"))
+		envName := "AGENTDECK_" + strings.ToUpper(strings.ReplaceAll(def.setting, ".", "_"))
 
 		for _, source := range []string{"front matter", "environment"} {
 			t.Run(string(def.window)+" via "+source, func(t *testing.T) {
@@ -216,7 +216,7 @@ func TestEvaluateSpendCeiling_IndependentOfRatesAndRestart(t *testing.T) {
 	t.Parallel()
 
 	now := time.Date(2026, 10, 20, 12, 0, 0, 0, time.UTC)
-	path := filepath.Join(t.TempDir(), "sortie.db")
+	path := filepath.Join(t.TempDir(), "agentdeck.db")
 	openStore := func() *sqlite.Store {
 		store, err := sqlite.Open(context.Background(), path)
 		if err != nil {

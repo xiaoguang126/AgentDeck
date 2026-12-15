@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 const kiroAgentName = "kiro"
@@ -15,12 +15,12 @@ const kiroExecutableName = "kiro-cli"
 
 const kiroModelFlag = "--model"
 
-const kiroVerificationAgent = "sortie_verify"
+const kiroVerificationAgent = "agentdeck_verify"
 
 // kiroVerificationAgentConfig is an agent with no tools, no resources, and no
 // tool-server configuration. It sets no model, so the launch's own --model
 // stands.
-const kiroVerificationAgentConfig = `{"name":"sortie_verify","description":"Sortie credential verification","prompt":"Answer the user.","tools":[],"resources":[],"mcpServers":{},"includeMcpJson":false}`
+const kiroVerificationAgentConfig = `{"name":"agentdeck_verify","description":"AgentDeck credential verification","prompt":"Answer the user.","tools":[],"resources":[],"mcpServers":{},"includeMcpJson":false}`
 
 func init() {
 	VerificationAdditions.Register(kiroAgentName, func() VerificationAddition { return &kiroVerification{} })
@@ -42,7 +42,7 @@ func (v *kiroVerification) Claim(target agentcore.LaunchTarget) (VerificationSwi
 		return VerificationSwitches{}, false
 	}
 
-	dir, err := os.MkdirTemp("", "sortie-verification-")
+	dir, err := os.MkdirTemp("", "agentdeck-verification-")
 	if err != nil {
 		return VerificationSwitches{}, false
 	}

@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/render"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/render"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 type mockRetryStore struct {
@@ -4314,7 +4314,7 @@ func TestHandleRetryTimer_BudgetHoldNotice(t *testing.T) {
 		if !ok {
 			t.Fatal("BudgetExhausted[ISS-NOTICE] missing, want present after the block")
 		}
-		want := "Sortie stopped dispatching this issue.\n" +
+		want := "AgentDeck stopped dispatching this issue.\n" +
 			"Recorded: " + entry.ExhaustedAt.Format(time.RFC3339) + "\n" +
 			"Ceiling: session budget (agent.max_sessions)\n" +
 			"Sessions: 3 of 3\n" +

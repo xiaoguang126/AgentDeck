@@ -17,14 +17,14 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest"
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/dispositiontest"
-	"github.com/sortie-ai/sortie/internal/agent/jsonrpc"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/dispositiontest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/jsonrpc"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 )
 
 // nopWriteCloser is an io.WriteCloser that discards all writes.
@@ -1092,7 +1092,7 @@ func TestRunTurn_ItemStartedAndCompletedEmitsToolResult(t *testing.T) {
 		{"", "rm -rf build", domain.ToolKindShell, true},
 		{"", "a.go", domain.ToolKindEdit, false},
 		{"", "a.go, b.go", domain.ToolKindEdit, false},
-		{"sortie.status", "", "", false},
+		{"agentdeck.status", "", "", false},
 		{"lookup", "", "", false},
 	}
 	var got []toolResult
@@ -1187,8 +1187,8 @@ func TestRunTurn_MCPServerStartupFailureWarnsWithoutFailingTurn(t *testing.T) {
 	if !strings.Contains(logOutput, "level=WARN") {
 		t.Errorf("log output = %q, want a WARN-level entry", logOutput)
 	}
-	if !strings.Contains(logOutput, "sortie-tools") {
-		t.Errorf("log output = %q, want it to name the server %q", logOutput, "sortie-tools")
+	if !strings.Contains(logOutput, "agentdeck-tools") {
+		t.Errorf("log output = %q, want it to name the server %q", logOutput, "agentdeck-tools")
 	}
 	if !strings.Contains(logOutput, "executable not found") {
 		t.Errorf("log output = %q, want it to name the reported reason %q", logOutput, "executable not found")
@@ -1377,14 +1377,14 @@ func TestRunTurn_HumanInputRequestEndsAttempt(t *testing.T) {
 			method:    "item/permissions/requestApproval",
 			requestID: 31,
 			detail:    detailWiderAccess,
-			wantWrite: `{"id":31,"error":{"code":-32001,"message":"sortie refuses requests that only a person could answer"}}` + "\n",
+			wantWrite: `{"id":31,"error":{"code":-32001,"message":"agentdeck refuses requests that only a person could answer"}}` + "\n",
 		},
 		{
 			name:      "item/tool/requestUserInput",
 			method:    "item/tool/requestUserInput",
 			requestID: 32,
 			detail:    detailAnswerToQuestion,
-			wantWrite: `{"id":32,"error":{"code":-32001,"message":"sortie refuses requests that only a person could answer"}}` + "\n",
+			wantWrite: `{"id":32,"error":{"code":-32001,"message":"agentdeck refuses requests that only a person could answer"}}` + "\n",
 		},
 	}
 

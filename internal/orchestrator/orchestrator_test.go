@@ -18,21 +18,21 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agentcore"
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/usage"
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/notify/route"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/prompt"
-	"github.com/sortie-ai/sortie/internal/registry"
-	"github.com/sortie-ai/sortie/internal/storage"
-	"github.com/sortie-ai/sortie/internal/storage/sqlite"
-	"github.com/sortie-ai/sortie/internal/waittest"
-	"github.com/sortie-ai/sortie/internal/workflow"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agentcore"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/usage"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/notify/route"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/prompt"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/storage"
+	"github.com/xiaoguang126/agentdeck/internal/storage/sqlite"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/workflow"
 
-	_ "github.com/sortie-ai/sortie/internal/agent/mock"
+	_ "github.com/xiaoguang126/agentdeck/internal/agent/mock"
 )
 
 type stubWorkflowManager struct {
@@ -2381,14 +2381,14 @@ func TestMakeWorkerFn(t *testing.T) {
 		}
 
 		workspacePath := filepath.Dir(filepath.Dir(mcpConfigPath))
-		entry := sortieEntry(t, readMCPConfig(t, workspacePath))
+		entry := agentdeckEntry(t, readMCPConfig(t, workspacePath))
 		env, ok := entry["env"].(map[string]any)
 		if !ok {
 			t.Fatal("env is not an object")
 		}
-		got, _ := env["SORTIE_DISPATCH_ID"].(string)
+		got, _ := env["AGENTDECK_DISPATCH_ID"].(string)
 		if got != "dispatch-mkw-123" {
-			t.Errorf("env[%q] = %q, want %q (WorkerDeps.DispatchID from dispatchIDFromContext)", "SORTIE_DISPATCH_ID", got, "dispatch-mkw-123")
+			t.Errorf("env[%q] = %q, want %q (WorkerDeps.DispatchID from dispatchIDFromContext)", "AGENTDECK_DISPATCH_ID", got, "dispatch-mkw-123")
 		}
 	})
 }
@@ -7907,14 +7907,14 @@ func TestOrchestratorScenarios(t *testing.T) {
 		})
 	}
 
-	// writeStatusFile creates .sortie/status in the given workspace directory.
+	// writeStatusFile creates .agentdeck/status in the given workspace directory.
 	// Both MkdirAll and WriteFile errors are intentionally ignored: the worker
 	// reads the file after RunTurn returns, so any write failure causes a
 	// StatusNone read (no soft-stop) rather than a test failure.
 	writeStatusFile := func(workspacePath, signal string) {
-		sortieDir := filepath.Join(workspacePath, ".sortie")
-		_ = os.MkdirAll(sortieDir, 0o755)
-		_ = os.WriteFile(filepath.Join(sortieDir, "status"), []byte(signal+"\n"), 0o644)
+		agentdeckDir := filepath.Join(workspacePath, ".agentdeck")
+		_ = os.MkdirAll(agentdeckDir, 0o755)
+		_ = os.WriteFile(filepath.Join(agentdeckDir, "status"), []byte(signal+"\n"), 0o644)
 	}
 
 	t.Run("soft_stop_needs_human_review_triggers_handoff", func(t *testing.T) {
@@ -9737,7 +9737,7 @@ func TestHandleTick_BudgetHoldNoticeOnce(t *testing.T) {
 	if !ok {
 		t.Fatal("BudgetExhausted missing after the ticks, want present")
 	}
-	want := "Sortie stopped dispatching this issue.\n" +
+	want := "AgentDeck stopped dispatching this issue.\n" +
 		"Recorded: " + entry.ExhaustedAt.Format(time.RFC3339) + "\n" +
 		"Ceiling: session budget (agent.max_sessions)\n" +
 		"Sessions: 5 of 3\n" +

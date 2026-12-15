@@ -13,7 +13,7 @@ import (
 // contractConfigPath is the import path rule STRINGASSERT walks in
 // addition to the four family roots; internal/config holds no adapter
 // kind, so it carries no constant of its own elsewhere in this package.
-const contractConfigPath = "github.com/sortie-ai/sortie/internal/config"
+const contractConfigPath = "github.com/xiaoguang126/agentdeck/internal/config"
 
 // contractStringAssertAllowlist exempts the sites that read a decoded
 // API payload or a test fixture rather than operator configuration from

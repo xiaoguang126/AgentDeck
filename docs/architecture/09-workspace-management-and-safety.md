@@ -18,7 +18,7 @@ Workspace persistence:
 Workspace cleanup runs through the following mechanisms, ordered and non-overlapping in intent:
 
 - **The terminal gate** is the primary mechanism. It is always on and unconditional: whenever the tracker reports an issue's state as a member of `tracker.terminal_states`, the workspace for that issue is removed, whether that gate fires from startup cleanup, active-run reconciliation, or the periodic sweep.
-- **The age bound** is a backstop for the population the terminal gate can never reach: an issue parked in the workflow's handoff state with no external automation advancing it, an issue left active after a permanent failure, an issue moved to a state the configuration does not name, or an issue deleted from the tracker entirely. It is opt-in and off by default, configured by `workspace.retention_days`, and evaluated only by the periodic sweep. A workspace is removable by age when its latest recorded activity is older than the configured window. That activity is anchored on the later of two timestamps: the most recent `completed_at` recorded in the run history for the workspace's identifier, and the `pushed_at` value recorded in the workspace's `.sortie/scm.json`. A workspace with neither a parseable completion nor a parseable recorded push is retained regardless of how long it has sat on disk: absence of a record is absence of evidence, not evidence of age.
+- **The age bound** is a backstop for the population the terminal gate can never reach: an issue parked in the workflow's handoff state with no external automation advancing it, an issue left active after a permanent failure, an issue moved to a state the configuration does not name, or an issue deleted from the tracker entirely. It is opt-in and off by default, configured by `workspace.retention_days`, and evaluated only by the periodic sweep. A workspace is removable by age when its latest recorded activity is older than the configured window. That activity is anchored on the later of two timestamps: the most recent `completed_at` recorded in the run history for the workspace's identifier, and the `pushed_at` value recorded in the workspace's `.agentdeck/scm.json`. A workspace with neither a parseable completion nor a parseable recorded push is retained regardless of how long it has sat on disk: absence of a record is absence of evidence, not evidence of age.
 
 The age bound never fires on a workspace the terminal gate would have removed on the same pass, because the terminal check runs first. It applies only to the periodic sweep, not to startup cleanup or active-run reconciliation; see the polling and reconciliation material for why.
 
@@ -41,7 +41,7 @@ Notes:
 
 ### 9.3 Optional Workspace Population (Implementation-Defined)
 
-Sortie does not require any built-in VCS or repository bootstrap behavior.
+AgentDeck does not require any built-in VCS or repository bootstrap behavior.
 
 Implementations may populate or synchronize the workspace using implementation-defined logic and/or hooks (for example `after_create` and/or `before_run`).
 
@@ -81,16 +81,16 @@ Failure semantics:
 
 Hook environment variables available to all hooks:
 
-- `SORTIE_ISSUE_ID`: tracker-internal issue ID.
-- `SORTIE_ISSUE_IDENTIFIER`: human-readable ticket key.
-- `SORTIE_WORKSPACE`: absolute path to the per-issue workspace directory.
-- `SORTIE_ATTEMPT`: current attempt number.
+- `AGENTDECK_ISSUE_ID`: tracker-internal issue ID.
+- `AGENTDECK_ISSUE_IDENTIFIER`: human-readable ticket key.
+- `AGENTDECK_WORKSPACE`: absolute path to the per-issue workspace directory.
+- `AGENTDECK_ATTEMPT`: current attempt number.
 
 Hook environment variables available only to `after_run`:
 
-- `SORTIE_SELF_REVIEW_STATUS`: self-review outcome for the current run: `"disabled"`, `"passed"`, `"cap_reached"`, or `"error"`. Defaults to `"disabled"` when self-review is not configured.
-- `SORTIE_SELF_REVIEW_SUMMARY_PATH`: absolute path to `.sortie/review_summary.md` in the workspace. Absent when self-review did not run or summary was not written.
-- `SORTIE_RUN_OUTCOME`: how the attempt ended: `"succeeded"`, `"stopped"` (the run needed input, stopped at a budget or a usage limit, or the agent declared `blocked`), `"failed"`, or `"cancelled"`. The orchestrator sets it in every mode, and it overrides a same-named variable of the parent environment. The value is decided before the handoff evidence verdict (Section 9.4.1), so an attempt whose handoff the policy then withholds reads `"succeeded"` in the hook and is recorded as failed. A cancellation that lands while the hook runs can make the hook read `"failed"` for an attempt recorded as cancelled. A hook that commits and pushes can skip every value other than `"succeeded"`.
+- `AGENTDECK_SELF_REVIEW_STATUS`: self-review outcome for the current run: `"disabled"`, `"passed"`, `"cap_reached"`, or `"error"`. Defaults to `"disabled"` when self-review is not configured.
+- `AGENTDECK_SELF_REVIEW_SUMMARY_PATH`: absolute path to `.agentdeck/review_summary.md` in the workspace. Absent when self-review did not run or summary was not written.
+- `AGENTDECK_RUN_OUTCOME`: how the attempt ended: `"succeeded"`, `"stopped"` (the run needed input, stopped at a budget or a usage limit, or the agent declared `blocked`), `"failed"`, or `"cancelled"`. The orchestrator sets it in every mode, and it overrides a same-named variable of the parent environment. The value is decided before the handoff evidence verdict (Section 9.4.1), so an attempt whose handoff the policy then withholds reads `"succeeded"` in the hook and is recorded as failed. A cancellation that lands while the hook runs can make the hook read `"failed"` for an attempt recorded as cancelled. A hook that commits and pushes can skip every value other than `"succeeded"`.
 
 #### 9.4.1 Handoff Evidence Baseline
 
@@ -116,23 +116,23 @@ It executes through the same machinery as the hooks: a local shell with the work
 - It never creates the workspace directory. A missing directory ends the run before a subprocess starts, and the reaction dispatches the agent as it would have without the block. Creating the directory would make the next dispatch see an already-existing workspace, skip `after_create`, and run `before_run` in an empty tree.
 - Every failure is non-fatal. A missing workspace, a failed start, a timeout, a non-zero exit, a missing, oversized, or malformed result file, and an unrecognized disposition each produce one warning record naming the reason and each fall back to `dispatch-agent`, so a broken script costs one log record and one agent turn rather than a stranded reaction.
 
-Environment variables, in addition to the four every hook receives and the `SORTIE_SSH_HOST` value hooks receive when a host preference is set:
+Environment variables, in addition to the four every hook receives and the `AGENTDECK_SSH_HOST` value hooks receive when a host preference is set:
 
-- `SORTIE_REACTION_KIND`: the runtime reaction discriminator.
-- `SORTIE_REACTION_INPUT`: absolute path to a readable JSON document describing the subject. Externally authored text, including review comment bodies, CI check names, and branch names, reaches the command only through this file, never through an environment variable or a shell word.
-- `SORTIE_REACTION_RESULT`: absolute path the command writes its one-object JSON answer to. The file does not exist when the command starts.
+- `AGENTDECK_REACTION_KIND`: the runtime reaction discriminator.
+- `AGENTDECK_REACTION_INPUT`: absolute path to a readable JSON document describing the subject. Externally authored text, including review comment bodies, CI check names, and branch names, reaches the command only through this file, never through an environment variable or a shell word.
+- `AGENTDECK_REACTION_RESULT`: absolute path the command writes its one-object JSON answer to. The file does not exist when the command starts.
 
 Both paths sit in a fresh temporary directory created per run and removed when the run returns. The directory is outside the workspace, so no stale result file from an earlier run can be read as this run's answer and no externally authored text lands where the agent reads.
 
-Sortie records every answer it applies, once per run, in a durable record keyed by the issue, the reaction kind, and the subject's fingerprint, so the dashboard and the API read a `handled` answer after a restart. A recorded answer is never replayed: the record serves only reads, and a subject whose dispatched mark never landed is triaged again from scratch. Runs in flight stay runtime-only.
+AgentDeck records every answer it applies, once per run, in a durable record keyed by the issue, the reaction kind, and the subject's fingerprint, so the dashboard and the API read a `handled` answer after a restart. A recorded answer is never replayed: the record serves only reads, and a subject whose dispatched mark never landed is triaged again from scratch. Runs in flight stay runtime-only.
 
 Triage runs in flight at one time are capped at `max(agent.max_concurrent_agents, 1)` across every issue and kind. An entry that finds the cap reached starts nothing and is reconsidered on the next tick. The cap adds to agent concurrency rather than sharing it: triage runs are not subtracted from agent slots, so a host configured for N agents reaches a worst case of N agent processes and N triage subprocesses at the same time. An operator sizing a host accounts for both. Deriving the cap from the free agent slots instead would drive it to zero exactly when every slot is busy, which is when a triage run that resolves a subject without an agent is worth the most.
 
 Shutdown drains in-flight triage runs. Cancellation reaches the subprocess through the same process-group termination the hooks use, so a script MUST tolerate being killed at any instruction: the same kill also fires on timeout and whenever a pass computes a different fingerprint for the subject.
 
-### 9.5 Workspace SCM metadata (`.sortie/scm.json`)
+### 9.5 Workspace SCM metadata (`.agentdeck/scm.json`)
 
-The `.sortie/scm.json` file is a workspace-level file that carries SCM metadata written by the agent, a post-push hook, or any process running inside the workspace. The orchestrator reads this file after a normal worker exit to determine the git ref for CI status queries and the PR identity for review comment polling. The file is a shared workspace-level SCM metadata contract that CI feedback, review comment routing, and other features can reuse.
+The `.agentdeck/scm.json` file is a workspace-level file that carries SCM metadata written by the agent, a post-push hook, or any process running inside the workspace. The orchestrator reads this file after a normal worker exit to determine the git ref for CI status queries and the PR identity for review comment polling. The file is a shared workspace-level SCM metadata contract that CI feedback, review comment routing, and other features can reuse.
 
 `SCMMetadata` fields:
 
@@ -146,27 +146,27 @@ The `.sortie/scm.json` file is a workspace-level file that carries SCM metadata 
 Safety and parsing rules:
 
 - Maximum file size: 4096 bytes. Oversized files are rejected and logged at warn level.
-- Symlink rejection: the read goes through the workspace directory and `.sortie/` under Invariant 7. A link, a wrong entry type, or an entry replaced while it is being opened, at either directory or at the file, rejects the file with a warn record.
+- Symlink rejection: the read goes through the workspace directory and `.agentdeck/` under Invariant 7. A link, a wrong entry type, or an entry replaced while it is being opened, at either directory or at the file, rejects the file with a warn record.
 - Malformed JSON is rejected and logged at warn level.
 - The function never returns an error to the caller; all failure modes degrade gracefully to a zero-value metadata struct (CI queries are skipped).
 
-#### 9.5.1 `.sortie/status` lifecycle
+#### 9.5.1 `.agentdeck/status` lifecycle
 
-A run that enters the self-review phase has the file removed at four points in its lifetime, all best-effort and all subject to the same symlink rejection described for `.sortie/scm.json` above: no removal follows a link at the workspace directory, `.sortie/`, or the file; such a link stays in place and is logged, and a rejected or failed removal is logged and does not affect the run.
+A run that enters the self-review phase has the file removed at four points in its lifetime, all best-effort and all subject to the same symlink rejection described for `.agentdeck/scm.json` above: no removal follows a link at the workspace directory, `.agentdeck/`, or the file; such a link stays in place and is logged, and a rejected or failed removal is logged and does not affect the run.
 
 The first removal happens before each new dispatch to a workspace, so a stale value from a previous run cannot affect the new one. The second happens during a run, at the moment the orchestrator acts on a recognized value that admits the run to the self-review phase: the removal runs immediately before the phase's first review turn, so the phase's own first read does not observe the value that admitted it. The third and fourth happen inside the phase itself, after each review turn and after each fix turn, whenever the value read there is recognized. Together these four removals keep the file stating what the agent has said since the phase last acted on it, rather than carrying forward a value already acted on.
 
 The read after each completed coding turn, outside the self-review phase, removes nothing: a recognized value read there is left in the file, and a run that never enters the phase carries that value through to teardown.
 
-#### 9.5.2 Dispatch identity record (`.sortie/dispatch.json`)
+#### 9.5.2 Dispatch identity record (`.agentdeck/dispatch.json`)
 
-The `.sortie/dispatch.json` file records, for the current dispatch, the latest session id the worker has accepted from the agent runtime. The worker keeps it current through the same writer every `.sortie/` file uses, and its write follows Invariant 7 below. The worker writes the record when the agent session starts, before each coding and self-review turn, whenever a relayed event reports a new session id, and whenever a coding or self-review turn's result reports a session id other than the accepted one, so a tool server process reading it always sees the worker's most recent acceptance for the dispatch that wrote it. Section 10.2 states the acceptance rule.
+The `.agentdeck/dispatch.json` file records, for the current dispatch, the latest session id the worker has accepted from the agent runtime. The worker keeps it current through the same writer every `.agentdeck/` file uses, and its write follows Invariant 7 below. The worker writes the record when the agent session starts, before each coding and self-review turn, whenever a relayed event reports a new session id, and whenever a coding or self-review turn's result reports a session id other than the accepted one, so a tool server process reading it always sees the worker's most recent acceptance for the dispatch that wrote it. Section 10.2 states the acceptance rule.
 
-The record holds one JSON object with two fields, `dispatch_id` and `session_id`. A reader accepts the recorded session id only when the record's `dispatch_id` equals its own dispatch id, so a tool server process outliving its dispatch, or reading a record a later dispatch has since overwritten, never observes a session id that is not its own. The reader rejects a `.sortie` directory or a record that is a symbolic link or not the expected type, and also rejects a workspace directory that is a link or changes while being opened; it opens the record without waiting for a writer and reads at most 4096 bytes; any rejection yields an empty session id rather than an error. Like `.sortie/mcp.json`, the agent may also write this file directly.
+The record holds one JSON object with two fields, `dispatch_id` and `session_id`. A reader accepts the recorded session id only when the record's `dispatch_id` equals its own dispatch id, so a tool server process outliving its dispatch, or reading a record a later dispatch has since overwritten, never observes a session id that is not its own. The reader rejects a `.agentdeck` directory or a record that is a symbolic link or not the expected type, and also rejects a workspace directory that is a link or changes while being opened; it opens the record without waiting for a writer and reads at most 4096 bytes; any rejection yields an empty session id rather than an error. Like `.agentdeck/mcp.json`, the agent may also write this file directly.
 
-### 9.5.3 Notification slot directory (`.sortie/notification_slots/`)
+### 9.5.3 Notification slot directory (`.agentdeck/notification_slots/`)
 
-The `.sortie/notification_slots/` directory holds the shared count `notify_operator`'s rate limit enforces for one dispatch (Section 10.4.5). It is created, mode `0o750`, the first time any tool server process of the dispatch claims a slot; a dispatch that never calls `notify_operator` never creates it.
+The `.agentdeck/notification_slots/` directory holds the shared count `notify_operator`'s rate limit enforces for one dispatch (Section 10.4.5). It is created, mode `0o750`, the first time any tool server process of the dispatch claims a slot; a dispatch that never calls `notify_operator` never creates it.
 
 Layout: slot `n`, where `n` runs from `1` without leading zeros, has three names. The slot file `<dispatch_id>-<n>` is an empty regular file whose existence counts `n` against the cap; no other state records the count, and an entry of any type at that name counts. The lock file `<dispatch_id>-<n>.lock` is an empty regular file on which a call holds an exclusive operating-system file lock while it claims `n`. The pending file `<dispatch_id>-<n>.pending` is an empty regular file the claiming call creates while it holds that lock; it never counts.
 
@@ -178,7 +178,7 @@ When the lock cannot be taken for a reason other than another holder, the call l
 
 Every tool server process of the dispatch claims slots in this directory identically, whatever agent kind spawned it and whether it runs for one turn or the whole session; the shared count is what lets the cap bound one run instead of one process. The directory's lifetime matches the workspace's. No lock file is ever removed; a pending file is removed only by the call that holds its slot's lock, and a slot file only by its own call on a filesystem that refuses the lock, when the notification reached no backend. The directory keeps at most three files for each slot number a dispatch reached, until the workspace itself is removed.
 
-The agent can write anywhere under `.sortie/`, so it can reset its own count by removing slot files, or exhaust it early by planting occupying entries or holding locks on lock files; the cap bounds a cooperating agent, not an adversarial one.
+The agent can write anywhere under `.agentdeck/`, so it can reset its own count by removing slot files, or exhaust it early by planting occupying entries or holding locks on lock files; the cap bounds a cooperating agent, not an adversarial one.
 
 ### 9.6 Safety Invariants
 
@@ -208,8 +208,8 @@ Invariant 5: `workspace.retention_days` cannot be configured below its floor, an
 
 Invariant 6: The age bound performs no tracker write, no source-control write, no reaction fingerprint write, and no creation or deletion of a pending reaction entry. Reaction state is read-only to the age bound. Every removal it performs routes through the same workspace removal path as the terminal gate, so key sanitization, containment under the workspace root, and the `before_remove` hook apply unchanged. The age bound introduces no new way to reach the filesystem.
 
-Invariant 7: Every write, read, and removal the orchestrator and the tool servers perform against a workspace's `.sortie/` directory runs through a verified handle on the workspace directory and on `.sortie/`. A write replaces its destination through an exclusive create under a fresh name and a rename, with every step resolved inside that verified `.sortie/`. A link, a non-directory, or an entry replaced while it is being opened, at either the workspace directory or `.sortie/`, fails the operation. The boundary the invariant holds is the verified `.sortie/`, not the workspace at large: a directory renamed into the workspace path is the workspace for every later operation, and putting a directory there takes rename access to the workspace path itself.
+Invariant 7: Every write, read, and removal the orchestrator and the tool servers perform against a workspace's `.agentdeck/` directory runs through a verified handle on the workspace directory and on `.agentdeck/`. A write replaces its destination through an exclusive create under a fresh name and a rename, with every step resolved inside that verified `.agentdeck/`. A link, a non-directory, or an entry replaced while it is being opened, at either the workspace directory or `.agentdeck/`, fails the operation. The boundary the invariant holds is the verified `.agentdeck/`, not the workspace at large: a directory renamed into the workspace path is the workspace for every later operation, and putting a directory there takes rename access to the workspace path itself.
 
-Invariant 8: Every slot file, lock file, and pending file a tool server process creates, opens, renames, or removes resolves through the same verified-handle boundary Invariant 7 holds, extended to a verified `.sortie/notification_slots/` handle. A link, a non-directory, or an entry replaced while it is being opened, at the workspace directory, `.sortie/`, or `.sortie/notification_slots/`, is refused. A new lock file or pending file is created only exclusively, which never follows a link, and the slot file is either created exclusively or produced by renaming the pending file's own entry, which replaces whatever the slot name holds. An existing lock file is opened only as the plain file verified at its name immediately before the open, without blocking on a pipe planted there; a link, a non-plain entry, a file whose link count is not one, or an entry replaced while it is being opened at that name counts its slot as occupied, and such a file is closed without being locked or written. Only the call that holds a slot's lock renames or removes its pending file; the removal refuses anything but a plain file, and the rename moves the entry itself, never a link's target. No lock file is ever removed, and the only other removal a tool server performs is of the plain slot file the same call created, on a filesystem that refuses the lock, when the notification reached no backend.
+Invariant 8: Every slot file, lock file, and pending file a tool server process creates, opens, renames, or removes resolves through the same verified-handle boundary Invariant 7 holds, extended to a verified `.agentdeck/notification_slots/` handle. A link, a non-directory, or an entry replaced while it is being opened, at the workspace directory, `.agentdeck/`, or `.agentdeck/notification_slots/`, is refused. A new lock file or pending file is created only exclusively, which never follows a link, and the slot file is either created exclusively or produced by renaming the pending file's own entry, which replaces whatever the slot name holds. An existing lock file is opened only as the plain file verified at its name immediately before the open, without blocking on a pipe planted there; a link, a non-plain entry, a file whose link count is not one, or an entry replaced while it is being opened at that name counts its slot as occupied, and such a file is closed without being locked or written. Only the call that holds a slot's lock renames or removes its pending file; the removal refuses anything but a plain file, and the rename moves the entry itself, never a link's target. No lock file is ever removed, and the only other removal a tool server performs is of the plain slot file the same call created, on a filesystem that refuses the lock, when the notification reached no backend.
 
 Invariant 9: Every subprocess started with a workspace as its working directory, whether the coding agent per session, per turn, or for an auxiliary command, a hook, the reaction triage command, a verification command, or a source-control inspection, starts only after the workspace path is verified, immediately before the start, as a directory rather than a link. The check is point-in-time, because a working directory is set by path rather than by a held handle.

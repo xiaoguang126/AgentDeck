@@ -1,10 +1,10 @@
 # Agent2Orchestrator (A2O) Protocol
 
-A specification for out-of-band advisory signaling between autonomous coding agents and the Sortie orchestration service via filesystem sentinel files.
+A specification for out-of-band advisory signaling between autonomous coding agents and the AgentDeck orchestration service via filesystem sentinel files.
 
 **Version:** 1.1 \
 **Status:** Normative \
-**Audience:** Implementers of orchestrator readers, agent adapter writers, workflow authors, and coding agent runtimes seeking to participate in Sortie-managed execution.
+**Audience:** Implementers of orchestrator readers, agent adapter writers, workflow authors, and coding agent runtimes seeking to participate in AgentDeck-managed execution.
 
 ---
 
@@ -20,13 +20,13 @@ The design is informed by analysis of six candidate signaling mechanisms evaluat
 
 ### 1.1 Problem statement
 
-Sortie is a long-running orchestration service that continuously reads work items from an issue tracker, creates isolated per-issue workspaces, and executes coding agent sessions within those workspaces. After each agent turn completes, the orchestrator must decide whether to continue with another turn, schedule a retry, or release the work item. This decision currently relies on two signals: the exit status of the agent process and the issue's state in the external tracker.
+AgentDeck is a long-running orchestration service that continuously reads work items from an issue tracker, creates isolated per-issue workspaces, and executes coding agent sessions within those workspaces. After each agent turn completes, the orchestrator must decide whether to continue with another turn, schedule a retry, or release the work item. This decision currently relies on two signals: the exit status of the agent process and the issue's state in the external tracker.
 
 Neither signal captures the case where an agent has completed its turn normally but has determined that further automated work is futile — for example, when required credentials are missing, a human architectural decision is needed, or the task specification is ambiguous. In such cases, the orchestrator schedules continuation retries that the agent will repeatedly fail, burning tokens and API capacity. Hassan et al. [5] identify this as a manifestation of the "speed vs. trust" gap in agentic software engineering: agents produce output at high velocity, but a significant fraction is not merge-ready, and the orchestration layer lacks the signal fidelity to distinguish productive from futile execution.
 
 ### 1.2 Requirements
 
-The feedback channel must satisfy the following constraints, derived from Sortie's architectural principles (architecture [Section 1](architecture/01-problem-statement.md), [Section 2](architecture/02-goals-and-non-goals.md)):
+The feedback channel must satisfy the following constraints, derived from AgentDeck's architectural principles (architecture [Section 1](architecture/01-problem-statement.md), [Section 2](architecture/02-goals-and-non-goals.md)):
 
 1. **Agent-agnostic.** The mechanism must not depend on any specific agent runtime's capabilities. Any process capable of writing a file to disk must be able to participate. This rules out mechanisms that require MCP client support, A2A protocol stacks, or tool-calling infrastructure.
 
@@ -56,19 +56,19 @@ This document does not specify:
 
 - The internal implementation of the orchestrator's retry or dispatch logic (see architecture Sections [7](architecture/07-orchestration-state-machine.md), [8](architecture/08-polling-scheduling-and-reconciliation.md), and [16](architecture/21-reference-algorithms.md)).
 - The mechanism by which coding agents decide to write a status signal. That is an agent-internal concern.
-- Future extensions to the `.sortie/` namespace beyond the `status` file.
+- Future extensions to the `.agentdeck/` namespace beyond the `status` file.
 
 ### 1.4 Relationship to existing protocols
 
 The protocol occupies a distinct niche in the 2025–2026 landscape of agent interoperability standards. The Model Context Protocol (MCP) standardizes vertical agent-to-tool integration via JSON-RPC 2.0, with over 10,000 deployed servers and 97 million monthly SDK downloads as of early 2026 [1]. The Agent-to-Agent protocol (A2A) addresses horizontal coordination between peer agents, with 150+ participating organizations by version 0.3 [2, 3]. The Agent Communication Protocol (ACP) from IBM and the Linux Foundation standardizes message formats for cross-platform agent communication [9]. The Agent Network Protocol (ANP) focuses on decentralized agent discovery in distributed networks [9].
 
-None of these protocols addresses the specific use case of **out-of-band advisory signaling from a managed worker process to its supervising orchestrator**. MCP solves "agent calls tool." A2A solves "agent delegates to agent." The Sortie agent protocol solves "subordinate process advises supervisor of feasibility assessment through an asynchronous side-channel." The closest analogy in classical systems programming is the Unix sentinel file pattern [11] and Kubernetes exec-based health probes, both of which use file existence or contents as a polling-compatible signal mechanism.
+None of these protocols addresses the specific use case of **out-of-band advisory signaling from a managed worker process to its supervising orchestrator**. MCP solves "agent calls tool." A2A solves "agent delegates to agent." The AgentDeck agent protocol solves "subordinate process advises supervisor of feasibility assessment through an asynchronous side-channel." The closest analogy in classical systems programming is the Unix sentinel file pattern [11] and Kubernetes exec-based health probes, both of which use file existence or contents as a polling-compatible signal mechanism.
 
 ### 1.5 Notation and conventions
 
 The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT", and "MAY" in this document are to be interpreted as described in RFC 2119.
 
-*Orchestrator* refers to the Sortie orchestration service. *Agent* refers to any coding agent process executing within a Sortie-managed workspace. *Turn* refers to a single invocation of the agent adapter's `RunTurn` operation. *Worker* refers to the orchestrator-side goroutine that manages a sequence of turns for one issue.
+*Orchestrator* refers to the AgentDeck orchestration service. *Agent* refers to any coding agent process executing within a AgentDeck-managed workspace. *Turn* refers to a single invocation of the agent adapter's `RunTurn` operation. *Worker* refers to the orchestrator-side goroutine that manages a sequence of turns for one issue.
 
 ## 2. Protocol specification
 
@@ -77,22 +77,22 @@ The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT", and "MAY" in this docu
 The status file path is:
 
 ```
-<workspace_root>/<sanitized_issue_identifier>/.sortie/status
+<workspace_root>/<sanitized_issue_identifier>/.agentdeck/status
 ```
 
 Where:
 
 - `<workspace_root>` is the configured `workspace.root` value ([architecture Section 5.3.3](architecture/05-workflow-specification.md#533-workspace-object)).
 - `<sanitized_issue_identifier>` is the issue identifier sanitized to the character class `[A-Za-z0-9._-]` ([architecture Section 9.6](architecture/09-workspace-management-and-safety.md#96-safety-invariants), Invariant 3).
-- `.sortie/` is a reserved directory namespace within the per-issue workspace.
+- `.agentdeck/` is a reserved directory namespace within the per-issue workspace.
 - `status` is the canonical filename.
 
-The orchestrator creates `.sortie/` when it writes the dispatch's tool-server configuration; an agent creates it when absent.
+The orchestrator creates `.agentdeck/` when it writes the dispatch's tool-server configuration; an agent creates it when absent.
 
 Relative to the agent's working directory (which MUST equal the per-issue workspace path per [architecture Section 9.6](architecture/09-workspace-management-and-safety.md#96-safety-invariants), Invariant 1), the file path is:
 
 ```
-.sortie/status
+.agentdeck/status
 ```
 
 ### 2.2 File format
@@ -163,7 +163,7 @@ The orchestrator reads the status file once, after the turn completes (Section 3
 
 #### 2.3.5 In-phase meaning of the three values
 
-The self-review phase reads `.sortie/status` again after each review turn and each fix turn (Section 3.1). Inside the phase the three values diverge from their meaning outside it.
+The self-review phase reads `.agentdeck/status` again after each review turn and each fix turn (Section 3.1). Inside the phase the three values diverge from their meaning outside it.
 
 `blocked` aborts the phase. The iteration in progress is recorded as aborted, naming the signal, and the run proceeds to its exit as if the phase had produced this outcome directly: the run ends as a blocked soft stop whichever of the admissions (Section 2.3.2, Section 2.3.6) brought it into the phase. It is consumed at the same point and on the same terms as `needs-human-review` and `no-change-needed`: the file is removed before the phase acts on the value, so the abort is not visible to a later reader of the file.
 
@@ -183,7 +183,7 @@ Where the declaration stands, it is treated as positive evidence under `tracker.
 
 ### 2.4 Absent file
 
-If the `.sortie/status` file does not exist, the orchestrator proceeds with its default behavior: continuation retries are scheduled according to the standard algorithm ([architecture Section 8.4](architecture/08-polling-scheduling-and-reconciliation.md#84-retry-and-backoff)).
+If the `.agentdeck/status` file does not exist, the orchestrator proceeds with its default behavior: continuation retries are scheduled according to the standard algorithm ([architecture Section 8.4](architecture/08-polling-scheduling-and-reconciliation.md#84-retry-and-backoff)).
 
 File absence is the expected state during normal productive execution. The protocol follows the Kubernetes health probe principle: absence of a failure signal is treated as healthy [see Section 3.3].
 
@@ -245,7 +245,7 @@ An absent statement is the same as a status file that holds only the token. A on
 
 The orchestrator publishes the statement with the `session.stopped` event, which a soft stop on any of the three recognized values produces unless the orchestrator withholds a `needs-human-review` handoff, and stores the same text with the run, where the run row of the HTTP API serves it, a withheld `needs-human-review` run included, and the dashboard shows the statement beside the run on the issue page, the session view, and History. Notifications carry it as follows:
 
-- **Tracker comment.** When a `notifications` entry of kind `tracker_comment` lists `session.stopped`, or the deprecated `tracker.comments.on_completion` setting is on, the stop comment carries the statement after Sortie's own text and a blank line: the comment that accompanies the park for `blocked`, and the completion comment for `no-change-needed` and `needs-human-review`. Sortie's own text never changes.
+- **Tracker comment.** When a `notifications` entry of kind `tracker_comment` lists `session.stopped`, or the deprecated `tracker.comments.on_completion` setting is on, the stop comment carries the statement after AgentDeck's own text and a blank line: the comment that accompanies the park for `blocked`, and the completion comment for `no-change-needed` and `needs-human-review`. AgentDeck's own text never changes.
 - **Slack, Telegram, Discord, and webhook.** Every Slack, Telegram, Discord, or webhook entry that lists `session.stopped` receives the statement. Slack, Telegram, and Discord append it after the body as written; the webhook carries it in the `agent_text` key.
 
 A `session.failed` event never carries a statement, including a `needs-human-review` run whose handoff evidence withheld the transition. Neither does an `agent.message` notification.
@@ -283,7 +283,7 @@ while true:
         stop_session(); fail_worker("agent turn error")
 
     // --- STATUS FILE READ POINT ---
-    status = read_sortie_status(workspace.path)
+    status = read_agentdeck_status(workspace.path)
     if status in ["blocked", "needs-human-review", "no-change-needed"]:
         pending_reason = status
         break    // leaves the turn loop; the phase and teardown follow below
@@ -294,7 +294,7 @@ while true:
 
 // --- LOOP LEFT: pending_reason may be "", "blocked", "needs-human-review", or "no-change-needed" ---
 // See architecture Section 16.5 for the self-review admission gate and the
-// consumption of .sortie/status on entry (Section 3.4).
+// consumption of .agentdeck/status on entry (Section 3.4).
 stop_session()
 run_hook_best_effort("after_run", workspace.path)
 exit_normal(pending_reason)    // exit handler differentiates (Section 3.6)
@@ -302,14 +302,14 @@ exit_normal(pending_reason)    // exit handler differentiates (Section 3.6)
 
 ### 3.2 Write responsibility
 
-The **agent** is the sole writer of the `.sortie/status` file.
+The **agent** is the sole writer of the `.agentdeck/status` file.
 
-The **orchestrator** MUST NOT write to or modify the `.sortie/status` file during a worker run. The orchestrator's file-system operations on this path are: the pre-dispatch cleanup (Section 3.4); the post-turn read after a coding turn (Section 3.1), which removes nothing; the admission removal, when a pending reason admits the run to the self-review phase (Section 3.4); and the two in-phase removals, after a review turn and after a fix turn (Section 3.4). Inside the self-review phase the file therefore states what the agent has said since the phase last acted on it. On a run that never enters the phase, the file states the value the run ended on, since nothing removes it between the coding-turn read and teardown.
+The **orchestrator** MUST NOT write to or modify the `.agentdeck/status` file during a worker run. The orchestrator's file-system operations on this path are: the pre-dispatch cleanup (Section 3.4); the post-turn read after a coding turn (Section 3.1), which removes nothing; the admission removal, when a pending reason admits the run to the self-review phase (Section 3.4); and the two in-phase removals, after a review turn and after a fix turn (Section 3.4). Inside the self-review phase the file therefore states what the agent has said since the phase last acted on it. On a run that never enters the phase, the file states the value the run ended on, since nothing removes it between the coding-turn read and teardown.
 
-The agent creates the `.sortie/` directory and status file as needed. The write is a simple file creation or overwrite:
+The agent creates the `.agentdeck/` directory and status file as needed. The write is a simple file creation or overwrite:
 
 ```sh
-mkdir -p .sortie && echo "blocked" > .sortie/status
+mkdir -p .agentdeck && echo "blocked" > .agentdeck/status
 ```
 
 This single shell command is the complete agent-side protocol implementation. No SDK, library, or special tooling is required.
@@ -327,15 +327,15 @@ The protocol is designed so that every failure mode degrades to normal orchestra
 | File unreadable (permission, I/O) | Normal (warn, treat as absent) |
 | First line contains binary/non-UTF-8 data | Normal (first-line parse yields unrecognized token) |
 | Statement contains binary/non-UTF-8 data | Honor the signal; the statement is normalized (Section 2.7.2) |
-| `.sortie/` directory does not exist | Normal (file does not exist) |
+| `.agentdeck/` directory does not exist | Normal (file does not exist) |
 
 This exhaustive fail-safe property is a deliberate design choice. In a system managing autonomous agents whose behavior is not fully predictable, every advisory channel must degrade gracefully. The file-based sentinel is the only mechanism among the six alternatives evaluated (Section 5) where all failure modes are unconditionally safe.
 
 ### 3.4 Workspace cleanup
 
-The orchestrator MUST delete the `.sortie/status` file, if it exists, **before each new dispatch** to a workspace. This prevents stale status signals from a previous run from affecting the new dispatch.
+The orchestrator MUST delete the `.agentdeck/status` file, if it exists, **before each new dispatch** to a workspace. This prevents stale status signals from a previous run from affecting the new dispatch.
 
-The deletion occurs during the worker run initialization, **before** the `before_run` hook executes and before the first agent turn begins. This ordering ensures that `before_run` hook scripts may write to `.sortie/status` as a pre-condition gate (e.g., a CI readiness check) without their output being erased. The cleanup targets only the `status` file; the `.sortie/` directory itself is left intact.
+The deletion occurs during the worker run initialization, **before** the `before_run` hook executes and before the first agent turn begins. This ordering ensures that `before_run` hook scripts may write to `.agentdeck/status` as a pre-condition gate (e.g., a CI readiness check) without their output being erased. The cleanup targets only the `status` file; the `.agentdeck/` directory itself is left intact.
 
 In the worker lifecycle ([architecture Section 16.5](architecture/21-reference-algorithms.md#165-worker-attempt-workspace--prompt--agent)), the cleanup slot is:
 
@@ -345,15 +345,15 @@ In the worker lifecycle ([architecture Section 16.5](architecture/21-reference-a
 4. Agent session start.
 5. First turn.
 
-The cleanup operation MUST apply the same rejection as the read path (Section 7.2): the workspace directory, `.sortie/`, and `status` are each verified as a real, unswapped entry of the expected type before the removal proceeds. A link, a wrong entry type, or an entry replaced while it is being opened, at any of the three, skips the deletion with a logged warning rather than following it.
+The cleanup operation MUST apply the same rejection as the read path (Section 7.2): the workspace directory, `.agentdeck/`, and `status` are each verified as a real, unswapped entry of the expected type before the removal proceeds. A link, a wrong entry type, or an entry replaced while it is being opened, at any of the three, skips the deletion with a logged warning rather than following it.
 
-A deletion that fails because the file is already absent, or because the `.sortie/` directory does not exist, is ignored without a log entry. Any other removal error is logged at warn level and ignored.
+A deletion that fails because the file is already absent, or because the `.agentdeck/` directory does not exist, is ignored without a log entry. Any other removal error is logged at warn level and ignored.
 
 ```
 function pre_dispatch_cleanup(workspace_path):
-    status_path = workspace_path / ".sortie" / "status"
-    if the workspace directory, .sortie/, or status fails verification as a real, unswapped entry of the expected type:
-        log_warn("symlink detected in .sortie path, skipping cleanup", workspace_path)
+    status_path = workspace_path / ".agentdeck" / "status"
+    if the workspace directory, .agentdeck/, or status fails verification as a real, unswapped entry of the expected type:
+        log_warn("symlink detected in .agentdeck path, skipping cleanup", workspace_path)
         return
     err = remove(status_path)
     if err and err is not "file not found":
@@ -380,13 +380,13 @@ Because the rule is stated over the five points above and over whether a value i
 
 The re-dispatch and re-block cycle is an expected operational pattern:
 
-1. Agent writes `blocked` to `.sortie/status`.
+1. Agent writes `blocked` to `.agentdeck/status`.
 2. Orchestrator reads the signal, exits normally, releases claim, records a park, and applies the parking label.
 3. A human acts on the issue: either moves it to a different tracker state, or removes the parking label the orchestrator has confirmed reached the tracker.
 4. The next poll tick observes the state change or the confirmed label's removal and lifts the park.
 5. If the issue is now active and eligible, the orchestrator reads its comments and dispatches a new worker run for it. When the read fails, the issue waits for a later poll tick and no run starts.
-6. Pre-dispatch cleanup (Section 3.4) removes the stale `.sortie/status` file.
-7. The run continues the agent session that stopped, where the parked run recorded one and the agent kind can resume it, and its first prompt renders the `park` template variable: the statement the agent gave when it wrote `blocked` as `park.statement`, and the comments as `park.comments`: with the comment feed off, the comments written after the parked run sent its last prompt, less the ones Sortie posted; with the feed on, the run's pending comments, those earlier sessions on the issue were given first, then the new ones. If still blocked, the agent writes `blocked` again.
+6. Pre-dispatch cleanup (Section 3.4) removes the stale `.agentdeck/status` file.
+7. The run continues the agent session that stopped, where the parked run recorded one and the agent kind can resume it, and its first prompt renders the `park` template variable: the statement the agent gave when it wrote `blocked` as `park.statement`, and the comments as `park.comments`: with the comment feed off, the comments written after the parked run sent its last prompt, less the ones AgentDeck posted; with the feed on, the run's pending comments, those earlier sessions on the issue were given first, then the new ones. If still blocked, the agent writes `blocked` again.
 
 An update to the issue that is neither a state change nor a removal of the confirmed parking label, for example adding a comment while leaving both the state and the label untouched, does not lift the park.
 
@@ -396,9 +396,9 @@ The polling interval provides natural rate limiting for this cycle. No additiona
 
 ### 3.6 Interaction with tracker handoff state
 
-The `.sortie/status` file protocol and the `tracker.handoff_state` configuration ([architecture Section 5.3.1](architecture/05-workflow-specification.md#531-tracker-object)) are **complementary mechanisms** that interact during the worker exit phase. The status file value determines whether the handoff transition fires:
+The `.agentdeck/status` file protocol and the `tracker.handoff_state` configuration ([architecture Section 5.3.1](architecture/05-workflow-specification.md#531-tracker-object)) are **complementary mechanisms** that interact during the worker exit phase. The status file value determines whether the handoff transition fires:
 
-| `.sortie/status` value | Worker exit | Handoff transition | Continuation retry |
+| `.agentdeck/status` value | Worker exit | Handoff transition | Continuation retry |
 |---|---|---|---|
 | `needs-human-review` | Normal | Performed (if configured, issue is active, and the dispatch drives issue state), or replaced by the stage hop where the run's rule carries `next` and the hop is made | Suppressed |
 | `no-change-needed`, stood | Normal | Performed to `tracker.no_change_state`, or `tracker.handoff_state` where that field is unset (if configured, issue is active, and the dispatch drives issue state), or replaced by the stage hop where the run's rule carries `next` and the hop is made | Suppressed |
@@ -455,7 +455,7 @@ determine that the requested outcome already held and you changed nothing, signa
 the orchestrator by running the following, replacing STATUS with exactly one of
 the three values below:
 
-    mkdir -p .sortie && echo "STATUS" > .sortie/status
+    mkdir -p .agentdeck && echo "STATUS" > .agentdeck/status
 
 Use "blocked" when you cannot proceed. Use "needs-human-review" when your work is
 complete and awaiting review. Use "no-change-needed" when the requested outcome
@@ -467,9 +467,9 @@ Give your reason on the lines after the value: for "blocked", what you need from
 person; for "no-change-needed", why nothing had to change; for
 "needs-human-review", what the reviewer should check. For example:
 
-    mkdir -p .sortie && printf '%s\n' "blocked" "The ticket asks for both soft and hard delete of invoices." "Which one should the API expose?" > .sortie/status
+    mkdir -p .agentdeck && printf '%s\n' "blocked" "The ticket asks for both soft and hard delete of invoices." "Which one should the API expose?" > .agentdeck/status
 
-Sortie may publish the reason in its comment on the issue and in operator
+AgentDeck may publish the reason in its comment on the issue and in operator
 notifications, so write it for the people who read the issue, name files by their
 path in the repository, never include credentials or other secrets, and keep the
 whole file under 1024 bytes.
@@ -479,7 +479,7 @@ whole file under 1024 bytes.
 
 The auto-injected text is a fixed string controlled by the orchestrator, not derived from untrusted input (issue descriptions, comments, or labels). It therefore does not introduce prompt injection risk beyond what already exists in the workflow template.
 
-Workflow authors MAY include their own `.sortie/status` instructions in the workflow template. If both the workflow template and the auto-injection contain protocol instructions, the auto-injected text appears after the template text. Duplicate instructions are harmless; they reinforce the signal.
+Workflow authors MAY include their own `.agentdeck/status` instructions in the workflow template. If both the workflow template and the auto-injection contain protocol instructions, the auto-injected text appears after the template text. Duplicate instructions are harmless; they reinforce the signal.
 
 ## 5. Design rationale
 
@@ -531,7 +531,7 @@ The protocol's design aligns with several principles from the distributed system
 
 **Loose coupling.** Galster et al. [4] find that in a study of 2,926 GitHub repositories, context files (Markdown documents) dominate as the primary configuration mechanism for agentic coding tools, while "advanced mechanisms such as Skills and Subagents are only shallowly adopted." This confirms that the lowest-common-denominator approach (plain-text files) achieves maximum adoption in a fragmented ecosystem.
 
-**Observable signaling.** The "Codified Context" framework [7] describes a three-tier infrastructure for AI agents in complex codebases, where routing between tiers occurs through observable signals. The `.sortie/status` file serves as an observable signal at the orchestration tier, consistent with this architectural pattern.
+**Observable signaling.** The "Codified Context" framework [7] describes a three-tier infrastructure for AI agents in complex codebases, where routing between tiers occurs through observable signals. The `.agentdeck/status` file serves as an observable signal at the orchestration tier, consistent with this architectural pattern.
 
 **Minimal orchestration complexity.** Google's agent white paper (2025) argues that orchestration should begin with a perception-reasoning-action loop of minimal complexity. The protocol adheres to this principle: one file, one token with an optional reason, read-after-turn.
 
@@ -559,7 +559,7 @@ The following rules govern protocol evolution:
 
 ### 6.3 Reserved namespace
 
-The `.sortie/` directory within the workspace is reserved for orchestrator-agent communication files. Future extensions may define additional files in this namespace (e.g., `.sortie/metrics`, `.sortie/log`). Each new file requires its own specification addendum.
+The `.agentdeck/` directory within the workspace is reserved for orchestrator-agent communication files. Future extensions may define additional files in this namespace (e.g., `.agentdeck/metrics`, `.agentdeck/log`). Each new file requires its own specification addendum.
 
 ### 6.4 Statement and extension
 
@@ -571,17 +571,17 @@ The orchestrator does not parse the statement. Structured, machine-readable cont
 
 ### 7.1 Agent control boundary
 
-The protocol is advisory by design. An agent cannot force the orchestrator to take any specific action by writing to `.sortie/status`. The orchestrator's behavioral response to recognized values (suppress continuation retries) is a deliberate choice by the orchestrator, not a command from the agent.
+The protocol is advisory by design. An agent cannot force the orchestrator to take any specific action by writing to `.agentdeck/status`. The orchestrator's behavioral response to recognized values (suppress continuation retries) is a deliberate choice by the orchestrator, not a command from the agent.
 
 A malicious or malfunctioning agent that writes `blocked` to every workspace will cause the orchestrator to stop retrying those issues. This is the correct behavior: an agent that claims to be blocked should not be retried. The operational remedy is the same as for any malfunctioning agent: investigate via logs and observability, fix the agent configuration, and re-dispatch manually.
 
 ### 7.2 Path containment
 
-The `.sortie/status` file resides within the per-issue workspace directory, which is itself contained under `workspace.root` ([architecture Section 9.6](architecture/09-workspace-management-and-safety.md#96-safety-invariants)). The orchestrator reads only this specific path. No user-controlled input influences the path construction beyond the issue identifier, which is sanitized to `[A-Za-z0-9._-]`.
+The `.agentdeck/status` file resides within the per-issue workspace directory, which is itself contained under `workspace.root` ([architecture Section 9.6](architecture/09-workspace-management-and-safety.md#96-safety-invariants)). The orchestrator reads only this specific path. No user-controlled input influences the path construction beyond the issue identifier, which is sanitized to `[A-Za-z0-9._-]`.
 
-The orchestrator MUST NOT follow symbolic links when reading the status file. A link, a wrong entry type, or an entry replaced while it is being opened, at the workspace directory, the `.sortie/` directory, or the status file itself, MUST be treated as a read error (Section 2.6): log a warning, treat as absent.
+The orchestrator MUST NOT follow symbolic links when reading the status file. A link, a wrong entry type, or an entry replaced while it is being opened, at the workspace directory, the `.agentdeck/` directory, or the status file itself, MUST be treated as a read error (Section 2.6): log a warning, treat as absent.
 
-This requirement extends the workspace safety model ([architecture Section 9.6](architecture/09-workspace-management-and-safety.md#96-safety-invariants)) into the `.sortie/` namespace. Existing workspace path validation covers the workspace root and per-issue directory; the check here adds coverage for files created by the agent inside the workspace, verified through a handle rather than a point-in-time stat.
+This requirement extends the workspace safety model ([architecture Section 9.6](architecture/09-workspace-management-and-safety.md#96-safety-invariants)) into the `.agentdeck/` namespace. Existing workspace path validation covers the workspace root and per-issue directory; the check here adds coverage for files created by the agent inside the workspace, verified through a handle rather than a point-in-time stat.
 
 ### 7.3 Denial of service
 
@@ -613,20 +613,20 @@ The caller (worker turn loop) compares the token against recognized values and k
 
 Any agent runtime that wishes to participate in the protocol MUST:
 
-1. Create the `.sortie/` directory if it does not exist.
-2. Write the status token followed by a newline to `.sortie/status`. An agent that has a reason writes it on the lines after the token, and keeps the whole file under 1024 bytes.
+1. Create the `.agentdeck/` directory if it does not exist.
+2. Write the status token followed by a newline to `.agentdeck/status`. An agent that has a reason writes it on the lines after the token, and keeps the whole file under 1024 bytes.
 3. Use atomic write semantics where available (write to temporary file, rename). This is recommended but not required, because the orchestrator reads only after the turn completes, at which point the agent is no longer writing.
 
 Minimal implementation:
 
 ```sh
-mkdir -p .sortie && echo "blocked" > .sortie/status
+mkdir -p .agentdeck && echo "blocked" > .agentdeck/status
 ```
 
 Implementation with a reason:
 
 ```sh
-mkdir -p .sortie && printf '%s\n' "blocked" "The ticket asks for both soft and hard delete of invoices." "Which one should the API expose?" > .sortie/status
+mkdir -p .agentdeck && printf '%s\n' "blocked" "The ticket asks for both soft and hard delete of invoices." "Which one should the API expose?" > .agentdeck/status
 ```
 
 ### 8.3 Operator inspection
@@ -634,7 +634,7 @@ mkdir -p .sortie && printf '%s\n' "blocked" "The ticket asks for both soft and h
 Operators can inspect the current status signal for any workspace:
 
 ```sh
-cat /path/to/workspace/.sortie/status
+cat /path/to/workspace/.agentdeck/status
 ```
 
 A missing file or empty output means one of two things: the agent has written nothing since the file was last removed, or the orchestrator has already consumed a recognized value the agent wrote (Section 3.4). The presence of `blocked`, `needs-human-review`, or `no-change-needed` indicates the agent's last assessment, not yet acted on by the orchestrator.
@@ -643,14 +643,14 @@ A missing file or empty output means one of two things: the agent has written no
 
 An implementation conforms to this specification if it satisfies all of the following:
 
-1. The orchestrator reads `.sortie/status` after each completed turn, before the retry decision, and again after each review turn and each fix turn inside the self-review phase per Section 2.3.5.
+1. The orchestrator reads `.agentdeck/status` after each completed turn, before the retry decision, and again after each review turn and each fix turn inside the self-review phase per Section 2.3.5.
 2. The orchestrator recognizes `blocked`, `needs-human-review`, and `no-change-needed` per Section 2.3.
 3. The orchestrator ignores unrecognized values per Section 2.5.
 4. The orchestrator handles read errors per Section 2.6.
-5. The orchestrator deletes `.sortie/status` at four points: before each new dispatch; at the moment it acts on a recognized value that admits the run to the self-review phase; after each review turn inside the phase, when the value read is recognized; and after each fix turn inside the phase, when the value read is recognized. All four are per Section 3.4.
-6. The orchestrator never writes to `.sortie/status`, and its only removals of the file are the four named in item 5. In particular: the read after a coding turn removes nothing, for any recognized value, on any deployment (Section 3.2, Section 3.4); and a recognized value read at that point, when the run is not admitted to the self-review phase, remains in the file at teardown (Section 8.3).
+5. The orchestrator deletes `.agentdeck/status` at four points: before each new dispatch; at the moment it acts on a recognized value that admits the run to the self-review phase; after each review turn inside the phase, when the value read is recognized; and after each fix turn inside the phase, when the value read is recognized. All four are per Section 3.4.
+6. The orchestrator never writes to `.agentdeck/status`, and its only removals of the file are the four named in item 5. In particular: the read after a coding turn removes nothing, for any recognized value, on any deployment (Section 3.2, Section 3.4); and a recognized value read at that point, when the run is not admitted to the self-review phase, remains in the file at teardown (Section 8.3).
 7. The status file does not trigger tracker state transitions per Section 3.6.
-8. A link, a wrong entry type, or an entry replaced while being opened, at the workspace directory, the `.sortie/` directory, or the status file, is treated as a read error per Section 7.2.
+8. A link, a wrong entry type, or an entry replaced while being opened, at the workspace directory, the `.agentdeck/` directory, or the status file, is treated as a read error per Section 7.2.
 9. Every removal named in item 5, not the pre-dispatch cleanup alone, applies the same rejection, and every one tolerates a failed removal without changing the run's control flow, per Section 3.4.
 10. The orchestrator parks the issue on `blocked` where the dispatch drives issue state, and holds it out of dispatch until it observes a release per Section 2.3.1 and Section 3.5.
 11. The orchestrator reads at most 1024 bytes of the file, keeps the statement of the token that ends the run, and publishes it only after the normalization and masking of Section 2.7.2, with `session.stopped` after the body in each rendering, and in the webhook's `agent_text` key (Section 2.7.4), and stores the same text with the run.

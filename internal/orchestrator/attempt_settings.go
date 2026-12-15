@@ -4,9 +4,9 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/sortie-ai/sortie/internal/config"
-	"github.com/sortie-ai/sortie/internal/pricing"
-	"github.com/sortie-ai/sortie/internal/registry"
+	"github.com/xiaoguang126/agentdeck/internal/config"
+	"github.com/xiaoguang126/agentdeck/internal/pricing"
+	"github.com/xiaoguang126/agentdeck/internal/registry"
 )
 
 // AttemptSettings is what one attempt reads from the configuration in
@@ -109,7 +109,7 @@ func settingsDiagnostics(cfg config.ServiceConfig, meta registry.AgentMeta, regi
 			errs = append(errs, PreflightError{
 				Check: "agent.kind.session_resume",
 				Message: kind + "." + key + " stops this agent kind from resuming a session across separate agent launches, " +
-					"but Sortie resumes an issue's earlier session on a continuation, including one queued before a restart, on the retry after a stall while Sortie keeps running, and on the first run after a person releases a park, " +
+					"but AgentDeck resumes an issue's earlier session on a continuation, including one queued before a restart, on the retry after a stall while AgentDeck keeps running, and on the first run after a person releases a park, " +
 					"and every such turn fails. Change " + kind + "." + key + ", or use an agent kind that can resume a session.",
 			})
 		}

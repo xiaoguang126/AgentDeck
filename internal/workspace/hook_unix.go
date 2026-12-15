@@ -7,7 +7,7 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
 )
 
 // RunHook executes a shell hook script in the specified workspace
@@ -16,7 +16,7 @@ import (
 // the timeout (e.g., on graceful shutdown).
 //
 // The subprocess receives a restricted environment: only standard
-// POSIX infrastructure variables and SORTIE_* variables are inherited
+// POSIX infrastructure variables and AGENTDECK_* variables are inherited
 // from the parent process. Variables in params.Env are merged last
 // and override any same-named parent variable.
 //

@@ -5,7 +5,7 @@ import "log/slog"
 // Advisory is a non-fatal configuration observation recorded while a
 // [ServiceConfig] is built or loaded. Check and Text are empty exactly
 // for an advisory sourced from the worker extension section, which
-// sortie validate never reports. Two advisories are the same advisory
+// agentdeck validate never reports. Two advisories are the same advisory
 // when their Message is equal and their Attrs are equal key by key and
 // value by value (via [slog.Value.Equal]), in declared order; Check
 // and Text take no part in that comparison.

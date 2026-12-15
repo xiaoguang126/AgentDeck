@@ -1,16 +1,16 @@
-# ClusterIP Service exposing the Sortie HTTP observability server.
+# ClusterIP Service exposing the AgentDeck HTTP observability server.
 apiVersion: v1
 kind: Service
 metadata:
-  name: sortie
+  name: agentdeck
   labels:
-    app.kubernetes.io/name: sortie
+    app.kubernetes.io/name: agentdeck
     app.kubernetes.io/component: orchestrator
-    app.kubernetes.io/part-of: sortie
+    app.kubernetes.io/part-of: agentdeck
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: sortie
+    app.kubernetes.io/name: agentdeck
     app.kubernetes.io/component: orchestrator
   ports:
     - name: http

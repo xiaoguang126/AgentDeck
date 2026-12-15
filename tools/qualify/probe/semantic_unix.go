@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/agent/agenttest/fakemodel"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/waittest"
+	"github.com/xiaoguang126/agentdeck/internal/agent/agenttest/fakemodel"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/waittest"
 
-	"github.com/sortie-ai/sortie/tools/qualify/eval"
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/eval"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
 )
 
 // permissionAcceptedNotice and permissionNoOptionNotice mirror
@@ -167,12 +167,12 @@ func induceSuccess(t *testing.T, coords Coordinates, fixture *sharedFixture, sur
 // runtimeFailureModel is a model identifier no backend resolves, so
 // the runtime rejects the launch before any request reaches a model,
 // yielding a turn-level error rather than an ambiguous exit code.
-const runtimeFailureModel = "sortie-qualification-refused-model"
+const runtimeFailureModel = "agentdeck-qualification-refused-model"
 
 // standInFailureMessage names none of context, length, size, or tokens: a
 // message that reads as an overflow takes a runtime's compaction route
 // instead of failing the turn.
-const standInFailureMessage = "sortie qualification induced failure"
+const standInFailureMessage = "agentdeck qualification induced failure"
 
 // withRuntimeFailureLaunch returns coords set up to make the runtime fail a
 // turn: a profile that states failing_value launches against a local
@@ -492,12 +492,12 @@ func induceNativeAsyncSignal(t *testing.T, coords Coordinates, fixture *sharedFi
 func induceProtocolLimit(t *testing.T, coords Coordinates, fixture *sharedFixture) gradedObservation {
 	t.Helper()
 	fillerSize := clientProtocolMaxLineBytesMirror - limitReachedMargin
-	prompt := strings.Repeat("a", fillerSize) + "\n\nReply with exactly SORTIE_LIMIT_PROBE_DONE."
+	prompt := strings.Repeat("a", fillerSize) + "\n\nReply with exactly AGENTDECK_LIMIT_PROBE_DONE."
 	turn := "the oversize turn"
 	if _, statesStandIn := coords.Profile.FailingModelEnviron(""); statesStandIn {
 		coords = withScriptedUpstream(t, coords, []fakemodel.Response{
-			{Text: "sortie qualification partial reply", Truncated: true},
-			{Text: "sortie qualification complete reply"},
+			{Text: "agentdeck qualification partial reply", Truncated: true},
+			{Text: "agentdeck qualification complete reply"},
 		})
 		prompt = coords.Profile.ProbePrompts[promptKeySuccess]
 		turn = "the turn whose reply stopped at the output-token limit"
@@ -527,7 +527,7 @@ func induceNativeLimit(t *testing.T, coords Coordinates, fixture *sharedFixture,
 	t.Helper()
 	script := make([]fakemodel.Response, truncatedReplyCount)
 	for i := range script {
-		script[i] = fakemodel.Response{Text: "sortie qualification partial reply", Truncated: true}
+		script[i] = fakemodel.Response{Text: "agentdeck qualification partial reply", Truncated: true}
 	}
 	coords = withScriptedUpstream(t, coords, script)
 	prompt := coords.Profile.ProbePrompts[promptKeySuccess]

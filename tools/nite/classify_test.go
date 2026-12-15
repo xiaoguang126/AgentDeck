@@ -89,7 +89,7 @@ func TestClassifySample(t *testing.T) {
 		// and keep classifying the lines that do decode.
 		got := classifySample("failure", "testdata/contract_failure.json")
 
-		wantFailed := []string{"github.com/sortie-ai/sortie/internal/agent/clientprotocol: TestRecordedShapeViolations/S-9/tool_result_event_missing"}
+		wantFailed := []string{"github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol: TestRecordedShapeViolations/S-9/tool_result_event_missing"}
 		if !slices.Equal(got.failedTests, wantFailed) {
 			t.Errorf("classifySample(...).failedTests = %v, want %v", got.failedTests, wantFailed)
 		}

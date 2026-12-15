@@ -19,9 +19,9 @@ var (
 )
 
 // SetDotEnvPath sets the .env file path for config overrides.
-// Safe for concurrent use. Call this from cmd/sortie/main.go before any
+// Safe for concurrent use. Call this from cmd/agentdeck/main.go before any
 // [NewServiceConfig] calls. If not set, applyEnvOverrides falls back to
-// os.Getenv("SORTIE_ENV_FILE").
+// os.Getenv("AGENTDECK_ENV_FILE").
 func SetDotEnvPath(path string) {
 	dotenvPathMu.Lock()
 	dotenvPathOverride = path
@@ -36,68 +36,68 @@ func getDotEnvPath() string {
 	return dotenvPathOverride
 }
 
-// envOverride maps a SORTIE_* environment variable to a config field path.
+// envOverride maps a AGENTDECK_* environment variable to a config field path.
 type envOverride struct {
-	EnvVar  string                    // e.g. "SORTIE_TRACKER_KIND"
+	EnvVar  string                    // e.g. "AGENTDECK_TRACKER_KIND"
 	Section string                    // empty string = top-level field
 	Field   string                    // dotted for nested (e.g. "comments.on_dispatch")
 	Coerce  func(string) (any, error) // string->typed coercion; error fails startup
 }
 
 // envOverrides is the curated registry of environment variable overrides.
-// Each entry maps exactly one SORTIE_* variable to one config field.
+// Each entry maps exactly one AGENTDECK_* variable to one config field.
 var envOverrides = []envOverride{
 	// Tracker
-	{"SORTIE_TRACKER_KIND", "tracker", "kind", coerceString},
-	{"SORTIE_TRACKER_ENDPOINT", "tracker", "endpoint", coerceString},
-	{"SORTIE_TRACKER_API_KEY", "tracker", "api_key", coerceString},
-	{"SORTIE_TRACKER_PROJECT", "tracker", "project", coerceString},
-	{"SORTIE_TRACKER_ACTIVE_STATES", "tracker", "active_states", coerceCSVList},
-	{"SORTIE_TRACKER_TERMINAL_STATES", "tracker", "terminal_states", coerceCSVList},
-	{"SORTIE_TRACKER_QUERY_FILTER", "tracker", "query_filter", coerceString},
-	{"SORTIE_TRACKER_HANDOFF_STATE", "tracker", "handoff_state", coerceString},
-	{"SORTIE_TRACKER_NO_CHANGE_STATE", "tracker", "no_change_state", coerceString},
-	{"SORTIE_TRACKER_IN_PROGRESS_STATE", "tracker", "in_progress_state", coerceString},
+	{"AGENTDECK_TRACKER_KIND", "tracker", "kind", coerceString},
+	{"AGENTDECK_TRACKER_ENDPOINT", "tracker", "endpoint", coerceString},
+	{"AGENTDECK_TRACKER_API_KEY", "tracker", "api_key", coerceString},
+	{"AGENTDECK_TRACKER_PROJECT", "tracker", "project", coerceString},
+	{"AGENTDECK_TRACKER_ACTIVE_STATES", "tracker", "active_states", coerceCSVList},
+	{"AGENTDECK_TRACKER_TERMINAL_STATES", "tracker", "terminal_states", coerceCSVList},
+	{"AGENTDECK_TRACKER_QUERY_FILTER", "tracker", "query_filter", coerceString},
+	{"AGENTDECK_TRACKER_HANDOFF_STATE", "tracker", "handoff_state", coerceString},
+	{"AGENTDECK_TRACKER_NO_CHANGE_STATE", "tracker", "no_change_state", coerceString},
+	{"AGENTDECK_TRACKER_IN_PROGRESS_STATE", "tracker", "in_progress_state", coerceString},
 
 	// Tracker comments
-	{"SORTIE_TRACKER_COMMENTS_ON_DISPATCH", "tracker", "comments.on_dispatch", coerceEnvBool},
-	{"SORTIE_TRACKER_COMMENTS_ON_COMPLETION", "tracker", "comments.on_completion", coerceEnvBool},
-	{"SORTIE_TRACKER_COMMENTS_ON_FAILURE", "tracker", "comments.on_failure", coerceEnvBool},
+	{"AGENTDECK_TRACKER_COMMENTS_ON_DISPATCH", "tracker", "comments.on_dispatch", coerceEnvBool},
+	{"AGENTDECK_TRACKER_COMMENTS_ON_COMPLETION", "tracker", "comments.on_completion", coerceEnvBool},
+	{"AGENTDECK_TRACKER_COMMENTS_ON_FAILURE", "tracker", "comments.on_failure", coerceEnvBool},
 
 	// Polling
-	{"SORTIE_POLLING_INTERVAL_MS", "polling", "interval_ms", coerceEnvInt},
+	{"AGENTDECK_POLLING_INTERVAL_MS", "polling", "interval_ms", coerceEnvInt},
 
 	// Workspace
-	{"SORTIE_WORKSPACE_ROOT", "workspace", "root", coerceString},
-	{"SORTIE_WORKSPACE_RETENTION_DAYS", "workspace", "retention_days", coerceEnvInt},
+	{"AGENTDECK_WORKSPACE_ROOT", "workspace", "root", coerceString},
+	{"AGENTDECK_WORKSPACE_RETENTION_DAYS", "workspace", "retention_days", coerceEnvInt},
 
 	// Agent
-	{"SORTIE_AGENT_KIND", "agent", "kind", coerceString},
-	{"SORTIE_AGENT_COMMAND", "agent", "command", coerceString},
-	{"SORTIE_AGENT_TURN_TIMEOUT_MS", "agent", "turn_timeout_ms", coerceEnvInt},
-	{"SORTIE_AGENT_READ_TIMEOUT_MS", "agent", "read_timeout_ms", coerceEnvInt},
-	{"SORTIE_AGENT_STALL_TIMEOUT_MS", "agent", "stall_timeout_ms", coerceEnvInt},
-	{"SORTIE_AGENT_MAX_CONCURRENT_AGENTS", "agent", "max_concurrent_agents", coerceEnvInt},
-	{"SORTIE_AGENT_MAX_TURNS", "agent", "max_turns", coerceEnvInt},
-	{"SORTIE_AGENT_MAX_RETRY_BACKOFF_MS", "agent", "max_retry_backoff_ms", coerceEnvInt},
-	{"SORTIE_AGENT_MAX_SESSIONS", "agent", "max_sessions", coerceEnvInt},
-	{"SORTIE_AGENT_MAX_TOKENS", "agent", "max_tokens", coerceEnvInt},
-	{"SORTIE_AGENT_MAX_COST_USD", "agent", "max_cost_usd", coerceEnvFloat},
-	{"SORTIE_AGENT_MAX_DAILY_COST_USD", "agent", "max_daily_cost_usd", coerceEnvFloat},
-	{"SORTIE_AGENT_MAX_WEEKLY_COST_USD", "agent", "max_weekly_cost_usd", coerceEnvFloat},
-	{"SORTIE_AGENT_MAX_MONTHLY_COST_USD", "agent", "max_monthly_cost_usd", coerceEnvFloat},
-	{"SORTIE_AGENT_TOKEN_WARNING_PERCENT", "agent", "token_warning_percent", coerceEnvInt},
-	{"SORTIE_AGENT_MAX_CONSECUTIVE_ABSENCES", "agent", "max_consecutive_absences", coerceEnvInt},
-	{"SORTIE_AGENT_STOP_GRACE_MS", "agent", "stop_grace_ms", coerceEnvInt},
+	{"AGENTDECK_AGENT_KIND", "agent", "kind", coerceString},
+	{"AGENTDECK_AGENT_COMMAND", "agent", "command", coerceString},
+	{"AGENTDECK_AGENT_TURN_TIMEOUT_MS", "agent", "turn_timeout_ms", coerceEnvInt},
+	{"AGENTDECK_AGENT_READ_TIMEOUT_MS", "agent", "read_timeout_ms", coerceEnvInt},
+	{"AGENTDECK_AGENT_STALL_TIMEOUT_MS", "agent", "stall_timeout_ms", coerceEnvInt},
+	{"AGENTDECK_AGENT_MAX_CONCURRENT_AGENTS", "agent", "max_concurrent_agents", coerceEnvInt},
+	{"AGENTDECK_AGENT_MAX_TURNS", "agent", "max_turns", coerceEnvInt},
+	{"AGENTDECK_AGENT_MAX_RETRY_BACKOFF_MS", "agent", "max_retry_backoff_ms", coerceEnvInt},
+	{"AGENTDECK_AGENT_MAX_SESSIONS", "agent", "max_sessions", coerceEnvInt},
+	{"AGENTDECK_AGENT_MAX_TOKENS", "agent", "max_tokens", coerceEnvInt},
+	{"AGENTDECK_AGENT_MAX_COST_USD", "agent", "max_cost_usd", coerceEnvFloat},
+	{"AGENTDECK_AGENT_MAX_DAILY_COST_USD", "agent", "max_daily_cost_usd", coerceEnvFloat},
+	{"AGENTDECK_AGENT_MAX_WEEKLY_COST_USD", "agent", "max_weekly_cost_usd", coerceEnvFloat},
+	{"AGENTDECK_AGENT_MAX_MONTHLY_COST_USD", "agent", "max_monthly_cost_usd", coerceEnvFloat},
+	{"AGENTDECK_AGENT_TOKEN_WARNING_PERCENT", "agent", "token_warning_percent", coerceEnvInt},
+	{"AGENTDECK_AGENT_MAX_CONSECUTIVE_ABSENCES", "agent", "max_consecutive_absences", coerceEnvInt},
+	{"AGENTDECK_AGENT_STOP_GRACE_MS", "agent", "stop_grace_ms", coerceEnvInt},
 
 	// Price table
-	{"SORTIE_PRICE_TABLE_FETCH", "price_table", "fetch", coerceEnvBool},
+	{"AGENTDECK_PRICE_TABLE_FETCH", "price_table", "fetch", coerceEnvBool},
 
 	// Top-level
-	{"SORTIE_DB_PATH", "", "db_path", coerceString},
+	{"AGENTDECK_DB_PATH", "", "db_path", coerceString},
 }
 
-// applyEnvOverrides merges SORTIE_* environment variables and .env file
+// applyEnvOverrides merges AGENTDECK_* environment variables and .env file
 // values into the raw config map. Returns a set of field paths that were
 // set from environment sources (used by section builders to skip $VAR
 // expansion) and the advisories recording a missing .env file or a
@@ -107,7 +107,7 @@ func applyEnvOverrides(raw map[string]any) (map[string]bool, []Advisory, error) 
 	// Resolve dotenv path: CLI flag -> env var -> empty (no loading).
 	dotenvPath := getDotEnvPath()
 	if dotenvPath == "" {
-		dotenvPath = os.Getenv("SORTIE_ENV_FILE")
+		dotenvPath = os.Getenv("AGENTDECK_ENV_FILE")
 	}
 
 	var advisories []Advisory
@@ -196,13 +196,13 @@ func applyEnvOverrides(raw map[string]any) (map[string]bool, []Advisory, error) 
 
 // DotEnvEntries returns the "NAME=value" entries of the .env file at
 // the path [applyEnvOverrides] resolves (the path [SetDotEnvPath] set,
-// falling back to SORTIE_ENV_FILE), read fresh on every call. It
+// falling back to AGENTDECK_ENV_FILE), read fresh on every call. It
 // returns nil when no path is set, or the file is missing or does not
 // parse.
 func DotEnvEntries() []string {
 	path := getDotEnvPath()
 	if path == "" {
-		path = os.Getenv("SORTIE_ENV_FILE")
+		path = os.Getenv("AGENTDECK_ENV_FILE")
 	}
 	if path == "" {
 		return nil

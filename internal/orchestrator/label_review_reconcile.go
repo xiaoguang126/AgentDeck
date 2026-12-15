@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/logging"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/logging"
 )
 
 // labelReviewPendingBackoffBase is the floor for the label-review poll
@@ -133,7 +133,7 @@ func reconcileLabelReviewCommands(state *State, params ReconcileParams, log *slo
 		// Burst collapse: all matching labeled events in the batch collapse
 		// to at most one command. A self-authored-event filter is not run in
 		// this slice because no orchestrator identity is wired; the structural
-		// guarantee that Sortie never applies command labels makes its absence
+		// guarantee that AgentDeck never applies command labels makes its absence
 		// a no-op.
 		var matches []domain.LabelEvent
 		for _, e := range newEvents {

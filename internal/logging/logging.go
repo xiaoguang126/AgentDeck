@@ -1,4 +1,4 @@
-// Package logging provides structured logging primitives for the Sortie
+// Package logging provides structured logging primitives for the AgentDeck
 // orchestrator. It configures the process-wide [log/slog] default and
 // supplies composable constructors for sub-loggers that carry the
 // context fields required by every issue-related and session-related
@@ -11,7 +11,7 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/sortie-ai/sortie/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
 )
 
 // Format controls the output encoding of the process-wide logger.

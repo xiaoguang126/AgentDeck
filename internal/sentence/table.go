@@ -6,7 +6,7 @@ import (
 	"slices"
 	"text/template"
 
-	"github.com/sortie-ai/sortie/internal/orchestrator"
+	"github.com/xiaoguang126/agentdeck/internal/orchestrator"
 )
 
 // fallbackText stands in for a sentence whose template failed to render.
@@ -66,7 +66,7 @@ const eventMessage = "{{if .Message}}: {{.Message}}{{end}}"
 
 // Fragments shared by the attention templates.
 const (
-	parkedClears = "Clears when a poll tick finds `{{.Label}}` removed from the issue{{if .Unseen}} after Sortie has seen it there{{end}}" +
+	parkedClears = "Clears when a poll tick finds `{{.Label}}` removed from the issue{{if .Unseen}} after AgentDeck has seen it there{{end}}" +
 		"{{if .State}}, or the issue moved out of {{.State}}{{end}}."
 	parkedSeen      = "{{if .Unseen}} (not yet seen on the issue){{end}}"
 	budgetLeaves    = "or after the issue leaves the active tracker states."
@@ -194,11 +194,11 @@ var table = map[string]parts{
 
 	"held_escalated_ci": {
 		short: "CI escalated on #{{.PR}}",
-		long:  "Sortie escalated failing CI on PR #{{.PR}}; it keeps watching the pull request." + usedCount,
+		long:  "AgentDeck escalated failing CI on PR #{{.PR}}; it keeps watching the pull request." + usedCount,
 	},
 	"held_escalated_reaction": {
 		short: "{{.KindInitial}} escalated on #{{.PR}}",
-		long:  "Sortie escalated {{.KindInline}} on PR #{{.PR}}." + usedCount,
+		long:  "AgentDeck escalated {{.KindInline}} on PR #{{.PR}}." + usedCount,
 	},
 	"wait_ci": {
 		short: "Waiting on CI for #{{.PR}}" + ciProgress,
@@ -230,7 +230,7 @@ var table = map[string]parts{
 	},
 	"wait_bot_handled": {
 		short: "Bot review of #{{.PR}} handled",
-		long:  "The triage command handled the bot review of PR #{{.PR}}{{if .Bots}} by {{.Bots}}{{end}}, so Sortie starts no session for it; " + nextCheck + "." + usedCount,
+		long:  "The triage command handled the bot review of PR #{{.PR}}{{if .Bots}} by {{.Bots}}{{end}}, so AgentDeck starts no session for it; " + nextCheck + "." + usedCount,
 	},
 	"wait_merge": {
 		short: "Auto-merge waiting on #{{.PR}}",
@@ -242,15 +242,15 @@ var table = map[string]parts{
 	},
 	"wait_merge_conflict": {
 		short: "Watching #{{.PR}} for merge conflicts",
-		long:  "Sortie watches PR #{{.PR}} for merge conflicts; {{.Mergeability}}; " + nextCheck + "." + usedCount,
+		long:  "AgentDeck watches PR #{{.PR}} for merge conflicts; {{.Mergeability}}; " + nextCheck + "." + usedCount,
 	},
 	"wait_merge_completion": {
 		short: "Waiting for #{{.PR}} to merge",
-		long:  "Waiting{{if .Handoff}} in {{.Handoff}}{{end}} for PR #{{.PR}} to merge{{if .Target}}, then Sortie moves the issue to {{.Target}}{{end}}; " + nextCheck + "." + usedCount,
+		long:  "Waiting{{if .Handoff}} in {{.Handoff}}{{end}} for PR #{{.PR}} to merge{{if .Target}}, then AgentDeck moves the issue to {{.Target}}{{end}}; " + nextCheck + "." + usedCount,
 	},
 	"wait_label_command": {
 		short: "Watching #{{.PR}} for " + watched,
-		long:  "Sortie watches PR #{{.PR}} for " + watched + "; " + nextCheck + ".",
+		long:  "AgentDeck watches PR #{{.PR}} for " + watched + "; " + nextCheck + ".",
 	},
 	"wait_reaction": {
 		short: "Waiting on #{{.PR}}",
@@ -259,13 +259,13 @@ var table = map[string]parts{
 
 	"attn_parked_agent_blocked": {
 		reason: "Parked: the agent needs a person",
-		why:    "The agent stopped because it cannot go on without a person, so Sortie parked the issue under the label `{{.Label}}`" + parkedSeen + ".",
+		why:    "The agent stopped because it cannot go on without a person, so AgentDeck parked the issue under the label `{{.Label}}`" + parkedSeen + ".",
 		clears: parkedClears,
 	},
 	"attn_parked_handoff_absence": {
 		reason: "Parked: no evidence of work",
 		why: "The issue's runs ended without evidence of work as many times in a row as `agent.max_consecutive_absences` allows, " +
-			"so Sortie parked it under the label `{{.Label}}`" + parkedSeen + ".",
+			"so AgentDeck parked it under the label `{{.Label}}`" + parkedSeen + ".",
 		clears: parkedClears,
 	},
 	"attn_budget_tokens": {
@@ -288,7 +288,7 @@ var table = map[string]parts{
 	"attn_reload": {
 		reason: "{{.File}} failed to load",
 		why:    "{{.File}} failed to load ({{.Error}}), so poll ticks dispatch nothing until it loads, and the configuration that last loaded stays in effect.",
-		clears: "Clears when {{.File}} loads again, which Sortie tries each time the file is saved and on every poll tick.",
+		clears: "Clears when {{.File}} loads again, which AgentDeck tries each time the file is saved and on every poll tick.",
 	},
 	"attn_preflight": {
 		reason: "Dispatch preflight failed",
@@ -297,70 +297,70 @@ var table = map[string]parts{
 	},
 	"attn_spend_daily": {
 		reason: "Daily spend ceiling reached",
-		why: "Sortie has spent {{if .AtLeast}}at least {{end}}{{usd .Used}} in estimated cost this UTC day against the daily ceiling of {{usd .Budget}}, " +
+		why: "AgentDeck has spent {{if .AtLeast}}at least {{end}}{{usd .Used}} in estimated cost this UTC day against the daily ceiling of {{usd .Budget}}, " +
 			"so it starts no agent session for any issue while sessions already running finish.",
 		clears: "Clears once the UTC day ends, or after `agent.max_daily_cost_usd` is raised above the day's spend or removed.",
 	},
 	"attn_spend_weekly": {
 		reason: "Weekly spend ceiling reached",
-		why: "Sortie has spent {{if .AtLeast}}at least {{end}}{{usd .Used}} in estimated cost this UTC week against the weekly ceiling of {{usd .Budget}}, " +
+		why: "AgentDeck has spent {{if .AtLeast}}at least {{end}}{{usd .Used}} in estimated cost this UTC week against the weekly ceiling of {{usd .Budget}}, " +
 			"so it starts no agent session for any issue while sessions already running finish.",
 		clears: "Clears once the UTC week ends at the start of Monday, or after `agent.max_weekly_cost_usd` is raised above the week's spend or removed.",
 	},
 	"attn_spend_monthly": {
 		reason: "Monthly spend ceiling reached",
-		why: "Sortie has spent {{if .AtLeast}}at least {{end}}{{usd .Used}} in estimated cost this UTC month against the monthly ceiling of {{usd .Budget}}, " +
+		why: "AgentDeck has spent {{if .AtLeast}}at least {{end}}{{usd .Used}} in estimated cost this UTC month against the monthly ceiling of {{usd .Budget}}, " +
 			"so it starts no agent session for any issue while sessions already running finish.",
 		clears: "Clears once the UTC month ends, or after `agent.max_monthly_cost_usd` is raised above the month's spend or removed.",
 	},
 
 	"attn_escalated_ci": {
 		reason: "CI escalated on #{{.PR}}",
-		why: ifTrigger(orchestrator.EscalationTriggerTriage) + "Sortie escalated failing CI on PR #{{.PR}}" + triageAsked + latestCheck + "." +
-			"{{else}}Sortie escalated failing CI on PR #{{.PR}} after " + triesOfMax + " CI fixes" + latestCheck + ".{{end}}",
+		why: ifTrigger(orchestrator.EscalationTriggerTriage) + "AgentDeck escalated failing CI on PR #{{.PR}}" + triageAsked + latestCheck + "." +
+			"{{else}}AgentDeck escalated failing CI on PR #{{.PR}} after " + triesOfMax + " CI fixes" + latestCheck + ".{{end}}",
 		clears: "Clears when a check of PR #{{.PR}} passes, a new commit lands on it, it merges or closes" +
 			onBudget(", `reactions.ci_failure.max_retries` rises above {{count .Tries}}") + ", or " + terminalExit + ".",
 	},
 	"attn_escalated_review": {
 		reason: "Review comments escalated on #{{.PR}}",
-		why: ifTrigger(orchestrator.EscalationTriggerTriage) + "Sortie escalated review comments on PR #{{.PR}}" + triageAsked + "." +
-			"{{else}}Sortie used " + triesOfMax + " review fix runs on PR #{{.PR}}, and the pull request still holds review comments no Sortie run was given.{{end}}",
+		why: ifTrigger(orchestrator.EscalationTriggerTriage) + "AgentDeck escalated review comments on PR #{{.PR}}" + triageAsked + "." +
+			"{{else}}AgentDeck used " + triesOfMax + " review fix runs on PR #{{.PR}}, and the pull request still holds review comments no AgentDeck run was given.{{end}}",
 		clears: "Clears when " + ifTrigger(orchestrator.EscalationTriggerTriage) + "the review comments on PR #{{.PR}} change" +
-			"{{else}}no review comment on PR #{{.PR}} is left that no Sortie run was given{{end}}, when the pull request merges or closes" +
-			onBudget(", when Sortie restarts with `reactions.review_comments.max_continuation_turns` above {{count .Tries}}") +
+			"{{else}}no review comment on PR #{{.PR}} is left that no AgentDeck run was given{{end}}, when the pull request merges or closes" +
+			onBudget(", when AgentDeck restarts with `reactions.review_comments.max_continuation_turns` above {{count .Tries}}") +
 			", or when " + terminalExit + ".",
 	},
 	"attn_escalated_bot_review": {
 		reason: "Bot review escalated on #{{.PR}}",
-		why: ifTrigger(orchestrator.EscalationTriggerTriage) + "Sortie escalated bot review comments on PR #{{.PR}}" + triageAsked + "." +
-			"{{else}}Sortie used " + triesOfMax + " bot review fix runs on PR #{{.PR}}, " +
-			"and the pull request still holds bot review comments on its code that no Sortie run was given.{{end}}",
+		why: ifTrigger(orchestrator.EscalationTriggerTriage) + "AgentDeck escalated bot review comments on PR #{{.PR}}" + triageAsked + "." +
+			"{{else}}AgentDeck used " + triesOfMax + " bot review fix runs on PR #{{.PR}}, " +
+			"and the pull request still holds bot review comments on its code that no AgentDeck run was given.{{end}}",
 		clears: "Clears when " + ifTrigger(orchestrator.EscalationTriggerTriage) + "the bot review comments on PR #{{.PR}} change" +
-			"{{else}}no bot review comment on the code of PR #{{.PR}} is left that no Sortie run was given{{end}}, when the pull request merges or closes" +
-			onBudget(", when Sortie restarts with `reactions.bot_review.max_continuation_turns` above {{count .Tries}}") +
+			"{{else}}no bot review comment on the code of PR #{{.PR}} is left that no AgentDeck run was given{{end}}, when the pull request merges or closes" +
+			onBudget(", when AgentDeck restarts with `reactions.bot_review.max_continuation_turns` above {{count .Tries}}") +
 			", or when " + terminalExit + ".",
 	},
 	"attn_escalated_merge_conflict": {
 		reason: "Merge conflict escalated on #{{.PR}}",
-		why: ifTrigger(orchestrator.EscalationTriggerTriage) + "Sortie escalated the merge conflict on PR #{{.PR}}" + triageAsked + "." +
-			"{{else}}Sortie escalated the merge conflict on PR #{{.PR}} after " + triesOfMax + " rebase runs.{{end}}",
+		why: ifTrigger(orchestrator.EscalationTriggerTriage) + "AgentDeck escalated the merge conflict on PR #{{.PR}}" + triageAsked + "." +
+			"{{else}}AgentDeck escalated the merge conflict on PR #{{.PR}} after " + triesOfMax + " rebase runs.{{end}}",
 		clears: "Clears when a check finds no merge conflict on PR #{{.PR}}, a new commit lands on it, it merges or closes" +
-			onBudget(", Sortie restarts with `reactions.merge_conflicts.max_retries` above {{count .Tries}}") + ", or " + terminalExit + ".",
+			onBudget(", AgentDeck restarts with `reactions.merge_conflicts.max_retries` above {{count .Tries}}") + ", or " + terminalExit + ".",
 	},
 	"attn_escalated_merge": {
 		reason: "Auto-merge escalated on #{{.PR}}",
-		why: ifTrigger(orchestrator.EscalationTriggerRefused) + "Sortie stopped auto-merging PR #{{.PR}} because the forge refused the merge call." +
-			"{{else}}Sortie stopped auto-merging PR #{{.PR}} after " + triesOfMax + " merge calls did not merge it.{{end}}",
+		why: ifTrigger(orchestrator.EscalationTriggerRefused) + "AgentDeck stopped auto-merging PR #{{.PR}} because the forge refused the merge call." +
+			"{{else}}AgentDeck stopped auto-merging PR #{{.PR}} after " + triesOfMax + " merge calls did not merge it.{{end}}",
 		clears: "Clears when PR #{{.PR}} merges or closes" +
-			onBudget(", Sortie restarts with `reactions.auto_merge.max_retries` above {{count .Tries}} or at `0`") + ", or " + terminalExit + ".",
+			onBudget(", AgentDeck restarts with `reactions.auto_merge.max_retries` above {{count .Tries}} or at `0`") + ", or " + terminalExit + ".",
 	},
 	"attn_escalated_merge_completion": {
 		reason: "Merge completion escalated on #{{.PR}}",
 		why: ifTrigger(orchestrator.EscalationTriggerRefused) +
-			"Sortie could not move the issue{{if .Target}} to {{.Target}}{{end}} after PR #{{.PR}} merged, because the tracker refused the move." +
+			"AgentDeck could not move the issue{{if .Target}} to {{.Target}}{{end}} after PR #{{.PR}} merged, because the tracker refused the move." +
 			elseIfTrigger(orchestrator.EscalationTriggerMissingMergeCommit) +
-			"PR #{{.PR}} merged, but the forge reports no merge commit for it, so Sortie has not moved the issue{{if .Target}} to {{.Target}}{{end}}." +
-			"{{else}}Sortie could not move the issue{{if .Target}} to {{.Target}}{{end}} after PR #{{.PR}} merged: " +
+			"PR #{{.PR}} merged, but the forge reports no merge commit for it, so AgentDeck has not moved the issue{{if .Target}} to {{.Target}}{{end}}." +
+			"{{else}}AgentDeck could not move the issue{{if .Target}} to {{.Target}}{{end}} after PR #{{.PR}} merged: " +
 			"{{plural .Tries \"tracker move\" \"tracker moves\"}} failed.{{end}}",
 		clears: "Clears when " + terminalExit +
 			ifTrigger(orchestrator.EscalationTriggerMissingMergeCommit) + ", or when the forge reports the merge commit of PR #{{.PR}}{{end}}.",
@@ -368,17 +368,17 @@ var table = map[string]parts{
 
 	"stage_wait": {
 		short: "Between stages: {{.Source}} to {{.Target}}",
-		long:  "Moved from stage {{.Source}} to stage {{.Target}}, and Sortie added `{{.Label}}`; {{.Target}} starts when a poll tick reads that label on the issue.",
+		long:  "Moved from stage {{.Source}} to stage {{.Target}}, and AgentDeck added `{{.Label}}`; {{.Target}} starts when a poll tick reads that label on the issue.",
 	},
 
 	"hold_blocked_by": {
 		short:  "Blocked by {{list .Blockers}}",
-		long:   "Blocked by {{series .Blockers}}. Sortie dispatches the issue once " + blockersTerminal + ".",
+		long:   "Blocked by {{series .Blockers}}. AgentDeck dispatches the issue once " + blockersTerminal + ".",
 		clears: "Released when " + blockersTerminal + ".",
 	},
 	"hold_blockers_unresolved": {
 		short:  "Blockers not read: a tracker request failed",
-		long:   "Sortie could not read the issue's blockers because a tracker request failed, and it dispatches no issue whose blockers it has not read. A later poll reads them again.",
+		long:   "AgentDeck could not read the issue's blockers because a tracker request failed, and it dispatches no issue whose blockers it has not read. A later poll reads them again.",
 		clears: "Released by the next successful read of its blockers.",
 	},
 	"hold_blockers_not_read": {
@@ -388,58 +388,58 @@ var table = map[string]parts{
 	},
 	"hold_blockers_incomplete": {
 		short:  "Blocker list incomplete",
-		long:   "The tracker returned an incomplete list of the issue's blockers, and Sortie dispatches no issue whose blockers it cannot check.",
+		long:   "The tracker returned an incomplete list of the issue's blockers, and AgentDeck dispatches no issue whose blockers it cannot check.",
 		clears: "Released when the tracker returns the whole blocker list and none is open.",
 	},
 	"hold_agent_slots_global": {
 		short:  "No free agent slot: {{count .Used}} of {{count .Limit}} running",
-		long:   "All agent slots are taken: {{count .Used}} of {{count .Limit}} under `agent.max_concurrent_agents`. Sortie dispatches the issue once a running session ends.",
+		long:   "All agent slots are taken: {{count .Used}} of {{count .Limit}} under `agent.max_concurrent_agents`. AgentDeck dispatches the issue once a running session ends.",
 		clears: "Released when a running session ends.",
 	},
 	"hold_agent_slots_state": {
 		short:  "No free agent slot for {{.State}}: {{count .Used}} of {{count .Limit}} running",
-		long:   "All agent slots for {{.State}} are taken: {{count .Used}} of {{count .Limit}} under `agent.max_concurrent_agents_by_state`. Sortie dispatches the issue once one of those sessions ends or its issue leaves {{.State}}.",
+		long:   "All agent slots for {{.State}} are taken: {{count .Used}} of {{count .Limit}} under `agent.max_concurrent_agents_by_state`. AgentDeck dispatches the issue once one of those sessions ends or its issue leaves {{.State}}.",
 		clears: "Released when one of those sessions ends or its issue leaves {{.State}}.",
 	},
 	"hold_ssh_hosts": {
 		short:  "No free SSH host",
-		long:   "Every SSH host runs as many sessions as its per-host limit allows. Sortie dispatches the issue once a session on one of them ends.",
+		long:   "Every SSH host runs as many sessions as its per-host limit allows. AgentDeck dispatches the issue once a session on one of them ends.",
 		clears: "Released when a session on an SSH host ends.",
 	},
 	"hold_spend_daily": {
 		short:  "Daily spend ceiling reached" + resetsIn,
-		long:   "The daily spend ceiling is reached, so Sortie starts no agent session for any issue until the UTC day ends.",
+		long:   "The daily spend ceiling is reached, so AgentDeck starts no agent session for any issue until the UTC day ends.",
 		clears: "Released once the UTC day ends, or after `agent.max_daily_cost_usd` is raised above the day's spend or removed.",
 	},
 	"hold_spend_weekly": {
 		short:  "Weekly spend ceiling reached" + resetsIn,
-		long:   "The weekly spend ceiling is reached, so Sortie starts no agent session for any issue until the UTC week ends at the start of Monday.",
+		long:   "The weekly spend ceiling is reached, so AgentDeck starts no agent session for any issue until the UTC week ends at the start of Monday.",
 		clears: "Released once the UTC week ends at the start of Monday, or after `agent.max_weekly_cost_usd` is raised above the week's spend or removed.",
 	},
 	"hold_spend_monthly": {
 		short:  "Monthly spend ceiling reached" + resetsIn,
-		long:   "The monthly spend ceiling is reached, so Sortie starts no agent session for any issue until the UTC month ends.",
+		long:   "The monthly spend ceiling is reached, so AgentDeck starts no agent session for any issue until the UTC month ends.",
 		clears: "Released once the UTC month ends, or after `agent.max_monthly_cost_usd` is raised above the month's spend or removed.",
 	},
 	"hold_usage_limit": {
 		short:  "Usage limit reached for {{if .ModelOnly}}{{or .Model \"the default model\"}} on {{end}}{{.AgentKind}}" + resetsIn,
-		long:   "The agent provider refused a {{.AgentKind}} session because the account's usage limit{{if .ModelOnly}} for {{or .Model \"the default model\"}}{{end}} is reached. Sortie starts no {{.AgentKind}} session{{if .ModelOnly}} on that model{{end}} until the limit resets, and issues routed to other agents{{if .ModelOnly}} or models{{end}} keep dispatching.",
+		long:   "The agent provider refused a {{.AgentKind}} session because the account's usage limit{{if .ModelOnly}} for {{or .Model \"the default model\"}}{{end}} is reached. AgentDeck starts no {{.AgentKind}} session{{if .ModelOnly}} on that model{{end}} until the limit resets, and issues routed to other agents{{if .ModelOnly}} or models{{end}} keep dispatching.",
 		clears: "Released once the usage limit resets.",
 	},
 	"hold_stage_hop": {
 		short:  "Waiting to confirm the stage move",
-		long:   "Sortie dispatches the next stage once a read of the issue confirms the stage move, and the latest read did not. A later poll reads the issue again.",
+		long:   "AgentDeck dispatches the next stage once a read of the issue confirms the stage move, and the latest read did not. A later poll reads the issue again.",
 		clears: "Released when a later poll reads the issue in an active state.",
 	},
 	"hold_park_comments": {
 		short:  "Waiting to read the comments since the park",
-		long:   "Sortie gives the next run the comments posted since the issue was parked, and the latest read of them failed. A later poll reads them again.",
+		long:   "AgentDeck gives the next run the comments posted since the issue was parked, and the latest read of them failed. A later poll reads them again.",
 		clears: "Released when a later poll reads the issue's comments.",
 	},
 
 	"ended_handed": {
 		short: "Handed off to {{.State}}",
-		long:  "Handed off: Sortie moved the issue to {{.State}}.",
+		long:  "Handed off: AgentDeck moved the issue to {{.State}}.",
 	},
 	"ended_not_advanced": {
 		short: "Handed off to {{.State}}; stage {{.Target}} not reached",
@@ -455,7 +455,7 @@ var table = map[string]parts{
 	},
 	"ended_none": {
 		short: "Not active; no ending recorded",
-		long:  "Not active, and Sortie recorded no ending for the latest work.",
+		long:  "Not active, and AgentDeck recorded no ending for the latest work.",
 	},
 
 	"next_if_run_succeeds": {condition: "If the run succeeds"},
@@ -475,38 +475,38 @@ var table = map[string]parts{
 	"next_when_pr_merges": {condition: "When " + thePR + " merges"},
 	"next_if_label_added": {condition: "If `{{.Label}}` is added to " + thePR},
 
-	"next_stage":      {text: "Sortie adds `{{.Label}}`, and a poll tick then starts stage {{.Next}} in a new session."},
-	"next_stage_held": {text: "Sortie adds `{{.Label}}`, then holds the issue at its " + heldAt + " before stage {{.Next}} starts."},
+	"next_stage":      {text: "AgentDeck adds `{{.Label}}`, and a poll tick then starts stage {{.Next}} in a new session."},
+	"next_stage_held": {text: "AgentDeck adds `{{.Label}}`, then holds the issue at its " + heldAt + " before stage {{.Next}} starts."},
 	"next_handoff": {text: "{{if .AtCeiling}}The hop count is at its ceiling ({{count .Hops}} of {{count .Ceiling}}), so stage {{.Next}} does not start: {{end}}" +
-		"Sortie moves the issue to {{.Handoff}}" +
+		"AgentDeck moves the issue to {{.Handoff}}" +
 		"{{if .NoChange}}, or to {{.NoChange}} if the agent reports that nothing needed changing{{end}}" +
 		"{{if .Watch}}, and a pull request the run leaves gets the {{series .Watch}} {{if gt (len .Watch) 1}}reactions{{else}}reaction{{end}}{{end}}."},
-	"next_continue":   {text: "Sortie dispatches another session if the issue is still in an active state."},
-	"next_backoff":    {text: "Sortie retries with exponential backoff."},
-	"next_money_stop": {text: "Sortie stops the session and holds the issue at its money budget."},
-	"next_token_stop": {text: "Sortie stops the session and holds the issue at its token budget."},
-	"next_dispatch": {text: "Sortie dispatches a new session" + onStage +
+	"next_continue":   {text: "AgentDeck dispatches another session if the issue is still in an active state."},
+	"next_backoff":    {text: "AgentDeck retries with exponential backoff."},
+	"next_money_stop": {text: "AgentDeck stops the session and holds the issue at its money budget."},
+	"next_token_stop": {text: "AgentDeck stops the session and holds the issue at its token budget."},
+	"next_dispatch": {text: "AgentDeck dispatches a new session" + onStage +
 		"{{if .ActiveState}} if the issue is still in an active state{{end}}."},
 	"next_stage_start": {text: "Stage {{.Next}} starts in a new session."},
-	"next_fix": {text: "Sortie dispatches {{.Run}} {{count .N}}" + ofMax +
+	"next_fix": {text: "AgentDeck dispatches {{.Run}} {{count .N}}" + ofMax +
 		"{{if .Debounce}} once no newer comment arrives for {{duration .Debounce}}{{end}}."},
-	"next_escalate": {text: "{{.Runs}} are used up ({{count .Used}} of {{count .Max}}), so Sortie " + posture + " and keeps watching the pull request." +
-		"{{if .Restart}} A new commit that no Sortie run made can restart the count.{{end}}"},
-	"next_triage":           {text: "Sortie runs the triage command, and its answer decides what follows."},
-	"next_held":             {text: "Sortie holds the issue at its " + heldAt + "."},
+	"next_escalate": {text: "{{.Runs}} are used up ({{count .Used}} of {{count .Max}}), so AgentDeck " + posture + " and keeps watching the pull request." +
+		"{{if .Restart}} A new commit that no AgentDeck run made can restart the count.{{end}}"},
+	"next_triage":           {text: "AgentDeck runs the triage command, and its answer decides what follows."},
+	"next_held":             {text: "AgentDeck holds the issue at its " + heldAt + "."},
 	"next_auto_merge":       {text: "Auto-merge merges it with the {{.Strategy}} strategy{{if .DeleteBranch}} and deletes its branch{{end}}."},
-	"next_merge_completion": {text: "Sortie moves the issue to {{.State}}."},
-	"next_label_command":    {text: "Sortie dispatches {{.What}} of the pull request" + afterAhead + "."},
+	"next_merge_completion": {text: "AgentDeck moves the issue to {{.State}}."},
+	"next_label_command":    {text: "AgentDeck dispatches {{.What}} of the pull request" + afterAhead + "."},
 
 	"ctl_refresh":           {text: "Tracker poll and reconciliation queued."},
 	"ctl_refresh_coalesced": {text: "A tracker poll and reconciliation was already queued; this request joined it."},
-	"ctl_refused":           {text: "Nothing queued: Sortie is shutting down."},
+	"ctl_refused":           {text: "Nothing queued: AgentDeck is shutting down."},
 	"ctl_retry_now":         {text: "Retry {{count .Attempt}} of {{.Key}} is due now."},
 	"ctl_check_now":         {text: "{{.Key}}: a check of PR #{{.PR}} for {{.KindInline}} is queued for the next poll tick."},
 
 	"ctl_acknowledge":         {text: "Acknowledged{{if .Key}} {{.Key}} ({{.Reason}}){{else}}: {{.Reason}}{{end}}. It comes back only if a new cause appears."},
 	"ctl_acknowledge_already": {text: "Already acknowledged{{if .Key}} {{.Key}} ({{.Reason}}){{else}}: {{.Reason}}{{end}}. It comes back only if a new cause appears."},
-	"ctl_acknowledge_refused": {text: "Nothing acknowledged: Sortie is shutting down."},
+	"ctl_acknowledge_refused": {text: "Nothing acknowledged: AgentDeck is shutting down."},
 
 	"event_session_started":       {text: "Session started."},
 	"event_startup_failed":        {text: "The session failed to start" + eventMessage + "."},
@@ -520,56 +520,56 @@ var table = map[string]parts{
 		"{{if .ToolError}}; it returned an error.{{else}}.{{end}}"},
 	"event_notification":  {text: "{{.Raw}}"},
 	"event_other_message": {text: "{{.Raw}}"},
-	"event_malformed":     {text: "Sortie could not read a message from the agent" + eventMessage + "."},
+	"event_malformed":     {text: "AgentDeck could not read a message from the agent" + eventMessage + "."},
 
-	"run_error_absence":      {text: "The agent finished without changing anything, so Sortie did not hand the issue off."},
-	"run_error_undetermined": {text: "Sortie could not tell whether the agent changed anything, so it did not hand the issue off."},
-	"run_error_withheld":     {text: "Sortie did not hand the issue off" + errorDetail},
+	"run_error_absence":      {text: "The agent finished without changing anything, so AgentDeck did not hand the issue off."},
+	"run_error_undetermined": {text: "AgentDeck could not tell whether the agent changed anything, so it did not hand the issue off."},
+	"run_error_withheld":     {text: "AgentDeck did not hand the issue off" + errorDetail},
 
-	"run_error_agent_not_found":       {text: "Sortie could not find the agent command" + errorDetail},
+	"run_error_agent_not_found":       {text: "AgentDeck could not find the agent command" + errorDetail},
 	"run_error_invalid_workspace_cwd": {text: "The agent could not use the workspace directory" + errorDetail},
 	"run_error_response_timeout":      {text: "The agent did not respond in time" + errorDetail},
-	"run_error_turn_timeout":          {text: "The agent did not finish {{.Turn}} within the turn time limit, so Sortie stopped it."},
+	"run_error_turn_timeout":          {text: "The agent did not finish {{.Turn}} within the turn time limit, so AgentDeck stopped it."},
 	"run_error_port_exit":             {text: "The agent process ended unexpectedly" + errorDetail},
 	"run_error_response_error":        {text: "The agent returned an error" + errorDetail},
 	"run_error_turn_failed":           {text: "The agent reported that {{.Turn}} failed" + errorDetail},
-	"run_error_turn_cancelled":        {text: "Sortie stopped the session before the agent finished {{if .Start}}starting{{else}}{{.Turn}}{{end}}."},
+	"run_error_turn_cancelled":        {text: "AgentDeck stopped the session before the agent finished {{if .Start}}starting{{else}}{{.Turn}}{{end}}."},
 	"run_error_turn_input_required":   {text: "The agent stopped {{.Turn}} and asked for input" + errorDetail},
 	"run_error_turn_incomplete":       {text: "The agent ended {{.Turn}} without finishing the task" + errorDetail},
 	"run_error_turn_refused":          {text: "The agent declined to continue {{.Turn}}" + errorDetail},
-	"run_error_turn_outcome_unknown":  {text: "The agent ended {{.Turn}} with an outcome Sortie could not read" + errorDetail},
+	"run_error_turn_outcome_unknown":  {text: "The agent ended {{.Turn}} with an outcome AgentDeck could not read" + errorDetail},
 	"run_error_turn_token_limit":      {text: "The agent ended {{.Turn}} because a token limit was reached" + errorDetail},
 	"run_error_turn_request_limit":    {text: "The agent ended {{.Turn}} because it used up its request limit" + errorDetail},
 	"run_error_usage_limit":           {text: "The agent provider refused the run because the account's usage limit is reached" + errorDetail},
 	"run_error_credential_unverified": {text: "The agent's credential was refused or could not be confirmed" + errorDetail},
 	"run_error_agent_other":           {text: "The agent reported an error" + errorDetail},
 	"run_error_turn_ended":            {text: "The agent ended {{.Turn}} early{{if .Detail}} ({{.Detail}}){{end}}."},
-	"run_error_stage_stopped":         {text: "Sortie stopped the run while {{.Doing}}."},
-	"run_error_stage_timeout":         {text: "Sortie gave up on {{.Doing}} because it took too long."},
-	"run_error_stage":                 {text: "Sortie hit an error while {{.Doing}}" + errorDetail},
-	"run_error_panic":                 {text: "Sortie hit an internal error while running the agent" + errorDetail},
-	"run_error_stopped":               {text: "Sortie stopped the run before it finished."},
+	"run_error_stage_stopped":         {text: "AgentDeck stopped the run while {{.Doing}}."},
+	"run_error_stage_timeout":         {text: "AgentDeck gave up on {{.Doing}} because it took too long."},
+	"run_error_stage":                 {text: "AgentDeck hit an error while {{.Doing}}" + errorDetail},
+	"run_error_panic":                 {text: "AgentDeck hit an internal error while running the agent" + errorDetail},
+	"run_error_stopped":               {text: "AgentDeck stopped the run before it finished."},
 	"run_error_ci_failed":             {text: "The CI checks failed on commit {{.Ref}}."},
-	"run_error_money_ceiling":         {text: "Sortie stopped the run because the issue's estimated cost, {{.Used}}, reached its limit of {{.Budget}}."},
-	"run_error_token_ceiling":         {text: "Sortie stopped the run because the issue used {{tokens .Used}} tokens, reaching its limit of {{tokens .Budget}}."},
-	"run_error_stall":                 {text: "The agent sent no event within the stall timeout, so Sortie stopped the run."},
-	"run_error_shutdown":              {text: "Sortie stopped the run because the service was shutting down."},
-	"run_error_terminal":              {text: "Sortie stopped the run because the issue moved to {{.State}}, a final state."},
-	"run_error_inactive":              {text: "Sortie stopped the run because the issue is no longer in an active state{{if .State}} (now {{.State}}){{end}}."},
+	"run_error_money_ceiling":         {text: "AgentDeck stopped the run because the issue's estimated cost, {{.Used}}, reached its limit of {{.Budget}}."},
+	"run_error_token_ceiling":         {text: "AgentDeck stopped the run because the issue used {{tokens .Used}} tokens, reaching its limit of {{tokens .Budget}}."},
+	"run_error_stall":                 {text: "The agent sent no event within the stall timeout, so AgentDeck stopped the run."},
+	"run_error_shutdown":              {text: "AgentDeck stopped the run because the service was shutting down."},
+	"run_error_terminal":              {text: "AgentDeck stopped the run because the issue moved to {{.State}}, a final state."},
+	"run_error_inactive":              {text: "AgentDeck stopped the run because the issue is no longer in an active state{{if .State}} (now {{.State}}){{end}}."},
 	"run_error_out_of_time":           {text: "The run ran out of time."},
 
 	"stall_marker": {
-		short: "No events for {{elapsed .Silence}}; Sortie stops it after {{duration .Timeout}}",
-		long: "No agent event for at least {{elapsed .Silence}}; Sortie stops the session as stalled after " +
+		short: "No events for {{elapsed .Silence}}; AgentDeck stops it after {{duration .Timeout}}",
+		long: "No agent event for at least {{elapsed .Silence}}; AgentDeck stops the session as stalled after " +
 			"{{duration .Timeout}} without one (`agent.stall_timeout_ms`).",
 	},
-	"stall_off": {text: "Stall detection is off; Sortie will not stop this session as stalled (`agent.stall_timeout_ms`)."},
+	"stall_off": {text: "Stall detection is off; AgentDeck will not stop this session as stalled (`agent.stall_timeout_ms`)."},
 
-	"health_poll_unrun": {text: "Sortie has not polled the tracker yet."},
+	"health_poll_unrun": {text: "AgentDeck has not polled the tracker yet."},
 	"health_poll_pass":  {text: "The latest poll read the tracker without an error."},
 	"health_poll_fail": {text: "{{if gt .Failures 1}}{{count .Failures}} polls in a row failed, and the latest{{else}}The latest poll{{end}} " +
 		"{{if .Preflight}}stopped at the dispatch preflight before reading the tracker{{else}}could not read the tracker{{end}}; " +
-		"{{if .HasSuccess}}the last successful poll was {{duration .Ago}} ago{{else}}no poll has succeeded since Sortie started{{end}}."},
+		"{{if .HasSuccess}}the last successful poll was {{duration .Ago}} ago{{else}}no poll has succeeded since AgentDeck started{{end}}."},
 }
 
 // templates is the parsed table. A source that does not parse panics at
@@ -712,7 +712,7 @@ var hopResults = map[string]string{
 type fixWords struct {
 	run     string
 	runs    string
-	restart bool // a head no Sortie run made resets the count
+	restart bool // a head no AgentDeck run made resets the count
 }
 
 // fixVocabulary is keyed by the reaction kinds that count tries and run a fix.

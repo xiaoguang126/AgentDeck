@@ -13,8 +13,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/adaptertest"
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/adaptertest"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 // TestGetReviewDecision_GraphQL_EnumMapping covers the four authoritative
@@ -1229,7 +1229,7 @@ func TestMergePR_409_ReturnsSCMConflict(t *testing.T) {
 }
 
 // TestMergePR_409ThenConfirmedMerged_CarriesAlreadyMergedMarker covers the
-// race a prior Sortie attempt or an external actor can win: the merge
+// race a prior AgentDeck attempt or an external actor can win: the merge
 // endpoint rejects with 409, and re-reading the PR confirms it is merged.
 func TestMergePR_409ThenConfirmedMerged_CarriesAlreadyMergedMarker(t *testing.T) {
 	t.Parallel()

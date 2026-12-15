@@ -15,7 +15,7 @@ import (
 
 const adapterPackageDir = "internal/agent/clientprotocol"
 
-const generatorPackagePath = "github.com/sortie-ai/sortie/internal/agent/clientprotocol/schemagen"
+const generatorPackagePath = "github.com/xiaoguang126/agentdeck/internal/agent/clientprotocol/schemagen"
 
 type recordedPin struct {
 	Repository string

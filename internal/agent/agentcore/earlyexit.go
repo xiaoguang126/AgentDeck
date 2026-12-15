@@ -7,10 +7,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/sortie-ai/sortie/internal/agent/procutil"
-	"github.com/sortie-ai/sortie/internal/agent/sshutil"
-	"github.com/sortie-ai/sortie/internal/domain"
-	"github.com/sortie-ai/sortie/internal/redact"
+	"github.com/xiaoguang126/agentdeck/internal/agent/procutil"
+	"github.com/xiaoguang126/agentdeck/internal/agent/sshutil"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/redact"
 )
 
 // EarlyExitCaptureBytes is the byte budget a one-shot launch retains
@@ -51,7 +51,7 @@ type EarlyExitError struct {
 // ObserveEarlyExit waits for reaper to report the runtime reaped on
 // its own, within grace, while ctx stayed live, and records that
 // observation for a later call to [EarlyExit.Report]. Call it once per
-// failed start, only after a connection loss, before Sortie signals
+// failed start, only after a connection loss, before AgentDeck signals
 // the runtime.
 //
 // ctx is the context the start itself received, never a single

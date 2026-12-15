@@ -6,13 +6,13 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
 func TestCommentAuthorWriteAccess(t *testing.T) {
 	t.Parallel()
 
-	const collaborators = `[{"login":"hermes"},{"login":"review-bot"},{"login":"sortie"}]`
+	const collaborators = `[{"login":"hermes"},{"login":"review-bot"},{"login":"agentdeck"}]`
 
 	tests := []struct {
 		name        string

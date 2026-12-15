@@ -1,6 +1,6 @@
 ## 11B. PR Review Comment Feedback Contract
 
-This section defines the SCM adapter interface for PR review comment fetching and the orchestrator's review comment feedback loop. Review comment routing is a read-only integration: it queries human review comments on Sortie-created PRs and injects structured context into agent continuation prompts. It does not create PRs, approve reviews, or resolve comments.
+This section defines the SCM adapter interface for PR review comment fetching and the orchestrator's review comment feedback loop. Review comment routing is a read-only integration: it queries human review comments on AgentDeck-created PRs and injects structured context into agent continuation prompts. It does not create PRs, approve reviews, or resolve comments.
 
 ### Naming convention
 
@@ -14,7 +14,7 @@ type SCMAdapter interface {
 }
 ```
 
-- `prNumber` is the pull request number. `owner` and `repo` identify the repository. These values are sourced from `SCMMetadata` (written by the agent to `.sortie/scm.json`), never from the tracker project configuration.
+- `prNumber` is the pull request number. `owner` and `repo` identify the repository. These values are sourced from `SCMMetadata` (written by the agent to `.agentdeck/scm.json`), never from the tracker project configuration.
 - Returns a non-nil (possibly empty) `[]ReviewComment` on success or a `*SCMError` on failure.
 - Implementations MUST be safe for concurrent use.
 - Only comments from `CHANGES_REQUESTED` reviews are returned. Approved reviews and comment-only reviews are excluded here. Bot exclusion at this layer is platform-intrinsic only: an implementation excludes an author its platform reports as an automated bot account (`user.type == "Bot"` on GitHub); it does not consult the operator's `bot_usernames` allowlist. The reaction layer applies that second arm on the returned set, before debounce, fingerprint, and dispatch (§11B.4 step g, §11D.2).
@@ -68,7 +68,7 @@ Orchestrator behavior on SCM errors:
 - Log a warning with the PR number and error category.
 - Increment backoff counter and set `PendingRetryAt` with exponential backoff.
 - Re-enqueue the pending review entry.
-- Increment `sortie_review_checks_total{result="error"}`.
+- Increment `agentdeck_review_checks_total{result="error"}`.
 
 ### 11B.4 Reconcile loop integration
 
@@ -89,7 +89,7 @@ When actionable review comments are detected and debounce has elapsed:
 4. On a free slot below the budget, run the triage gate when `reactions.review_comments.triage` is configured. The first pass to reach it with a new fingerprint starts the run and re-enqueues the entry on the poll interval, incrementing no counter and counting no dispatch. A later pass reading `dispatch-agent`, which is also the fallback for every failure mode, continues to the next step. A later pass reading `handled` marks the fingerprint dispatched and re-enqueues on the poll interval, leaving `reaction_attempts` and the dispatch counter untouched. A later pass reading `escalate` marks the fingerprint dispatched and escalates (Section 11B.6) with the un-incremented turn count. The outcome is retained on the entry, so repeated passes over the same fingerprint re-apply the stored answer rather than starting a second run, and a memoized `escalate` re-applies as `handled` so no second escalation is posted. A changed fingerprint discards the retained handle, cancelling the run when it is still in flight, and starts a fresh one.
 5. On a free slot with the gate proceeding: schedule a review-fix dispatch carrying the review comment context via `ContinuationContext`.
 6. The worker injects the context into the prompt on every turn of the reaction run via `prompt.WithContinuationContext`.
-7. A fresh dispatch of the issue, one no reaction caused, is given the pull request's comments too. When `reactions.review_comments` has no `triage` block and the workspace's `.sortie/scm.json` names a pull request with its owner, repository, and branch, the orchestrator fetches the review comments as steps e and g do before it dispatches. When one actionable comment is outside the handed-off set, the dispatch carries `ContinuationContext{"review_comments": [...]}` holding every actionable comment. The first turn presents them only when the template keeps all of its own text with the variable set (Section 12.1); the run's normal exit then adds the presented IDs to the handed-off set (step o), so a later poll that finds only those comments, or fewer, dispatches nothing. A fetch or load error logs WARN and dispatches without the comments, which the pass then handles after the run.
+7. A fresh dispatch of the issue, one no reaction caused, is given the pull request's comments too. When `reactions.review_comments` has no `triage` block and the workspace's `.agentdeck/scm.json` names a pull request with its owner, repository, and branch, the orchestrator fetches the review comments as steps e and g do before it dispatches. When one actionable comment is outside the handed-off set, the dispatch carries `ContinuationContext{"review_comments": [...]}` holding every actionable comment. The first turn presents them only when the template keeps all of its own text with the variable set (Section 12.1); the run's normal exit then adds the presented IDs to the handed-off set (step o), so a later poll that finds only those comments, or fewer, dispatches nothing. A fetch or load error logs WARN and dispatches without the comments, which the pass then handles after the run.
 
 Review-fix dispatches count toward the regular retry machinery but use a fixed delay rather than exponential backoff.
 
@@ -107,7 +107,7 @@ Review fix continuation turns exhausted for PR #{pr_number} on branch {branch}.
 The posture decides whether a label is applied and which destination receives the event without further configuration:
 
 - `escalation: label` (default): add `escalation_label` (default `needs-human`) to the tracker issue via `TrackerAdapter.AddLabel`. The label call runs in its own detached goroutine with a 30-second timeout. The event reaches only destinations that subscribe to `escalation.review_comments`, so the issue receives no comment unless a `tracker_comment` entry lists it.
-- `escalation: comment` (deprecated): apply no label; the `tracker_comment` destination receives the event through a subscription Sortie synthesizes from this value. The comment keeps posting and a deprecation advisory names the replacement: `escalation: none` plus `escalation.review_comments` in the events of a `tracker_comment` entry (Section 5.3.10).
+- `escalation: comment` (deprecated): apply no label; the `tracker_comment` destination receives the event through a subscription AgentDeck synthesizes from this value. The comment keeps posting and a deprecation advisory names the replacement: `escalation: none` plus `escalation.review_comments` in the events of a `tracker_comment` entry (Section 5.3.10).
 - `escalation: none`: apply no label; the event reaches only destinations subscribed to it.
 
 After escalation:
@@ -122,11 +122,11 @@ The escalation stands until a fact ends it, and while it stands the entry dispat
 - For a `budget_exhausted` escalation, the actionable set holds no comment that no run was given.
 - For a `triage` escalation, the comment set changes.
 - The pull request merges, closes, or is missing, or the tracker issue reaches a terminal state. Each ends the watch, so the pass drops the entry and its counter.
-- A person moves the issue out of `tracker.handoff_state`, or releases its park so Sortie runs the issue again, while Sortie does not drive it (Section 8.5 Part B). The reading drops the entry and its counter, so the next run starts the reaction with a fresh budget.
+- A person moves the issue out of `tracker.handoff_state`, or releases its park so AgentDeck runs the issue again, while AgentDeck does not drive it (Section 8.5 Part B). The reading drops the entry and its counter, so the next run starts the reaction with a fresh budget.
 
 When the escalation ends by a changed or emptied set, the entry deletes its counter, so the next dispatch starts a fresh budget, and the pass goes on as for an entry with no escalation. The stored record keeps the comment set fingerprint of the last escalation, so an escalation of the same set applies no action again.
 
-Escalation failures are logged and counted (`sortie_review_escalations_total{action="error"}`) but do not block claim release. Under `comment` and `none`, the counter records `comment` when the `tracker_comment` destination accepted the event, `error` when it failed, and `none` when it was not a destination of the event.
+Escalation failures are logged and counted (`agentdeck_review_escalations_total{action="error"}`) but do not block claim release. Under `comment` and `none`, the counter records `comment` when the `tracker_comment` destination accepted the event, `error` when it failed, and `none` when it was not a destination of the event.
 
 ### 11B.7 Fingerprint and debounce
 
@@ -172,10 +172,10 @@ The `adapterConfig` parameter receives the merged config: `reactions.review_comm
 
 ### 11B.9 Scope filtering
 
-Review comment reconciliation only processes PRs created by Sortie:
+Review comment reconciliation only processes PRs created by AgentDeck:
 
-1. An entry is created only when `SCMMetadata` reports `pr_number > 0` and non-empty `owner`, `repo`, and `branch`. Since `.sortie/scm.json` is written by the agent inside a Sortie-managed workspace, this is inherently scoped.
+1. An entry is created only when `SCMMetadata` reports `pr_number > 0` and non-empty `owner`, `repo`, and `branch`. Since `.agentdeck/scm.json` is written by the agent inside a AgentDeck-managed workspace, this is inherently scoped.
 2. Runtime scope: review polling processes entries in `pending_reactions`. Normal worker exit can create those entries while the issue is still claimed, and startup recovery can recreate them for recent handoff-stage issues after the claim has been released.
 
-Future reaction kinds whose lifecycle outlives active tracker states MUST define restart recovery and kind-specific `.sortie/scm.json` metadata validation before they can be polled after handoff.
+Future reaction kinds whose lifecycle outlives active tracker states MUST define restart recovery and kind-specific `.agentdeck/scm.json` metadata validation before they can be polled after handoff.
 

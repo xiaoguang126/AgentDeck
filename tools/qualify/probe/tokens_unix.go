@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sortie-ai/sortie/tools/qualify/eval"
-	"github.com/sortie-ai/sortie/tools/qualify/evidence"
-	"github.com/sortie-ai/sortie/tools/qualify/profile"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/eval"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/evidence"
+	"github.com/xiaoguang126/agentdeck/tools/qualify/profile"
 )
 
 // protocolTokenInventory reads the token inventory from the raw wire,
@@ -301,17 +301,17 @@ func nativeTokenInventory(p profile.RuntimeProfile, surface evidence.Surface, ou
 	return sid, resolvedPaths, gradedObservation{obs: obs, derivation: evidence.DerivationInventory}
 }
 
-// compensatedTokenPath names where a reading Sortie supplied outside
+// compensatedTokenPath names where a reading AgentDeck supplied outside
 // the protocol arrives: the adapter's turn result, which is not a
 // pointer into the transport and so collides with no wire inventory.
-const compensatedTokenPath = "sortie/session/turn/usage"
+const compensatedTokenPath = "agentdeck/session/turn/usage"
 
 // compensatedTokenDetail accounts for that reading: a returned figure
 // is the reading a budget is kept in, not the budget itself.
 const compensatedTokenDetail = "the effective adapter returned a measured figure for this session from a source outside the protocol"
 
 // tokenCompensation is what this collection observed about spend
-// reaching Sortie outside the protocol: the session a figure was
+// reaching AgentDeck outside the protocol: the session a figure was
 // returned for, or the zero value.
 type tokenCompensation struct {
 	supplied  bool
