@@ -5,7 +5,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck attempted 3 time(s) and could not transition the issue to \"Done\" after PR #42 (acme/widgets) merged. Manual transition required."
+        "text": "已尝试 3 次，仍无法在 PR #42（acme/widgets）合并后把 issue 切换到 \"Done\"。需要人工切换。"
       }
     ]
   },
@@ -15,7 +15,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck waited 10m0s for acme/widgets PR #42: the pull request is reported merged but no merge commit identifier was provided. AgentDeck keeps watching and transitions this issue to \"Done\" if the forge reports the commit. Verify the merge in the forge and transition this issue manually if appropriate."
+        "text": "已等待 10m0s：acme/widgets 的 PR #42 报告已合并，但没有提供合并提交标识。AgentDeck 会继续观察，如果 forge 返回该提交就把 issue 切换到 \"Done\"。请在 forge 中确认合并结果，必要时手动切换。"
       },
       {
         "op": "observation_dispatched",
@@ -30,7 +30,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck waited 10m0s for acme/widgets PR #42: the pull request is reported merged but no merge commit identifier was provided. AgentDeck keeps watching and transitions this issue to \"Done\" if the forge reports the commit. Verify the merge in the forge and transition this issue manually if appropriate."
+        "text": "已等待 10m0s：acme/widgets 的 PR #42 报告已合并，但没有提供合并提交标识。AgentDeck 会继续观察，如果 forge 返回该提交就把 issue 切换到 \"Done\"。请在 forge 中确认合并结果，必要时手动切换。"
       }
     ]
   }

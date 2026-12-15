@@ -5108,7 +5108,7 @@ func TestRunWorkerAttempt_UsageArrivalNoneDiscardsFigures(t *testing.T) {
 	})
 }
 
-const sessionStartedText = "AgentDeck session started."
+const sessionStartedText = "AgentDeck 会话开始。"
 
 func workerDotEnvSecret(t *testing.T) string {
 	t.Helper()

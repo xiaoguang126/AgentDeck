@@ -4314,11 +4314,11 @@ func TestHandleRetryTimer_BudgetHoldNotice(t *testing.T) {
 		if !ok {
 			t.Fatal("BudgetExhausted[ISS-NOTICE] missing, want present after the block")
 		}
-		want := "AgentDeck stopped dispatching this issue.\n" +
-			"Recorded: " + entry.ExhaustedAt.Format(time.RFC3339) + "\n" +
-			"Ceiling: session budget (agent.max_sessions)\n" +
-			"Sessions: 3 of 3\n" +
-			"Raising agent.max_sessions raises this ceiling."
+		want := "AgentDeck 已停止调度这个 issue。\n" +
+			"记录时间：" + entry.ExhaustedAt.Format(time.RFC3339) + "\n" +
+			"上限：会话预算（agent.max_sessions）\n" +
+			"会话：3 / 3\n" +
+			"调高 agent.max_sessions 可以解除这个上限。"
 
 		if len(tracker.commentCalls) != 1 {
 			t.Fatalf("commentCalls = %+v, want exactly one comment", tracker.commentCalls)

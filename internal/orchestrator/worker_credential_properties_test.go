@@ -624,7 +624,7 @@ func TestRunWorkerAttempt_VerificationCacheAcrossRuns(t *testing.T) {
 					}
 					countsOff := step.wantRequests > 0 && (result.APIRequestCount != step.wantRequests || int(result.Usage.TotalTokens) != step.wantRequests*100)
 					if countsOff || (step.arrival == registry.UsageArrivalNone && result.UsageMeasured) {
-						t.Errorf("run %d = {APIRequestCount: %d, Usage.TotalTokens: %d, UsageMeasured: %v}, want {%d requests of 100 tokens, none under arrival none}", i+1, result.APIRequestCount, result.Usage.TotalTokens, result.UsageMeasured, step.wantRequests)
+						t.Errorf("run %d = {APIRequestCount: %d, Usage.TotalToken：%d, UsageMeasured: %v}, want {%d requests of 100 tokens, none under arrival none}", i+1, result.APIRequestCount, result.Usage.TotalTokens, result.UsageMeasured, step.wantRequests)
 					}
 				}
 			})

@@ -5,7 +5,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck attempted 1 merge-conflict resolution turn(s) and could not clear the conflicts for PR #42. Manual rebase required."
+        "text": "已尝试 1 轮冲突修复，仍无法解决 PR #42 的冲突。需要人工 rebase。"
       }
     ]
   },
@@ -15,7 +15,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "The merge-conflict triage command requested human attention for PR #42.\n\nAgentDeck ran the configured triage command before dispatching a continuation and the command answered \"escalate\", so no continuation was dispatched and no retry or continuation budget was spent. Manual intervention required."
+        "text": "合并冲突 分流命令要求人工处理 PR #42。\n\nAgentDeck 在派发修复前运行了配置的分流命令，命令返回 \"escalate\"，因此没有派发修复，也没有消耗重试或修复预算。需要人工介入。"
       }
     ]
   }

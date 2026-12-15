@@ -11,10 +11,10 @@ func TestNotification(t *testing.T) {
 	t.Parallel()
 
 	const (
-		started      = "AgentDeck session started."
-		advancedBody = "AgentDeck advanced the issue to the next stage.\nFrom: todo\nTo: review\nHop count: 2\nChain: chain-1"
-		ceilingBody  = "AgentDeck did not advance the issue to the next stage.\nFrom: todo\nTo: review\n" +
-			"Reason: the issue reached its limit of consecutive stage moves (dispatch.max_consecutive_hops)\nHop count: 3\nChain: chain-1"
+		started      = "AgentDeck 会话开始。"
+		advancedBody = "AgentDeck 已将 issue 推进到下一阶段。\n来源：todo\n目标：review\n阶段跳数：2\n链路：chain-1"
+		ceilingBody  = "AgentDeck 未将 issue 推进到下一阶段。\n来源：todo\n目标：review\n" +
+			"原因：issue 已达到连续阶段推进上限（dispatch.max_consecutive_hops）\n阶段跳数：3\n链路：chain-1"
 	)
 	advanced := domain.StageTransition{SourceRule: "todo", TargetRule: "review", ChainID: "chain-1", HopCount: 2}
 	ceiling := domain.StageTransition{SourceRule: "todo", TargetRule: "review", ChainID: "chain-1", HopCount: 3, Reason: domain.StageReasonCeiling}

@@ -10,7 +10,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck stopped dispatching this issue.\nRecorded: 2026-03-15T12:00:00Z\nCeiling: session budget (agent.max_sessions)\nSessions: 4 of 3\nRaising agent.max_sessions raises this ceiling."
+        "text": "AgentDeck 已停止调度这个 issue。\n记录时间：2026-03-15T12:00:00Z\n上限：会话预算（agent.max_sessions）\n会话：4 / 3\n调高 agent.max_sessions 可以解除这个上限。"
       }
     ]
   },
@@ -25,7 +25,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck stopped dispatching this issue.\nRecorded: 2026-03-15T12:00:00Z\nCeiling: token budget (agent.max_tokens)\nTokens: at least 1200000 of 1000000\nSessions: 2 of 5\nStopped in flight: 2 sessions\nRaising agent.max_tokens raises this ceiling."
+        "text": "AgentDeck 已停止调度这个 issue。\n记录时间：2026-03-15T12:00:00Z\n上限：token 预算（agent.max_tokens）\nToken：至少 1200000 / 1000000\n会话：2 / 5\n停止时正在进行：2 个会话\n调高 agent.max_tokens 可以解除这个上限。"
       }
     ]
   }

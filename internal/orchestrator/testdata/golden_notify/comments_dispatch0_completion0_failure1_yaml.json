@@ -29,7 +29,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck session failed.\nDuration: 1m30s\nRetry: yes (attempt 1)"
+        "text": "AgentDeck 会话失败。\n用时：1m30s\n将重试（第 1 次）"
       }
     ]
   },
@@ -39,7 +39,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck session failed.\nDuration: 1m30s\nRetry: yes (attempt 1)"
+        "text": "AgentDeck 会话失败。\n用时：1m30s\n将重试（第 1 次）"
       }
     ]
   },

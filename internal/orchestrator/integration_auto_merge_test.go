@@ -566,7 +566,7 @@ func TestReconcileAutoMerge_LiveAPI_E2E(t *testing.T) {
 	// Verify: issue carries a comment whose body contains the static prefix
 	// that buildAutoMergeComment always produces.
 	comments := ghClient.fetchIssueComments(t, owner, repo, issueNumber)
-	const commentSubstring = "AgentDeck auto-merged PR #"
+	const commentSubstring = "AgentDeck 已自动合并 PR #"
 	found := false
 	for _, c := range comments {
 		if strings.Contains(c.Body, commentSubstring) {

@@ -1141,16 +1141,16 @@ func TestHandleAgentEvent_TurnEndPairZeroAddedDelta(t *testing.T) {
 	}
 
 	if fullEntry.AgentInputTokens != s2.InputTokens || fullEntry.AgentInputTokens != reducedEntry.AgentInputTokens {
-		t.Errorf("AgentInputTokens: full = %d, reduced = %d, want both = %d", fullEntry.AgentInputTokens, reducedEntry.AgentInputTokens, s2.InputTokens)
+		t.Errorf("AgentInputToken：full = %d, reduced = %d, want both = %d", fullEntry.AgentInputTokens, reducedEntry.AgentInputTokens, s2.InputTokens)
 	}
 	if fullEntry.AgentOutputTokens != s2.OutputTokens || fullEntry.AgentOutputTokens != reducedEntry.AgentOutputTokens {
-		t.Errorf("AgentOutputTokens: full = %d, reduced = %d, want both = %d", fullEntry.AgentOutputTokens, reducedEntry.AgentOutputTokens, s2.OutputTokens)
+		t.Errorf("AgentOutputToken：full = %d, reduced = %d, want both = %d", fullEntry.AgentOutputTokens, reducedEntry.AgentOutputTokens, s2.OutputTokens)
 	}
 	if fullEntry.AgentTotalTokens != s2.TotalTokens || fullEntry.AgentTotalTokens != reducedEntry.AgentTotalTokens {
-		t.Errorf("AgentTotalTokens: full = %d, reduced = %d, want both = %d", fullEntry.AgentTotalTokens, reducedEntry.AgentTotalTokens, s2.TotalTokens)
+		t.Errorf("AgentTotalToken：full = %d, reduced = %d, want both = %d", fullEntry.AgentTotalTokens, reducedEntry.AgentTotalTokens, s2.TotalTokens)
 	}
 	if fullEntry.CacheReadTokens != s2.CacheReadTokens || fullEntry.CacheReadTokens != reducedEntry.CacheReadTokens {
-		t.Errorf("CacheReadTokens: full = %d, reduced = %d, want both = %d", fullEntry.CacheReadTokens, reducedEntry.CacheReadTokens, s2.CacheReadTokens)
+		t.Errorf("CacheReadToken：full = %d, reduced = %d, want both = %d", fullEntry.CacheReadTokens, reducedEntry.CacheReadTokens, s2.CacheReadTokens)
 	}
 
 	wantTotals := AgentTotals{InputTokens: s2.InputTokens, OutputTokens: s2.OutputTokens, TotalTokens: s2.TotalTokens, CacheReadTokens: s2.CacheReadTokens}

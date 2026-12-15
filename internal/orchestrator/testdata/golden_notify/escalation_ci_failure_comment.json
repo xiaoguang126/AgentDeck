@@ -5,7 +5,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "CI fix retries exhausted\n\nAgentDeck attempted 3 CI-fix continuation(s) on ref abc1234 but CI is still failing.\n\nFailing checks: 2\n- test: failure (details: https://ci.example.test/runs/1)\n- lint: failure\n\nManual intervention required."
+        "text": "CI 修复次数已用尽\n\n已尝试 3 次 CI 修复，abc1234 上的 CI 仍然失败。\n\n失败检查：2\n- test: failure（详情：https://ci.example.test/runs/1）\n- lint: failure\n\n需要人工介入。"
       }
     ]
   },
@@ -15,7 +15,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "The ci triage command requested human attention for ref abc1234.\n\nAgentDeck ran the configured triage command before dispatching a continuation and the command answered \"escalate\", so no continuation was dispatched and no retry or continuation budget was spent. Manual intervention required."
+        "text": "CI 分流命令要求人工处理 ref abc1234。\n\nAgentDeck 在派发修复前运行了配置的分流命令，命令返回 \"escalate\"，因此没有派发修复，也没有消耗重试或修复预算。需要人工介入。"
       }
     ]
   }

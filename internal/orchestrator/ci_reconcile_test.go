@@ -2872,10 +2872,10 @@ func TestReconcileCIStatus_Triage_Escalate_CommentTextNamesTriage(t *testing.T) 
 	if tracker.commentIssueCalls != 1 {
 		t.Fatalf("CommentIssue calls = %d, want 1", tracker.commentIssueCalls)
 	}
-	if !strings.Contains(tracker.lastComment, "triage") {
+	if !strings.Contains(tracker.lastComment, "分流") {
 		t.Errorf("comment = %q, want it to name the triage command", tracker.lastComment)
 	}
-	if strings.Contains(tracker.lastComment, "retries exhausted") || strings.Contains(tracker.lastComment, "retry budget") {
+	if strings.Contains(tracker.lastComment, "次数已用尽") || strings.Contains(tracker.lastComment, "重试预算") {
 		t.Errorf("comment = %q, want no claim that a budget was exhausted", tracker.lastComment)
 	}
 }

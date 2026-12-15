@@ -11,7 +11,7 @@ import (
 func TestStartedBody_IsTheFixedHeadline(t *testing.T) {
 	t.Parallel()
 
-	const want = "AgentDeck session started."
+	const want = "AgentDeck 会话开始。"
 	if startedBody != want {
 		t.Errorf("startedBody = %q, want %q", startedBody, want)
 	}
@@ -33,17 +33,17 @@ func TestCompletionBody(t *testing.T) {
 		{
 			name:  "completed no retry",
 			facts: domain.SessionCompletedFacts{Elapsed: 90 * time.Second, Turns: 5},
-			want:  "AgentDeck session completed.\nDuration: 1m30s\nTurns: 5",
+			want:  "AgentDeck 会话完成。\n用时：1m30s\n轮次：5",
 		},
 		{
 			name:  "completed with re-queuing",
 			facts: domain.SessionCompletedFacts{Elapsed: 90 * time.Second, Turns: 3, RetryScheduled: true},
-			want:  "AgentDeck session completed (re-queuing).\nDuration: 1m30s\nTurns: 3",
+			want:  "AgentDeck 会话完成（已重新排队）。\n用时：1m30s\n轮次：3",
 		},
 		{
 			name:  "sub-second elapsed truncated to zero",
 			facts: domain.SessionCompletedFacts{Elapsed: 500 * time.Millisecond},
-			want:  "AgentDeck session completed.\nDuration: 0s\nTurns: 0",
+			want:  "AgentDeck 会话完成。\n用时：0s\n轮次：0",
 		},
 	}
 
@@ -81,12 +81,12 @@ func TestFailureBody(t *testing.T) {
 		{
 			name:  "failure with retry scheduled",
 			facts: domain.SessionFailedFacts{Elapsed: 45 * time.Second, RetryScheduled: true, NextAttempt: 2},
-			want:  "AgentDeck session failed.\nDuration: 45s\nRetry: yes (attempt 2)",
+			want:  "AgentDeck 会话失败。\n用时：45s\n将重试（第 2 次）",
 		},
 		{
 			name:  "failure no retry",
 			facts: domain.SessionFailedFacts{Elapsed: 30 * time.Second},
-			want:  "AgentDeck session failed.\nDuration: 30s\nRetry: no (not retryable)",
+			want:  "AgentDeck 会话失败。\n用时：30s\n不会重试（不可重试的错误）",
 		},
 	}
 
@@ -126,22 +126,22 @@ func TestSoftStopBody(t *testing.T) {
 		{
 			name:  "blocked reason",
 			facts: domain.SessionStoppedFacts{Elapsed: 60 * time.Second, Turns: 3, Reason: "blocked"},
-			want:  "AgentDeck session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 3",
+			want:  "AgentDeck 会话结束（agent 报告：阻塞，需要人工介入）。\n用时：1m0s\n轮次：3",
 		},
 		{
 			name:  "needs-human-review reason",
 			facts: domain.SessionStoppedFacts{Elapsed: 90 * time.Second, Turns: 5, Reason: "needs-human-review"},
-			want:  "AgentDeck session completed (agent signaled: needs-human-review).\nDuration: 1m30s\nTurns: 5",
+			want:  "AgentDeck 会话结束（agent 报告：需要人工评审）。\n用时：1m30s\n轮次：5",
 		},
 		{
 			name:  "sub-second elapsed truncated",
 			facts: domain.SessionStoppedFacts{Elapsed: 500 * time.Millisecond, Reason: "blocked"},
-			want:  "AgentDeck session completed (agent signaled: blocked).\nDuration: 0s\nTurns: 0",
+			want:  "AgentDeck 会话结束（agent 报告：阻塞，需要人工介入）。\n用时：0s\n轮次：0",
 		},
 		{
 			name:  "not re-queuing",
 			facts: domain.SessionStoppedFacts{Elapsed: 30 * time.Second, Turns: 2, Reason: "blocked"},
-			want:  "AgentDeck session completed (agent signaled: blocked).\nDuration: 30s\nTurns: 2",
+			want:  "AgentDeck 会话结束（agent 报告：阻塞，需要人工介入）。\n用时：30s\n轮次：2",
 		},
 	}
 
@@ -188,26 +188,26 @@ func TestCIEscalationBody(t *testing.T) {
 				},
 			},
 			wantContains: []string{
-				"CI fix retries exhausted",
+				"CI 修复次数已用尽",
 				"abc1234",
-				"3 CI-fix continuation(s)",
-				"Failing checks:",
+				"3 次 CI 修复",
+				"失败检查：",
 				"2",
 				"test",
 				"https://ci.example.com/runs/42",
-				"Manual intervention required",
+				"需要人工介入",
 			},
 		},
 		{
 			name:  "zero failing count omits count line",
 			facts: domain.CIFailureFacts{Ref: "main", Attempts: 1},
 			wantContains: []string{
-				"CI fix retries exhausted",
+				"CI 修复次数已用尽",
 				"main",
-				"1 CI-fix continuation(s)",
-				"Manual intervention required",
+				"1 次 CI 修复",
+				"需要人工介入",
 			},
-			wantNotContain: []string{"Failing checks:"},
+			wantNotContain: []string{"失败检查："},
 		},
 		{
 			name: "only failing check runs included",
@@ -234,7 +234,7 @@ func TestCIEscalationBody(t *testing.T) {
 				Checks:       []domain.CICheckFacts{{Name: "build", Conclusion: string(domain.CheckConclusionFailure), Failing: true}},
 			},
 			wantContains:   []string{"build"},
-			wantNotContain: []string{"details"},
+			wantNotContain: []string{"详情"},
 		},
 	}
 
@@ -269,11 +269,11 @@ func TestAutoMergedBody(t *testing.T) {
 		{
 			name: "merge commit line follows the strategy",
 			sha:  "abc123def",
-			want: "AgentDeck auto-merged PR #99 (myorg/myrepo).\nStrategy: squash.\nMerge commit: abc123def.",
+			want: "AgentDeck 已自动合并 PR #99（myorg/myrepo）。\n策略：squash。\n合并提交：abc123def。",
 		},
 		{
 			name: "empty merge commit omits the line",
-			want: "AgentDeck auto-merged PR #99 (myorg/myrepo).\nStrategy: squash.",
+			want: "AgentDeck 已自动合并 PR #99（myorg/myrepo）。\n策略：squash。",
 		},
 	}
 
@@ -303,17 +303,17 @@ func TestMergeConflictEscalationBody(t *testing.T) {
 		{
 			name:  "one dispatched turn at max_retries 1",
 			facts: domain.MergeConflictFacts{PRNumber: 42, Attempts: 2},
-			want:  "AgentDeck attempted 1 merge-conflict resolution turn(s) and could not clear the conflicts for PR #42. Manual rebase required.",
+			want:  "已尝试 1 轮冲突修复，仍无法解决 PR #42 的冲突。需要人工 rebase。",
 		},
 		{
 			name:  "zero dispatched turns at max_retries 0 (escalates without a rebase)",
 			facts: domain.MergeConflictFacts{PRNumber: 7, Attempts: 1},
-			want:  "AgentDeck attempted 0 merge-conflict resolution turn(s) and could not clear the conflicts for PR #7. Manual rebase required.",
+			want:  "已尝试 0 轮冲突修复，仍无法解决 PR #7 的冲突。需要人工 rebase。",
 		},
 		{
 			name:  "three dispatched turns at max_retries 3",
 			facts: domain.MergeConflictFacts{PRNumber: 99, Attempts: 4},
-			want:  "AgentDeck attempted 3 merge-conflict resolution turn(s) and could not clear the conflicts for PR #99. Manual rebase required.",
+			want:  "已尝试 3 轮冲突修复，仍无法解决 PR #99 的冲突。需要人工 rebase。",
 		},
 	}
 
@@ -346,7 +346,7 @@ func TestBudgetHeldBody(t *testing.T) {
 	usedUSD, noSpendUSD := 5.12, 0.0
 	complete, incomplete := true, false
 
-	const header = "AgentDeck stopped dispatching this issue.\nRecorded: 2026-08-25T09:14:03Z"
+	const header = "AgentDeck 已停止调度这个 issue。\n记录时间：2026-08-25T09:14:03Z"
 
 	tests := []struct {
 		name     string
@@ -361,9 +361,9 @@ func TestBudgetHeldBody(t *testing.T) {
 				UsedSessions: 4, BudgetSessions: 3, TokensComplete: true, ExhaustedAt: recordedAt,
 			},
 			want: budgetLines(header,
-				"Ceiling: session budget (agent.max_sessions)",
-				"Sessions: 4 of 3",
-				"Raising agent.max_sessions raises this ceiling."),
+				"上限：会话预算（agent.max_sessions）",
+				"会话：4 / 3",
+				"调高 agent.max_sessions 可以解除这个上限。"),
 		},
 		{
 			name: "hold exhausted on both axes places Tokens before Sessions",
@@ -373,17 +373,17 @@ func TestBudgetHeldBody(t *testing.T) {
 				TokensComplete: true, ExhaustedAt: recordedAt,
 			},
 			want: budgetLines(header,
-				"Ceiling: token budget (agent.max_tokens)",
-				"Tokens: 128400 of 100000",
-				"Sessions: 5 of 3",
-				"Raising agent.max_tokens raises this ceiling."),
+				"上限：token 预算（agent.max_tokens）",
+				"Token：128400 / 100000",
+				"会话：5 / 3",
+				"调高 agent.max_tokens 可以解除这个上限。"),
 		},
 		{
 			name: "no usage reported prints the Tokens line as not measured",
 			facts: domain.BudgetHeldFacts{
 				Reason: domain.BudgetHoldReasonSession, UsedTokens: &zeroTokens, BudgetTokens: 500000, ExhaustedAt: recordedAt,
 			},
-			wantLine: "Tokens: not measured of 500000",
+			wantLine: "Token：未统计 / 500000",
 		},
 		{
 			name: "measured zero prints the Tokens line as 0",
@@ -391,14 +391,14 @@ func TestBudgetHeldBody(t *testing.T) {
 				Reason: domain.BudgetHoldReasonSession, UsedTokens: &zeroTokens, BudgetTokens: 500000,
 				TokensComplete: true, ExhaustedAt: recordedAt,
 			},
-			wantLine: "Tokens: 0 of 500000",
+			wantLine: "Token：0 / 500000",
 		},
 		{
 			name: "reason without ceiling words omits the Ceiling and closing lines",
 			facts: domain.BudgetHeldFacts{
 				Reason: "some_future_reason", UsedSessions: 4, BudgetSessions: 3, ExhaustedAt: recordedAt,
 			},
-			want: budgetLines(header, "Sessions: 4 of 3"),
+			want: budgetLines(header, "会话：4 / 3"),
 		},
 		{
 			name: "one stopped-in-flight session renders the line in singular form",
@@ -408,11 +408,11 @@ func TestBudgetHeldBody(t *testing.T) {
 				TokensComplete: true, StoppedInFlight: &oneStopped, ExhaustedAt: recordedAt,
 			},
 			want: budgetLines(header,
-				"Ceiling: token budget (agent.max_tokens)",
-				"Tokens: 128400 of 100000",
-				"Sessions: 5 of 3",
-				"Stopped in flight: 1 session",
-				"Raising agent.max_tokens raises this ceiling."),
+				"上限：token 预算（agent.max_tokens）",
+				"Token：128400 / 100000",
+				"会话：5 / 3",
+				"停止时正在进行：1 个会话",
+				"调高 agent.max_tokens 可以解除这个上限。"),
 		},
 		{
 			name: "two stopped-in-flight sessions render the line in plural form",
@@ -422,11 +422,11 @@ func TestBudgetHeldBody(t *testing.T) {
 				TokensComplete: true, StoppedInFlight: &twoStopped, ExhaustedAt: recordedAt,
 			},
 			want: budgetLines(header,
-				"Ceiling: token budget (agent.max_tokens)",
-				"Tokens: 128400 of 100000",
-				"Sessions: 5 of 3",
-				"Stopped in flight: 2 sessions",
-				"Raising agent.max_tokens raises this ceiling."),
+				"上限：token 预算（agent.max_tokens）",
+				"Token：128400 / 100000",
+				"会话：5 / 3",
+				"停止时正在进行：2 个会话",
+				"调高 agent.max_tokens 可以解除这个上限。"),
 		},
 		{
 			name: "zero stopped-in-flight renders a body byte-identical to the no-stops golden",
@@ -436,10 +436,10 @@ func TestBudgetHeldBody(t *testing.T) {
 				TokensComplete: true, StoppedInFlight: &zeroStopped, ExhaustedAt: recordedAt,
 			},
 			want: budgetLines(header,
-				"Ceiling: token budget (agent.max_tokens)",
-				"Tokens: 128400 of 100000",
-				"Sessions: 5 of 3",
-				"Raising agent.max_tokens raises this ceiling."),
+				"上限：token 预算（agent.max_tokens）",
+				"Token：128400 / 100000",
+				"会话：5 / 3",
+				"调高 agent.max_tokens 可以解除这个上限。"),
 		},
 		{
 			name: "unset session ceiling omits the Sessions line and nil StoppedInFlight omits the Stopped in flight line",
@@ -449,9 +449,9 @@ func TestBudgetHeldBody(t *testing.T) {
 				TokensComplete: true, ExhaustedAt: recordedAt,
 			},
 			want: budgetLines(header,
-				"Ceiling: token budget (agent.max_tokens)",
-				"Tokens: 128400 of 100000",
-				"Raising agent.max_tokens raises this ceiling."),
+				"上限：token 预算（agent.max_tokens）",
+				"Token：128400 / 100000",
+				"调高 agent.max_tokens 可以解除这个上限。"),
 		},
 		{
 			name: "session-reason hold with stopped-in-flight sessions renders the line too: the gate is data availability, not the firing reason",
@@ -460,10 +460,10 @@ func TestBudgetHeldBody(t *testing.T) {
 				UsedSessions: 4, BudgetSessions: 3, TokensComplete: true, StoppedInFlight: &oneStopped, ExhaustedAt: recordedAt,
 			},
 			want: budgetLines(header,
-				"Ceiling: session budget (agent.max_sessions)",
-				"Sessions: 4 of 3",
-				"Stopped in flight: 1 session",
-				"Raising agent.max_sessions raises this ceiling."),
+				"上限：会话预算（agent.max_sessions）",
+				"会话：4 / 3",
+				"停止时正在进行：1 个会话",
+				"调高 agent.max_sessions 可以解除这个上限。"),
 		},
 		{
 			name: "money hold with a complete figure places Estimated cost between Ceiling and Tokens",
@@ -473,25 +473,25 @@ func TestBudgetHeldBody(t *testing.T) {
 				TokensComplete: true, UsedUSD: &usedUSD, UsedUSDComplete: &complete, BudgetUSD: 5, ExhaustedAt: recordedAt,
 			},
 			want: budgetLines(header,
-				"Ceiling: money budget (agent.max_cost_usd)",
-				"Estimated cost: $5.12 of $5.00",
-				"Tokens: 128400 of 100000",
-				"Sessions: 5 of 3",
-				"Raising agent.max_cost_usd raises this ceiling."),
+				"上限：费用预算（agent.max_cost_usd）",
+				"预估费用：$5.12 / $5.00",
+				"Token：128400 / 100000",
+				"会话：5 / 3",
+				"调高 agent.max_cost_usd 可以解除这个上限。"),
 		},
 		{
 			name: "an incomplete figure at zero prints the Estimated cost line as unknown",
 			facts: domain.BudgetHeldFacts{
 				Reason: domain.BudgetHoldReasonSession, UsedUSD: &noSpendUSD, UsedUSDComplete: &incomplete, BudgetUSD: 5, ExhaustedAt: recordedAt,
 			},
-			wantLine: "Estimated cost: unknown of $5.00",
+			wantLine: "预估费用：未知 / $5.00",
 		},
 		{
 			name: "an incomplete figure above zero prints the Estimated cost line as a lower bound",
 			facts: domain.BudgetHeldFacts{
 				Reason: domain.BudgetHoldReasonSession, UsedUSD: &usedUSD, UsedUSDComplete: &incomplete, BudgetUSD: 5, ExhaustedAt: recordedAt,
 			},
-			wantLine: "Estimated cost: at least $5.12 of $5.00",
+			wantLine: "预估费用：至少 $5.12 / $5.00",
 		},
 	}
 

@@ -5,7 +5,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck attempted 3 bot-review continuation turn(s) and could not resolve the automated review comments for PR #42. Remaining bot review comments require human attention."
+        "text": "已尝试 3 轮机器人评审修复，仍无法解决 PR #42 的自动评审意见。剩余意见需要人工处理。"
       }
     ]
   },
@@ -15,7 +15,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "The bot-review triage command requested human attention for PR #42.\n\nAgentDeck ran the configured triage command before dispatching a continuation and the command answered \"escalate\", so no continuation was dispatched and no retry or continuation budget was spent. Manual intervention required."
+        "text": "机器人评审 分流命令要求人工处理 PR #42。\n\nAgentDeck 在派发修复前运行了配置的分流命令，命令返回 \"escalate\"，因此没有派发修复，也没有消耗重试或修复预算。需要人工介入。"
       }
     ]
   }

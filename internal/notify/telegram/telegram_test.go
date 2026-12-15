@@ -16,9 +16,11 @@ import (
 	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
+func utf16Len(value string) int { return len(utf16.Encode([]rune(value))) }
+
 const (
 	testToken      = "123456:SECRET-TOKEN"
-	operatorHeader = "[INFO] PROJ-1: session.started\nAgentDeck session started."
+	operatorHeader = "[INFO] PROJ-1: session.started\nAgentDeck 会话开始。"
 	statementStart = operatorHeader + "\n\n"
 	channel        = "@ops_channel"
 )
@@ -92,10 +94,10 @@ func TestNotifier_Send(t *testing.T) {
 		{name: "numeric string id goes out as a number", chatID: " -1001234567890 ", status: http.StatusNoContent, wantChat: "-1001234567890"},
 		{name: "channel name goes out as a string", chatID: channel},
 		{name: "401 returns an error without the token", status: http.StatusUnauthorized, wantErr: true},
-		{name: "5000 ASCII characters are cut to 4096", statement: strings.Repeat("a", 5000), wantText: (statementStart + strings.Repeat("a", 5000))[:4096]},
-		{name: "5000 Cyrillic characters are cut to 4096, not 2048", statement: strings.Repeat("ж", 5000), wantText: statementStart + strings.Repeat("ж", 4096-len(statementStart))},
-		{name: "an astral rune past 4096 units is dropped whole", statement: strings.Repeat("a", 4095-len(statementStart)) + "😀tail", wantText: statementStart + strings.Repeat("a", 4095-len(statementStart))},
-		{name: "exactly 4096 units stay unchanged", statement: strings.Repeat("a", 4096-len(statementStart)), wantText: statementStart + strings.Repeat("a", 4096-len(statementStart))},
+		{name: "5000 ASCII characters are cut to 4096", statement: strings.Repeat("a", 5000), wantText: statementStart + strings.Repeat("a", 4096-utf16Len(statementStart))},
+		{name: "5000 Cyrillic characters are cut to 4096, not 2048", statement: strings.Repeat("ж", 5000), wantText: statementStart + strings.Repeat("ж", 4096-utf16Len(statementStart))},
+		{name: "an astral rune past 4096 units is dropped whole", statement: strings.Repeat("a", 4095-utf16Len(statementStart)) + "😀tail", wantText: statementStart + strings.Repeat("a", 4095-utf16Len(statementStart))},
+		{name: "exactly 4096 units stay unchanged", statement: strings.Repeat("a", 4096-utf16Len(statementStart)), wantText: statementStart + strings.Repeat("a", 4096-utf16Len(statementStart))},
 	}
 
 	for _, tt := range tests {

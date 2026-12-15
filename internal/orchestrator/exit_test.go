@@ -3423,7 +3423,7 @@ func TestHandleWorkerExit_WithheldReadFailOpen(t *testing.T) {
 		if len(tracker.commentCalls) != 1 {
 			t.Fatalf("CommentIssue called %d times, want 1", len(tracker.commentCalls))
 		}
-		wantRetryLine := fmt.Sprintf("Retry: yes (attempt %d)", retry.Attempt)
+		wantRetryLine := fmt.Sprintf("将重试（第 %d 次）", retry.Attempt)
 		if !strings.Contains(tracker.commentCalls[0].Text, wantRetryLine) {
 			t.Errorf("failure comment = %q, want it to contain %q", tracker.commentCalls[0].Text, wantRetryLine)
 		}
@@ -3633,7 +3633,7 @@ func TestHandleWorkerExit_RetryPromiseInvariantAcrossWithheldFamily(t *testing.T
 		if len(tracker.commentCalls) != 1 {
 			t.Fatalf("CommentIssue called %d times, want 1", len(tracker.commentCalls))
 		}
-		if !strings.Contains(tracker.commentCalls[0].Text, "Retry: no") {
+		if !strings.Contains(tracker.commentCalls[0].Text, "不会重试") {
 			t.Errorf("comment = %q, want the negative retry form", tracker.commentCalls[0].Text)
 		}
 	})
@@ -3677,7 +3677,7 @@ func TestHandleWorkerExit_RetryPromiseInvariantAcrossWithheldFamily(t *testing.T
 		if len(tracker.commentCalls) != 1 {
 			t.Fatalf("CommentIssue called %d times, want 1", len(tracker.commentCalls))
 		}
-		wantLine := fmt.Sprintf("Retry: yes (attempt %d)", retry.Attempt)
+		wantLine := fmt.Sprintf("将重试（第 %d 次）", retry.Attempt)
 		if !strings.Contains(tracker.commentCalls[0].Text, wantLine) {
 			t.Errorf("comment = %q, want it to contain %q", tracker.commentCalls[0].Text, wantLine)
 		}
@@ -3727,7 +3727,7 @@ func TestHandleWorkerExit_RetryPromiseInvariantAcrossWithheldFamily(t *testing.T
 		if len(tracker.commentCalls) != 1 {
 			t.Fatalf("CommentIssue called %d times, want 1", len(tracker.commentCalls))
 		}
-		wantLine := "Retry: yes (attempt 5)"
+		wantLine := "将重试（第 5 次）"
 		if !strings.Contains(tracker.commentCalls[0].Text, wantLine) {
 			t.Errorf("comment = %q, want it to contain %q", tracker.commentCalls[0].Text, wantLine)
 		}
@@ -3749,12 +3749,12 @@ func TestHandleWorkerExit_SuppressedExitPostsCompletionCommentNotFailure(t *test
 			issueID:        "SUP-COMMENT-SOFT",
 			softStop:       true,
 			softStopReason: "needs-human-review",
-			wantHeadline:   "AgentDeck session completed (agent signaled: needs-human-review).",
+			wantHeadline:   "AgentDeck 会话结束（agent 报告：需要人工评审）。",
 		},
 		{
 			name:         "ordinary completion",
 			issueID:      "SUP-COMMENT-COMPLETE",
-			wantHeadline: "AgentDeck session completed.",
+			wantHeadline: "AgentDeck 会话完成。",
 		},
 	}
 
@@ -3798,7 +3798,7 @@ func TestHandleWorkerExit_SuppressedExitPostsCompletionCommentNotFailure(t *test
 			if !strings.Contains(text, tt.wantHeadline) {
 				t.Errorf("comment = %q, want headline %q", text, tt.wantHeadline)
 			}
-			if strings.Contains(text, "AgentDeck session failed.") {
+			if strings.Contains(text, "AgentDeck 会话失败。") {
 				t.Errorf("comment contains the failure headline, want none:\n%s", text)
 			}
 			if strings.Contains(text, "Retry:") {
@@ -5442,7 +5442,7 @@ func TestHandleWorkerExit_CommentOnNormalExit(t *testing.T) {
 	if tracker.commentCalls[0].IssueID != "CMT-1" {
 		t.Errorf("CommentIssue IssueID = %q, want %q", tracker.commentCalls[0].IssueID, "CMT-1")
 	}
-	if !strings.Contains(tracker.commentCalls[0].Text, "AgentDeck session completed.") {
+	if !strings.Contains(tracker.commentCalls[0].Text, "AgentDeck 会话完成。") {
 		t.Errorf("completion comment missing headline\ngot: %q", tracker.commentCalls[0].Text)
 	}
 	if strings.Contains(tracker.commentCalls[0].Text, "ses-cmt1") || strings.Contains(tracker.commentCalls[0].Text, "Session") {
@@ -5512,7 +5512,7 @@ func TestHandleWorkerExit_CommentOnErrorExit(t *testing.T) {
 	if len(tracker.commentCalls) != 1 {
 		t.Fatalf("CommentIssue call count = %d, want 1", len(tracker.commentCalls))
 	}
-	if !strings.Contains(tracker.commentCalls[0].Text, "AgentDeck session failed.") {
+	if !strings.Contains(tracker.commentCalls[0].Text, "AgentDeck 会话失败。") {
 		t.Errorf("failure comment missing headline\ngot: %q", tracker.commentCalls[0].Text)
 	}
 	for _, forbidden := range []string{"ses-cmt3", "Session", "turn timed out", "Error:"} {
@@ -5906,14 +5906,14 @@ func TestHandleWorkerExit_SoftStop(t *testing.T) {
 		}
 		text := tracker.commentCalls[0].Text
 		for _, want := range []string{
-			"agent signaled: blocked",
-			"Turns: 2",
+			"agent 报告：阻塞",
+			"轮次：2",
 		} {
 			if !strings.Contains(text, want) {
 				t.Errorf("soft-stop comment missing %q\ngot: %q", want, text)
 			}
 		}
-		for _, absent := range []string{"re-queuing", "ses-ss5", "Session"} {
+		for _, absent := range []string{"重新排队", "ses-ss5", "Session"} {
 			if strings.Contains(text, absent) {
 				t.Errorf("soft-stop comment should not contain %q\ngot: %q", absent, text)
 			}
@@ -8744,8 +8744,8 @@ func TestHandleWorkerExit_ActiveIssueContinuationDeferral(t *testing.T) {
 	if len(tracker.commentCalls) != 1 {
 		t.Fatalf("CommentIssue call count = %d, want 1", len(tracker.commentCalls))
 	}
-	if !strings.HasPrefix(tracker.commentCalls[0].Text, "AgentDeck session completed (re-queuing).") {
-		t.Errorf("completion comment = %q, want prefix %q", tracker.commentCalls[0].Text, "AgentDeck session completed (re-queuing).")
+	if !strings.HasPrefix(tracker.commentCalls[0].Text, "AgentDeck 会话完成（已重新排队）。") {
+		t.Errorf("completion comment = %q, want prefix %q", tracker.commentCalls[0].Text, "AgentDeck 会话完成（已重新排队）。")
 	}
 }
 
@@ -8825,8 +8825,8 @@ func TestHandleWorkerExit_RetryableErrorDeferral(t *testing.T) {
 	if len(tracker.commentCalls) != 1 {
 		t.Fatalf("CommentIssue call count = %d, want 1", len(tracker.commentCalls))
 	}
-	if !strings.Contains(tracker.commentCalls[0].Text, "Retry: yes (attempt 5)") {
-		t.Errorf("failure comment = %q, want to contain %q", tracker.commentCalls[0].Text, "Retry: yes (attempt 5)")
+	if !strings.Contains(tracker.commentCalls[0].Text, "将重试（第 5 次）") {
+		t.Errorf("failure comment = %q, want to contain %q", tracker.commentCalls[0].Text, "将重试（第 5 次）")
 	}
 }
 
@@ -9416,7 +9416,7 @@ func TestHandleWorkerExit_DeclaredRunCompletionComment(t *testing.T) {
 		if len(tracker.commentCalls) != 1 {
 			t.Fatalf("CommentIssue calls = %d, want 1", len(tracker.commentCalls))
 		}
-		if !strings.Contains(tracker.commentCalls[0].Text, "no-change-needed") {
+		if !strings.Contains(tracker.commentCalls[0].Text, "无需改动") {
 			t.Errorf("comment text = %q, want it to name the declaration", tracker.commentCalls[0].Text)
 		}
 	})

@@ -5,7 +5,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck auto_merge attempted 3 time(s) and could not complete the merge for PR #42. Manual merge required."
+        "text": "自动合并已尝试 3 次，仍无法完成 PR #42 的合并。需要人工合并。"
       }
     ]
   },
@@ -15,7 +15,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "AgentDeck auto-merged PR #42 (acme/widgets).\nStrategy: squash.\nMerge commit: deadbeefcafe."
+        "text": "AgentDeck 已自动合并 PR #42（acme/widgets）。\n策略：squash。\n合并提交：deadbeefcafe。"
       }
     ]
   }

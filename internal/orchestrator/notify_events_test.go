@@ -512,7 +512,7 @@ func TestNotifyEvents_ReloadKeepsHeldEscalationPosting(t *testing.T) {
 	if _, err := delivery.Deliver(context.Background()).TrackerComment(); err != nil {
 		t.Fatalf("Deliver(): %v", err)
 	}
-	wantComment := "Review fix continuation turns exhausted for PR #7 on branch feat/x.\n2 continuation turns attempted. Remaining review comments require human attention."
+	wantComment := "PR #7（分支 feat/x）的自动修复次数已用尽。\n已尝试 2 轮，剩余评审意见需要人工处理。"
 	if !slices.Equal(ops.comments, []string{wantComment}) {
 		t.Errorf("tracker comments after a reload = %v, want the held comment escalation still posted", ops.comments)
 	}

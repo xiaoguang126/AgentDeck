@@ -412,8 +412,8 @@ func TestMergeCompletionPRIdentityNormalizesRepository(t *testing.T) {
 	t.Parallel()
 
 	data := &MergeCompletionReactionData{Owner: " AgentDeck-AI ", Repo: " AgentDeck ", PRNumber: 777}
-	if got := mergeCompletionPRIdentity(data); got != "xiaoguang126/agentdeck#777" {
-		t.Errorf("mergeCompletionPRIdentity() = %q, want %q", got, "xiaoguang126/agentdeck#777")
+	if got := mergeCompletionPRIdentity(data); got != "agentdeck-ai/agentdeck#777" {
+		t.Errorf("mergeCompletionPRIdentity() = %q, want %q", got, "agentdeck-ai/agentdeck#777")
 	}
 }
 
@@ -866,7 +866,7 @@ func TestReconcileMergeCompletion_MissingSHAExpiryEscalatesOnceAndKeepsWatching(
 		t.Fatalf("CommentIssue calls = %d, want exactly 1", len(tracker.commentCalls))
 	}
 	comment := tracker.commentCalls[0].text
-	for _, want := range []string{"owner/repo", "PR #34", "31m0s", "no merge commit identifier", "manually"} {
+	for _, want := range []string{"owner/repo", "PR #34", "31m0s", "没有提供合并提交标识", "手动"} {
 		if !strings.Contains(comment, want) {
 			t.Errorf("escalation comment = %q, want it to contain %q", comment, want)
 		}

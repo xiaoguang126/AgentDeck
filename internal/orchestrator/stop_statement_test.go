@@ -257,35 +257,35 @@ func TestStopStatement_ExitCommentCarriesTheReasonAfterTheBody(t *testing.T) {
 			name:        "blocked run shows its reason",
 			reason:      "blocked",
 			statement:   workspace.StatusStatement{Text: "The ticket asks for both soft and hard delete.\nWhich one should the API expose?\n"},
-			wantBody:    "AgentDeck session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
+			wantBody:    "AgentDeck 会话结束（agent 报告：阻塞，需要人工介入）。\n用时：1m0s\n轮次：2",
 			wantLiteral: "The ticket asks for both soft and hard delete.\nWhich one should the API expose?",
 		},
 		{
 			name:        "no-change-needed run shows its reason",
 			reason:      "no-change-needed",
 			statement:   workspace.StatusStatement{Text: "The endpoint already returns 404 for unknown ids."},
-			wantBody:    "AgentDeck session completed (agent signaled: no-change-needed).\nDuration: 1m0s\nTurns: 2",
+			wantBody:    "AgentDeck 会话结束（agent 报告：无需改动）。\n用时：1m0s\n轮次：2",
 			wantLiteral: "The endpoint already returns 404 for unknown ids.",
 		},
 		{
 			name:        "needs-human-review run shows its reason",
 			reason:      "needs-human-review",
 			statement:   workspace.StatusStatement{Text: "Check the retry path in worker.go."},
-			wantBody:    "AgentDeck session completed (agent signaled: needs-human-review).\nDuration: 1m0s\nTurns: 2",
+			wantBody:    "AgentDeck 会话结束（agent 报告：需要人工评审）。\n用时：1m0s\n轮次：2",
 			wantLiteral: "Check the retry path in worker.go.",
 		},
 		{
 			name:        "registered secret in the reason is masked",
 			reason:      "blocked",
 			statement:   workspace.StatusStatement{Text: "Use /close and @user with " + secret + " please"},
-			wantBody:    "AgentDeck session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
+			wantBody:    "AgentDeck 会话结束（agent 报告：阻塞，需要人工介入）。\n用时：1m0s\n轮次：2",
 			wantLiteral: "Use /close and @user with " + redact.Marker + " please",
 		},
 		{
 			name:        "statement cut at the read bound ends in an ellipsis",
 			reason:      "blocked",
 			statement:   workspace.StatusStatement{Text: "needs a decision~", Truncated: true},
-			wantBody:    "AgentDeck session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
+			wantBody:    "AgentDeck 会话结束（agent 报告：阻塞，需要人工介入）。\n用时：1m0s\n轮次：2",
 			wantLiteral: "needs a decision~…",
 		},
 	}
@@ -348,7 +348,7 @@ func TestStopStatement_ExitWithoutAReasonCommentsAsBefore(t *testing.T) {
 			comment := exit.singleComment(t)
 			want := commentIssueCall{
 				IssueID: "STOP-1",
-				Text:    "AgentDeck session completed (agent signaled: blocked).\nDuration: 1m0s\nTurns: 2",
+				Text:    "AgentDeck 会话结束（agent 报告：阻塞，需要人工介入）。\n用时：1m0s\n轮次：2",
 			}
 			if comment != want {
 				t.Errorf("tracker comment = %+v, want %+v (no literal block)", comment, want)
@@ -380,7 +380,7 @@ func TestStopStatement_FailedSessionCarriesNoReason(t *testing.T) {
 		t.Errorf("session.failed AgentText = %q, want empty", notification.Message.AgentText)
 	}
 	comment := exit.singleComment(t)
-	if !strings.HasPrefix(comment.Text, "AgentDeck session failed.") || strings.Contains(comment.Text, "Check the retry path.") {
+	if !strings.HasPrefix(comment.Text, "AgentDeck 会话失败。") || strings.Contains(comment.Text, "Check the retry path.") {
 		t.Errorf("tracker comment = %+v, want the failure comment with no statement", comment)
 	}
 	exit.assertRun(t, "needs-human-review", "Check the retry path.")

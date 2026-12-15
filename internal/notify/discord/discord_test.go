@@ -9,11 +9,14 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"unicode/utf16"
 
 	"github.com/xiaoguang126/agentdeck/internal/domain"
 )
 
-const operatorHeader = "[INFO] PROJ-1: session.started\nAgentDeck session started."
+const operatorHeader = "[INFO] PROJ-1: session.started\nAgentDeck 会话开始。"
+
+func utf16Len(value string) int { return len(utf16.Encode([]rune(value))) }
 
 type receivedRequest struct {
 	method string
@@ -71,7 +74,7 @@ func TestNotifier_Send(t *testing.T) {
 	}{
 		{name: "204 posts the rendering", status: http.StatusNoContent, wantContent: operatorHeader},
 		{name: "404 returns an error", status: http.StatusNotFound, wantContent: operatorHeader, wantErr: true},
-		{name: "2100 character statement is cut to 2000", status: http.StatusNoContent, statement: strings.Repeat("a", 2100), wantContent: (operatorHeader + "\n\n" + strings.Repeat("a", 2100))[:2000]},
+		{name: "2100 character statement is cut to 2000", status: http.StatusNoContent, statement: strings.Repeat("a", 2100), wantContent: operatorHeader + "\n\n" + strings.Repeat("a", 2000-utf16Len(operatorHeader)-2)},
 	}
 
 	for _, tt := range tests {

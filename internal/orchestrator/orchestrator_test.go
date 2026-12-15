@@ -9737,11 +9737,11 @@ func TestHandleTick_BudgetHoldNoticeOnce(t *testing.T) {
 	if !ok {
 		t.Fatal("BudgetExhausted missing after the ticks, want present")
 	}
-	want := "AgentDeck stopped dispatching this issue.\n" +
-		"Recorded: " + entry.ExhaustedAt.Format(time.RFC3339) + "\n" +
-		"Ceiling: session budget (agent.max_sessions)\n" +
-		"Sessions: 5 of 3\n" +
-		"Raising agent.max_sessions raises this ceiling."
+	want := "AgentDeck 已停止调度这个 issue。\n" +
+		"记录时间：" + entry.ExhaustedAt.Format(time.RFC3339) + "\n" +
+		"上限：会话预算（agent.max_sessions）\n" +
+		"会话：5 / 3\n" +
+		"调高 agent.max_sessions 可以解除这个上限。"
 	if calls[0].Text != want {
 		t.Errorf("commentCalls[0].Text =\n%q\nwant\n%q", calls[0].Text, want)
 	}

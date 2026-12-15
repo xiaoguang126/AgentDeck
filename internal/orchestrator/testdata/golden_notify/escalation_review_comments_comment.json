@@ -5,7 +5,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "Review fix continuation turns exhausted for PR #42 on branch feature/gold.\n3 continuation turns attempted. Remaining review comments require human attention."
+        "text": "PR #42（分支 feature/gold）的自动修复次数已用尽。\n已尝试 3 轮，剩余评审意见需要人工处理。"
       }
     ]
   },
@@ -15,7 +15,7 @@
       {
         "op": "comment",
         "issue_id": "GOLD-1",
-        "text": "The review triage command requested human attention for PR #42.\n\nAgentDeck ran the configured triage command before dispatching a continuation and the command answered \"escalate\", so no continuation was dispatched and no retry or continuation budget was spent. Manual intervention required."
+        "text": "评审 分流命令要求人工处理 PR #42。\n\nAgentDeck 在派发修复前运行了配置的分流命令，命令返回 \"escalate\"，因此没有派发修复，也没有消耗重试或修复预算。需要人工介入。"
       }
     ]
   }

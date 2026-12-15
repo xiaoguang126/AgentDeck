@@ -14,18 +14,18 @@ import (
 // and every tracker kind alike: a business reader of the issue needs only
 // that a session started, not an internal integration name or a dispatch
 // counter.
-const startedBody = "AgentDeck session started."
+const startedBody = "AgentDeck 会话开始。"
 
 // completionBody returns the text for a normal exit. RetryScheduled
 // distinguishes "completed (re-queuing)" from "completed". The text carries
 // no session identifier: a reader of the issue cannot act on it, and a
 // public issue would publish it.
 func completionBody(f domain.SessionCompletedFacts) string {
-	headline := "AgentDeck session completed."
+	headline := "AgentDeck 会话完成。"
 	if f.RetryScheduled {
-		headline = "AgentDeck session completed (re-queuing)."
+		headline = "AgentDeck 会话完成（已重新排队）。"
 	}
-	return fmt.Sprintf("%s\nDuration: %s\nTurns: %d",
+	return fmt.Sprintf("%s\n用时：%s\n轮次：%d",
 		headline, f.Elapsed.Truncate(time.Second).String(), f.Turns)
 }
 
@@ -33,30 +33,43 @@ func completionBody(f domain.SessionCompletedFacts) string {
 // error text nor the session identifier: the issue may be public, and the
 // cause stays in the log, the run history, and the dashboard.
 func failureBody(f domain.SessionFailedFacts) string {
-	retryLine := "Retry: no (not retryable)"
+	retryLine := "不会重试（不可重试的错误）"
 	if f.RetryScheduled {
-		retryLine = fmt.Sprintf("Retry: yes (attempt %d)", f.NextAttempt)
+		retryLine = fmt.Sprintf("将重试（第 %d 次）", f.NextAttempt)
 	}
-	return fmt.Sprintf("AgentDeck session failed.\nDuration: %s\n%s",
+	return fmt.Sprintf("AgentDeck 会话失败。\n用时：%s\n%s",
 		f.Elapsed.Truncate(time.Second).String(), retryLine)
 }
 
 // softStopBody returns the text for an exit triggered by a recognized A2O
 // status signal.
 func softStopBody(f domain.SessionStoppedFacts) string {
-	return fmt.Sprintf("AgentDeck session completed (agent signaled: %s).\nDuration: %s\nTurns: %d",
-		f.Reason, f.Elapsed.Truncate(time.Second).String(), f.Turns)
+	return fmt.Sprintf("AgentDeck 会话结束（agent 报告：%s）。\n用时：%s\n轮次：%d",
+		softStopReason(f.Reason), f.Elapsed.Truncate(time.Second).String(), f.Turns)
+}
+
+func softStopReason(reason string) string {
+	switch reason {
+	case "blocked":
+		return "阻塞，需要人工介入"
+	case "needs-human-review":
+		return "需要人工评审"
+	case "no-change-needed":
+		return "无需改动"
+	default:
+		return reason
+	}
 }
 
 // ciEscalationBody returns the plain-text escalation for CI failures that
 // exceeded the retry budget.
 func ciEscalationBody(f domain.CIFailureFacts) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "CI fix retries exhausted\n\n")
-	fmt.Fprintf(&b, "AgentDeck attempted %d CI-fix continuation(s) on ref %s but CI is still failing.\n\n", f.Attempts, f.Ref)
+	fmt.Fprintf(&b, "CI 修复次数已用尽\n\n")
+	fmt.Fprintf(&b, "已尝试 %d 次 CI 修复，%s 上的 CI 仍然失败。\n\n", f.Attempts, f.Ref)
 
 	if f.FailingCount > 0 {
-		fmt.Fprintf(&b, "Failing checks: %d\n", f.FailingCount)
+		fmt.Fprintf(&b, "失败检查：%d\n", f.FailingCount)
 	}
 
 	for _, check := range f.Checks {
@@ -65,12 +78,12 @@ func ciEscalationBody(f domain.CIFailureFacts) string {
 		}
 		fmt.Fprintf(&b, "- %s: %s", check.Name, check.Conclusion)
 		if check.DetailsURL != "" {
-			fmt.Fprintf(&b, " (details: %s)", check.DetailsURL)
+			fmt.Fprintf(&b, "（详情：%s）", check.DetailsURL)
 		}
 		b.WriteString("\n")
 	}
 
-	b.WriteString("\nManual intervention required.")
+	b.WriteString("\n需要人工介入。")
 	return b.String()
 }
 
@@ -85,23 +98,22 @@ func triageEscalationBody(eventType domain.EventType, f domain.TriageEscalationF
 		subject = "ref " + f.Ref
 	}
 	return fmt.Sprintf(
-		"The %s triage command requested human attention for %s.\n\n"+
-			"AgentDeck ran the configured triage command before dispatching a continuation "+
-			"and the command answered \"escalate\", so no continuation was dispatched and "+
-			"no retry or continuation budget was spent. Manual intervention required.",
+		"%s 分流命令要求人工处理 %s。\n\n"+
+			"AgentDeck 在派发修复前运行了配置的分流命令，命令返回 \"escalate\"，"+
+			"因此没有派发修复，也没有消耗重试或修复预算。需要人工介入。",
 		kind, subject)
 }
 
 func triageKind(eventType domain.EventType) string {
 	switch eventType {
 	case domain.EventEscalationCIFailure:
-		return "ci"
+		return "CI"
 	case domain.EventEscalationReviewComments:
-		return "review"
+		return "评审"
 	case domain.EventEscalationBotReview:
-		return "bot-review"
+		return "机器人评审"
 	case domain.EventEscalationMergeConflicts:
-		return "merge-conflict"
+		return "合并冲突"
 	default:
 		return string(eventType)
 	}
@@ -111,8 +123,8 @@ func triageKind(eventType domain.EventType) string {
 // that exceeded the turn budget.
 func reviewEscalationBody(f domain.ReviewEscalationFacts) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "Review fix continuation turns exhausted for PR #%d on branch %s.\n", f.PRNumber, f.Branch)
-	fmt.Fprintf(&b, "%d continuation turns attempted. Remaining review comments require human attention.", f.Turns)
+	fmt.Fprintf(&b, "PR #%d（分支 %s）的自动修复次数已用尽。\n", f.PRNumber, f.Branch)
+	fmt.Fprintf(&b, "已尝试 %d 轮，剩余评审意见需要人工处理。", f.Turns)
 	return b.String()
 }
 
@@ -120,7 +132,7 @@ func reviewEscalationBody(f domain.ReviewEscalationFacts) string {
 // continuation turn budget is exhausted.
 func botReviewEscalationBody(f domain.BotReviewEscalationFacts) string {
 	return fmt.Sprintf(
-		"AgentDeck attempted %d bot-review continuation turn(s) and could not resolve the automated review comments for PR #%d. Remaining bot review comments require human attention.",
+		"已尝试 %d 轮机器人评审修复，仍无法解决 PR #%d 的自动评审意见。剩余意见需要人工处理。",
 		f.Turns,
 		f.PRNumber,
 	)
@@ -135,7 +147,7 @@ func mergeConflictEscalationBody(f domain.MergeConflictFacts) string {
 	// without attempting a rebase.
 	dispatched := f.Attempts - 1
 	return fmt.Sprintf(
-		"AgentDeck attempted %d merge-conflict resolution turn(s) and could not clear the conflicts for PR #%d. Manual rebase required.",
+		"已尝试 %d 轮冲突修复，仍无法解决 PR #%d 的冲突。需要人工 rebase。",
 		dispatched,
 		f.PRNumber,
 	)
@@ -145,7 +157,7 @@ func mergeConflictEscalationBody(f domain.MergeConflictFacts) string {
 // exhausted.
 func autoMergeEscalationBody(f domain.AutoMergeEscalationFacts) string {
 	return fmt.Sprintf(
-		"AgentDeck auto_merge attempted %d time(s) and could not complete the merge for PR #%d. Manual merge required.",
+		"自动合并已尝试 %d 次，仍无法完成 PR #%d 的合并。需要人工合并。",
 		f.Turns,
 		f.PRNumber,
 	)
@@ -156,10 +168,10 @@ func autoMergeEscalationBody(f domain.AutoMergeEscalationFacts) string {
 // identifier.
 func autoMergedBody(f domain.AutoMergedFacts) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "AgentDeck auto-merged PR #%d (%s/%s).\n", f.PRNumber, f.Owner, f.Repo)
-	fmt.Fprintf(&b, "Strategy: %s.", string(f.Strategy))
+	fmt.Fprintf(&b, "AgentDeck 已自动合并 PR #%d（%s/%s）。\n", f.PRNumber, f.Owner, f.Repo)
+	fmt.Fprintf(&b, "策略：%s。", string(f.Strategy))
 	if f.SHA != "" {
-		fmt.Fprintf(&b, "\nMerge commit: %s.", f.SHA)
+		fmt.Fprintf(&b, "\n合并提交：%s。", f.SHA)
 	}
 	return b.String()
 }
@@ -170,12 +182,12 @@ func autoMergedBody(f domain.AutoMergedFacts) string {
 // transition calls made, and no internal symbol, table, or file path.
 func mergeCompletionBody(f domain.MergeCompletionFacts) string {
 	return fmt.Sprintf(
-		"AgentDeck attempted %d time(s) and could not transition the issue to %q after PR #%d (%s/%s) merged. Manual transition required.",
+		"已尝试 %d 次，仍无法在 PR #%d（%s/%s）合并后把 issue 切换到 %q。需要人工切换。",
 		f.Attempts,
-		f.TargetState,
 		f.PRNumber,
 		f.Owner,
 		f.Repo,
+		f.TargetState,
 	)
 }
 
@@ -185,7 +197,7 @@ func mergeCompletionBody(f domain.MergeCompletionFacts) string {
 // manual follow-up.
 func mergeCompletionMissingSHABody(f domain.MergeCompletionMissingSHAFacts) string {
 	return fmt.Sprintf(
-		"AgentDeck waited %s for %s/%s PR #%d: the pull request is reported merged but no merge commit identifier was provided. AgentDeck keeps watching and transitions this issue to %q if the forge reports the commit. Verify the merge in the forge and transition this issue manually if appropriate.",
+		"已等待 %s：%s/%s 的 PR #%d 报告已合并，但没有提供合并提交标识。AgentDeck 会继续观察，如果 forge 返回该提交就把 issue 切换到 %q。请在 forge 中确认合并结果，必要时手动切换。",
 		f.Waited.Round(time.Second),
 		f.Owner,
 		f.Repo,
@@ -198,9 +210,9 @@ func mergeCompletionMissingSHABody(f domain.MergeCompletionMissingSHAFacts) stri
 // notice uses. A reason absent from this map renders no Ceiling: line at
 // all, rather than a machine value or an invented phrase.
 var budgetHoldCeilingWords = map[string]string{
-	domain.BudgetHoldReasonSession: "session budget",
-	domain.BudgetHoldReasonToken:   "token budget",
-	domain.BudgetHoldReasonMoney:   "money budget",
+	domain.BudgetHoldReasonSession: "会话预算",
+	domain.BudgetHoldReasonToken:   "token 预算",
+	domain.BudgetHoldReasonMoney:   "费用预算",
 }
 
 // budgetHoldTokenSpend words the token sum for the notice: unknown spend is
@@ -212,9 +224,9 @@ func budgetHoldTokenSpend(f domain.BudgetHeldFacts) string {
 	case f.TokensComplete:
 		return strconv.FormatInt(used, 10)
 	case used == 0:
-		return "not measured"
+		return "未统计"
 	default:
-		return fmt.Sprintf("at least %d", used)
+		return fmt.Sprintf("至少 %d", used)
 	}
 }
 
@@ -227,9 +239,9 @@ func budgetHoldMoneySpend(f domain.BudgetHeldFacts) string {
 	case f.UsedUSDComplete != nil && *f.UsedUSDComplete:
 		return pricing.FormatUSD(used)
 	case used == 0:
-		return "unknown"
+		return "未知"
 	default:
-		return "at least " + pricing.FormatUSD(used)
+		return "至少 " + pricing.FormatUSD(used)
 	}
 }
 
@@ -239,36 +251,32 @@ func budgetHoldMoneySpend(f domain.BudgetHeldFacts) string {
 // identifier, which the comment is already attached to.
 func budgetHeldBody(f domain.BudgetHeldFacts) string {
 	lines := []string{
-		"AgentDeck stopped dispatching this issue.",
-		fmt.Sprintf("Recorded: %s", f.ExhaustedAt.Format(time.RFC3339)),
+		"AgentDeck 已停止调度这个 issue。",
+		fmt.Sprintf("记录时间：%s", f.ExhaustedAt.Format(time.RFC3339)),
 	}
 
 	word, hasWord := budgetHoldCeilingWords[f.Reason]
 	setting := f.CeilingSetting
 	hasSetting := setting != ""
 	if hasWord && hasSetting {
-		lines = append(lines, fmt.Sprintf("Ceiling: %s (%s)", word, setting))
+		lines = append(lines, fmt.Sprintf("上限：%s（%s）", word, setting))
 	}
 
 	if f.BudgetUSD > 0 && f.UsedUSD != nil {
-		lines = append(lines, fmt.Sprintf("Estimated cost: %s of %s", budgetHoldMoneySpend(f), pricing.FormatUSD(f.BudgetUSD)))
+		lines = append(lines, fmt.Sprintf("预估费用：%s / %s", budgetHoldMoneySpend(f), pricing.FormatUSD(f.BudgetUSD)))
 	}
 	if f.BudgetTokens > 0 && f.UsedTokens != nil {
-		lines = append(lines, fmt.Sprintf("Tokens: %s of %d", budgetHoldTokenSpend(f), f.BudgetTokens))
+		lines = append(lines, fmt.Sprintf("Token：%s / %d", budgetHoldTokenSpend(f), f.BudgetTokens))
 	}
 	if f.BudgetSessions > 0 {
-		lines = append(lines, fmt.Sprintf("Sessions: %d of %d", f.UsedSessions, f.BudgetSessions))
+		lines = append(lines, fmt.Sprintf("会话：%d / %d", f.UsedSessions, f.BudgetSessions))
 	}
 	if f.StoppedInFlight != nil && *f.StoppedInFlight > 0 {
-		word := "session"
-		if *f.StoppedInFlight != 1 {
-			word = "sessions"
-		}
-		lines = append(lines, fmt.Sprintf("Stopped in flight: %d %s", *f.StoppedInFlight, word))
+		lines = append(lines, fmt.Sprintf("停止时正在进行：%d 个会话", *f.StoppedInFlight))
 	}
 
 	if hasSetting {
-		lines = append(lines, fmt.Sprintf("Raising %s raises this ceiling.", setting))
+		lines = append(lines, fmt.Sprintf("调高 %s 可以解除这个上限。", setting))
 	}
 
 	return strings.Join(lines, "\n")
@@ -277,19 +285,19 @@ func budgetHeldBody(f domain.BudgetHeldFacts) string {
 // stageBody returns the public text of a stage event. It names no error,
 // session, or agent, so a tracker comment may post it.
 func stageBody(eventType domain.EventType, stage domain.StageTransition) string {
-	headline := "AgentDeck advanced the issue to the next stage."
-	lines := []string{"From: " + stage.SourceRule, "To: " + stage.TargetRule}
+	headline := "AgentDeck 已将 issue 推进到下一阶段。"
+	lines := []string{"来源：" + stage.SourceRule, "目标：" + stage.TargetRule}
 	if eventType == domain.EventStageNotAdvanced {
-		headline = "AgentDeck did not advance the issue to the next stage."
-		lines = append(lines, "Reason: "+stageNotAdvancedPhrase(stage.Reason))
+		headline = "AgentDeck 未将 issue 推进到下一阶段。"
+		lines = append(lines, "原因："+stageNotAdvancedPhrase(stage.Reason))
 	}
-	lines = append(lines, "Hop count: "+strconv.Itoa(stage.HopCount), "Chain: "+stage.ChainID)
+	lines = append(lines, "阶段跳数："+strconv.Itoa(stage.HopCount), "链路："+stage.ChainID)
 	return strings.Join(append([]string{headline}, lines...), "\n")
 }
 
 func stageNotAdvancedPhrase(reason string) string {
 	if reason == domain.StageReasonCeiling {
-		return "the issue reached its limit of consecutive stage moves (dispatch.max_consecutive_hops)"
+		return "issue 已达到连续阶段推进上限（dispatch.max_consecutive_hops）"
 	}
-	return "the next stage's label could not be added to the issue"
+	return "无法给 issue 添加下一阶段的标签"
 }
