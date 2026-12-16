@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-11-02T08:57:43Z",
+  "profile_digest": "00af275549f4f65c57f61fe27d1c31f570ba6749c277e4f2b77ee0da2ba94119",
+  "collector_digest": "18494c2a1c2423cd1faf9e502c958e7b6d42f09c06866b71b99fa2cb16e4b521",
+  "evidence_file": "evidence.jsonl",
+  "evidence_digest": "b7c4f580a33e884405a21e0c901b5f1a8d1ef73426c9e27ef541e0ac831d0789",
+  "requested_model": "claude-haiku-4.5",
+  "protocol_version": 1,
+  "session_agents": {
+    "19b3ab3c-a33d-46b4-b5ec-2917dc9cc545": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "1e1d39ea-5be8-42b3-97bf-3fe2fa40ce9a": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "2f42dfb4-6eaa-4b74-8ed7-8f99a7a2a1e2": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "3c7d1e22-187b-406d-9a33-82cab80ad318": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "53e1c372-25a4-456c-b9c5-6635acbe1c4b": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "9e8a819c-7ec1-4b4c-b3c8-0b5c86c38843": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "a654f23b-ff6a-42ba-8390-82b7d4626cb7": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "adf6c3e0-8a62-4d96-8b04-7b737aff0581": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "b1486bc1-2412-4770-a32b-b8df931dec9c": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "c149a2a4-a069-4bc3-a1cf-225369f14fe6": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "d403efab-afb5-45df-83d4-ad0b4b90e9d8": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "e2b9488b-8fb4-4744-9eff-f59c80951896": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    },
+    "eb18123d-6478-492b-956a-2907af1a5ea1": {
+      "name": "Kiro CLI Agent",
+      "version": "2.21.2"
+    }
+  },
+  "credential_mode": {}
+}

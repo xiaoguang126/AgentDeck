@@ -1,0 +1,42 @@
+Turn issue tracker tickets into autonomous coding agent sessions.
+
+Usage:
+  sortie [flags] [workflow-path]
+  sortie <command> [flags]
+
+Commands:
+  validate                  Validate a workflow file without running it
+  stats                     Summarize past runs: outcomes, duration, and cost
+  mcp-server                Start the MCP stdio server for agent-to-orchestrator communication
+
+Flags:
+  -h, --help                Print this help message and quit
+  -V, --version             Print program's version information and quit
+  -dumpversion              Print the version of the program and don't do anything else
+
+Run options:
+  --dry-run                 Run one poll cycle without spawning agents, then exit
+  --once                    Poll once, finish the issues found, then exit
+  --once-result PATH        With --once, write each issue's latest outcome to PATH as JSON
+  --env-file PATH           Path to .env file for config overrides
+  --log-level LEVEL         Log verbosity: debug, info, warn, error (default: info)
+  --log-format FORMAT       Log output format: text, json (default: text)
+  --host ADDRESS            HTTP server bind address (default: 127.0.0.1)
+  --port PORT               HTTP server port, 0 to disable (default: 7678)
+
+Examples:
+  sortie WORKFLOW.md                     Run orchestrator with a workflow
+  sortie --dry-run WORKFLOW.md           Validate config and poll once without writing state
+  sortie --once WORKFLOW.md              Finish the issues ready now, then exit
+  sortie validate --format json w.md     Check workflow syntax, output as JSON
+  sortie stats --since 24h               Summarize the last 24 hours of runs
+
+Exit status:
+  0   Shut down normally; with --once, each issue's last run succeeded or
+      nothing was ready
+  1   Startup failed; with --once, also when the single poll failed
+  2   With --once, an issue's last run did not succeed, a spend ceiling held
+      an issue, or a signal stopped the work
+
+Learn more:
+  https://docs.sortie-ai.com

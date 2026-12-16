@@ -1,0 +1,46 @@
+# Please do not use this ignore file to define platform specific files.
+#
+# For these purposes create a global .gitignore file, which is a list of rules
+# for ignoring files in every Git repository on your workstation.
+#
+# https://help.github.com/articles/ignoring-files/#create-a-global-gitignore
+
+# Test binary, built with `go test -c`.
+*.test
+
+# Code coverage profiles and other test artifacts.
+*.out
+coverage.*
+*.coverprofile
+profile.cov
+
+# Go workspace file
+go.work
+go.work.sum
+
+# Application environment variables.
+/.env
+/.env.*
+
+# Build artifacts
+/sortie
+/sortie.exe
+/schemagen
+/dist
+/cmd/sortie/*.syso
+
+.sortie.db
+.sortie.db-shm
+.sortie.db-wal
+
+# Python cache files.
+__pycache__
+*.pyc
+
+# Recorded CI job logs used as test fixtures; a global *.log rule must not hide them.
+!**/testdata/*.log
+
+# Frontend dependencies, and the committed dashboard build output re-included last so no earlier pattern or global excludes file can hide it.
+/web/node_modules/
+!/internal/server/ui/dist/
+!/internal/server/ui/dist/**

@@ -1,0 +1,711 @@
+// Package claude implements [domain.AgentAdapter] for the Claude Code
+// CLI. It launches Claude Code as a subprocess in headless mode,
+// reads newline-delimited JSON from stdout, and normalizes events into
+// domain types. Registered under kind "claude-code" via an init
+// function. Safe for concurrent use: each [ClaudeCodeAdapter.RunTurn]
+// call operates on an independent subprocess.
+package claude
+
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/sortie-ai/sortie/internal/agent/agentcore"
+	"github.com/sortie-ai/sortie/internal/agent/usage"
+	"github.com/sortie-ai/sortie/internal/domain"
+	"github.com/sortie-ai/sortie/internal/logging"
+	"github.com/sortie-ai/sortie/internal/redact"
+	"github.com/sortie-ai/sortie/internal/registry"
+)
+
+const defaultCommand = "claude"
+
+// effortEnvName is the variable Claude Code lets outrank --effort without
+// reporting it, so a session that sets the level launches without it.
+const effortEnvName = "CLAUDE_CODE_EFFORT_LEVEL"
+
+// unknownEffortPrefix starts the standard-error line Claude Code writes
+// when it does not recognize the --effort value and runs at the model's
+// default level instead.
+const unknownEffortPrefix = "Warning: Unknown --effort value"
+
+// usageSources declares what each source counts. The stream reports each
+// process's own requests split by served model and carries no history of
+// earlier processes; the journal holds one line per completed request and
+// keeps the history of earlier runs in place. The runtime queues journal
+// writes, so a killed process can leave even its completed requests unwritten.
+// Only the stream carries a cost, so a turn the journal settles leaves its
+// amount a lower bound.
+var usageSources = usage.Sources{
+	Live: usage.Source{
+		Category: usage.SourceOutput,
+		Strategy: usage.StrategyLive,
+		Windows:  rateLimitWindows,
+		Spend: usage.SpendDeclaration{
+			Shape:             usage.SpendPerTurn,
+			ReasoningInOutput: true,
+			ServedModel:       true,
+			DuringTurn:        true,
+			Amounts:           []usage.AmountDeclaration{{Unit: domain.UnitUSD, Shape: usage.AmountPerTurn}},
+		},
+	},
+	Records: usage.Source{
+		Category: usage.SourceJournal,
+		Strategy: usage.StrategyRecords,
+		Spend: usage.SpendDeclaration{
+			Shape:             usage.SpendPerRequest,
+			ReasoningInOutput: true,
+			ServedModel:       true,
+		},
+		WrittenAtTurnEnd: true,
+	},
+}
+
+func init() {
+	registry.Agents.RegisterWithMeta("claude-code", NewClaudeCodeAdapter, registry.AgentMeta{
+		RequiresCommand:        true,
+		DefaultCommand:         defaultCommand,
+		ValidateAgentConfig:    validateConfig,
+		MCPDialect:             registry.MCPDialectMCPServersJSONAlwaysLoad,
+		SessionResumeBlockedBy: sessionResumeBlockedBy,
+		UsageSources:           usageSources,
+		UsageLimitRecognition:  registry.UsageLimitRecognized,
+		CredentialEnv:          registry.DeclareCredentialEnv("ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"),
+		VerificationContext:    registry.DeclareVerificationContext(),
+		EffortForwarding:       registry.EffortForwarded,
+	})
+}
+
+var _ domain.AgentAdapter = (*ClaudeCodeAdapter)(nil)
+
+var ansiEscapeRE = regexp.MustCompile(`\x1b\[[0-9;]*[a-zA-Z]`)
+
+// syntheticModel is the model Claude Code stamps on a message it writes
+// itself, such as an API error or an interruption notice. It names no model,
+// so it must not replace the model that did the work.
+const syntheticModel = "<synthetic>"
+
+const authenticationFailedError = "authentication_failed"
+
+// ClaudeCodeAdapter implements [domain.AgentAdapter] for the Claude Code CLI.
+// One instance serves all concurrent sessions.
+type ClaudeCodeAdapter struct{}
+
+type sessionState struct {
+	target          agentcore.LaunchTarget
+	claudeSessionID string
+	isContinuation  bool
+	passthrough     passthroughConfig
+	agentConfig     domain.AgentConfig
+	baseLogger      *slog.Logger
+
+	// mcpConfigPath is the derived MCP config file; empty on a remote launch.
+	mcpConfigPath string
+
+	credentialVerification bool
+
+	reducedVerificationContext bool
+
+	forkSession *agentcore.ForkPerTurnSession
+	ledger      *usage.Ledger
+
+	// journalDir is the journal's project directory name: the working
+	// directory the runtime reports, or the workspace path before it has.
+	journalDir string
+
+	// subagents holds the task ids the stream named, in first-seen order.
+	subagents []string
+
+	// acc holds the run-cumulative token usage; it outlives every turn.
+	acc *agentcore.RunUsage
+
+	// usageMeasured reports whether a turn of this session has settled a
+	// figure. A streamed request does not set it: its output count is the
+	// request's opening count, so a turn that ends unsettled is unknown.
+	usageMeasured bool
+
+	// The fields below hold one turn's scan state; resetTurn clears them.
+	turnReplied      bool
+	turnMembers      []json.RawMessage
+	apiCallStart     time.Time
+	emittedAPITiming bool
+	inFlight         *agentcore.ToolTracker
+	work             *agentcore.WorkObserver
+
+	// ParseLine records a request only a person could answer and OnFinalize
+	// ends the attempt on it, because ParseLine runs while the subprocess
+	// is still live and cannot finalize the turn itself.
+	humanInputEnds   bool
+	humanInputDetail string
+
+	authRefused bool
+
+	// rateLimit is the turn's latest rate_limit_event; it tells a
+	// subscription refusal from an API-key 429.
+	rateLimit *rawRateLimitInfo
+
+	// effortReported records that the session has already logged the
+	// runtime's report of an unrecognized effort value. Touched only from
+	// the OnFinalize hook.
+	effortReported bool
+}
+
+func (s *sessionState) resetTurn() {
+	s.turnReplied = false
+	s.turnMembers = nil
+	s.apiCallStart = time.Time{}
+	s.emittedAPITiming = false
+	s.inFlight = agentcore.NewToolTracker()
+	s.work = agentcore.NewWorkObserver(agentcore.WorkSignals{AssistantOutput: true, ToolActivity: true})
+	s.humanInputEnds = false
+	s.humanInputDetail = ""
+	s.authRefused = false
+	s.rateLimit = nil
+}
+
+func (s *sessionState) logger() *slog.Logger {
+	if s.claudeSessionID == "" {
+		return s.baseLogger
+	}
+	return logging.WithSession(s.baseLogger, s.claudeSessionID)
+}
+
+// relayEffortReport logs the first standard-error line that starts with
+// [unknownEffortPrefix] as a warning, once per session, so the operator
+// learns the configured level was not applied. It does nothing when no
+// effort is configured.
+func (s *sessionState) relayEffortReport(effort string, stderrLines []string) {
+	if s.effortReported || effort == "" {
+		return
+	}
+	idx := slices.IndexFunc(stderrLines, func(line string) bool {
+		return strings.HasPrefix(line, unknownEffortPrefix)
+	})
+	if idx < 0 {
+		return
+	}
+	agentcore.WarnEffortNotApplied(s.logger(), "claude-code", effort, agentcore.NotAppliedRejected,
+		slog.String("line", stderrLines[idx]))
+	s.effortReported = true
+}
+
+// NewClaudeCodeAdapter creates a [ClaudeCodeAdapter]. Settings and command
+// resolution are deferred to [ClaudeCodeAdapter.StartSession].
+func NewClaudeCodeAdapter() (domain.AgentAdapter, error) {
+	return &ClaudeCodeAdapter{}, nil
+}
+
+// askUserQuestionTool is the built-in tool through which the model asks a
+// person a question.
+const askUserQuestionTool = "AskUserQuestion"
+
+// detailAnswerToQuestion tells the operator what a recognized request for
+// human input asked for.
+const detailAnswerToQuestion = "an answer to a question"
+
+// StartSession validates the settings and the workspace and resolves the
+// command. It spawns no subprocess; each [ClaudeCodeAdapter.RunTurn] does.
+func (a *ClaudeCodeAdapter) StartSession(ctx context.Context, params domain.StartSessionParams) (domain.Session, error) {
+	pt, fault := parsePassthroughConfig(params.Settings)
+	if fault != nil {
+		return domain.Session{}, agentcore.SettingsError(fault.Error(), fault)
+	}
+	target, agentErr := agentcore.ResolveLaunchTarget(params, defaultCommand)
+	if agentErr != nil {
+		return domain.Session{}, agentErr
+	}
+	if pt.Effort != "" {
+		target.WithheldEnv = []string{effortEnvName}
+	}
+
+	baseLogger := slog.Default().With(slog.String("component", "claude-adapter"))
+
+	// The project directory is named after the runtime's physical working
+	// directory, which a remote host's symlinks can make differ from the
+	// workspace path; a session id is unique across project directories.
+	journalOf := func(id string) agentcore.RuntimePath {
+		return journalFile("*", id+".jsonl")
+	}
+	start, startErr := agentcore.ResolveSessionStart(ctx, params.ResumeSessionID,
+		agentcore.RuntimeFileProbe(target, agentcore.ReadTimeout(params.AgentConfig), journalOf), baseLogger)
+	if startErr != nil {
+		return domain.Session{}, startErr
+	}
+	sessionUUID, idErr := start.AssignedID()
+	if idErr != nil {
+		return domain.Session{}, idErr
+	}
+
+	ledger, ledgerErr := usage.NewLedger(usageSources.Live, usageSources.Records)
+	if ledgerErr != nil {
+		return domain.Session{}, &domain.AgentError{
+			Kind:    domain.ErrResponseError,
+			Message: "usage ledger refused the kind's sources",
+			Err:     ledgerErr,
+		}
+	}
+
+	tools, toolsErr := agentcore.ResolveToolDelivery(ctx, params, target, registry.MCPDialectMCPServersJSONAlwaysLoad, baseLogger)
+	if toolsErr != nil {
+		return domain.Session{}, toolsErr
+	}
+
+	mcpConfigPath := ""
+	if target.RemoteCommand == "" && tools.Configured() && !params.CredentialVerification {
+		var err error
+		mcpConfigPath, err = writeDerivedConfig(target.WorkspacePath, tools)
+		if err != nil {
+			_ = tools.Close()
+			return domain.Session{}, &domain.AgentError{
+				Kind:    domain.ErrResponseError,
+				Message: fmt.Sprintf("prepare MCP config: %v", err),
+				Err:     err,
+			}
+		}
+	}
+
+	state := &sessionState{
+		target:                 target,
+		claudeSessionID:        sessionUUID,
+		isContinuation:         start.CarriedHistory(),
+		passthrough:            pt,
+		agentConfig:            params.AgentConfig,
+		baseLogger:             baseLogger,
+		mcpConfigPath:          mcpConfigPath,
+		credentialVerification: params.CredentialVerification,
+		ledger:                 ledger,
+		journalDir:             cmp.Or(heldJournalDir(start.Answer()), journalDir(target.WorkspacePath)),
+		acc:                    agentcore.NewRunUsage(),
+
+		reducedVerificationContext: params.ReducedVerificationContext(),
+	}
+
+	ledger.BeginSession(start.CarriedHistory(), func() usage.RecordsRead {
+		readCtx, cancel := context.WithTimeout(ctx, agentcore.ReadTimeout(params.AgentConfig))
+		defer cancel()
+		return state.readJournal(readCtx)
+	})
+
+	hooks := agentcore.ForkPerTurnHooks{
+		Tools:         tools,
+		ToolPlacement: placeMCPConfig,
+		BuildArgs: func(turn int, prompt string) []string {
+			return buildArgs(state, turn, prompt, state.passthrough)
+		},
+		ParseLine: func(line []byte, emit func(domain.AgentEvent), pid string, spend *agentcore.TurnSpend) (any, error) {
+			now := time.Now().UTC()
+
+			event, parseErr := parseEvent(line)
+			if parseErr != nil {
+				return nil, parseErr
+			}
+
+			switch event.Type {
+			case "system":
+				switch event.Subtype {
+				case "init":
+					if event.SessionID != "" {
+						state.claudeSessionID = event.SessionID
+					}
+					if event.Cwd != "" {
+						state.journalDir = journalDir(event.Cwd)
+					}
+					agentcore.EmitSessionStarted(emit, pid, state.claudeSessionID)
+					state.apiCallStart = time.Now()
+				case "api_retry":
+					agentcore.EmitNotification(emit, formatAPIRetry(event))
+				case "permission_denied":
+					state.observePermissionDenied(event.ToolName, emit)
+				case "task_started", "task_progress", "task_notification":
+					// A sub-agent task event proves the model served this turn
+					// output; its usage figure is a context size, not spend.
+					spend.MarkModelReached()
+					if event.Subtype == "task_started" && event.TaskID != "" && !slices.Contains(state.subagents, event.TaskID) {
+						state.subagents = append(state.subagents, event.TaskID)
+					}
+					agentcore.EmitNotification(emit, "")
+				default:
+					// Task and background-task bookkeeping carries no
+					// operator-readable text; a blank ping keeps stall
+					// detection alive without cluttering the run timeline.
+					agentcore.EmitNotification(emit, "")
+				}
+
+			case "assistant":
+				if event.ErrorField == authenticationFailedError {
+					state.authRefused = true
+				}
+				state.observeAssistantMessage(event.Message, now, emit, spend)
+				if slices.ContainsFunc(event.contentBlocks(), isAssistantText) {
+					state.work.ObserveAssistantOutput()
+				}
+				processToolBlocks(event.contentBlocks(), state.inFlight, state.work, now, emit)
+				agentcore.EmitNotification(emit, summarizeAssistant(event))
+
+			case "user":
+				// Claude Code emits tool results as user-role messages.
+				processToolBlocks(event.contentBlocks(), state.inFlight, state.work, now, emit)
+				state.apiCallStart = time.Now()
+
+			case "result":
+				captured := event
+				state.turnReplied = true
+				state.turnMembers = append(state.turnMembers, event.ModelUsageSinceLastResult)
+				return &captured, nil
+
+			case "rate_limit_event":
+				if event.RateLimitInfo != nil {
+					state.rateLimit = event.RateLimitInfo
+				}
+				at := time.Now().UTC()
+				agentcore.EmitUsageWindows(emit, at, usage.Windows(usageSources.Live, event.RateLimitInfo.windowReadings(), at))
+
+			case "stream_event":
+				agentcore.EmitNotification(emit, "")
+
+			default:
+				agentcore.EmitNotification(emit, "")
+			}
+
+			return nil, nil
+		},
+		SettleUsage: func(ctx context.Context, _ func(domain.AgentEvent), spend *agentcore.TurnSpend, _ bool) {
+			end := usage.TurnEnd{Replied: state.turnReplied, ModelReached: spend.ModelReached()}
+			recovered := agentcore.SettleSpend(ctx, state.ledger, end, liveReading(state.turnMembers),
+				state.readJournal, agentcore.ReadTimeout(state.agentConfig), spend)
+			if recovered != nil {
+				state.acc.SetRunCumulative(recovered.Run, recovered.ByModel)
+				state.usageMeasured = true
+			}
+		},
+		GetUsage: func() (domain.TokenUsage, map[string]domain.TokenUsage, bool) {
+			return state.acc.Snapshot(), state.acc.ByModel(), state.usageMeasured
+		},
+		GetSessionID: func() string { return state.claudeSessionID },
+		OnFinalize: func(emit func(domain.AgentEvent), lastParsed any, exitCode int, waitErr error, stderrLines []string, earlyExit *domain.AgentError, spend *agentcore.TurnSpend) (domain.TurnResult, *domain.AgentError) {
+			usage := state.acc.Snapshot()
+
+			finalize := func(ev agentcore.TurnEvidence, meta agentcore.TurnMeta) (domain.TurnResult, *domain.AgentError) {
+				result, agentErr := agentcore.FinalizeTurn(emit, state.logger(), ev, meta, *spend)
+				if agentErr == nil {
+					state.relayEffortReport(state.passthrough.Effort, stderrLines)
+				}
+				return result, agentErr
+			}
+
+			// A request only a person could answer ends the attempt however the
+			// subprocess exited.
+			if state.humanInputEnds {
+				evidence := agentcore.HumanInputEvidence(state.humanInputDetail)
+				meta := agentcore.TurnMeta{
+					SessionID:     state.claudeSessionID,
+					Usage:         usage,
+					UsageByModel:  state.acc.ByModel(),
+					UsageMeasured: state.usageMeasured,
+				}
+				return finalize(evidence, meta)
+			}
+
+			lastResult, _ := lastParsed.(*rawEvent)
+
+			ev := agentcore.TurnEvidence{
+				ExitObserved: true,
+				ExitCode:     exitCode,
+				WaitErr:      waitErr,
+				EarlyExit:    earlyExit,
+			}
+			ev.Work, ev.WorkDetail = state.work.Report()
+
+			var turnAPIDuration int64
+			if lastResult != nil {
+				// Per-request timings already cover the turn's duration_api_ms.
+				if !state.emittedAPITiming {
+					turnAPIDuration = lastResult.DurationAPI
+				}
+				if lastResult.Subtype == "success" && !lastResult.IsError {
+					ev.Terminal = agentcore.TerminalSuccess
+					ev.TerminalMessage = redact.Truncate(lastResult.Result, 500)
+				} else {
+					ev.Terminal = agentcore.TerminalFailure
+					if strings.TrimSpace(lastResult.Result) != "" {
+						ev.TerminalMessage = redact.Truncate(lastResult.Result, 500)
+					} else {
+						ev.TerminalMessage = lastResult.Subtype
+					}
+					if state.authRefused {
+						ev.TerminalErrorKind = domain.ErrCredentialUnverified
+						ev.TerminalMessage = agentcore.CredentialRefusedMessage(ev.TerminalMessage)
+					} else if limit := usageLimitOf(lastResult, state.rateLimit); limit != nil {
+						ev.TerminalErrorKind = domain.ErrUsageLimit
+						ev.UsageLimit = limit
+					}
+				}
+			}
+
+			meta := agentcore.TurnMeta{
+				SessionID:     state.claudeSessionID,
+				Usage:         usage,
+				UsageByModel:  state.acc.ByModel(),
+				UsageMeasured: state.usageMeasured,
+				APIDurationMS: turnAPIDuration,
+			}
+
+			return finalize(ev, meta)
+		},
+	}
+
+	state.forkSession = agentcore.NewForkPerTurnSession(&state.target, hooks, state.baseLogger, state.agentConfig.StopGraceMS)
+
+	return domain.Session{
+		ID:             sessionUUID,
+		Internal:       state,
+		NoToolChannel:  tools.NoToolChannel(),
+		CarriedHistory: start.CarriedHistory(),
+	}, nil
+}
+
+// RunTurn runs one turn in a fresh subprocess. It panics when
+// params.OnEvent is nil.
+func (a *ClaudeCodeAdapter) RunTurn(ctx context.Context, session domain.Session, params domain.RunTurnParams) (domain.TurnResult, error) {
+	if params.OnEvent == nil {
+		panic("claude: OnEvent must be non-nil")
+	}
+
+	state, ok := session.Internal.(*sessionState)
+	if !ok {
+		return domain.TurnResult{}, &domain.AgentError{
+			Kind:    domain.ErrPortExit,
+			Message: fmt.Sprintf("unexpected session internal type %T", session.Internal),
+		}
+	}
+
+	state.resetTurn()
+	return state.forkSession.RunTurn(ctx, params.Prompt, params.OnEvent)
+}
+
+// usageLimitOf returns the refusal a failed result reports, or nil when the
+// result is not a subscription allowance refusal. An API-key 429 carries no
+// rejected rate_limit_event, and an overage that is not itself rejected means
+// the account can still spend, so neither counts.
+func usageLimitOf(result *rawEvent, info *rawRateLimitInfo) *domain.UsageLimit {
+	if !result.IsError || result.APIErrorStatus != http.StatusTooManyRequests {
+		return nil
+	}
+	if info == nil || info.Status != "rejected" {
+		return nil
+	}
+	if info.OverageStatus != "" && info.OverageStatus != "rejected" {
+		return nil
+	}
+	limit := &domain.UsageLimit{
+		ModelOnly: modelOnlyWindow(info.RateLimitType),
+	}
+	if info.ResetsAt > 0 {
+		limit.ResetsAt = time.Unix(info.ResetsAt, 0).UTC()
+	}
+	return limit
+}
+
+// StopSession gracefully terminates the session's running subprocess, if any.
+func (a *ClaudeCodeAdapter) StopSession(ctx context.Context, session domain.Session) error {
+	state, ok := session.Internal.(*sessionState)
+	if !ok {
+		return fmt.Errorf("unexpected session internal type %T", session.Internal)
+	}
+	if state.forkSession == nil {
+		return nil
+	}
+	return state.forkSession.Stop(ctx)
+}
+
+// maxToolErrorLen is the byte budget of a failed tool call's event message.
+const maxToolErrorLen = 2048
+
+// toolResultText returns the text of a tool_result block, whose content
+// Claude Code writes either as a JSON string or as an array of typed
+// objects, or "" when it carries none.
+func toolResultText(block rawContentBlock) string {
+	if block.Text != "" {
+		return block.Text
+	}
+	if len(block.Content) == 0 {
+		return ""
+	}
+	var s string
+	if err := json.Unmarshal(block.Content, &s); err == nil && s != "" {
+		return s
+	}
+	var contentObjects []struct {
+		Type string `json:"type"`
+		Text string `json:"text"`
+	}
+	if err := json.Unmarshal(block.Content, &contentObjects); err == nil {
+		for _, co := range contentObjects {
+			if co.Type == "text" && co.Text != "" {
+				return co.Text
+			}
+		}
+	}
+	return ""
+}
+
+// stripClaudeMarkup removes the outer <tool_use_error> envelope and the ANSI
+// color codes from a tool error, so log fields hold text grep can match.
+func stripClaudeMarkup(s string) string {
+	s = strings.TrimSpace(s)
+	const open = "<tool_use_error>"
+	const close = "</tool_use_error>"
+	if strings.HasPrefix(s, open) && strings.HasSuffix(s, close) {
+		s = strings.TrimSpace(s[len(open) : len(s)-len(close)])
+	}
+	return ansiEscapeRE.ReplaceAllString(s, "")
+}
+
+// tailBytes returns at most the last n bytes of s, starting on a rune
+// boundary.
+func tailBytes(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	start := len(s) - n
+	for start < len(s) && !utf8.RuneStart(s[start]) {
+		start++
+	}
+	return s[start:]
+}
+
+// truncateToolError fits s into maxLen bytes. It keeps the first line, where
+// CLI tools put the exit code, and the tail, where they put the failing lines,
+// and keeps only the tail when the first line alone does not fit.
+func truncateToolError(s string, maxLen int) string {
+	if len(s) <= maxLen {
+		return s
+	}
+	before, after, ok := strings.Cut(s, "\n")
+	if !ok {
+		return tailBytes(s, maxLen)
+	}
+	firstLine := before
+	const sep = "\n...\n"
+	tailBudget := maxLen - len(firstLine) - len(sep)
+	if tailBudget <= 0 {
+		return tailBytes(s, maxLen)
+	}
+	tail := tailBytes(after, tailBudget)
+	return firstLine + sep + tail
+}
+
+// processToolBlocks tracks each tool call from its tool_use block and emits
+// a [domain.EventToolResult] stamped wallTime at its tool_result block. Both
+// blocks count as tool activity, because a requested call is work at any
+// point in its life, not only at completion.
+func processToolBlocks(
+	blocks []rawContentBlock,
+	inFlight *agentcore.ToolTracker,
+	work *agentcore.WorkObserver,
+	wallTime time.Time,
+	onEvent func(domain.AgentEvent),
+) {
+	for _, block := range blocks {
+		if block.Type == "tool_use" && block.ID != "" {
+			work.ObserveToolActivity()
+			inFlight.Begin(block.ID, toolCallOf(block.Name, block.Input))
+		}
+		if block.Type == "tool_result" {
+			work.ObserveToolActivity()
+			call, durationMS, _ := inFlight.End(block.ToolUseID)
+			msg := "tool_result"
+			if call.Name != "" {
+				msg += ": " + call.Name
+			}
+			if block.IsError {
+				if errText := toolResultText(block); errText != "" {
+					msg = truncateToolError(redact.Mask(stripClaudeMarkup(errText)), maxToolErrorLen)
+				}
+			}
+			onEvent(domain.AgentEvent{
+				Type:           domain.EventToolResult,
+				Timestamp:      wallTime,
+				ToolName:       call.Name,
+				ToolKind:       call.Kind,
+				ToolArgument:   call.Argument,
+				ToolDurationMS: durationMS,
+				ToolError:      block.IsError,
+				Message:        msg,
+			})
+		}
+	}
+}
+
+// observePermissionDenied handles a tool call the runtime refused on its own.
+// The launch flags leave the runtime no reply channel, so the request is
+// already refused; only AskUserQuestion asks a genuine question, every other
+// tool asks for consent to act.
+func (s *sessionState) observePermissionDenied(toolName string, emit func(domain.AgentEvent)) {
+	class := agentcore.ClassPermission
+	detail := ""
+	if toolName == askUserQuestionTool {
+		class = agentcore.ClassHumanInput
+		detail = detailAnswerToQuestion
+	}
+	posture := agentcore.DecideHumanRequest(class, false, agentcore.AnswerRuntimeRefused)
+	if posture.EndAttempt {
+		s.humanInputEnds = true
+		s.humanInputDetail = detail
+	}
+	agentcore.EmitNotification(emit, posture.NoticeWithDetail(detail))
+}
+
+// observeAssistantMessage records the model and the usage of an assistant
+// message and emits a token-usage event for each new model request.
+func (s *sessionState) observeAssistantMessage(message json.RawMessage, now time.Time, emit func(domain.AgentEvent), spend *agentcore.TurnSpend) {
+	if len(message) == 0 {
+		return
+	}
+	var meta rawAssistantMessageMeta
+	if json.Unmarshal(message, &meta) != nil {
+		return
+	}
+	if meta.Model != "" && meta.Model != syntheticModel {
+		spend.MarkModelReached()
+	}
+	reading, ok := requestReading(meta)
+	if !ok {
+		return
+	}
+	provisional, isNew := s.ledger.ObserveRequest(reading)
+	snapshot := s.acc.SetTurnProvisional(provisional)
+	// Claude Code repeats one message id on every streamed event of a
+	// request, so only the id's first sighting is a new request.
+	if !isNew {
+		return
+	}
+	tokenEvt := domain.AgentEvent{
+		Type:         domain.EventTokenUsage,
+		Timestamp:    now,
+		Usage:        snapshot,
+		UsageByModel: s.acc.ByModel(),
+		Model:        reading.Model,
+	}
+	if !s.apiCallStart.IsZero() {
+		// The orchestrator skips a zero duration, so a sub-millisecond call
+		// counts as one.
+		tokenEvt.APIDurationMS = max(time.Since(s.apiCallStart).Milliseconds(), 1)
+		s.apiCallStart = time.Time{}
+		s.emittedAPITiming = true
+	}
+	emit(tokenEvt)
+}
+
+func isAssistantText(block rawContentBlock) bool {
+	return block.Type == "text" && block.Text != ""
+}

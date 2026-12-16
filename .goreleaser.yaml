@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+project_name: sortie
+report_sizes: true
+
+before:
+  hooks:
+    - go mod verify
+    - >-
+      go run github.com/tc-hib/go-winres@v0.3.3 simply
+      --arch amd64,arm64
+      --out cmd/sortie/rsrc
+      --manifest none
+      --product-name Sortie
+      --file-description Sortie
+      --original-filename sortie.exe
+      --product-version {{ .Version }}
+      --file-version {{ .Version }}
+
+builds:
+  - id: sortie
+    main: ./cmd/sortie
+    binary: sortie
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - >-
+        -s -w
+        -X main.Version={{ .Version }}
+        -X main.Commit={{ .FullCommit }}
+        -X main.Date={{ .CommitDate }}
+    flags:
+      - -trimpath
+    tags:
+      - osusergo
+      - netgo
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    hooks:
+      post:
+        - cmd: ./scripts/swap-signed.sh "{{ .Path }}" "{{ .Os }}_{{ .Arch }}"
+          output: true
+
+archives:
+  - id: default
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE*
+      - README*
+      - NOTICE*
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+sboms:
+  - artifacts: archive
+
+homebrew_casks:
+  - name: sortie
+    binaries:
+      - sortie
+    repository:
+      owner: sortie-ai
+      name: homebrew-tap
+      branch: main
+      token: "{{ .Env.TAP_GITHUB_TOKEN }}"
+    directory: Casks
+    commit_author:
+      name: goreleaserbot
+      email: goreleaserbot@users.noreply.github.com
+    commit_msg_template: "chore(cask): update {{ .ProjectName }} to {{ .Tag }}"
+    homepage: "https://github.com/sortie-ai/sortie"
+    description: "Spec-first orchestration service for coding agents"
+    skip_upload: "auto"
+    hooks:
+      post:
+        install: |
+          if OS.mac?
+            system_command "/usr/bin/xattr",
+              args: ["-dr", "com.apple.quarantine", "#{staged_path}/sortie"],
+              must_succeed: false
+          end
+
+release:
+  github:
+    owner: sortie-ai
+    name: sortie
+  name_template: "{{ .ProjectName }} {{ .Version }}"
+  footer: |
+    {{ envOrDefault "RELEASE_NEW_CONTRIBUTORS" "" }}
+
+    ---
+
+    **Full changelog**: https://github.com/sortie-ai/sortie/blob/{{ .Tag }}/CHANGELOG.md
+
+    **Diff**: https://github.com/sortie-ai/sortie/compare/{{ .PreviousTag }}...{{ .Tag }}
+
+    **Code signing policy**: https://docs.sortie-ai.com/code-signing-policy/
+  draft: false
+  prerelease: auto
+  make_latest: true
+  mode: keep-existing
+  extra_files:
+    - glob: docs/openapi.json
+      name_template: openapi.json
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-SNAPSHOT-{{ .ShortCommit }}"

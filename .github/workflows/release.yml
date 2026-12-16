@@ -1,0 +1,918 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version"
+        required: true
+        type: string
+      dry_run:
+        description: "Dry run - run all steps but skip tag creation and release publish"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  NPM_CONFIG_IGNORE_SCRIPTS: "true"
+
+jobs:
+  validate:
+    name: Validate inputs
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.normalize.outputs.version }}
+      tag: ${{ steps.normalize.outputs.tag }}
+    steps:
+      - name: Validate version
+        id: normalize
+        run: |
+          INPUT='${{ inputs.version }}'
+          VERSION="${INPUT#[vV]}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+(\.[a-zA-Z0-9]+)*)?$ ]]; then
+            echo "::error::Invalid version format: '${INPUT}'. Expected semver (e.g. 1.0.0, v1.0.0 or 1.0.0-rc.1)"
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify new tag
+        run: |
+          TAG='${{ steps.normalize.outputs.tag }}'
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "::error::Tag ${TAG} already exists. Delete it first or choose a different version."
+            exit 1
+          fi
+          echo "✓ Tag ${TAG} is available"
+
+      - name: Verify changelog entry
+        run: |
+          VERSION='${{ steps.normalize.outputs.version }}'
+          if ! grep -qP "^## \[${VERSION}\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no entry for version ${VERSION}. Add a '## [${VERSION}] - YYYY-MM-DD' section before releasing."
+            exit 1
+          fi
+          echo "✓ CHANGELOG.md contains [${VERSION}]"
+
+  lint:
+    name: Lint (${{ matrix.goos }})
+    needs: [validate]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        goos: [linux, darwin, windows]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Run linter
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        env:
+          GOOS: ${{ matrix.goos }}
+        with:
+          version: latest
+          skip-cache: true
+
+  test-unit:
+    name: Unit tests
+    needs: [validate]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Run unit tests
+        run: go test -race -count=1 ./...
+
+  test-integration-jira:
+    name: "Integration: Jira"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_JIRA_TEST: "1"
+      SORTIE_JIRA_ENDPOINT: ${{ secrets.SORTIE_JIRA_ENDPOINT }}
+      SORTIE_JIRA_API_KEY: ${{ secrets.SORTIE_JIRA_API_KEY }}
+      SORTIE_JIRA_PROJECT: ${{ secrets.SORTIE_JIRA_PROJECT }}
+    steps:
+      - name: Verify Jira secrets
+        run: |
+          missing=()
+          [ -z "$SORTIE_JIRA_ENDPOINT" ] && missing+=("SORTIE_JIRA_ENDPOINT")
+          [ -z "$SORTIE_JIRA_API_KEY" ]  && missing+=("SORTIE_JIRA_API_KEY")
+          [ -z "$SORTIE_JIRA_PROJECT" ]  && missing+=("SORTIE_JIRA_PROJECT")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required secrets: ${missing[*]}"
+            echo "Configure these in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "✓ All Jira secrets are present"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -run 'Integration' ./internal/tracker/jira/...
+
+  test-integration-github:
+    name: "Integration: GitHub"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_GITHUB_TEST: "1"
+      SORTIE_GITHUB_TOKEN: ${{ secrets.SORTIE_GITHUB_TOKEN }}
+      SORTIE_GITHUB_PROJECT: sortie-ai/sortie-test
+    steps:
+      - name: Verify GitHub secrets
+        run: |
+          missing=()
+          [ -z "$SORTIE_GITHUB_TOKEN" ]   && missing+=("SORTIE_GITHUB_TOKEN")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required secrets: ${missing[*]}"
+            echo "Configure these in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "✓ All GitHub secrets are present"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -run 'Integration' ./internal/scm/github/...
+
+  test-integration-linear:
+    name: "Integration: Linear"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_LINEAR_TEST: "1"
+      SORTIE_LINEAR_API_KEY: ${{ secrets.SORTIE_LINEAR_API_KEY }}
+      SORTIE_LINEAR_TEAM_KEY: ${{ vars.SORTIE_LINEAR_TEAM_KEY }}
+    steps:
+      - name: Verify Linear credentials
+        run: |
+          missing=()
+          [ -z "$SORTIE_LINEAR_API_KEY" ]  && missing+=("SORTIE_LINEAR_API_KEY (secret)")
+          [ -z "$SORTIE_LINEAR_TEAM_KEY" ] && missing+=("SORTIE_LINEAR_TEAM_KEY (variable)")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required Linear credentials: ${missing[*]}"
+            echo "Configure these in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "✓ Linear credentials are present"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -run 'Integration' ./internal/tracker/linear/...
+
+  test-integration-gitea:
+    name: "Integration: Gitea"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_GITEA_TEST: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Provision Gitea
+        run: scripts/gitea-integration-provision.sh
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -run 'Integration' ./internal/scm/gitea/...
+
+  test-integration-gitlab:
+    name: "Integration: GitLab"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_GITLAB_TEST: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Provision GitLab
+        run: scripts/gitlab-integration-provision.sh
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -run 'Integration' ./internal/scm/gitlab/...
+
+  test-e2e-github:
+    name: "E2E: GitHub orchestrator"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_GITHUB_E2E: "1"
+      SORTIE_GITHUB_TOKEN: ${{ secrets.SORTIE_GITHUB_TOKEN }}
+      SORTIE_GITHUB_PROJECT: sortie-ai/sortie-test
+    steps:
+      - name: Verify GitHub token
+        run: |
+          missing=()
+          [ -z "$SORTIE_GITHUB_TOKEN" ] && missing+=("SORTIE_GITHUB_TOKEN")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required secrets: ${missing[*]}"
+            echo "Configure these in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "✓ GitHub E2E token secret is present"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Run E2E tests
+        run: go test -race -count=1 -v -timeout 120s -run 'TestGitHubIntegration' ./internal/orchestrator/...
+
+  test-integration-claude:
+    name: "Integration: Claude"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_CLAUDE_TEST: "1"
+      SORTIE_CLAUDE_CREDENTIAL_ENV: ANTHROPIC_API_KEY
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: Verify Claude secrets
+        run: |
+          missing=()
+          [ -z "$ANTHROPIC_API_KEY" ] && missing+=("ANTHROPIC_API_KEY")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required secrets: ${missing[*]}"
+            echo "Configure these in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "✓ All Claude Code secrets are present"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Install Claude
+        run: npm install -g --ignore-scripts=false @anthropic-ai/claude-code
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -timeout 900s -run 'Integration' ./internal/agent/claude/...
+
+  test-integration-copilot:
+    name: "Integration: Copilot"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_COPILOT_TEST: "1"
+      SORTIE_COPILOT_CREDENTIAL_ENV: GH_TOKEN
+      GH_TOKEN: ${{ secrets.SORTIE_COPILOT_TOKEN }}
+    steps:
+      - name: Verify Copilot secrets
+        run: |
+          missing=()
+          [ -z "$GH_TOKEN" ] && missing+=("SORTIE_COPILOT_TOKEN")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required secrets: ${missing[*]}"
+            echo "Configure these in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "✓ All Copilot CLI secrets are present"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Install Copilot
+        run: npm install -g @github/copilot
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -timeout 900s -run 'Integration' ./internal/agent/copilot/...
+
+  test-integration-codex:
+    name: "Integration: Codex"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_CODEX_TEST: "1"
+      SORTIE_CODEX_CREDENTIAL_ENV: CODEX_API_KEY
+      CODEX_API_KEY: ${{ secrets.CODEX_API_KEY }}
+    steps:
+      - name: Verify Codex secrets
+        run: |
+          missing=()
+          [ -z "$CODEX_API_KEY" ] && missing+=("CODEX_API_KEY")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required secrets: ${missing[*]}"
+            echo "Configure these in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "✓ All Codex secrets are present"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Install Codex
+        run: npm install -g @openai/codex
+
+      - name: Enable Codex sandbox namespaces
+        run: scripts/codex-sandbox-enable.sh
+
+      - name: Check the Codex sandbox starts
+        run: codex sandbox -- /usr/bin/true
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -timeout 900s -run 'Integration' ./internal/agent/codex/...
+
+  test-integration-acp-gemini:
+    name: "Integration: Gemini - ACP"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_CLIENTPROTOCOL_TEST: "1"
+      SORTIE_CLIENTPROTOCOL_COMMAND: gemini --acp --skip-trust --approval-mode yolo
+      SORTIE_CLIENTPROTOCOL_ASKING_COMMAND: gemini --acp
+      SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV: GEMINI_API_KEY
+      SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: GOOGLE_GEMINI_BASE_URL
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - name: Verify Gemini secrets
+        run: |
+          missing=()
+          [ -z "$GEMINI_API_KEY" ] && missing+=("GEMINI_API_KEY")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required secrets: ${missing[*]}"
+            echo "Configure these in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "✓ All Gemini secrets are present"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Install Gemini CLI
+        run: npm install -g @google/gemini-cli
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -timeout 900s -run 'Integration' -skip '^TestIntegration_ScriptedModel$' ./internal/agent/clientprotocol/...
+
+      - name: Run scripted-model tests
+        env:
+          SORTIE_CLIENTPROTOCOL_COMMAND: gemini --acp --skip-trust --approval-mode yolo -m gemini-2.5-flash
+          SORTIE_CLIENTPROTOCOL_ASKING_COMMAND: gemini --acp -m gemini-2.5-flash
+        run: go test -race -count=1 -v -timeout 900s -run '^TestIntegration_ScriptedModel$' ./internal/agent/clientprotocol/...
+
+  test-integration-acp-kiro:
+    name: "Integration: Kiro - ACP"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_CLIENTPROTOCOL_TEST: "1"
+      SORTIE_CLIENTPROTOCOL_COMMAND: kiro-cli acp -a
+      SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV: KIRO_API_KEY
+      KIRO_API_KEY: ${{ secrets.KIRO_API_KEY }}
+    steps:
+      - name: Verify Kiro secrets
+        run: |
+          missing=()
+          [ -z "$KIRO_API_KEY" ] && missing+=("KIRO_API_KEY")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required secrets: ${missing[*]}"
+            echo "Configure these in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "✓ All Kiro secrets are present"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Install Kiro CLI
+        run: |
+          set -euo pipefail
+          curl -fsSL https://cli.kiro.dev/install | bash
+          kiro-cli --version
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -timeout 900s -run 'Integration' ./internal/agent/clientprotocol/...
+
+  test-integration-acp-copilot:
+    name: "Integration: Copilot - ACP"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_CLIENTPROTOCOL_TEST: "1"
+      SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV: COPILOT_PROVIDER_API_KEY
+      SORTIE_CLIENTPROTOCOL_COMMAND: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp --allow-all-tools"
+      SORTIE_CLIENTPROTOCOL_ASKING_COMMAND: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp"
+      SORTIE_CLIENTPROTOCOL_SSH_COMMAND: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp --allow-all-tools"
+      SORTIE_CLIENTPROTOCOL_SSH_INSTALL: npm install -g @github/copilot
+      SORTIE_CLIENTPROTOCOL_HTTP_TOOLS: "1"
+      SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: COPILOT_PROVIDER_BASE_URL
+      SORTIE_CLIENTPROTOCOL_USER_INSTRUCTIONS: .copilot/copilot-instructions.md
+      SORTIE_CLIENTPROTOCOL_PROFILE: tools/qualify/profiles/copilot-cli.json
+      SORTIE_CLIENTPROTOCOL_SPEND_DECLARATION: Copilot
+      SORTIE_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER: testdata/usage_limit/copilot_rate_limit_answer.json
+      SORTIE_CLIENTPROTOCOL_CONFIG_OPTION: testdata/config_option/copilot_agent.json
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -timeout 900s -run '^TestIntegration_ScriptedModel$' ./internal/agent/clientprotocol/...
+
+  test-integration-acp-opencode:
+    name: "Integration: OpenCode - ACP"
+    needs: [lint, test-unit]
+    runs-on: ubuntu-latest
+    env:
+      SORTIE_CLIENTPROTOCOL_TEST: "1"
+      SORTIE_CLIENTPROTOCOL_CREDENTIAL_ENV: GOOGLE_GENERATIVE_AI_API_KEY
+      SORTIE_CLIENTPROTOCOL_COMMAND: "opencode acp"
+      SORTIE_CLIENTPROTOCOL_SSH_COMMAND: "opencode acp"
+      SORTIE_CLIENTPROTOCOL_SSH_INSTALL: npm install -g --ignore-scripts=false @opencode/cli@2
+      SORTIE_CLIENTPROTOCOL_HTTP_TOOLS: "1"
+      SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: OPENCODE_CONFIG
+      SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT: '{"$schema":"https://opencode.ai/config.json","model":"scripted/scripted-model","provider":{"scripted":{"npm":"@ai-sdk/google","name":"scripted","options":{"baseURL":"{url}/v1beta","apiKey":"{env:GOOGLE_GENERATIVE_AI_API_KEY}"},"models":{"scripted-model":{"name":"scripted-model"}}}}}'
+      SORTIE_CLIENTPROTOCOL_PROFILE: tools/qualify/profiles/opencode.json
+      SORTIE_CLIENTPROTOCOL_SPEND_DECLARATION: OpenCode
+      SORTIE_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX: scripted/
+      SORTIE_CLIENTPROTOCOL_STATUS_CALL: '{"name":"execute","arguments":{"code":"return await tools[\"sortie-tools\"].sortie_status()"}}'
+      SORTIE_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER: testdata/usage_limit/opencode_free_limit_answer.json
+      SORTIE_CLIENTPROTOCOL_EFFORT: high
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Install OpenCode CLI
+        run: npm install -g --ignore-scripts=false @opencode/cli@2
+
+      - name: Run integration tests
+        run: go test -race -count=1 -v -timeout 900s -run '^TestIntegration_ScriptedModel$' ./internal/agent/clientprotocol/...
+
+  announcement:
+    name: Release announcement
+    needs: [validate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Install Claude
+        run: npm install -g --ignore-scripts=false @anthropic-ai/claude-code
+
+      - name: Draft release announcement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          RELEASE_ANNOUNCEMENT_MODEL: ${{ vars.RELEASE_ANNOUNCEMENT_MODEL }}
+        run: |
+          scripts/release-announcement.sh '${{ needs.validate.outputs.version }}' > "${RUNNER_TEMP}/announcement.md"
+          {
+            echo "### Release announcement"
+            echo ""
+            cat "${RUNNER_TEMP}/announcement.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload release announcement
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-announcement
+          path: ${{ runner.temp }}/announcement.md
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Tag & Release
+    needs:
+      - validate
+      - announcement
+      - lint
+      - test-unit
+      - test-integration-jira
+      - test-integration-github
+      - test-integration-linear
+      - test-integration-gitea
+      - test-integration-gitlab
+      - test-e2e-github
+      - test-integration-claude
+      - test-integration-copilot
+      - test-integration-codex
+      - test-integration-acp-gemini
+      - test-integration-acp-kiro
+      - test-integration-acp-copilot
+      - test-integration-acp-opencode
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Install Syft
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+
+      - name: Verify SignPath config
+        if: ${{ !inputs.dry_run }}
+        env:
+          SIGNPATH_ORG_ID: ${{ vars.SIGNPATH_ORG_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_POLICY_SLUG: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          missing=()
+          [ -z "$SIGNPATH_ORG_ID" ]       && missing+=("SIGNPATH_ORG_ID (variable)")
+          [ -z "$SIGNPATH_PROJECT_SLUG" ] && missing+=("SIGNPATH_PROJECT_SLUG (variable)")
+          [ -z "$SIGNPATH_POLICY_SLUG" ]  && missing+=("SIGNPATH_POLICY_SLUG (variable)")
+          [ -z "$SIGNPATH_API_TOKEN" ]    && missing+=("SIGNPATH_API_TOKEN (secret)")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required SignPath config: ${missing[*]}"
+            echo "Configure these in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "✓ SignPath configuration is present"
+
+      - name: Collect release contributors
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/release-contributors.sh '${{ needs.validate.outputs.tag }}'
+
+      - name: Download release announcement
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-announcement
+          path: ${{ runner.temp }}
+
+      - name: Create tag
+        run: |
+          TAG='${{ needs.validate.outputs.tag }}'
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "${{ inputs.dry_run && 'Dry run' || 'Release' }} ${TAG}"
+
+      - name: Build binaries for signing
+        if: ${{ !inputs.dry_run }}
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: build --clean
+
+      - name: Stage Windows binaries for signing
+        if: ${{ !inputs.dry_run }}
+        run: |
+          staging="${RUNNER_TEMP}/unsigned"
+          jq -r '.[] | select(.type == "Binary" and .goos == "windows") | "\(.goarch) \(.path)"' dist/artifacts.json |
+            while read -r arch path; do
+              mkdir -p "${staging}/windows_${arch}"
+              cp "$path" "${staging}/windows_${arch}/sortie.exe"
+            done
+          test -f "${staging}/windows_amd64/sortie.exe"
+          test -f "${staging}/windows_arm64/sortie.exe"
+
+      - name: Upload unsigned Windows binaries
+        id: upload-unsigned
+        if: ${{ !inputs.dry_run }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-unsigned
+          path: ${{ runner.temp }}/unsigned
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Sign Windows binaries
+        if: ${{ !inputs.dry_run }}
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: windows-zip
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: ${{ runner.temp }}/signed
+          parameters: |
+            version: ${{ toJSON(needs.validate.outputs.version) }}
+
+      - name: Verify signed binaries
+        if: ${{ !inputs.dry_run }}
+        run: |
+          test -f "${RUNNER_TEMP}/signed/windows_amd64/sortie.exe"
+          test -f "${RUNNER_TEMP}/signed/windows_arm64/sortie.exe"
+
+      - name: Push tag
+        if: ${{ !inputs.dry_run }}
+        run: |
+          TAG='${{ needs.validate.outputs.tag }}'
+          git push origin "$TAG"
+          echo "### Tagged \`${TAG}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --clean --release-notes ${{ runner.temp }}/announcement.md ${{ inputs.dry_run && '--skip=publish --skip=announce' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAP_GITHUB_TOKEN: ${{ secrets.TAP_GITHUB_TOKEN }}
+          SIGNED_WINDOWS_DIR: ${{ !inputs.dry_run && format('{0}/signed', runner.temp) || '' }}
+
+      - name: Release summary
+        if: ${{ !inputs.dry_run }}
+        run: |
+          echo "### Release ${{ needs.validate.outputs.tag }} published" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Artifacts:**" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`sortie_${{ needs.validate.outputs.version }}_linux_amd64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`sortie_${{ needs.validate.outputs.version }}_linux_arm64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`sortie_${{ needs.validate.outputs.version }}_darwin_amd64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`sortie_${{ needs.validate.outputs.version }}_darwin_arm64.tar.gz\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`sortie_${{ needs.validate.outputs.version }}_windows_amd64.zip\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`sortie_${{ needs.validate.outputs.version }}_windows_arm64.zip\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`checksums.txt\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`openapi.json\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- SBOM manifests (\`*.sbom.json\`)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dry run summary
+        if: ${{ inputs.dry_run }}
+        run: |
+          echo "### Dry run complete for ${{ needs.validate.outputs.tag }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "No tag was created and no release was published." >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    name: Docker image
+    needs: [validate, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Determine pre-release
+        id: prerelease
+        run: |
+          VERSION='${{ needs.validate.outputs.version }}'
+          if [[ "$VERSION" == *-* ]]; then
+            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set build date
+        run: echo "BUILD_DATE=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log into GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}},value=${{ needs.validate.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.validate.outputs.version }}
+            type=semver,pattern={{major}},value=${{ needs.validate.outputs.version }},enable=${{ steps.prerelease.outputs.is_prerelease == 'false' }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: ${{ !inputs.dry_run }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          build-args: |
+            VERSION=${{ needs.validate.outputs.version }}
+            REVISION=${{ github.sha }}
+            BUILD_DATE=${{ env.BUILD_DATE }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Generate artifact attestation
+        if: ${{ !inputs.dry_run }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ghcr.io/${{ github.repository }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: Docker summary
+        run: |
+          echo "### Docker image" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ inputs.dry_run }}" == "true" ]; then
+            echo "Multi-platform image built but **not pushed** (dry run)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Published to \`ghcr.io/${{ github.repository }}\`:" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo '${{ steps.meta.outputs.tags }}' >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "**Platforms:** linux/amd64, linux/arm64" >> "$GITHUB_STEP_SUMMARY"
+            echo "**Digest:** \`${{ steps.build.outputs.digest }}\`" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  post-release:
+    name: Post-release
+    needs: [validate, release, docker]
+    if: ${{ !inputs.dry_run }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/post-release.yml
+    with:
+      version: ${{ needs.validate.outputs.version }}
+    secrets:
+      DISCORD_WEBHOOK_ANNOUNCEMENTS: ${{ secrets.DISCORD_WEBHOOK_ANNOUNCEMENTS }}

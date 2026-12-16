@@ -1,0 +1,709 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 2 * * 0,2,3,5,6"
+    - cron: "17 2 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+env:
+  NPM_CONFIG_IGNORE_SCRIPTS: "true"
+
+jobs:
+  integration:
+    name: "Integration: ${{ matrix.name }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env: &integration-env
+      SORTIE_JIRA_ENDPOINT: ${{ secrets.SORTIE_JIRA_ENDPOINT }}
+      SORTIE_JIRA_API_KEY: ${{ secrets.SORTIE_JIRA_API_KEY }}
+      SORTIE_JIRA_PROJECT: ${{ secrets.SORTIE_JIRA_PROJECT }}
+      SORTIE_LINEAR_API_KEY: ${{ secrets.SORTIE_LINEAR_API_KEY }}
+      SORTIE_LINEAR_TEAM_KEY: ${{ vars.SORTIE_LINEAR_TEAM_KEY }}
+      SORTIE_GITHUB_TOKEN: ${{ secrets.SORTIE_GITHUB_TOKEN }}
+      SORTIE_GITHUB_PROJECT: sortie-ai/sortie-test
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CODEX_API_KEY: ${{ secrets.CODEX_API_KEY }}
+      KIRO_API_KEY: ${{ secrets.KIRO_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Claude Code
+            adapter: claude
+            kind: agent
+            guard: SORTIE_CLAUDE_TEST
+            run_filter: ^TestIntegration_ScriptedModel$
+            test_path: ./internal/agent/claude/...
+            timeout: 900s
+            node: true
+            install: npm install -g --ignore-scripts=false @anthropic-ai/claude-code
+            version_cmd: claude --version
+            source: "npm: @anthropic-ai/claude-code (unpinned, installs latest)"
+
+          - name: OpenAI Codex
+            adapter: codex
+            kind: agent
+            guard: SORTIE_CODEX_TEST
+            run_filter: ^TestIntegration_ScriptedModel$
+            test_path: ./internal/agent/codex/...
+            timeout: 900s
+            node: true
+            install: npm install -g @openai/codex
+            version_cmd: codex --version
+            source: "npm: @openai/codex (unpinned, installs latest)"
+
+          - name: GitHub Copilot CLI
+            adapter: copilot
+            kind: agent
+            guard: SORTIE_COPILOT_TEST
+            run_filter: ^TestIntegration_ScriptedModel$
+            test_path: ./internal/agent/copilot/...
+            timeout: 900s
+            node: true
+            install: npm install -g @github/copilot
+            version_cmd: copilot --version
+            source: "npm: @github/copilot (unpinned, installs latest)"
+
+          - name: Gemini - ACP
+            adapter: acp-gemini
+            kind: agent
+            guard: SORTIE_CLIENTPROTOCOL_TEST
+            credential_env: GEMINI_API_KEY
+            run_filter: ^TestIntegration_ScriptedModel$
+            test_path: ./internal/agent/clientprotocol/...
+            timeout: 900s
+            node: true
+            install: npm install -g @google/gemini-cli
+            version_cmd: gemini --version
+            source: "npm: @google/gemini-cli (unpinned, installs latest)"
+            clientprotocol_command: "gemini --acp --skip-trust --approval-mode yolo -m gemini-2.5-flash"
+            clientprotocol_ssh_command: "gemini --acp --skip-trust --approval-mode yolo -m gemini-2.5-flash"
+            clientprotocol_ssh_install: npm install -g @google/gemini-cli
+            clientprotocol_http_tools: "1"
+            clientprotocol_asking_command: "gemini --acp -m gemini-2.5-flash"
+            clientprotocol_model_base_url_env: GOOGLE_GEMINI_BASE_URL
+            clientprotocol_profile: tools/qualify/profiles/gemini-cli.json
+            clientprotocol_usage_limit_answer: testdata/usage_limit/gemini_daily_quota_answer.json
+            clientprotocol_spend_declaration: gemini-cli
+
+          - name: GitHub Copilot CLI - ACP
+            adapter: acp-copilot
+            kind: agent
+            guard: SORTIE_CLIENTPROTOCOL_TEST
+            credential_env: COPILOT_PROVIDER_API_KEY
+            run_filter: '^TestIntegration_ScriptedModel$'
+            test_path: ./internal/agent/clientprotocol/...
+            timeout: 900s
+            node: true
+            install: npm install -g @github/copilot
+            version_cmd: copilot --version
+            source: "npm: @github/copilot (unpinned, installs latest)"
+            clientprotocol_command: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp --allow-all-tools"
+            clientprotocol_asking_command: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp"
+            clientprotocol_ssh_command: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=scripted-model copilot --acp --allow-all-tools"
+            clientprotocol_ssh_install: npm install -g @github/copilot
+            clientprotocol_http_tools: "1"
+            clientprotocol_model_base_url_env: COPILOT_PROVIDER_BASE_URL
+            clientprotocol_user_instructions: .copilot/copilot-instructions.md
+            clientprotocol_profile: tools/qualify/profiles/copilot-cli.json
+            clientprotocol_spend_declaration: Copilot
+            clientprotocol_usage_limit_answer: testdata/usage_limit/copilot_rate_limit_answer.json
+            clientprotocol_config_option: testdata/config_option/copilot_agent.json
+
+          - name: GitHub Copilot CLI - ACP (default declaration)
+            adapter: acp-copilot-default
+            kind: agent
+            guard: SORTIE_CLIENTPROTOCOL_TEST
+            credential_env: COPILOT_PROVIDER_API_KEY
+            run_filter: '^TestIntegration_ScriptedModel$'
+            test_path: ./internal/agent/clientprotocol/...
+            timeout: 900s
+            node: true
+            install: npm install -g @github/copilot
+            version_cmd: copilot --version
+            source: "npm: @github/copilot (unpinned, installs latest)"
+            clientprotocol_command: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=claude-sonnet-4.5 copilot --acp --allow-all-tools"
+            clientprotocol_asking_command: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=claude-sonnet-4.5 copilot --acp"
+            clientprotocol_ssh_command: "env COPILOT_PROVIDER_TYPE=anthropic COPILOT_OFFLINE=1 COPILOT_MODEL=claude-sonnet-4.5 copilot --acp --allow-all-tools"
+            clientprotocol_ssh_install: npm install -g @github/copilot
+            clientprotocol_http_tools: "1"
+            clientprotocol_model_base_url_env: COPILOT_PROVIDER_BASE_URL
+            clientprotocol_user_instructions: .copilot/copilot-instructions.md
+            clientprotocol_profile: tools/qualify/profiles/copilot-cli.json
+            clientprotocol_spend_declaration: default
+
+          - name: OpenCode - ACP
+            adapter: acp-opencode
+            kind: agent
+            guard: SORTIE_CLIENTPROTOCOL_TEST
+            credential_env: GOOGLE_GENERATIVE_AI_API_KEY
+            run_filter: ^TestIntegration_ScriptedModel$
+            test_path: ./internal/agent/clientprotocol/...
+            timeout: 900s
+            node: true
+            install: npm install -g --ignore-scripts=false @opencode/cli@2
+            version_cmd: opencode --version
+            source: "npm: @opencode/cli@2 (latest 2.x)"
+            clientprotocol_command: "opencode acp"
+            clientprotocol_ssh_command: "opencode acp"
+            clientprotocol_ssh_install: npm install -g --ignore-scripts=false @opencode/cli@2
+            clientprotocol_http_tools: "1"
+            clientprotocol_model_base_url_env: OPENCODE_CONFIG
+            clientprotocol_model_document: '{"$schema":"https://opencode.ai/config.json","model":"scripted/scripted-model","provider":{"scripted":{"npm":"@ai-sdk/google","name":"scripted","options":{"baseURL":"{url}/v1beta","apiKey":"{env:GOOGLE_GENERATIVE_AI_API_KEY}"},"models":{"scripted-model":{"name":"scripted-model"}}}}}'
+            clientprotocol_profile: tools/qualify/profiles/opencode.json
+            clientprotocol_spend_declaration: OpenCode
+            clientprotocol_reported_model_prefix: scripted/
+            clientprotocol_status_call: '{"name":"execute","arguments":{"code":"return await tools[\"sortie-tools\"].sortie_status()"}}'
+            clientprotocol_usage_limit_answer: testdata/usage_limit/opencode_free_limit_answer.json
+            clientprotocol_effort: high
+
+          - name: Kiro CLI - ACP (scripted)
+            adapter: acp-kiro
+            kind: agent
+            guard: SORTIE_CLIENTPROTOCOL_TEST
+            credential_env: KIRO_API_KEY
+            run_filter: ^TestIntegration_ScriptedModel$
+            test_path: ./internal/agent/clientprotocol/...
+            timeout: 900s
+            node: false
+            install: curl -fsSL https://cli.kiro.dev/install | bash
+            version_cmd: kiro-cli --version
+            source: "curl https://cli.kiro.dev/install (unpinned, installs latest)"
+            clientprotocol_command: "kiro-cli acp -a --model scripted-model"
+            clientprotocol_ssh_command: "kiro-cli acp -a --model scripted-model"
+            clientprotocol_ssh_install: |
+              d=$(mktemp -d)
+              curl -fsSL https://prod.download.cli.kiro.dev/stable/latest/kirocli-x86_64-linux.tar.gz | tar -xz -C "$d"
+              KIRO_CLI_INSTALL_GLOBAL=1 "$d/kirocli/install.sh"
+              rm -rf "$d"
+            clientprotocol_http_tools: "1"
+            clientprotocol_model_document_path: .kiro/settings/cli.json
+            clientprotocol_model_document: '{"api.krs.service":{"endpoint":"{url}","region":"us-east-1"},"api.cps.service":{"endpoint":"{url}","region":"us-east-1"},"api.codewhisperer.service":{"endpoint":"{url}","region":"us-east-1"}}'
+            clientprotocol_profile: tools/qualify/profiles/kiro-cli.json
+            clientprotocol_spend_declaration: Kiro CLI Agent
+
+          - name: Jira
+            adapter: jira
+            kind: tracker
+            guard: SORTIE_JIRA_TEST
+            run_filter: Integration
+            test_path: ./internal/tracker/jira/...
+            timeout: ""
+            node: false
+            install: ""
+            version_cmd: ""
+            source: "Jira Cloud REST API (remote service, no pinned client)"
+
+          - name: Linear
+            adapter: linear
+            kind: tracker
+            guard: SORTIE_LINEAR_TEST
+            run_filter: Integration
+            test_path: ./internal/tracker/linear/...
+            timeout: ""
+            node: false
+            install: ""
+            version_cmd: ""
+            source: "Linear GraphQL API (remote service, no pinned client)"
+
+          - name: Gitea
+            adapter: gitea
+            kind: tracker
+            guard: SORTIE_GITEA_TEST
+            run_filter: Integration
+            test_path: ./internal/scm/gitea/...
+            timeout: ""
+            node: false
+            install: ""
+            version_cmd: printenv GITEA_IMAGE
+            source: "docker.gitea.com/gitea:1.27.0-rootless (pinned container image)"
+            container_image: docker.gitea.com/gitea:1.27.0-rootless
+            provision_script: scripts/gitea-integration-provision.sh
+
+          - name: GitLab
+            adapter: gitlab
+            kind: tracker
+            guard: SORTIE_GITLAB_TEST
+            run_filter: Integration
+            test_path: ./internal/scm/gitlab/...
+            timeout: ""
+            node: false
+            install: ""
+            version_cmd: printenv GITLAB_IMAGE
+            source: "gitlab/gitlab-ce:19.2.1-ce.0 (pinned container image)"
+            container_image: gitlab/gitlab-ce:19.2.1-ce.0
+            provision_script: scripts/gitlab-integration-provision.sh
+
+          - name: GitLab.com
+            adapter: gitlab-saas
+            kind: tracker
+            guard: SORTIE_GITLAB_TEST
+            run_filter: Integration
+            test_path: ./internal/scm/gitlab/...
+            timeout: ""
+            node: false
+            install: ""
+            version_cmd: ""
+            source: "GitLab.com REST API v4 (remote service, no pinned version)"
+            hosted: true
+
+          - name: GitHub
+            adapter: github
+            kind: SCM
+            guard: SORTIE_GITHUB_TEST
+            run_filter: Integration
+            test_path: ./internal/scm/github/...
+            timeout: ""
+            node: false
+            install: ""
+            version_cmd: ""
+            source: "GitHub REST API (remote service, no pinned client)"
+
+          - name: GitHub orchestrator E2E
+            adapter: github-e2e
+            kind: orchestrator E2E
+            guard: SORTIE_GITHUB_E2E
+            run_filter: TestGitHubIntegration
+            test_path: ./internal/orchestrator/...
+            timeout: 120s
+            node: false
+            install: ""
+            version_cmd: ""
+            source: "GitHub REST API (remote service, no pinned client)"
+
+    steps: &integration-steps
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Build NITE
+        run: go build -o "$RUNNER_TEMP/nite" ./tools/nite
+
+      - name: Set up Node.js
+        if: ${{ matrix.node }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Publish GitLab coordinates
+        if: ${{ matrix.hosted }}
+        env:
+          HOSTED_TOKEN: ${{ secrets.SORTIE_GITLAB_TOKEN }}
+          HOSTED_ENDPOINT: ${{ vars.SORTIE_GITLAB_ENDPOINT }}
+          HOSTED_PROJECT: ${{ vars.SORTIE_GITLAB_PROJECT }}
+        run: |
+          if [ -z "${HOSTED_TOKEN}" ]; then
+            echo "::warning::SORTIE_GITLAB_TOKEN secret is not configured"
+          fi
+          if [ -z "${HOSTED_ENDPOINT}" ]; then
+            echo "::warning::SORTIE_GITLAB_ENDPOINT variable is not configured"
+          fi
+          if [ -z "${HOSTED_PROJECT}" ]; then
+            echo "::warning::SORTIE_GITLAB_PROJECT variable is not configured"
+          fi
+
+          if [ -n "${HOSTED_TOKEN}" ]; then
+            echo "::add-mask::${HOSTED_TOKEN}"
+          fi
+
+          {
+            echo "SORTIE_GITLAB_ENDPOINT=${HOSTED_ENDPOINT}"
+            echo "SORTIE_GITLAB_TOKEN=${HOSTED_TOKEN}"
+            echo "SORTIE_GITLAB_PROJECT=${HOSTED_PROJECT}"
+          } >> "$GITHUB_ENV"
+
+          exit 0
+
+      - name: Provision container
+        if: ${{ matrix.provision_script != '' }}
+        run: ${{ matrix.provision_script }} "${{ matrix.container_image }}"
+
+      - name: Enable Codex sandbox namespaces
+        if: matrix.adapter == 'codex'
+        run: scripts/codex-sandbox-enable.sh
+
+      - name: Run integration check
+        id: check
+        env:
+          ADAPTER: ${{ matrix.adapter }}
+          GUARD: ${{ matrix.guard }}
+          CREDENTIAL_ENV: ${{ matrix.credential_env }}
+          INSTALL_CMD: ${{ matrix.install }}
+          VERSION_CMD: ${{ matrix.version_cmd }}
+          RUN_FILTER: ${{ matrix.run_filter }}
+          SKIP_FILTER: ${{ matrix.skip_filter }}
+          TIER: ${{ matrix.tier }}
+          TEST_PATH: ${{ matrix.test_path }}
+          TIMEOUT: ${{ matrix.timeout }}
+          SORTIE_CLIENTPROTOCOL_COMMAND: ${{ matrix.clientprotocol_command }}
+          SORTIE_CLIENTPROTOCOL_ASKING_COMMAND: ${{ matrix.clientprotocol_asking_command }}
+          SORTIE_CLIENTPROTOCOL_PROFILE: ${{ matrix.clientprotocol_profile }}
+          SORTIE_CLIENTPROTOCOL_MODEL_BASE_URL_ENV: ${{ matrix.clientprotocol_model_base_url_env }}
+          SORTIE_CLIENTPROTOCOL_USER_INSTRUCTIONS: ${{ matrix.clientprotocol_user_instructions }}
+          SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT: ${{ matrix.clientprotocol_model_document }}
+          SORTIE_CLIENTPROTOCOL_MODEL_DOCUMENT_PATH: ${{ matrix.clientprotocol_model_document_path }}
+          SORTIE_CLIENTPROTOCOL_SPEND_DECLARATION: ${{ matrix.clientprotocol_spend_declaration }}
+          SORTIE_CLIENTPROTOCOL_REPORTED_MODEL_PREFIX: ${{ matrix.clientprotocol_reported_model_prefix }}
+          SORTIE_CLIENTPROTOCOL_STATUS_CALL: ${{ matrix.clientprotocol_status_call }}
+          SORTIE_CLIENTPROTOCOL_USAGE_LIMIT_ANSWER: ${{ matrix.clientprotocol_usage_limit_answer }}
+          SORTIE_CLIENTPROTOCOL_EFFORT: ${{ matrix.clientprotocol_effort }}
+          SORTIE_CLIENTPROTOCOL_CONFIG_OPTION: ${{ matrix.clientprotocol_config_option }}
+          SORTIE_CLIENTPROTOCOL_SSH_COMMAND: ${{ matrix.clientprotocol_ssh_command }}
+          SORTIE_CLIENTPROTOCOL_SSH_INSTALL: ${{ matrix.clientprotocol_ssh_install }}
+          SORTIE_CLIENTPROTOCOL_HTTP_TOOLS: ${{ matrix.clientprotocol_http_tools }}
+          RUNTIME_ENV: ${{ matrix.runtime_env }}
+          GH_TOKEN: ${{ secrets.SORTIE_COPILOT_TOKEN }}
+        run: |
+          # The runner's default bash uses -e; disable it so a failing test is
+          # captured and reported instead of aborting the step.
+          set +e
+
+          if [ -n "${INSTALL_CMD}" ]; then
+            echo "::group::Install ${ADAPTER} CLI"
+            bash -c "${INSTALL_CMD}" 2>&1 | tee gotest.json
+            install_status=${PIPESTATUS[0]}
+            echo "::endgroup::"
+            if [ "${install_status}" -ne 0 ]; then
+              echo "ADAPTER_VERSION=install failed (exit ${install_status})" >> "$GITHUB_ENV"
+              echo "outcome=failure" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          # Record the version actually under test for the issue body.
+          VER="remote service (no pinned client)"
+          if [ -n "${VERSION_CMD}" ]; then
+            VER="$(bash -c "${VERSION_CMD}" 2>&1 | head -n1)"
+            if [ -z "${VER}" ]; then VER="unknown"; fi
+          fi
+          echo "ADAPTER_VERSION=${VER}" >> "$GITHUB_ENV"
+
+          # Inherited rather than assigned in the command, so Sortie still
+          # merges its own settings into the runtime's variable.
+          if [ -n "${RUNTIME_ENV}" ]; then export "${RUNTIME_ENV}"; fi
+
+          # A suite can skip its live cases when the credential is missing,
+          # and a shard that ran nothing concludes success, which the
+          # incident history later counts as a pass.
+          if [ "${TIER}" = live ] && [ -n "${CREDENTIAL_ENV}" ] && [ -z "${!CREDENTIAL_ENV}" ]; then
+            echo "${CREDENTIAL_ENV} is empty; the live tier cannot reach its provider" | tee gotest.json
+            echo "outcome=failure" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "${ADAPTER}" = codex ]; then
+            if ! codex sandbox -- /usr/bin/true > gotest.json 2>&1; then
+              cat gotest.json
+              echo "outcome=failure" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          # Enable only the targeted adapter's integration tests.
+          export "${GUARD}=1"
+
+          # The refused-credential case's coordinate name follows the
+          # guard's own name.
+          if [ -n "${CREDENTIAL_ENV}" ]; then
+            export "${GUARD%_TEST}_CREDENTIAL_ENV=${CREDENTIAL_ENV}"
+          fi
+
+          # Every scripted conformance suite gets the same 900s: the slowest
+          # healthy run plus one hung scenario. The suite's own per-wait
+          # bounds catch a hang and end short of this deadline, so the budget
+          # never decides a verdict.
+          TIMEOUT_FLAG=()
+          if [ -n "${TIMEOUT}" ]; then TIMEOUT_FLAG=(-timeout "${TIMEOUT}"); fi
+          SKIP_FLAG=()
+          if [ -n "${SKIP_FILTER}" ]; then SKIP_FLAG=(-skip "${SKIP_FILTER}"); fi
+
+          go test -json -race -count=1 "${TIMEOUT_FLAG[@]}" -run "${RUN_FILTER}" "${SKIP_FLAG[@]}" "${TEST_PATH}" 2>&1 | tee gotest.json
+          status=${PIPESTATUS[0]}
+
+          if [ "${status}" -ne 0 ]; then
+            echo "outcome=failure" >> "$GITHUB_OUTPUT"
+          else
+            echo "outcome=success" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Decide incident state
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.CICDBOT_TOKEN }}
+          RUN_HISTORY_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NITE_BIN: ${{ runner.temp }}/nite
+          NITE_REPORT_DIR: ${{ runner.temp }}/nightly-report
+          ADAPTER: ${{ matrix.adapter }}
+          ADAPTER_NAME: ${{ matrix.name }}
+          KIND: ${{ matrix.kind }}
+          SOURCE: ${{ matrix.source }}
+          # See  `gh api orgs/sortie-ai/issue-types`
+          TEST_ISSUE_TYPE_ID: IT_kwDOEAsIKM4B7Iak
+          JOB_NAME: "Integration: ${{ matrix.name }}"
+          TEST_REPORT_PATH: gotest.json
+          OUTCOME: ${{ steps.check.outputs.outcome }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: scripts/nightly-issue.sh decide
+
+      - name: Upload integration report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ format(matrix.tier == 'live' && 'nightly-{0}-live-{1}' || 'nightly-{0}-{1}', matrix.adapter, github.run_attempt) }}
+          path: ${{ runner.temp }}/nightly-report/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Report integration failure
+        if: steps.check.outputs.outcome == 'failure'
+        env:
+          ADAPTER: ${{ matrix.adapter }}
+        run: |
+          echo "Integration check failed for ${ADAPTER}; see the NITE summary and report artifact."
+          exit 1
+
+  integration-live:
+    name: "Integration: ${{ matrix.name }}"
+    if: github.event.schedule != '17 2 * * 0,2,3,5,6'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env: *integration-env
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Claude Code (live)
+            adapter: claude
+            kind: agent
+            guard: SORTIE_CLAUDE_TEST
+            credential_env: ANTHROPIC_API_KEY
+            run_filter: Integration
+            skip_filter: ^TestIntegration_ScriptedModel$
+            tier: live
+            test_path: ./internal/agent/claude/...
+            timeout: 600s
+            node: true
+            install: npm install -g --ignore-scripts=false @anthropic-ai/claude-code
+            version_cmd: claude --version
+            source: "npm: @anthropic-ai/claude-code (unpinned, installs latest)"
+
+          - name: OpenAI Codex (live)
+            adapter: codex
+            kind: agent
+            guard: SORTIE_CODEX_TEST
+            credential_env: CODEX_API_KEY
+            run_filter: Integration
+            skip_filter: ^TestIntegration_ScriptedModel$
+            tier: live
+            test_path: ./internal/agent/codex/...
+            timeout: 300s
+            node: true
+            install: npm install -g @openai/codex
+            version_cmd: codex --version
+            source: "npm: @openai/codex (unpinned, installs latest)"
+
+          - name: GitHub Copilot CLI (live)
+            adapter: copilot
+            kind: agent
+            guard: SORTIE_COPILOT_TEST
+            credential_env: GH_TOKEN
+            run_filter: Integration
+            skip_filter: ^TestIntegration_ScriptedModel$
+            tier: live
+            test_path: ./internal/agent/copilot/...
+            timeout: 300s
+            node: true
+            install: npm install -g @github/copilot
+            version_cmd: copilot --version
+            source: "npm: @github/copilot (unpinned, installs latest)"
+
+          - name: Gemini - ACP (live)
+            adapter: acp-gemini
+            kind: agent
+            guard: SORTIE_CLIENTPROTOCOL_TEST
+            credential_env: GEMINI_API_KEY
+            run_filter: Integration
+            skip_filter: ^TestIntegration_ScriptedModel$
+            tier: live
+            test_path: ./internal/agent/clientprotocol/...
+            timeout: 900s
+            node: true
+            install: npm install -g @google/gemini-cli
+            version_cmd: gemini --version
+            source: "npm: @google/gemini-cli (unpinned, installs latest)"
+            clientprotocol_command: "gemini --acp --skip-trust --approval-mode yolo"
+            clientprotocol_profile: tools/qualify/profiles/gemini-cli.json
+
+          - name: GitHub Copilot CLI - ACP (live)
+            adapter: acp-copilot
+            kind: agent
+            guard: SORTIE_CLIENTPROTOCOL_TEST
+            credential_env: GH_TOKEN
+            run_filter: Integration
+            skip_filter: ^TestIntegration_ScriptedModel$
+            tier: live
+            test_path: ./internal/agent/clientprotocol/...
+            timeout: 900s
+            node: true
+            install: npm install -g @github/copilot
+            version_cmd: copilot --version
+            source: "npm: @github/copilot (unpinned, installs latest)"
+            clientprotocol_command: "copilot --acp --allow-all --model claude-haiku-4.5"
+            clientprotocol_profile: tools/qualify/profiles/copilot-cli.json
+
+          - name: Kiro - ACP (live)
+            adapter: acp-kiro
+            kind: agent
+            guard: SORTIE_CLIENTPROTOCOL_TEST
+            credential_env: KIRO_API_KEY
+            run_filter: Integration
+            skip_filter: ^TestIntegration_ScriptedModel$
+            tier: live
+            test_path: ./internal/agent/clientprotocol/...
+            timeout: 900s
+            node: false
+            install: curl -fsSL https://cli.kiro.dev/install | bash
+            version_cmd: kiro-cli --version
+            source: "curl https://cli.kiro.dev/install (unpinned, installs latest)"
+            clientprotocol_command: "kiro-cli acp -a"
+            clientprotocol_profile: tools/qualify/profiles/kiro-cli.json
+
+          - name: OpenCode - ACP (live)
+            adapter: acp-opencode
+            kind: agent
+            guard: SORTIE_CLIENTPROTOCOL_TEST
+            credential_env: OPENROUTER_API_KEY
+            run_filter: Integration
+            skip_filter: ^TestIntegration_ScriptedModel$
+            tier: live
+            test_path: ./internal/agent/clientprotocol/...
+            timeout: 900s
+            node: true
+            install: npm install -g --ignore-scripts=false @opencode/cli@2
+            version_cmd: opencode --version
+            source: "npm: @opencode/cli@2 (latest 2.x)"
+            clientprotocol_command: opencode acp
+            runtime_env: 'OPENCODE_CONFIG_CONTENT={"model":"openrouter/openai/gpt-5-nano"}'
+            clientprotocol_profile: tools/qualify/profiles/opencode.json
+
+    steps: *integration-steps
+
+  hook-stress:
+    name: Windows hook stress
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Run hook stress
+        env:
+          SORTIE_HOOKSTRESS_TEST: "1"
+        run: go test -v -count=1 -timeout 15m ./internal/workspace/...
+
+  notify:
+    name: Notify Discord
+    runs-on: ubuntu-latest
+    needs: [integration, integration-live, hook-stress]
+    if: always()
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Post nightly outcome
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_CI }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          INTEGRATION: ${{ needs.integration.result }}
+          LIVE: ${{ needs.integration-live.result }}
+          HOOK_STRESS: ${{ needs.hook-stress.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "${DISCORD_WEBHOOK}" ]; then
+            echo "::warning::Discord webhook is not configured; skipping"
+            exit 0
+          fi
+
+          if [ "${INTEGRATION}" = "success" ] && [ "${HOOK_STRESS}" = "success" ] &&
+            { [ "${LIVE}" = "success" ] || [ "${LIVE}" = "skipped" ]; }; then
+            printf 'Nightly passed. Integration and Windows hook stress are both green.\n' >message.txt
+            scripts/discord-notify.sh <message.txt
+          else
+            # Without the job list the summary still names the failed groups.
+            if ! gh api "repos/${GH_REPO}/actions/runs/${RUN_ID}/jobs?per_page=100" \
+              --jq '[.jobs[] | select(.conclusion != null and .conclusion != "success" and .conclusion != "skipped") | {name, url: .html_url, conclusion}]' \
+              >jobs.json; then
+              echo '[]' >jobs.json
+            fi
+
+            jq -n \
+              --arg integration "${INTEGRATION}" \
+              --arg live "${LIVE}" \
+              --arg hook_stress "${HOOK_STRESS}" \
+              --arg url "${RUN_URL}" \
+              --slurpfile jobs jobs.json \
+              '(if $jobs[0] == [] then
+                  [["Integration", $integration], ["Live integration", $live], ["Windows hook stress", $hook_stress]]
+                  | map(select(.[1] != "success" and .[1] != "skipped") | {name: .[0], conclusion: .[1]})
+                else
+                  $jobs[0] | map(.name |= ltrimstr("Integration: "))
+                end
+                | map(.failed = (.conclusion == "failure" or .conclusion == "timed_out"))) as $checks
+              | ($checks | map(select(.failed)) | length) as $failed
+              | {
+                  title: (
+                    if $failed == 1 then "1 nightly check failed"
+                    elif $failed > 1 then "\($failed) nightly checks failed"
+                    else "Nightly didn’t finish" end
+                  ),
+                  url: $url,
+                  color: (if $failed > 0 then 15548997 else 9807270 end),
+                  description: (
+                    $checks
+                    | map(
+                        (if .url then "[\(.name)](\(.url))" else .name end)
+                        + (if $failed > 0 and (.failed | not) then " (didn’t finish)" else "" end)
+                      )
+                    | join("\n")
+                  )
+                }' >embed.json
+            scripts/discord-notify.sh --embed <embed.json
+          fi

@@ -1,0 +1,73 @@
+# Test data
+*.test
+
+# Code coverage profiles and other test artifacts.
+*.out
+coverage.*
+*.coverprofile
+profile.cov
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.zed
+
+# Documentation
+docs/
+blog/
+website/
+web/
+kb/
+*.md
+
+# CI and project config
+.claude/
+.github/
+.goreleaser.yaml
+.golangci.yml
+codecov.yml
+
+# SQLite state files
+.sortie.db
+.sortie.db-shm
+.sortie.db-wal
+
+# Build tools and configs
+.tool-versions
+Makefile
+default.mk
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.*
+
+# Build artifacts
+dist/
+sortie
+sortie.exe
+
+# Test fixtures and examples
+examples/
+workspaces/
+scripts/
+
+# Agent plans, specs, findings
+.findings/
+.plans/
+.reviews/
+.specs/
+.tasks/
+
+# Go workspace
+go.work
+go.work.sum
+
+# Install script
+install.sh
+install.ps1

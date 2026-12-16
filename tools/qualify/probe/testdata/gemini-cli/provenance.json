@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-11-02T08:53:33Z",
+  "profile_digest": "ebfb218aa4b557bab805fa7693f87b0b35849eabb24a552f4d20a69d77a28e58",
+  "collector_digest": "18494c2a1c2423cd1faf9e502c958e7b6d42f09c06866b71b99fa2cb16e4b521",
+  "evidence_file": "evidence.jsonl",
+  "evidence_digest": "2e4874ca8b945404e7579de0ac852278c66f0ae290cd7d9b8e0f0b7b2e7d3f70",
+  "requested_model": "gemini-3.5-flash",
+  "protocol_version": 1,
+  "session_agents": {
+    "0445a764-0017-48f0-af5a-71e23d21a002": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "2eeddbf6-d2f8-453c-b0ee-6014de38481e": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "399c4e4c-d84b-4114-ada5-66492f603be5": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "412590d3-e698-40fc-b3e6-a42556cb4b15": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "48090b0a-90f5-42f5-b124-5d65ddb6907d": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "48609fe2-630c-45dd-b4af-0e36ebf63642": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "5d276e73-bae0-42cf-96f7-277109e23b3a": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "6081d3e5-3f38-41b8-bdd4-7ec0183d8aa3": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "ab1d2849-6478-4040-9c6b-8929c2faefe1": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "d2937387-26b5-4618-a44d-8ddbe4e7ee8f": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "d62d0e53-03b3-4092-9179-390ecaee627b": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "f39a8f70-b7b2-490b-be1f-79811c7d4622": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    },
+    "feaf13b0-5355-4d2a-a2a2-ad7b85858a4b": {
+      "name": "gemini-cli",
+      "version": "0.66.0"
+    }
+  },
+  "credential_mode": {}
+}

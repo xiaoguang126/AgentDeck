@@ -1,0 +1,53 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - copyloopvar
+    - errcheck
+    - gosec
+    - govet
+    - ineffassign
+    - misspell
+    - modernize
+    - noctx
+    - sloglint
+    - staticcheck
+    - unconvert
+    - unparam
+    - unused
+  settings:
+    govet:
+      enable:
+        - unusedwrite
+    sloglint:
+      attr-only: true
+      static-msg: true
+      key-naming-case: snake
+    modernize:
+      disable:
+        # omitempty -> omitzero changes JSON marshaling on struct-typed fields.
+        - omitzero
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - gosec
+          - noctx
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/sortie-ai/sortie
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

@@ -1,0 +1,18 @@
+# Normalize line endings - Go tooling expects LF
+* text=auto eol=lf
+
+# Shows function names in hunk headers
+*.go diff=golang
+
+# Collapsed in GitHub PR diffs, excluded from language stats
+go.sum linguist-generated
+**/testdata/** linguist-generated
+internal/agent/clientprotocol/wire_gen.go linguist-generated
+internal/server/ui/dist/** linguist-generated
+internal/pricing/snapshot/** linguist-generated
+web/src/api/types.gen.ts linguist-generated
+docs/openapi.json linguist-generated
+
+# Excluded from GitHub language stats
+docs/** linguist-documentation
+examples/** linguist-documentation
